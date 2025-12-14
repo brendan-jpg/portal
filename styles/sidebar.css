@@ -1,0 +1,364 @@
+/* =========================================================
+   LEFT SIDEBAR (Next + tokenized, bucket-safe)
+   ========================================================= */
+
+.left-sidebar {
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--pm-sec-pad);
+  padding: var(--pm-sec-pad);
+
+  /* anchor pseudo glow */
+  position: sticky;
+  z-index: 0;
+
+  background:
+    radial-gradient(at 30% 20%, rgba(255,255,255,0.04), transparent 55%),
+    radial-gradient(at 80% 70%, rgba(255,255,255,0.03), transparent 60%),
+    #0d0d0d;
+
+  border-right: 1px solid var(--pm-bg-med);
+
+  /* Unified sidebar shadow system */
+  box-shadow: var(--pm-sidebar-shadow);
+  transition:
+    box-shadow var(--pm-transition),
+    transform var(--pm-transition);
+}
+
+.left-sidebar:hover {
+  box-shadow: var(--pm-sidebar-shadow-hover);
+}
+
+/* Right-edge glow band sweeping into the dashboard */
+.left-sidebar::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: -10px; /* glow into main area */
+  width: 10px;
+
+  pointer-events: none;
+
+  background: radial-gradient(
+    circle at left center,
+    color-mix(in srgb, var(--pm-accent) 75%, transparent) 0%,
+    transparent 70%
+  );
+
+  opacity: 0.7;
+  background-size: 100% 300%;
+  background-repeat: no-repeat;
+
+  animation: pm-side-glow 3.8s ease-in-out infinite;
+}
+
+/* Shared keyframes (keep ONE copy sitewide) */
+@keyframes pm-side-glow {
+  0%   { background-position: 0% 0%; }
+  50%  { background-position: 0% 100%; }
+  100% { background-position: 0% 0%; }
+}
+
+
+.right-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pm-sec-pad);
+  padding: var(--pm-sec-pad);
+
+  background:
+    radial-gradient(at 30% 20%, rgba(255,255,255,0.04), transparent 55%),
+    radial-gradient(at 80% 70%, rgba(255,255,255,0.03), transparent 60%),
+    #0d0d0d;
+  border-left: 1px solid var(--pm-bg-med);
+
+  box-shadow: var(--pm-sidebar-shadow);
+  transition:
+    box-shadow var(--pm-transition),
+    transform var(--pm-transition);
+
+  /* Anchor the glow band */
+  z-index: 0;
+  position: sticky;
+  /* anchor ::after */
+  position: sticky;
+  /* sorry for repetition safety — final value is sticky */
+  position: sticky;
+  /* actual anchor for ::after */
+  position: relative;
+}
+
+.right-sidebar:hover {
+  box-shadow: var(--pm-sidebar-shadow-hover);
+}
+
+/* Vertical glow sweeping into the dashboard from the LEFT edge */
+.right-sidebar::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -10px; /* glow toward the center */
+  width: 10px;
+
+  pointer-events: none;
+
+  background: radial-gradient(
+    circle at right center,
+    color-mix(in srgb, var(--pm-accent) 75%, transparent) 0%,
+    transparent 70%
+  );
+
+  opacity: 0.7;
+  background-size: 100% 300%;
+  background-repeat: no-repeat;
+  animation: pm-side-glow 3.8s ease-in-out infinite;
+}
+
+
+
+/* Header (logo row) */
+.pm-sidebar-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+}
+
+.pm-sidebar-logo {
+  display: inline-flex;
+  align-items: center;
+}
+
+/* Nav container */
+.pm-sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pm-pad-xl);
+}
+
+/* Divider */
+.pm-sidebar-divider {
+  border-top: 1px solid #3b82f6;
+  opacity: 0.7;
+}
+
+/* =========================================================
+   LINKS
+   ========================================================= */
+
+.sidebar-link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+
+  width: 100%;
+  padding: 0.45rem 0.9rem;
+  border-radius: var(--pm-radius-m);
+
+  background-color: var(--pm-surface);
+  color: var(--pm-text);
+
+  font-size: var(--pm-fs-h4);
+  font-weight: var(--pm-fw-semibold);
+  line-height: var(--pm-lh-heading);
+
+  box-shadow: var(--pm-sidebar-shadow);
+
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  text-decoration: none;
+
+  transition:
+    background var(--pm-transition),
+    color var(--pm-transition),
+    box-shadow var(--pm-transition),
+    transform var(--pm-transition);
+}
+
+.sidebar-link:hover,
+.sidebar-link:focus-visible {
+  color: var(--pm-accent);
+  box-shadow: var(--pm-sidebar-shadow-hover), var(--pm-focus-ring);
+}
+
+.sidebar-link.is-active,
+.sidebar-link[aria-current="page"] {
+  background: var(--pm-bg-med);
+  color: var(--pm-accent);
+  box-shadow: var(--pm-sidebar-shadow-active);
+}
+
+.sidebar-link-txt {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+}
+
+/* =========================================================
+   DROPDOWN LINKS (inside panel)
+   ========================================================= */
+
+.sidebar-dropdown-link {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+
+  width: 100%;
+  padding: var(--pm-pad-l) var(--pm-sec-pad);
+
+  color: var(--pm-text);
+  font-size: var(--pm-fs-h5);
+  font-weight: 600;
+
+  overflow: hidden;
+  border-radius: var(--pm-radius-s);
+  text-decoration: none;
+}
+
+.sidebar-dropdown-link:hover,
+.sidebar-dropdown-link:focus-visible {
+  background-color: var(--pm-surface-elevated);
+}
+
+/* =========================================================
+   DROPDOWN WRAP / BUTTON / PANEL
+   ========================================================= */
+
+.pm-sidebar-dropdown-wrap {
+  position: relative;
+  width: 100%;
+}
+
+.pm-sidebar-dropdown-btn {
+  width: 100%;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--pm-gap);
+
+  padding: 0.45rem 0.9rem;
+  border-radius: var(--pm-radius-m);
+
+  background: var(--pm-surface);
+  color: var(--pm-text);
+
+  font-size: var(--pm-fs-h4);
+  font-weight: var(--pm-fw-semibold);
+  line-height: var(--pm-lh-heading);
+
+  box-shadow: var(--pm-shadow-out);
+  transition:
+    color var(--pm-transition),
+    box-shadow var(--pm-transition),
+    background var(--pm-transition);
+
+  border: 0;
+  cursor: pointer;
+}
+
+.pm-sidebar-dropdown-btn:hover,
+.pm-sidebar-dropdown-btn:focus-visible {
+  color: var(--pm-accent);
+  box-shadow: var(--pm-sidebar-shadow-hover), var(--pm-focus-ring);
+}
+
+.pm-sidebar-caret {
+  display: inline-flex;
+  transition: transform var(--pm-transition);
+  opacity: 0.9;
+}
+
+.pm-sidebar-dropdown-wrap.is-open .pm-sidebar-caret {
+  transform: rotate(180deg);
+  color: var(--pm-accent);
+  text-shadow: 0 4px 14px color-mix(in srgb, var(--pm-accent) 55%, transparent);
+}
+
+/* In-flow panel (Next adaptation: no absolute + offset hacks) */
+.pm-sidebar-dropdown-panel {
+  width: 100%;
+  margin-top: var(--pm-gap);
+
+  max-height: 0;
+  overflow: hidden;
+
+  opacity: 0;
+  transform: translateY(4px);
+
+  transition:
+    max-height 0.25s ease,
+    opacity 0.25s ease,
+    transform 0.25s ease;
+
+  padding: 0;
+}
+
+.pm-sidebar-dropdown-wrap.is-open .pm-sidebar-dropdown-panel {
+  max-height: 420px;
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Optional: nicer panel container look */
+.pm-sidebar-dropdown-panel > * + * {
+  margin-top: var(--pm-gap);
+}
+
+/* =========================================================
+   FOOTER
+   ========================================================= */
+
+.pm-sidebar-footer {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--pm-pad-xl);
+}
+
+.pm-profile-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 0.45rem 0.75rem;
+  border-radius: var(--pm-radius-m);
+
+  background: var(--pm-surface-elevated);
+  color: var(--pm-text);
+  border: 1px solid var(--pm-border);
+
+  text-decoration: none;
+}
+
+.pm-logout-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  font-weight: var(--pm-fw-semibold);
+  font-size: var(--pm-fs-body);
+  color: var(--pm-text);
+
+  cursor: pointer;
+  border: 2px solid var(--pm-border);
+  border-radius: var(--pm-radius);
+  background-color: var(--pm-surface);
+
+  padding: 0.35em 0.9em;
+}
+
+.pm-logout-btn:hover,
+.pm-logout-btn:focus-visible {
+  border-color: var(--pm-accent);
+  box-shadow: var(--pm-focus-ring);
+  color: var(--pm-danger);
+  transition: .2s ease-in-out;
+}

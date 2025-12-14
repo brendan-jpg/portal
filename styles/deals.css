@@ -1,0 +1,209 @@
+/* =========================
+   PAGE UTILITIES
+========================= */
+
+.pm-page {
+  padding: var(--pm-sec-pad);
+}
+
+.pm-page-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--pm-gap-l);
+}
+
+.pm-muted {
+  color: var(--pm-text-muted);
+}
+
+.pm-sm {
+  font-size: var(--pm-fs-body-sm);
+}
+
+.pm-pre {
+  white-space: pre-wrap;
+  background: var(--pm-surface);
+  border: 1px solid var(--pm-border);
+  border-radius: var(--pm-radius);
+  padding: var(--pm-pad-l);
+  box-shadow: var(--pm-shadow-soft);
+  color: var(--pm-text);
+}
+
+/* =========================
+   DEALS — HEADER / CREATE
+========================= */
+
+.pm-deals__head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--pm-sec-pad);
+  margin-bottom: var(--pm-sec-pad);
+}
+
+.pm-deals__sub {
+  margin-top: var(--pm-gap);
+  font-size: var(--pm-fs-body-sm);
+}
+
+.pm-deal-create {
+  display: flex;
+  align-items: center;
+  gap: var(--pm-gap);
+}
+
+.pm-btn {
+  padding: 0.45rem 0.9rem;
+  border-radius: var(--pm-radius-m);
+  border: 1px solid var(--pm-border);
+  background: var(--pm-surface);
+  color: var(--pm-text);
+  cursor: pointer;
+  transition: var(--pm-transition);
+}
+
+.pm-btn:hover,
+.pm-btn:focus-visible {
+  border-color: var(--pm-accent);
+  box-shadow: var(--pm-focus-ring);
+}
+
+/* =========================
+   DEALS — BOARD
+   (deduped: keep ONE naming system)
+========================= */
+
+.pm-deals__grid {
+  display: grid;
+  gap: var(--pm-gap-l);
+  margin-top: var(--pm-sec-pad-s);
+  align-items: start;
+}
+
+/* Column */
+.pm-deals-col {
+  border: 1px solid var(--pm-border);
+  border-radius: var(--pm-radius);
+  padding: var(--pm-pad-l);
+
+  background: color-mix(in srgb, var(--pm-surface) 85%, transparent);
+  box-shadow: var(--pm-shadow-soft);
+
+  min-height: 200px;
+}
+
+.pm-deals-col__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--pm-gap);
+  margin-bottom: var(--pm-pad-l);
+}
+
+.pm-deals-col__title {
+  font-weight: var(--pm-fw-semibold);
+  color: var(--pm-text);
+}
+
+.pm-deals-col__count {
+  opacity: 0.7;
+  font-size: var(--pm-fs-body-sm);
+  color: var(--pm-text-muted);
+}
+
+.pm-deals-col__list {
+  display: grid;
+  gap: var(--pm-gap);
+}
+
+.pm-deals-col__empty {
+  opacity: 0.55;
+  font-size: var(--pm-fs-body-sm);
+  color: var(--pm-text-muted);
+}
+
+/* Card */
+.pm-deal-card {
+  border: 1px solid var(--pm-border);
+  border-radius: var(--pm-radius-m);
+  padding: var(--pm-pad-l);
+
+  background: var(--pm-surface);
+  box-shadow: var(--pm-shadow-out);
+}
+
+.pm-deal-card__top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--pm-gap);
+}
+
+.pm-deal-card__name {
+  font-weight: var(--pm-fw-semibold);
+  color: var(--pm-text);
+}
+
+.pm-deal-card__value {
+  margin-top: 0.25rem;
+  opacity: 0.85;
+  font-size: var(--pm-fs-body-sm);
+  color: var(--pm-text-muted);
+}
+
+.pm-deal-card__stage {
+  max-width: 160px;
+}
+
+
+
+/* Stage color-coding (works with your Next stage keys if you match them) */
+
+/* Discovery / Demo / Negotiation = accent */
+[data-stage="discovery"],
+[data-stage="demo"],
+[data-stage="negotiation"] {
+  background-color: var(--pm-accent-tran-50);
+  border-color: var(--pm-accent-tran-50);
+}
+[data-stage="discovery"] i, [data-stage="discovery"] svg,
+[data-stage="demo"] i, [data-stage="demo"] svg,
+[data-stage="negotiation"] i, [data-stage="negotiation"] svg {
+  color: var(--pm-accent);
+  stroke: var(--pm-accent);
+}
+
+/* Awaiting signature */
+[data-stage="awaiting"] {
+  background-color: var(--pm-warning-tran-50);
+  border-color: var(--pm-warning-tran-50);
+}
+[data-stage="awaiting"] i,
+[data-stage="awaiting"] svg {
+  color: var(--pm-warning);
+  stroke: var(--pm-warning);
+}
+
+/* Closed won */
+[data-stage="won"] {
+  background-color: var(--pm-success-tran-50);
+  border-color: var(--pm-success-tran-50);
+}
+[data-stage="won"] i,
+[data-stage="won"] svg {
+  color: var(--pm-success);
+  stroke: var(--pm-success);
+}
+
+/* Closed lost */
+[data-stage="lost"] {
+  background-color: var(--pm-danger-tran-50);
+  border-color: var(--pm-danger-tran-50);
+}
+[data-stage="lost"] i,
+[data-stage="lost"] svg {
+  color: var(--pm-danger);
+  stroke: var(--pm-danger);
+}

@@ -1,0 +1,152 @@
+@import "./tokens.css";
+
+/* Reset */
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar { display: none; }
+
+body {
+  background: var(--pm-bg);
+  color: var(--pm-text);
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+}
+
+/* Typography helpers */
+h1, .pm-h1 { font-size: var(--pm-fs-h1); line-height: var(--pm-lh-heading); font-weight: var(--pm-fw-bold); }
+h2, .pm-h2 { font-size: var(--pm-fs-h2); line-height: var(--pm-lh-heading); font-weight: var(--pm-fw-semibold); }
+h3, .pm-h3 { font-size: var(--pm-fs-h3); line-height: var(--pm-lh-heading); font-weight: var(--pm-fw-semibold); }
+h4, .pm-h4 { font-size: var(--pm-fs-h4); line-height: var(--pm-lh-heading); font-weight: var(--pm-fw-medium); }
+h5, .pm-h5 { font-size: var(--pm-fs-h5); line-height: var(--pm-lh-heading); font-weight: var(--pm-fw-medium); }
+
+a { color: var(--pm-accent); text-decoration: none; }
+a:hover { text-decoration: none; }
+
+/* Form fields (global) */
+input:not([type="checkbox"]):not([type="radio"]),
+textarea,
+select,
+.pm-input {
+  width: 100%;
+  min-height: 30px;
+  padding: .4rem .8rem;
+
+  background: var(--pm-surface-elevated);
+  border: 1px solid rgb(from var(--pm-accent) r g b / 50%);
+  border-radius: var(--pm-radius-s);
+
+  color: var(--pm-text);
+  font: inherit;
+  font-size: var(--pm-fs-body-lg);
+  font-weight: var(--pm-fw-medium);
+  white-space: nowrap;
+
+  transition: var(--pm-transition),
+              border-color 0.2s ease,
+              box-shadow 0.2s ease;
+}
+
+input:not([type="checkbox"]):not([type="radio"])::placeholder,
+textarea::placeholder,
+.pm-input::placeholder {
+  color: var(--pm-text-muted);
+}
+
+input:not([type="checkbox"]):not([type="radio"]):hover,
+textarea:hover,
+select:hover,
+.pm-input:hover {
+  border-color: var(--pm-accent);
+  color: var(--pm-text);
+}
+
+input:not([type="checkbox"]):not([type="radio"]):focus,
+textarea:focus,
+select:focus,
+.pm-input:focus {
+  outline: none;
+  border-color: var(--pm-accent);
+  color: var(--pm-text);
+  box-shadow: var(--pm-focus-ring);
+}
+
+/* Date */
+input[type="date"],
+.pm-input[type="date"] {
+  max-width: 160px;
+  padding: var(--pm-pad-s);
+  background: var(--pm-surface);
+  border: 1px solid var(--pm-accent);
+  border-radius: var(--pm-radius-m);
+  color: var(--pm-text);
+  font: inherit;
+}
+
+input[type="date"]::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+  opacity: 0.6;
+  filter: invert(1);
+  transition: opacity var(--pm-transition);
+}
+input[type="date"]::-webkit-calendar-picker-indicator:hover { opacity: 1; }
+
+
+/* =========================
+   APP SHELL — 3 COLUMN LAYOUT
+========================= */
+
+/* 3-column app shell */
+.pm-shell {
+  display: grid;
+  grid-template-columns:
+    var(--left-sidebar-w)
+    minmax(0, 1fr)
+    var(--right-sidebar-w);
+  min-height: 100dvh;
+  width: 100%;
+}
+
+/* Middle column scrolls */
+.pm-shell-main {
+  min-width: 0;
+  height: 100dvh;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+/* Sticky sidebars */
+.left-sidebar,
+.right-sidebar {
+  height: 100dvh;
+  position: sticky;
+  top: 0;
+    width: auto;
+  min-width: 0;
+}
+
+/* =========================
+   MOBILE — STACK
+========================= */
+@media (max-width: 767.98px) {
+  .pm-shell {
+    grid-template-columns: 1fr;
+  }
+
+  .left-sidebar,
+  .right-sidebar {
+    display: none;
+  }
+
+  .pm-shell-main {
+    height: auto;
+    overflow: visible;
+  }
+}

@@ -1,0 +1,102 @@
+:root {
+  /* Base palette */
+  --pm-bg: #f9f7f4;
+  --pm-bg-med: #e8e8e8;
+  --pm-bg-dark: #161616;
+
+  --pm-surface: #1f1f1f;
+  --pm-surface-elevated: #262626;
+  --pm-border: #2a2a2a;
+
+  --pm-text: #f3f3f3;
+  --pm-text-muted: #b3b3b3;
+  --pm-text-subtle: #6e6e6e;
+
+  /* Functional */
+  --pm-accent:  #047bf8;
+  --pm-success: #22c55e;
+  --pm-danger:  #ef4444;
+  --pm-warning: #f59e0b;
+
+  /* CPT-like accents (keep — they’re useful in Next too) */
+  --accent-task:    #22c55e;
+  --accent-company: #ec4899;
+  --accent-project: #7b5cff;
+  --accent-contact: #f59e0b;
+  --accent-base:    #047bf8;
+
+  /* Shadows */
+  --pm-shadow-dark:        0 4px 12px rgba(0,0,0,.55);
+  --pm-shadow-light:       0 0 0 rgba(0,0,0,0);
+  --pm-shadow-out-dark:    0 2px 6px rgba(0,0,0,.55);
+  --pm-shadow-out-light:   0 0 0 rgba(0,0,0,0);
+  --pm-shadow-in-dark:     inset 0 2px 6px rgba(0,0,0,.6);
+  --pm-shadow-in-light:    inset 0 0 0 rgba(0,0,0,0);
+
+  --pm-shadow-out:         var(--pm-shadow-out-dark), var(--pm-shadow-out-light);
+  --pm-shadow-in:          var(--pm-shadow-in-dark), var(--pm-shadow-in-light);
+  --pm-shadow-soft:        var(--pm-shadow-dark), var(--pm-shadow-light);
+
+  /* Accent shadows */
+  --pm-shadow-accent:      0 4px 14px color-mix(in srgb, var(--pm-accent) 55%, transparent);
+  --pm-shadow-accent-in:   inset 0 2px 8px color-mix(in srgb, var(--pm-accent) 50%, transparent);
+  --pm-shadow-soft-accent: var(--pm-shadow-accent), var(--pm-shadow-light);
+
+  --pm-shadow-lg:          var(--pm-shadow-soft);
+
+  /* Focus */
+  --pm-focus-ring: 0 0 0 2px color-mix(in srgb, var(--pm-accent) 35%, transparent);
+
+  /* Border */
+  --pm-radius: 8px;
+  --pm-radius-m: 6px;
+  --pm-radius-s: 4px;
+
+  /* Typography */
+  --pm-fs-h1: clamp(2.5rem, 6vw, 3.5rem);
+  --pm-fs-h2: clamp(2rem, 5vw, 2.75rem);
+  --pm-fs-h3: 2rem;
+  --pm-fs-h4: 1.5rem;
+  --pm-fs-h5: 1.25rem;
+
+  --pm-fs-body-lg: 1.125rem;
+  --pm-fs-body:    1.05rem;
+  --pm-fs-body-sm: 0.9rem;
+
+  --pm-lh-heading: 1.25;
+  --pm-lh-body:    1.6;
+
+  --pm-fw-regular:  400;
+  --pm-fw-medium:   500;
+  --pm-fw-semibold: 600;
+  --pm-fw-bold:     700;
+
+  /* Pads & Spacing */
+  --pm-gap:   0.5rem;
+  --pm-gap-l: 0.75rem;
+
+  --pm-pad-xs: 0.25rem;
+  --pm-pad-s:  0.5rem;
+  --pm-pad-m:  0.75rem;
+  --pm-pad-l:  1rem;
+  --pm-pad-xl: 1.25rem;
+
+  --pm-sec-pad-s: 1.5rem;
+  --pm-sec-pad:   2rem;
+  --pm-sec-pad-l: 3rem;
+
+  --pm-gutter: 2rem;
+
+  /* Sidebar Width */
+  --left-sidebar-w: 280px;
+  --right-sidebar-w: 320px;
+
+  /* Motion */
+  --pm-transition: 0.15s ease;
+
+  /* Stage translucency tokens (MISSING in your snippet but USED later) */
+  --pm-accent-tran-50:  color-mix(in srgb, var(--pm-accent) 12%, transparent);
+  --pm-success-tran-50: color-mix(in srgb, var(--pm-success) 12%, transparent);
+  --pm-warning-tran-50: color-mix(in srgb, var(--pm-warning) 12%, transparent);
+  --pm-danger-tran-50:  color-mix(in srgb, var(--pm-danger) 12%, transparent);
+}
