@@ -82,7 +82,8 @@
 
 
 .pm-page-intro__subtitle {
+  color: var(--pm-surface);
   order: -1;
   font-weight: 600;
-  margin-bottom: -5px;
+  margin-bottom: -12px;
 }

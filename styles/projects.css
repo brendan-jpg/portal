@@ -15,3 +15,15 @@
     grid-template-columns: 1fr 1fr 1fr;
     gap: var(--pm-gap);
 }
+
+.pm-inline-project-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--pm-gap-l);
+}
+
+.pm-inline-project-card .pm-card__row__1 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--pm-gap);
+}

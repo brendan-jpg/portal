@@ -88,28 +88,16 @@ export default function InlineCompanyCard({
 
   return (
     <div
-      className="pm-card pm-company-card pm-inline-editor"
+      className="pm-card pm-inline-company-card pm-inline-editor"
       data-post={company.id}
     >
-      <div className="pm-card__row__1">
-          <div className="pm-card__title_icon_wrap">
-            <div className="pm-card__icon">
-              {icon ?? defaultIcon()}
-              <div className="pm-card__title">
-                <span className="pm-card__title_kicker">Company</span>
-                <span className="pm-card__title_value">
-                  {company.name || "Untitled company"}
-                </span>
-              </div>
-            </div>
-        </div>
 
-          {/* Core */}
-
-          <div className="pm-section-label">
+                <div className="pm-section-label">
             <span className="pm-section-label__text">Basic Info</span>
             <span className="pm-divider"></span>
           </div>
+
+      <div className="pm-card__row__1">
 
           <div className="pm-field">
             <div className="pm-label">Company name</div>
@@ -165,14 +153,15 @@ export default function InlineCompanyCard({
               onChange={(e) => patch({ street_address: e.target.value })}
             />
           </div>
+        </div>
 
           <div className="pm-section-label">
             <span className="pm-section-label__text">Website</span>
             <span className="pm-divider"></span>
           </div>
 
-
-          {/* Website creds */}
+<div className="pm-card__row__1">
+         
           <div className="pm-field">
             <div className="pm-label">Website</div>
             <input
@@ -225,16 +214,17 @@ export default function InlineCompanyCard({
               autoComplete="new-password"
             />
           </div>
-
+        </div>
 
           <div className="pm-section-label">
             <span className="pm-section-label__text">Analytics</span>
             <span className="pm-divider"></span>
           </div>
 
+<div className="pm-card__row__1">
+        <div className= "pm-card__col__1">
 
-          {/* Analytics */}
-          <div className="pm-field">
+          <div className="pm-field" style={{ width: "65%" }}>
             <div className="pm-label">GA4 property ID</div>
             <input
               className="pm-input"
@@ -245,7 +235,8 @@ export default function InlineCompanyCard({
             />
           </div>
 
-          <div className="pm-field">
+         <div className="pm-field" style={{ width: "30%" }}>
+
             <div className="pm-label">GA4 property start date</div>
             <input
               className="pm-input"
@@ -256,6 +247,7 @@ export default function InlineCompanyCard({
               }
             />
           </div>
+</div>
 
           <div className="pm-field">
             <div className="pm-label">Looker Studio link</div>

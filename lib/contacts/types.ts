@@ -12,9 +12,11 @@ export type Contact = {
   created_at?: string;
   updated_at?: string;
 
+  // UI-only
   href?: string | null;
 };
 
 export function contactFullName(c: Contact) {
-  return [c.first_name, c.last_name].filter(Boolean).join(" ").trim();
+  const name = [c.first_name, c.last_name].filter(Boolean).join(" ").trim();
+  return name || c.email || c.id;
 }

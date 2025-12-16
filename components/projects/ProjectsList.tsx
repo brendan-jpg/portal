@@ -23,25 +23,31 @@ export default function ProjectsList({
 }: Props) {
   if (!projects.length) return <div className="pm-muted">No projects yet.</div>;
 
+  const selectionMode = Boolean(onProjectSelect);
+
   return (
     <div className="pm-card-grid">
       {projects.map((p) => {
         const isSelected = selectedProjectId === p.id;
 
+        // Archive mode: link to details page
+        // Selection mode: no link (wrapper handles click)
+        const titleHref = selectionMode ? null : `/projects/${p.id}`;
+
         return (
           <div
             key={p.id}
             className={isSelected ? "pm-card-wrap is-selected" : "pm-card-wrap"}
-            tabIndex={onProjectSelect ? 0 : undefined}
-            role={onProjectSelect ? "button" : undefined}
-            onClick={onProjectSelect ? () => onProjectSelect(p) : undefined}
+            tabIndex={selectionMode ? 0 : undefined}
+            role={selectionMode ? "button" : undefined}
+            onClick={selectionMode ? () => onProjectSelect?.(p) : undefined}
             onKeyDown={
-              onProjectSelect
+              selectionMode
                 ? (e) => {
-                    if (e.key === "Enter") onProjectSelect(p);
+                    if (e.key === "Enter") onProjectSelect?.(p);
                     if (e.key === " ") {
                       e.preventDefault();
-                      onProjectSelect(p);
+                      onProjectSelect?.(p);
                     }
                   }
                 : undefined
@@ -50,7 +56,7 @@ export default function ProjectsList({
             <ProjectCard
               project={p}
               onPatchProject={onPatchProject}
-              titleHref={null}
+              titleHref={titleHref}
             />
           </div>
         );

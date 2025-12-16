@@ -1,16 +1,249 @@
+/* =========================
+   PM — Task Card (InlineTaskCard)
+   ========================= */
+
+/* Card base */
+.pm-task-card {
+  cursor: pointer;
+  background: var(--pm-surface);
+  border-radius: var(--pm-radius);
+  z-index: 5;
+
+  /* Match your WP padding tokens */
+  padding: var(--pm-gap-l);
+}
+
+/* Optional: if you wrap saving state */
+.pm-is-saving .pm-task-card {
+  opacity: 0.92;
+}
+
+/* ---------- Collapsed bar ---------- */
+
+.pm-task-card__bar {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  /* reset button styles */
+  background: transparent;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  text-align: left;
+  cursor: pointer;
+}
+
+.pm-task-card__bar-left,
+.pm-task-card__bar-right {
+  display: flex;
+  align-items: center;
+}
+
+/* left cluster spacing like WP */
+.pm-task-card__bar-left {
+  gap: var(--pm-gap-l);
+  min-width: 0; /* enables ellipsis */
+}
+
+/* right cluster spacing like WP */
+.pm-task-card__bar-right {
+  gap: var(--pm-gap-l);
+  flex-shrink: 0;
+}
+
+/* Icon behavior */
+.pm-task-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  color: var(--pm-text);
+  stroke: var(--pm-text);
+
+  transition: transform 0.25s ease, color var(--pm-transition);
+  transform-origin: center;
+}
+
+.pm-task-card:hover .pm-task-icon,
+.pm-task-card:focus-visible .pm-task-icon {
+  color: var(--pm-accent);
+  stroke: var(--pm-accent);
+}
+
+/* Expanded state rotates icon */
+.pm-task-card[aria-expanded="true"] .pm-task-icon {
+  transform: rotate(90deg);
+  color: var(--pm-text);
+  stroke: var(--pm-text);
+}
+
+.pm-task-card[aria-expanded="true"]:hover .pm-task-icon {
+  color: var(--pm-accent);
+  stroke: var(--pm-accent);
+}
+
+/* Title row text */
+.pm-task-card__bar-title {
+  display: flex;
+  align-items: center;
+  gap: var(--pm-gap);
+  min-width: 0;
+}
+
+/* qty + task + project styling */
+.pm-task-card__qty {
+  font-weight: 600;
+  font-size: var(--pm-fs-body-lg);
+  color: var(--pm-text);
+}
+
+.pm-task-card__dash,
+.pm-task-card__pipe {
+  opacity: 0.75;
+}
+
+.pm-task-card__task {
+  font-weight: 600;
+  font-size: var(--pm-fs-body-lg);
+  color: var(--pm-text);
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* optional: match your WP "expander text" behavior */
+.pm-expander-text {
+  font-weight: 600;
+  font-size: var(--pm-fs-body-lg);
+  color: var(--pm-text);
+}
+
+/* Strike-through when completed (mirrors WP has() selector) */
+.pm-inline-editor:has(.pm-completed:checked) .pm-expander-text {
+  text-decoration: line-through;
+  text-decoration-thickness: 2px;
+  text-decoration-color: var(--pm-surface-elevated);
+}
+
+/* project label */
+.pm-task-card__project {
+  font-weight: 600;
+  font-size: var(--pm-fs-body-lg);
+  color: var(--pm-text);
+  opacity: 0.95;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* due date */
+.pm-task-card__due {
+  display: inline-flex;
+  font-weight: 500;
+  font-size: var(--pm-fs-h5);
+  color: var(--pm-text);
+}
+
+/* ---------- Completed checkbox (copied/ported from WP) ---------- */
+
+input.pm-completed[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+
+  width: 20px;
+  height: 20px;
+
+  box-sizing: border-box;
+  border-radius: var(--pm-radius-s);
+
+  border: 1px solid var(--pm-bg-med);
+  background: var(--pm-bg);
+
+  cursor: pointer;
+
+  transition:
+    border-color var(--pm-transition),
+    background var(--pm-transition),
+    box-shadow var(--pm-transition),
+    transform var(--pm-transition);
+}
+
+input.pm-completed[type="checkbox"]:hover {
+  border-color: var(--pm-success);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--pm-success) 35%, transparent);
+}
+
+input.pm-completed[type="checkbox"]:focus-visible {
+  outline: none;
+  border-color: var(--pm-success);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--pm-success) 35%, transparent);
+}
+
+input.pm-completed[type="checkbox"]:checked {
+  background-color: color-mix(in srgb, var(--pm-success) 35%, var(--pm-surface));
+  border-color: var(--pm-success);
+
+  /* If you want the same checkmark image, replace URL with your local asset */
+  background-image: url("/check.svg");
+  background-size: 60%;
+  background-position: center;
+  background-repeat: no-repeat;
+
+  transform: scale(1.05);
+}
+
+input.pm-completed[type="checkbox"]:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+/* Card background changes when completed */
+.pm-task-card:has(.pm-completed:checked) {
+  background: color-mix(in srgb, var(--pm-success) 40%, var(--pm-surface)) !important;
+}
+
+/* ---------- Expanded body ---------- */
+
+.pm-task-card__body {
+  width: 100%;
+  margin-top: 10px;
+}
+
+/* Main row of fields (your Next uses .pm-card__row__1 already) */
 .pm-task-card .pm-card__row__1 {
-    display: grid;
-    grid-template-columns: 2fr 3fr;
-    gap: var(--pm-gap-l);
-    width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
 }
 
-.pm-task-card .pm-card__col__1 {
-    display: flex;
+/* Helpful: allow fields to line up nicely */
+.pm-task-card .pm-field {
+  min-width: 180px;
+  flex: 1 1 180px;
 }
 
-.pm-task-card .pm-card__col__2 {
-    display: grid;
-    grid-template-columns: 1fr 1fr 1fr;
-    gap: var(--pm-gap);
+/* Description/links blocks should span */
+.pm-task-card .pm-field textarea.pm-input {
+  width: 100%;
+  resize: vertical;
+}
+
+/* Meta row (optional if you keep it) */
+.pm-task-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--pm-sec-pad-s);
+  align-items: flex-end;
+  justify-content: space-between;
+}
+
+/* Optional: make wide buttons match your style */
+.pm-btn--wide {
+  width: 100%;
 }

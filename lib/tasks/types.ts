@@ -9,7 +9,10 @@ export type Task = {
   date_completed?: string | null;
 
   frequency?: string | null;
-  type?: string | null;
+
+  // ✅ Variant A (canonical + custom)
+  task_type_id?: string | null;
+  task_type_custom?: string | null;
 
   work_completed_links?: string | null;
   description?: string | null;
@@ -25,6 +28,10 @@ export type Task = {
   created_at?: string;
   updated_at?: string;
 
-  // later
+  // UI-only helpers (optional, from joins)
+  project_name?: string | null;
+  task_type_name?: string | null;
+  owner_name?: string | null;
+
   href?: string | null;
 };

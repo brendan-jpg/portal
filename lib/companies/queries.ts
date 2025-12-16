@@ -35,6 +35,44 @@ export async function getCompanies(): Promise<Company[]> {
   return (data ?? []) as Company[];
 }
 
+
+export async function getCompaniesByContactId(contactId: string): Promise<Company[]> {
+  const supabase = await supabaseServer();
+
+  if (!contactId || contactId === "undefined") return [];
+
+  const { data, error } = await supabase
+    .from("contact_companies")
+    .select(
+      `
+      companies:company_id (
+        id,
+        name,
+        business_phone,
+        street_address,
+        website,
+        website_cms,
+        website_email,
+        website_password,
+        looker_studio_link,
+        ga4_property_id,
+        ga4_property_start_date,
+        primary_contact_id,
+        created_at,
+        updated_at
+      )
+    `
+    )
+    .eq("contact_id", contactId);
+
+  if (error) throw new Error(error.message);
+
+  // contact_companies rows look like { companies: {...} }
+  return (data ?? [])
+    .map((row: any) => row.companies)
+    .filter(Boolean) as Company[];
+}
+
 /**
  * Get a single company by ID (detail / inline page)
  */

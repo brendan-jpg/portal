@@ -15,3 +15,24 @@
     grid-template-columns: 1fr 1fr 1fr;
     gap: var(--pm-gap);
 }
+
+
+.pm-inline-company-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--pm-gap-l);
+}
+
+.pm-inline-company-card .pm-card__row__1 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--pm-gap-l);
+    width: 100%;
+}
+
+.pm-inline-company-card .pm-card__col__1 {
+    display: flex;
+    flex-direction: row;
+    width: 100%;
+    justify-content: space-between;
+}

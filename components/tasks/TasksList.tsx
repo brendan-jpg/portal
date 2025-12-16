@@ -2,54 +2,48 @@
 
 import * as React from "react";
 import type { Task } from "@/lib/tasks/types";
-import TaskCard from "@/components/tasks/TaskCard";
+import InlineTaskCard from "@/components/tasks/InlineTaskCard";
+import { patchTask } from "@/lib/tasks/actions";
+
+type Option = { id: string; label: string };
 
 type Props = {
   tasks: Task[];
-  onTaskSelect?: (task: Task) => void;
-
-  // placeholder for later inline editing
-  onPatchTask?: (taskId: string, patch: Partial<Task>) => void;
-
-  selectedTaskId?: string | null;
+  projectOptions: Option[];
+  ownerOptions: Option[];
+  taskTypeOptions: Option[];
 };
 
-export default function TasksList({
-  tasks,
-  onTaskSelect,
-  onPatchTask,
-  selectedTaskId,
-}: Props) {
-  if (!tasks.length) return <div className="pm-muted">No tasks yet.</div>;
+export default function TasksList({ tasks: initialTasks, projectOptions, ownerOptions, taskTypeOptions }: Props) {
+  if (!initialTasks.length) return <div className="pm-muted">No tasks yet.</div>;
+
+  const [tasks, setTasks] = React.useState<Task[]>(initialTasks);
+  const [isPending, startTransition] = React.useTransition();
+
+  function onPatchTask(taskId: string, patch: Partial<Task>) {
+    // optimistic update
+    setTasks((prev) => prev.map((t) => (t.id === taskId ? { ...t, ...patch } : t)));
+
+    startTransition(async () => {
+      const updated = await patchTask(taskId, patch);
+      setTasks((prev) => prev.map((t) => (t.id === taskId ? { ...t, ...updated } : t)));
+    });
+  }
 
   return (
-    <div className="pm-card-grid">
-      {tasks.map((t) => {
-        const isSelected = selectedTaskId === t.id;
-
-        return (
-          <div
+    <div className={isPending ? "pm-is-saving" : undefined}>
+      <div className="pm-stack">
+        {tasks.map((t) => (
+          <InlineTaskCard
             key={t.id}
-            className={isSelected ? "pm-card-wrap is-selected" : "pm-card-wrap"}
-            tabIndex={onTaskSelect ? 0 : undefined}
-            role={onTaskSelect ? "button" : undefined}
-            onClick={onTaskSelect ? () => onTaskSelect(t) : undefined}
-            onKeyDown={
-              onTaskSelect
-                ? (e) => {
-                    if (e.key === "Enter") onTaskSelect(t);
-                    if (e.key === " ") {
-                      e.preventDefault();
-                      onTaskSelect(t);
-                    }
-                  }
-                : undefined
-            }
-          >
-            <TaskCard task={t} onPatchTask={onPatchTask} titleHref={null} />
-          </div>
-        );
-      })}
+            task={t}
+            projectOptions={projectOptions}
+            ownerOptions={ownerOptions}
+            taskTypeOptions={taskTypeOptions}
+            onPatchTask={onPatchTask}
+          />
+        ))}
+      </div>
     </div>
   );
 }

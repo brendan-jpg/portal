@@ -7,11 +7,7 @@ import ContactCard from "@/components/contacts/ContactCard";
 type Props = {
   contacts: Contact[];
   onContactSelect?: (contact: Contact) => void;
-
-  // optional: inline editing later
   onPatchContact?: (contactId: string, patch: Partial<Contact>) => void;
-
-  // optional: selected state styling
   selectedContactId?: string | null;
 };
 
@@ -23,25 +19,31 @@ export default function ContactsList({
 }: Props) {
   if (!contacts.length) return <div className="pm-muted">No contacts yet.</div>;
 
+  const selectionMode = Boolean(onContactSelect);
+
   return (
     <div className="pm-card-grid">
       {contacts.map((c) => {
         const isSelected = selectedContactId === c.id;
 
+        // Archive mode: link to details page
+        // Selection mode: no link (wrapper handles click)
+        const titleHref = selectionMode ? null : `/contacts/${c.id}`;
+
         return (
           <div
             key={c.id}
             className={isSelected ? "pm-card-wrap is-selected" : "pm-card-wrap"}
-            tabIndex={onContactSelect ? 0 : undefined}
-            role={onContactSelect ? "button" : undefined}
-            onClick={onContactSelect ? () => onContactSelect(c) : undefined}
+            tabIndex={selectionMode ? 0 : undefined}
+            role={selectionMode ? "button" : undefined}
+            onClick={selectionMode ? () => onContactSelect?.(c) : undefined}
             onKeyDown={
-              onContactSelect
+              selectionMode
                 ? (e) => {
-                    if (e.key === "Enter") onContactSelect(c);
+                    if (e.key === "Enter") onContactSelect?.(c);
                     if (e.key === " ") {
                       e.preventDefault();
-                      onContactSelect(c);
+                      onContactSelect?.(c);
                     }
                   }
                 : undefined
@@ -50,7 +52,7 @@ export default function ContactsList({
             <ContactCard
               contact={c}
               onPatchContact={onPatchContact}
-              titleHref={null}
+              titleHref={titleHref}
             />
           </div>
         );

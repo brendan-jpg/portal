@@ -31,7 +31,7 @@ export default function SingleIntro({ entity, title, subtitle }: Props) {
           <div className="pm-page-intro__text">
             <h1 className="pm-h1">{title}</h1>
             {subtitle && (
-              <div className="pm-page-intro__subtitle pm-muted">
+              <div className="pm-page-intro__subtitle">
                 {subtitle}
               </div>
             )}

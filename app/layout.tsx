@@ -7,6 +7,8 @@ import "../styles/globals.css";
 import "../styles/card.css";
 import "../styles/sidebar.css";
 import "../styles/archives.css";
+import "../styles/singles.css";
+import "../styles/analytics.css";
 import "../styles/deals.css";
 import "../styles/companies.css";
 import "../styles/contacts.css";
