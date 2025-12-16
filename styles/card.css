@@ -1,0 +1,196 @@
+.pm-card-grid {
+display: grid;
+gap: var(--pm-gap-l)
+}
+
+.pm-card-wrap {
+  outline: none;
+}
+
+.pm-card-wrap.is-selected .pm-card {
+  box-shadow: var(--pm-shadow-dark), 0 0 0 1px var(--pm-accent);
+}
+
+.pm-card-wrap:focus-visible .pm-card {
+  box-shadow: var(--pm-shadow-dark), var(--pm-focus-ring);
+}
+
+
+
+/* =========================================================
+   CARD BASE
+   ========================================================= */
+
+.pm-card {
+  background: var(--pm-surface);
+  border: 1px solid var(--pm-bg-surface-elevated);
+  border-radius: var(--pm-radius);
+  padding: var(--pm-pad-l);
+  position: relative;
+  z-index: 5;
+
+  box-shadow:
+    var(--pm-shadow-dark),
+    0 0 0 1px rgba(255, 255, 255, 0.03);
+}
+
+/* Card spacing when stacked */
+.pm-card + .pm-card {
+  margin-top: var(--pm-gap-l);
+}
+
+
+/* =========================================================
+   CARD TOP ROW (TITLE + FIELDS)
+   ========================================================= */
+
+
+.pm-card__title_icon_wrap {
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+
+/* =========================================================
+   TITLE BLOCK (ICON + LABEL + TITLE)
+   ========================================================= */
+
+.pm-card__icon {
+  display: flex;
+  align-items: center;
+  gap: var(--pm-gap-l);
+  min-width: 0;
+  width: 100%;
+  padding: 0.45rem 0.9rem;
+  min-height: 56px;
+  border-radius: var(--pm-radius-m);
+  border: 1px solid var(--pm-bg-dark);
+  background: var(--pm-surface-elevated);
+
+  box-shadow: var(--pm-shadow-out-dark);
+
+  font-weight: var(--pm-fw-semibold);
+  color: var(--pm-surface-elevated);
+
+  -webkit-tap-highlight-color: transparent;
+
+  transition:
+    background var(--pm-transition),
+    color var(--pm-transition),
+    box-shadow var(--pm-transition),
+    transform 0.1s ease,
+    filter var(--pm-transition);
+}
+
+/* click affordance */
+a.pm-card__icon { cursor: pointer; }
+div.pm-card__icon { cursor: default; }
+
+.pm-card__icon:hover,
+.pm-card__icon:focus-visible {
+  box-shadow: var(--pm-shadow-out-dark), var(--pm-focus-ring);
+  filter: brightness(1.05);
+  text-decoration: none;
+}
+
+.pm-card__icon.is-active {
+  box-shadow: none;
+  filter: none;
+}
+
+
+/* The SVG inside your title chip */
+/* Inline SVG icon wrapper */
+.pm-card__icon .pm-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+}
+
+/* The SVG itself */
+.pm-card__icon .pm-icon svg {
+  width: 24px;
+  height: 24px;
+  stroke: currentColor;
+  fill: none;
+
+  background-color: var(--pm-bg);
+  border-radius: var(--pm-radius-s);
+}
+
+/* Hover / focus states */
+.pm-card__icon:hover .pm-icon svg,
+.pm-card__icon:focus-visible .pm-icon svg {
+  stroke: var(--pm-accent);
+}
+
+
+
+
+/* =========================================================
+   CARD TITLE TEXT
+   ========================================================= */
+
+.pm-card__title {
+  display: flex;
+  flex-direction: column;
+  gap: 0px;
+  min-width: 0; /* allow ellipsis in flex/grid */
+  color: var(--pm-bg);
+}
+
+.pm-card__title_kicker {
+  font-size: var(--pm-fs-body);
+  font-weight: var(--pm-fw-semibold);
+  line-height: 1.15;
+  color: var(--pm-accent);
+  margin-bottom: -4px;
+}
+
+.pm-card__title_value {
+  font-size: var(--pm-fs-h4);
+  font-weight: var(--pm-fw-semibold);
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  justify-self: center;
+}
+
+
+/* =========================================================
+   CARD STATES (OPTIONAL BUT USED)
+   ========================================================= */
+
+/* Selected card */
+.pm-card.is-selected {
+  box-shadow:
+    var(--pm-shadow-dark),
+    0 0 0 1px var(--pm-accent);
+}
+
+/* Muted / inactive card */
+.pm-card.is-muted {
+  opacity: 0.65;
+  filter: grayscale(0.2);
+}
+
+
+.pm-section-label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.pm-section-label__text {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.pm-divider {
+  flex: 1;
+  height: 1px;
+  background: var(--pm-border, rgba(255,255,255,.15));
+}

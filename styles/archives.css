@@ -1,0 +1,88 @@
+/* ===== Archive Page Intro ===== */
+
+.pm-page-intro {
+  display: flex;
+  align-items: center;
+  gap: var(--pm-gap-l);
+  padding: var(--pm-pad-l) 0;
+  .pm-page-intro {
+  border-bottom: 1px solid var(--pm-bg-dark);
+}
+
+.pm-page-intro.is-compact {
+  padding: var(--pm-pad-m) 0;
+}
+
+}
+
+/* LEFT: icon + title */
+.pm-page-intro__left {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.pm-page-intro__title {
+  display: flex;
+  align-items: center;
+  gap: var(--pm-gap);
+  color: var(--pm-accent);
+}
+
+.pm-page-intro__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--pm-radius-m);
+  background: var(--pm-surface-elevated);
+  box-shadow: var(--pm-shadow-out);
+  color: var(--pm-accent);
+}
+
+.pm-page-intro__icon svg {
+  width: 24px;
+  height: 24px;
+  stroke: currentColor;
+}
+
+/* Ensure long titles truncate cleanly */
+.pm-page-intro__title .pm-h1 {
+  margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* CENTER: empty spacer */
+.pm-page-intro__center {
+  flex: 1 1 auto;
+}
+
+/* RIGHT: New button */
+.pm-page-intro__right {
+  display: flex;
+  align-items: center;
+  gap: var(--pm-gap-s);
+}
+
+.pm-page-intro__right .pm-btn {
+  white-space: nowrap;
+}
+
+.pm-page-intro--single {
+  grid-template-columns: 1fr;
+}
+.pm-page-intro__text {
+  display: flex;
+  flex-direction: column;
+  gap: 0px;
+}
+
+
+.pm-page-intro__subtitle {
+  order: -1;
+  font-weight: 600;
+  margin-bottom: -5px;
+}

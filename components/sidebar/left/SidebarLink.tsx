@@ -2,15 +2,33 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import Icon from "@/components/ui/icons";
+
+// what your accent CSS expects
+type SidebarEntity = "base" | "task" | "project" | "company" | "contact";
+
+// what your Icon component supports (NO "base")
+type SidebarIcon =
+  | "none"
+  | "task"
+  | "project"
+  | "company"
+  | "contact"
+  | "team"
+  | "status"
+  | "budget"
+  | "date"
+  | "plus"
+  | "service";
 
 type Props = {
   href: string;
   label: string;
-  postType: "task" | "company" | "project" | "contact" | "base" | "deal";
-  icon?: "none";
+  entity: SidebarEntity;
+  icon?: SidebarIcon;
 };
 
-export function SidebarLink({ href, label, postType }: Props) {
+export function SidebarLink({ href, label, entity, icon = "none" }: Props) {
   const pathname = usePathname();
   const isActive = pathname === href;
 
@@ -18,10 +36,10 @@ export function SidebarLink({ href, label, postType }: Props) {
     <Link
       href={href}
       className={`sidebar-link ${isActive ? "is-active" : ""}`}
-      data-post-type={postType}
+      data-entity={entity}
       aria-current={isActive ? "page" : undefined}
     >
-      {/* icon slot later */}
+      {icon !== "none" && <Icon name={icon} className="pm-sidebar-icon" />}
       <span className="sidebar-link-txt">{label}</span>
     </Link>
   );

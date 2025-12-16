@@ -1,0 +1,16 @@
+.pm-task-card .pm-card__row__1 {
+    display: grid;
+    grid-template-columns: 2fr 3fr;
+    gap: var(--pm-gap-l);
+    width: 100%;
+}
+
+.pm-task-card .pm-card__col__1 {
+    display: flex;
+}
+
+.pm-task-card .pm-card__col__2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: var(--pm-gap);
+}

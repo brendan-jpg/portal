@@ -22,13 +22,81 @@ body {
 
 /* Typography helpers */
 h1, .pm-h1 { font-size: var(--pm-fs-h1); line-height: var(--pm-lh-heading); font-weight: var(--pm-fw-bold); }
-h2, .pm-h2 { font-size: var(--pm-fs-h2); line-height: var(--pm-lh-heading); font-weight: var(--pm-fw-semibold); }
-h3, .pm-h3 { font-size: var(--pm-fs-h3); line-height: var(--pm-lh-heading); font-weight: var(--pm-fw-semibold); }
+h2, .pm-h2 { font-size: var(--pm-fs-h2); line-height: var(--pm-lh-heading); font-weight: var(--pm-fw-bold); }
+h3, .pm-h3 { font-size: var(--pm-fs-h3); line-height: var(--pm-lh-heading); font-weight: var(--pm-fw-bld); }
 h4, .pm-h4 { font-size: var(--pm-fs-h4); line-height: var(--pm-lh-heading); font-weight: var(--pm-fw-medium); }
 h5, .pm-h5 { font-size: var(--pm-fs-h5); line-height: var(--pm-lh-heading); font-weight: var(--pm-fw-medium); }
 
 a { color: var(--pm-accent); text-decoration: none; }
 a:hover { text-decoration: none; }
+
+
+.pm-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pm-pad);
+    padding-top: var(--pm-sec-pad-s);
+    padding-right: var(--pm-gutter);
+    padding-bottom: var(--pm-sec-pad-s);
+    padding-left: var(--pm-gutter);
+}
+
+.pm-container {
+  max-width: 1200px;
+  width: 100%;
+
+  margin-inline: auto;
+  padding-inline: var(--pm-gutter);
+}
+
+.pm-field {
+  display: grid;
+  gap: 0px;
+}
+
+.pm-field a {
+  text-decoration: none;
+  color: var(--pm-text);
+}
+
+.pm-field a:hover {
+  color: var(--pm-accent);
+  text-decoration: underline;
+}
+
+
+.pm-label {
+  font-size: var(--pm-fs-body-sm);
+  opacity: 0.7;
+  color: var(--pm-text);
+  align-self: flex-end;
+}
+
+.pm-input {
+  width: 100%;
+  border-radius: var(--pm-radius-s);
+      padding: .4rem .8rem;
+  border: 1px solid var(--pm-border, rgba(255,255,255,0.12));
+  background: var(--pm-bg-soft, rgba(0,0,0,0.18));
+  color: var(--pm-text, #fff);
+  outline: none;
+  max-height: 35px;
+}
+
+.pm-input--static {
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+}
+
+.pm-link {
+  text-decoration: none;
+  color: var(--pm-accent, #7aa7ff);
+}
+
+.pm-muted {
+  opacity: 0.55;
+}
 
 /* Form fields (global) */
 input:not([type="checkbox"]):not([type="radio"]),
@@ -45,7 +113,7 @@ select,
 
   color: var(--pm-text);
   font: inherit;
-  font-size: var(--pm-fs-body-lg);
+  font-size: var(--pm-fs-body);
   font-weight: var(--pm-fw-medium);
   white-space: nowrap;
 
@@ -109,7 +177,7 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover { opacity: 1; }
   grid-template-columns:
     var(--left-sidebar-w)
     minmax(0, 1fr)
-    var(--right-sidebar-w);
+    var(--left-sidebar-w);
   min-height: 100dvh;
   width: 100%;
 }
@@ -128,7 +196,7 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover { opacity: 1; }
   height: 100dvh;
   position: sticky;
   top: 0;
-    width: auto;
+  width: auto;
   min-width: 0;
 }
 
@@ -150,3 +218,109 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover { opacity: 1; }
     overflow: visible;
   }
 }
+
+
+
+/* ---------- Entity accent overrides ---------- */
+[data-entity="task"] {
+  --pm-accent: var(--accent-task);
+  --pm-focus-ring: 0 0 0 2px color-mix(in srgb, var(--accent-task) 35%, transparent);
+  --pm-shadow-accent: 0 4px 14px color-mix(in srgb, var(--accent-task) 55%, transparent);
+  --pm-shadow-accent-in: inset 0 2px 8px color-mix(in srgb, var(--accent-task) 50%, transparent);
+  --pm-shadow-soft-accent: var(--pm-shadow-accent), var(--pm-shadow-light);
+}
+
+[data-entity="company"] {
+  --pm-accent: var(--accent-company);
+  --pm-focus-ring: 0 0 0 2px color-mix(in srgb, var(--accent-company) 35%, transparent);
+  --pm-shadow-accent: 0 4px 14px color-mix(in srgb, var(--accent-company) 55%, transparent);
+  --pm-shadow-accent-in: inset 0 2px 8px color-mix(in srgb, var(--accent-company) 50%, transparent);
+  --pm-shadow-soft-accent: var(--pm-shadow-accent), var(--pm-shadow-light);
+}
+
+[data-entity="project"] {
+  --pm-accent: var(--accent-project);
+  --pm-focus-ring: 0 0 0 2px color-mix(in srgb, var(--accent-project) 35%, transparent);
+  --pm-shadow-accent: 0 4px 14px color-mix(in srgb, var(--accent-project) 55%, transparent);
+  --pm-shadow-accent-in: inset 0 2px 8px color-mix(in srgb, var(--accent-project) 50%, transparent);
+  --pm-shadow-soft-accent: var(--pm-shadow-accent), var(--pm-shadow-light);
+}
+
+[data-entity="contact"] {
+  --pm-accent: var(--accent-contact);
+  --pm-focus-ring: 0 0 0 2px color-mix(in srgb, var(--accent-contact) 35%, transparent);
+  --pm-shadow-accent: 0 4px 14px color-mix(in srgb, var(--accent-contact) 55%, transparent);
+  --pm-shadow-accent-in: inset 0 2px 8px color-mix(in srgb, var(--accent-contact) 50%, transparent);
+  --pm-shadow-soft-accent: var(--pm-shadow-accent), var(--pm-shadow-light);
+}
+
+[data-entity="base"] {
+  --pm-accent: var(--accent-base);
+  --pm-focus-ring: 0 0 0 2px color-mix(in srgb, var(--accent-base) 35%, transparent);
+  --pm-shadow-accent: 0 4px 14px color-mix(in srgb, var(--accent-base) 55%, transparent);
+  --pm-shadow-accent-in: inset 0 2px 8px color-mix(in srgb, var(--accent-base) 50%, transparent);
+  --pm-shadow-soft-accent: var(--pm-shadow-accent), var(--pm-shadow-light);
+}
+
+/* Links/buttons inherit current accent */
+[data-entity] a:hover,
+[data-entity] button:hover {
+  color: var(--pm-accent);
+}
+
+
+/* ---------- Dashboard accent via active left-sidebar link ---------- */
+.pm-shell:has(.sidebar-link[aria-current="page"][data-entity="task"]),
+.pm-shell:has(.sidebar-link.is-active[data-entity="task"]) {
+  --pm-accent: var(--accent-task);
+  --pm-focus-ring: 0 0 0 2px color-mix(in srgb, var(--accent-task) 35%, transparent);
+  --pm-shadow-accent: 0 4px 14px color-mix(in srgb, var(--accent-task) 55%, transparent);
+  --pm-shadow-accent-in: inset 0 2px 8px color-mix(in srgb, var(--accent-task) 50%, transparent);
+  --pm-shadow-soft-accent: var(--pm-shadow-accent), var(--pm-shadow-light);
+}
+
+.pm-shell:has(.sidebar-link[aria-current="page"][data-entity="company"]),
+.pm-shell:has(.sidebar-link.is-active[data-entity="company"]) {
+  --pm-accent: var(--accent-company);
+  --pm-focus-ring: 0 0 0 2px color-mix(in srgb, var(--accent-company) 35%, transparent);
+  --pm-shadow-accent: 0 4px 14px color-mix(in srgb, var(--accent-company) 55%, transparent);
+  --pm-shadow-accent-in: inset 0 2px 8px color-mix(in srgb, var(--accent-company) 50%, transparent);
+  --pm-shadow-soft-accent: var(--pm-shadow-accent), var(--pm-shadow-light);
+}
+
+.pm-shell:has(.sidebar-link[aria-current="page"][data-entity="project"]),
+.pm-shell:has(.sidebar-link.is-active[data-entity="project"]) {
+  --pm-accent: var(--accent-project);
+  --pm-focus-ring: 0 0 0 2px color-mix(in srgb, var(--accent-project) 35%, transparent);
+  --pm-shadow-accent: 0 4px 14px color-mix(in srgb, var(--accent-project) 55%, transparent);
+  --pm-shadow-accent-in: inset 0 2px 8px color-mix(in srgb, var(--accent-project) 50%, transparent);
+  --pm-shadow-soft-accent: var(--pm-shadow-accent), var(--pm-shadow-light);
+}
+
+.pm-shell:has(.sidebar-link[aria-current="page"][data-entity="contact"]),
+.pm-shell:has(.sidebar-link.is-active[data-entity="contact"]) {
+  --pm-accent: var(--accent-contact);
+  --pm-focus-ring: 0 0 0 2px color-mix(in srgb, var(--accent-contact) 35%, transparent);
+  --pm-shadow-accent: 0 4px 14px color-mix(in srgb, var(--accent-contact) 55%, transparent);
+  --pm-shadow-accent-in: inset 0 2px 8px color-mix(in srgb, var(--accent-contact) 50%, transparent);
+  --pm-shadow-soft-accent: var(--pm-shadow-accent), var(--pm-shadow-light);
+}
+
+.pm-shell:has(.sidebar-link[aria-current="page"][data-entity="base"]),
+.pm-shell:has(.sidebar-link.is-active[data-entity="base"]) {
+  --pm-accent: var(--accent-base);
+  --pm-focus-ring: 0 0 0 2px color-mix(in srgb, var(--accent-base) 35%, transparent);
+  --pm-shadow-accent: 0 4px 14px color-mix(in srgb, var(--accent-base) 55%, transparent);
+  --pm-shadow-accent-in: inset 0 2px 8px color-mix(in srgb, var(--accent-base) 50%, transparent);
+  --pm-shadow-soft-accent: var(--pm-shadow-accent), var(--pm-shadow-light);
+}
+
+/* ---------- Shared sidebar shadow tokens (used by links + sidebars) ---------- */
+:root,
+[data-entity],
+.pm-shell {
+  --pm-sidebar-shadow:        var(--pm-shadow-out);
+  --pm-sidebar-shadow-hover:  var(--pm-shadow-soft-accent);
+  --pm-sidebar-shadow-active: var(--pm-shadow-in);
+}
+

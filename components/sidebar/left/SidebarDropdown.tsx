@@ -2,20 +2,20 @@
 
 import { useId, useState } from "react";
 
-export function SidebarDropdown({
-  label,
-  postType = "base",
-  children,
-}: {
+type Props = {
   label: string;
-  postType?: "task" | "company" | "project" | "contact" | "base" | "deal";
   children: React.ReactNode;
-}) {
+};
+
+export function SidebarDropdown({ label, children }: Props) {
   const [open, setOpen] = useState(false);
   const panelId = useId();
 
   return (
-    <div className={`pm-sidebar-dropdown-wrap ${open ? "is-open" : ""}`} data-post-type={postType}>
+    <div
+      className={`pm-sidebar-dropdown-wrap ${open ? "is-open" : ""}`}
+      data-entity="base"
+    >
       <button
         type="button"
         className="pm-sidebar-dropdown-btn"
@@ -37,3 +37,4 @@ export function SidebarDropdown({
     </div>
   );
 }
+

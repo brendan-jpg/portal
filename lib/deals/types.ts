@@ -1,14 +1,31 @@
-import type { DealStage } from "./stages";
+import type { DealStage } from "@/lib/deals/stages";
 
-export type DealRow = {
+export type Deal = {
   id: string;
-  name: string;
-  stage: DealStage;
-  value: number | null;
-  created_at: string;
+
+  company_name: string;
+  service_category_id?: string | null;
+  budget?: number | null;
+  stage?: DealStage | null;
+
+  first_name?: string | null;
+  last_name?: string | null;
+  email?: string | null;
+  phone?: string | null;
+  website?: string | null;
 };
 
-export function formatMoney(value: number | null) {
-  if (value == null) return "";
-  return `$${Number(value).toLocaleString("en-US", { maximumFractionDigits: 0 })}`;
-}
+export type CreateDealInput = {
+  company_name: string;
+  stage?: DealStage | null;
+
+  service_category_id?: string | null;
+  budget?: number | null;
+
+  first_name?: string | null;
+  last_name?: string | null;
+  email?: string | null;
+  phone?: string | null;
+  website?: string | null;
+};
+

@@ -10,7 +10,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--pm-sec-pad);
-  padding: var(--pm-sec-pad);
+  padding: var(--pm-pad-l);
 
   /* anchor pseudo glow */
   position: sticky;
@@ -70,7 +70,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--pm-sec-pad);
-  padding: var(--pm-sec-pad);
+  padding: var(--pm-pad-l);
 
   background:
     radial-gradient(at 30% 20%, rgba(255,255,255,0.04), transparent 55%),
@@ -159,8 +159,11 @@
   gap: 0.5rem;
 
   width: 100%;
-  padding: 0.45rem 0.9rem;
+  padding: 0.65rem 0.9rem;
   border-radius: var(--pm-radius-m);
+
+  font-size: var(--pm-fs-h3);
+  font-weight: 600;
 
   background-color: var(--pm-surface);
   color: var(--pm-text);
@@ -215,7 +218,7 @@
 
   color: var(--pm-text);
   font-size: var(--pm-fs-h5);
-  font-weight: 600;
+  font-weight: 500;
 
   overflow: hidden;
   border-radius: var(--pm-radius-s);
@@ -244,7 +247,7 @@
   justify-content: space-between;
   gap: var(--pm-gap);
 
-  padding: 0.45rem 0.9rem;
+   padding: 0.65rem 0.9rem;
   border-radius: var(--pm-radius-m);
 
   background: var(--pm-surface);
@@ -286,6 +289,9 @@
 .pm-sidebar-dropdown-panel {
   width: 100%;
   margin-top: var(--pm-gap);
+
+  background-color: var(--pm-surface-elevated);
+  border-radius: var(--pm-radius-s);
 
   max-height: 0;
   overflow: hidden;

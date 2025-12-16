@@ -1,12 +1,18 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 
-/* ===== Global CSS buckets (explicit) ===== */
+/* ===== Global CSS buckets ===== */
 import "../styles/tokens.css";
 import "../styles/globals.css";
+import "../styles/card.css";
 import "../styles/sidebar.css";
+import "../styles/archives.css";
 import "../styles/deals.css";
-
+import "../styles/companies.css";
+import "../styles/contacts.css";
+import "../styles/projects.css";
+import "../styles/tasks.css";
+import "../styles/team.css";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -25,14 +31,14 @@ export const metadata: Metadata = {
 
 export default function RootLayout({
   children,
-}: Readonly<{
+}: {
   children: React.ReactNode;
-}>) {
+}) {
   return (
     <html lang="en">
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
-        data-post-type="base"
+        data-entity="base"
       >
         {children}
       </body>

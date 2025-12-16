@@ -1,16 +1,26 @@
 import { supabaseServer } from "@/lib/supabase/server";
-import type { DealRow } from "./types";
+import type { Deal } from "./types";
 
-export async function getDeals() {
+export async function getDeals(): Promise<Deal[]> {
   const supabase = await supabaseServer();
 
   const { data, error } = await supabase
     .from("deals")
-    .select("id, name, stage, value, created_at")
-    .order("created_at", { ascending: false });
+    .select(`
+      id,
+      company_name,
+      stage,
+      budget,
+      service_category_id,
+      first_name,
+      last_name,
+      email,
+      phone,
+      website
+    `)
+    .order("created_at", { ascending: true });
 
   if (error) throw new Error(error.message);
 
-  // assume DB stage values are valid keys
-  return (data ?? []) as DealRow[];
+  return (data ?? []) as Deal[];
 }

@@ -1,3 +1,3 @@
 export default function DealsLayout({ children }: { children: React.ReactNode }) {
-  return <div data-post-type="base">{children}</div>;
+  return <div data-entity="base">{children}</div>;
 }
