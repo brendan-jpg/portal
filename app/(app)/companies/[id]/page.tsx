@@ -8,7 +8,7 @@ import SingleIntro from "@/components/single/SingleIntro";
 import ContactCard from "@/components/contacts/ContactCard";
 import ProjectCard from "@/components/projects/ProjectCard";
 
-import CompanyAnalyticsDashboard from "@/components/analytics/CompanyAnalyticsDashboard";
+import CompanyAnalyticsSectionClient from "@/components/analytics/CompanyAnalyticsSectionClient";
 
 
 
@@ -89,19 +89,7 @@ export default async function CompanyPage({ params }: Props) {
 
 
 {/* ANALYTICS */}
-<section className="pm-section" data-entity="company">
-  <div className="pm-container">
-    <div className="pm-section-label">
-      <span className="pm-related-section-label__text">Analytics</span>
-      <span className="pm-divider" />
-    </div>
-    <div></div>
-
-    <CompanyAnalyticsDashboard companyId={id} />
-  </div>
-</section>
-
-
+        <CompanyAnalyticsSectionClient companyId={id} />
     </>
   );
 }

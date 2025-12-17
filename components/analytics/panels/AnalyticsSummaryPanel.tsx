@@ -68,8 +68,14 @@ export default function AnalyticsSummaryPanel({
   if (error) return <div className="pm-muted">Error loading summary</div>;
   if (!data) return <div className="pm-muted">Loading summary…</div>;
 
-  const sessionsTotal = data.totals?.sessions ?? "0";
-  const usersTotal = data.totals?.users ?? "0";
+const sessionsTotal = data.rows
+  ?.reduce((sum: number, r: any) => sum + Number(r.sessions || 0), 0)
+  .toLocaleString();
+
+const usersTotal = data.rows
+  ?.reduce((sum: number, r: any) => sum + Number(r.users || 0), 0)
+  .toLocaleString();
+
 
 return (
   <div className="pm-client-dash-data-card pm-card">
