@@ -53,6 +53,16 @@
   flex-shrink: 0;
 }
 
+.pm-task-time__minutes {
+    max-width: 55px;
+}
+
+
+.pm-task-time__hours {
+    max-width: 55px;
+}
+
+
 /* Icon behavior */
 .pm-task-icon {
   display: inline-flex;

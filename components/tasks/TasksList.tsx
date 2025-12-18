@@ -12,6 +12,7 @@ type Props = {
   projectOptions: Option[];
   ownerOptions: Option[];
   taskTypeOptions: Option[];
+  roleSlug?: string | null;
 };
 
 export default function TasksList({
@@ -19,26 +20,39 @@ export default function TasksList({
   projectOptions,
   ownerOptions,
   taskTypeOptions,
+  roleSlug,
 }: Props) {
   const [tasks, setTasks] = React.useState<Task[]>(incomingTasks);
   const [isPending, startTransition] = React.useTransition();
 
-  // ✅ CRITICAL: keep local optimistic state in sync when filters change
   React.useEffect(() => {
     setTasks(incomingTasks);
   }, [incomingTasks]);
 
   function onPatchTask(taskId: string, patch: Partial<Task>) {
-    // optimistic update
-    setTasks((prev) =>
-      prev.map((t) => (t.id === taskId ? { ...t, ...patch } : t))
-    );
+    let snapshot: Task | undefined;
+
+    // optimistic update + capture snapshot from the most current state
+    setTasks((prev) => {
+      snapshot = prev.find((t) => t.id === taskId);
+      return prev.map((t) => (t.id === taskId ? { ...t, ...patch } : t));
+    });
 
     startTransition(async () => {
-      const updated = await patchTask(taskId, patch);
-      setTasks((prev) =>
-        prev.map((t) => (t.id === taskId ? { ...t, ...updated } : t))
-      );
+      try {
+        const updated = await patchTask(taskId, patch);
+        setTasks((prev) =>
+          prev.map((t) => (t.id === taskId ? { ...t, ...updated } : t))
+        );
+      } catch (err: any) {
+        // rollback on error
+        if (snapshot) {
+          setTasks((prev) =>
+            prev.map((t) => (t.id === taskId ? snapshot! : t))
+          );
+        }
+        alert(err?.message ?? "Failed to save task.");
+      }
     });
   }
 
@@ -54,6 +68,7 @@ export default function TasksList({
             projectOptions={projectOptions}
             ownerOptions={ownerOptions}
             taskTypeOptions={taskTypeOptions}
+            roleSlug={roleSlug}
             onPatchTask={onPatchTask}
           />
         ))}

@@ -7,7 +7,6 @@ import type { Task } from "@/lib/tasks/types";
 import type { CreateTaskInput } from "@/lib/tasks/actions";
 import type { Option } from "@/lib/tasks/queries";
 
-
 function emptyDraft(): Task {
   return {
     id: "draft",
@@ -48,7 +47,7 @@ export default function CreateTaskInline({
   freqOptions?: Option[];
   onCreate: (input: CreateTaskInput) => Promise<Task>;
   onCreated?: (task: Task) => void;
-  onCancel: () => void;
+  onCancel: () => void; // this is effectively "close panel"
 }) {
   const [draft, setDraft] = React.useState<Task>(() => emptyDraft());
 
@@ -81,9 +80,9 @@ export default function CreateTaskInline({
         const created = await onCreate(toCreateInput(draft));
         onCreated?.(created);
         setDraft(emptyDraft());
-        onCancel();
+        onCancel(); // close after create
       }}
-      onCancel={onCancel}
+      /* no onCancel passed down */
     />
   );
 }

@@ -2,10 +2,10 @@
 
 import * as React from "react";
 import ArchiveIntro from "@/components/archive/ArchiveIntro";
-import ArchiveCreate from "@/components/archive/ArchiveCreate";
 import TaskFilters from "@/components/tasks/TaskFilters";
 import TasksList from "@/components/tasks/TasksList";
 import CreateTaskInline from "@/components/tasks/CreateTaskInline";
+import Icon from "@/components/ui/icons";
 
 import type { Task } from "@/lib/tasks/types";
 import type { Option } from "@/lib/tasks/queries";
@@ -17,6 +17,7 @@ type Props = {
   projectOptions: Option[];
   ownerOptions: Option[];
   taskTypeOptions: Option[]; // TasksList still needs it
+  roleSlug?: string | null;
 };
 
 export default function TasksClient({
@@ -24,6 +25,7 @@ export default function TasksClient({
   projectOptions,
   ownerOptions,
   taskTypeOptions,
+  roleSlug,
 }: Props) {
   // keep local list so we can prepend created tasks instantly
   const [tasks, setTasks] = React.useState<Task[]>(initialTasks ?? []);
@@ -82,49 +84,53 @@ export default function TasksClient({
 
   return (
     <>
-      <ArchiveIntro
-        entity="task"
-        title="Tasks"
-        center={
-          <TaskFilters
-            dateSort={dateSort}
-            onDateSortChange={setDateSort}
-            status={status}
-            onStatusChange={setStatus}
-            projectId={projectId}
-            onProjectChange={setProjectId}
-            assigneeId={assigneeId}
-            onAssigneeChange={setAssigneeId}
-            projectOptions={projectOptions}
-            ownerOptions={ownerOptions}
-            onClear={clearFilters}
-          />
-        }
-        showNewButton={false}
-        right={
-          <ArchiveCreate buttonLabel="New task">
-            {({ close }) => (
-              <CreateTaskInline
-                projectOptions={projectOptions}
-                ownerOptions={ownerOptions}
-                taskTypeOptions={taskTypeOptions}
-                onCreate={createTask}
-                onCreated={(created) => {
-                  // prepend newest task
-                  setTasks((prev) => [created, ...prev]);
-                }}
-                onCancel={close}
-              />
-            )}
-          </ArchiveCreate>
-        }
+<ArchiveIntro
+  entity="task"
+  title="Tasks"
+  center={
+    <TaskFilters
+      dateSort={dateSort}
+      onDateSortChange={setDateSort}
+      status={status}
+      onStatusChange={setStatus}
+      projectId={projectId}
+      onProjectChange={setProjectId}
+      assigneeId={assigneeId}
+      onAssigneeChange={setAssigneeId}
+      projectOptions={projectOptions}
+      ownerOptions={ownerOptions}
+      onClear={clearFilters}
+    />
+  }
+  showNewButton={false}
+  create={{
+    label: "New task",
+    icon: <Icon name="plus" />,
+    ariaLabel: "Create new task",
+    panel: ({ close }) => (
+      <CreateTaskInline
+        projectOptions={projectOptions}
+        ownerOptions={ownerOptions}
+        taskTypeOptions={taskTypeOptions}
+        onCreate={createTask}
+        onCreated={(created) => {
+          // prepend newest task
+          setTasks((prev) => [created, ...prev]);
+          close();
+        }}
+        onCancel={close}
       />
+    ),
+  }}
+/>
+
 
       <TasksList
         tasks={filteredTasks}
         projectOptions={projectOptions}
         ownerOptions={ownerOptions}
         taskTypeOptions={taskTypeOptions}
+        roleSlug={roleSlug}
       />
     </>
   );

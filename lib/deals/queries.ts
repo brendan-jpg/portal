@@ -16,11 +16,28 @@ export async function getDeals(): Promise<Deal[]> {
       last_name,
       email,
       phone,
-      website
+      website,
+      display_name,
+      created_at,
+      updated_at
     `)
-    .order("created_at", { ascending: true });
+    .order("created_at", { ascending: false });
 
   if (error) throw new Error(error.message);
 
   return (data ?? []) as Deal[];
+}
+
+
+export async function getDealServiceOptions(): Promise<{ id: string; label: string }[]> {
+  const supabase = await supabaseServer();
+
+  const { data, error } = await supabase
+    .from("service_categories")
+    .select("id, name")
+    .order("name", { ascending: true });
+
+  if (error) throw new Error(error.message);
+
+  return (data ?? []).map((s: any) => ({ id: s.id, label: s.name }));
 }

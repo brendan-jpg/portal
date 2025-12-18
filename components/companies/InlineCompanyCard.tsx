@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import Icon from "@/components/ui/icons";
+import { useInlineDraft } from "@/components/shared/useInlineDraft";
 import type { Company } from "@/lib/companies/types";
 import type { WebsiteCMS } from "@/lib/companies/types";
 
@@ -20,6 +21,11 @@ type Props = {
   mode?: Mode;
   onDraftChange?: (patch: Partial<Company>) => void;
   onCreate?: () => void;
+
+  /**
+   * Back-compat only: keep prop so callers don't break,
+   * but we intentionally do NOT render a Cancel button anymore.
+   */
   onCancel?: () => void;
 
   icon?: React.ReactNode;
@@ -47,6 +53,11 @@ function safeJsonStringify(value: unknown) {
   }
 }
 
+function normOptionalText(v: string): string | null {
+  const t = (v ?? "").trim();
+  return t ? t : null;
+}
+
 export default function InlineCompanyCard({
   company,
   primaryContactOptions = [],
@@ -55,6 +66,8 @@ export default function InlineCompanyCard({
   mode = "edit",
   onDraftChange,
   onCreate,
+  // onCancel intentionally unused now
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   onCancel,
 
   icon,
@@ -80,6 +93,69 @@ export default function InlineCompanyCard({
       : "") || "";
 
   const canSelectContact = primaryContactOptions.length > 0;
+
+  /**
+   * Text fields that should NOT save while typing (edit mode):
+   * useInlineDraft keeps a local draft and commits on blur/Enter.
+   *
+   * In create mode we still call the hooks (hooks rules), but commits are no-ops
+   * and we render / update via onDraftChange.
+   */
+  const nameDraft = useInlineDraft<string>({
+    value: isCreate ? String(company.name ?? "") : String(company.name ?? ""),
+    onCommit: async (next) => {
+      if (isCreate) return;
+      patch({ name: next });
+    },
+  });
+
+  const businessPhoneDraft = useInlineDraft<string>({
+    value: String(company.business_phone ?? ""),
+    onCommit: async (next) => {
+      if (isCreate) return;
+      patch({ business_phone: normOptionalText(next) } as any);
+    },
+  });
+
+  const streetAddressDraft = useInlineDraft<string>({
+    value: String(company.street_address ?? ""),
+    onCommit: async (next) => {
+      if (isCreate) return;
+      patch({ street_address: normOptionalText(next) } as any);
+    },
+  });
+
+  const websiteDraft = useInlineDraft<string>({
+    value: String(company.website ?? ""),
+    onCommit: async (next) => {
+      if (isCreate) return;
+      patch({ website: normOptionalText(next) } as any);
+    },
+  });
+
+  const websiteEmailDraft = useInlineDraft<string>({
+    value: String(company.website_email ?? ""),
+    onCommit: async (next) => {
+      if (isCreate) return;
+      patch({ website_email: normOptionalText(next) } as any);
+    },
+  });
+
+  const websitePasswordDraft = useInlineDraft<string>({
+    value: String(company.website_password ?? ""),
+    onCommit: async (next) => {
+      if (isCreate) return;
+      patch({ website_password: normOptionalText(next) } as any);
+    },
+  });
+
+  const ga4PropertyIdDraft = useInlineDraft<string>({
+    value: String(company.ga4_property_id ?? ""),
+    onCommit: async (next) => {
+      if (isCreate) return;
+      patch({ ga4_property_id: normOptionalText(next) } as any);
+    },
+  });
 
   // --- looker_studio_link (jsonb) editor ---
   const [lookerText, setLookerText] = React.useState<string>(
@@ -132,8 +208,14 @@ export default function InlineCompanyCard({
           <input
             className="pm-input"
             type="text"
-            value={company.name ?? ""}
-            onChange={(e) => patch({ name: e.target.value })}
+            value={isCreate ? (company.name ?? "") : nameDraft.draft}
+            onChange={(e) => {
+              if (isCreate) onDraftChange?.({ name: e.target.value });
+              else nameDraft.setDraft(e.target.value);
+            }}
+            onFocus={isCreate ? undefined : nameDraft.bind.onFocus}
+            onBlur={isCreate ? undefined : nameDraft.bind.onBlur}
+            onKeyDown={isCreate ? undefined : nameDraft.bind.onKeyDown}
             autoFocus={isCreate}
           />
         </div>
@@ -166,9 +248,15 @@ export default function InlineCompanyCard({
           <input
             className="pm-input"
             type="text"
-            value={company.business_phone ?? ""}
+            value={isCreate ? (company.business_phone ?? "") : businessPhoneDraft.draft}
             placeholder="(555) 555-5555"
-            onChange={(e) => patch({ business_phone: e.target.value })}
+            onChange={(e) => {
+              if (isCreate) onDraftChange?.({ business_phone: e.target.value } as any);
+              else businessPhoneDraft.setDraft(e.target.value);
+            }}
+            onFocus={isCreate ? undefined : businessPhoneDraft.bind.onFocus}
+            onBlur={isCreate ? undefined : businessPhoneDraft.bind.onBlur}
+            onKeyDown={isCreate ? undefined : businessPhoneDraft.bind.onKeyDown}
           />
         </div>
 
@@ -177,9 +265,15 @@ export default function InlineCompanyCard({
           <input
             className="pm-input"
             type="text"
-            value={company.street_address ?? ""}
+            value={isCreate ? (company.street_address ?? "") : streetAddressDraft.draft}
             placeholder="123 Main St, City, ST"
-            onChange={(e) => patch({ street_address: e.target.value })}
+            onChange={(e) => {
+              if (isCreate) onDraftChange?.({ street_address: e.target.value } as any);
+              else streetAddressDraft.setDraft(e.target.value);
+            }}
+            onFocus={isCreate ? undefined : streetAddressDraft.bind.onFocus}
+            onBlur={isCreate ? undefined : streetAddressDraft.bind.onBlur}
+            onKeyDown={isCreate ? undefined : streetAddressDraft.bind.onKeyDown}
           />
         </div>
       </div>
@@ -195,9 +289,15 @@ export default function InlineCompanyCard({
           <input
             className="pm-input"
             type="text"
-            value={company.website ?? ""}
+            value={isCreate ? (company.website ?? "") : websiteDraft.draft}
             placeholder="example.com"
-            onChange={(e) => patch({ website: e.target.value })}
+            onChange={(e) => {
+              if (isCreate) onDraftChange?.({ website: e.target.value } as any);
+              else websiteDraft.setDraft(e.target.value);
+            }}
+            onFocus={isCreate ? undefined : websiteDraft.bind.onFocus}
+            onBlur={isCreate ? undefined : websiteDraft.bind.onBlur}
+            onKeyDown={isCreate ? undefined : websiteDraft.bind.onKeyDown}
           />
         </div>
 
@@ -223,9 +323,15 @@ export default function InlineCompanyCard({
           <input
             className="pm-input"
             type="email"
-            value={company.website_email ?? ""}
+            value={isCreate ? (company.website_email ?? "") : websiteEmailDraft.draft}
             placeholder="admin@example.com"
-            onChange={(e) => patch({ website_email: e.target.value })}
+            onChange={(e) => {
+              if (isCreate) onDraftChange?.({ website_email: e.target.value } as any);
+              else websiteEmailDraft.setDraft(e.target.value);
+            }}
+            onFocus={isCreate ? undefined : websiteEmailDraft.bind.onFocus}
+            onBlur={isCreate ? undefined : websiteEmailDraft.bind.onBlur}
+            onKeyDown={isCreate ? undefined : websiteEmailDraft.bind.onKeyDown}
           />
         </div>
 
@@ -234,9 +340,15 @@ export default function InlineCompanyCard({
           <input
             className="pm-input"
             type="password"
-            value={company.website_password ?? ""}
+            value={isCreate ? (company.website_password ?? "") : websitePasswordDraft.draft}
             placeholder="••••••••"
-            onChange={(e) => patch({ website_password: e.target.value })}
+            onChange={(e) => {
+              if (isCreate) onDraftChange?.({ website_password: e.target.value } as any);
+              else websitePasswordDraft.setDraft(e.target.value);
+            }}
+            onFocus={isCreate ? undefined : websitePasswordDraft.bind.onFocus}
+            onBlur={isCreate ? undefined : websitePasswordDraft.bind.onBlur}
+            onKeyDown={isCreate ? undefined : websitePasswordDraft.bind.onKeyDown}
             autoComplete="new-password"
           />
         </div>
@@ -254,9 +366,15 @@ export default function InlineCompanyCard({
             <input
               className="pm-input"
               type="text"
-              value={company.ga4_property_id ?? ""}
+              value={isCreate ? (company.ga4_property_id ?? "") : ga4PropertyIdDraft.draft}
               placeholder="123456789"
-              onChange={(e) => patch({ ga4_property_id: e.target.value })}
+              onChange={(e) => {
+                if (isCreate) onDraftChange?.({ ga4_property_id: e.target.value } as any);
+                else ga4PropertyIdDraft.setDraft(e.target.value);
+              }}
+              onFocus={isCreate ? undefined : ga4PropertyIdDraft.bind.onFocus}
+              onBlur={isCreate ? undefined : ga4PropertyIdDraft.bind.onBlur}
+              onKeyDown={isCreate ? undefined : ga4PropertyIdDraft.bind.onKeyDown}
             />
           </div>
 
@@ -291,7 +409,7 @@ export default function InlineCompanyCard({
         </div>
       </div>
 
-      {/* Create-mode footer */}
+      {/* Create-mode footer (Cancel removed) */}
       {isCreate ? (
         <div className="pm-inline-editor__footer">
           <div className="pm-inline-editor__footer__left">
@@ -303,15 +421,7 @@ export default function InlineCompanyCard({
           <div className="pm-inline-editor__footer__right">
             <button
               type="button"
-              className="pm-btn pm-btn--ghost"
-              onClick={onCancel}
-            >
-              Cancel
-            </button>
-
-            <button
-              type="button"
-              className="pm-btn"
+              className="pm-create-btn"
               onClick={onCreate}
               disabled={!company.name?.trim()}
             >

@@ -2,8 +2,9 @@
 
 import * as React from "react";
 import ArchiveIntro from "@/components/archive/ArchiveIntro";
-import ArchiveCreate from "@/components/archive/ArchiveCreate";
-import CreateDealForm from "@/components/deals/CreateDealForm";
+import CreateDealInline from "@/components/deals/CreateDealInline";
+
+import Icon from "@/components/ui/icons";
 import DealsView from "@/components/deals/DealsView";
 
 import type { Deal, CreateDealInput } from "@/lib/deals/types";
@@ -14,7 +15,7 @@ type ServiceOption = { id: string; label: string };
 type BudgetOption = { value: number; label?: string };
 
 export default function DealsClient({
-  deals,
+  deals: initialDeals,
   stageOptions,
   serviceOptions,
   budgetOptions,
@@ -25,27 +26,36 @@ export default function DealsClient({
   stageOptions: StageOption[];
   serviceOptions: ServiceOption[];
   budgetOptions: BudgetOption[];
-  onCreateDeal: (input: CreateDealInput) => Promise<void>;
+  onCreateDeal: (input: CreateDealInput) => Promise<Deal>;
   onPatchDeal: (dealId: string, patch: Partial<Deal>) => Promise<Deal>;
 }) {
+  const [deals, setDeals] = React.useState<Deal[]>(initialDeals);
+
+  React.useEffect(() => {
+    setDeals(initialDeals);
+  }, [initialDeals]);
+
   return (
     <>
       <ArchiveIntro
         entity="base"
         title="Deals"
-        showNewButton={false}
-        right={
-          <ArchiveCreate buttonLabel="New deal">
-            {({ close }) => (
-              <CreateDealForm
-                onCreate={async (input) => {
-                  await onCreateDeal(input);
-                  close();
-                }}
-              />
-            )}
-          </ArchiveCreate>
-        }
+create={{
+  label: "New deal",
+  icon: <Icon name="plus" />,
+  ariaLabel: "New deal",
+  panel: ({ close }) => (
+    <CreateDealInline
+      stageOptions={stageOptions}
+      serviceOptions={serviceOptions}
+      budgetOptions={budgetOptions}
+      onCreate={onCreateDeal}
+      onCreated={(created) => setDeals((prev) => [created, ...prev])}
+      onClose={close}
+    />
+  ),
+}}
+
       />
 
       <DealsView

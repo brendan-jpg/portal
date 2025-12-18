@@ -14,15 +14,33 @@ export type CreateTeamMemberInput = {
   rev_share?: number | null;
 };
 
+const TEAM_SELECT = `
+  profile_id,
+  auth_user_id,
+  display_name,
+  department_id,
+  role_id,
+  wage,
+  salary,
+  rev_share,
+  created_at,
+  updated_at,
+  roles:role_id ( name ),
+  departments:department_id ( name )
+`;
+
 function mapRowToTeamMember(row: any): TeamMember {
   return {
-    id: row.profile_id, // <- key fix
+    id: row.profile_id,
     auth_user_id: row.auth_user_id ?? null,
 
     display_name: row.display_name ?? null,
 
     department_id: row.department_id ?? null,
+    department_name: row.departments?.name ?? null,
+
     role_id: row.role_id ?? null,
+    role_name: row.roles?.name ?? null,
 
     wage: row.wage ?? null,
     salary: row.salary ?? null,
@@ -30,10 +48,13 @@ function mapRowToTeamMember(row: any): TeamMember {
 
     created_at: row.created_at,
     updated_at: row.updated_at,
-  };
+
+    // filtering helper can be added in queries.ts page loader
+    project_ids: Array.isArray((row as any).project_ids) ? (row as any).project_ids : undefined,
+  } as TeamMember;
 }
 
-export async function createTeamMember(input: CreateTeamMemberInput) {
+export async function createTeamMember(input: CreateTeamMemberInput): Promise<TeamMember> {
   const supabase = await supabaseServer();
 
   const payload = {
@@ -46,16 +67,21 @@ export async function createTeamMember(input: CreateTeamMemberInput) {
     rev_share: input.rev_share ?? null,
   };
 
-  const { error } = await supabase.from("user_profiles").insert(payload);
+  const { data, error } = await supabase
+    .from("user_profiles")
+    .insert(payload)
+    .select(TEAM_SELECT)
+    .single();
+
   if (error) throw new Error(error.message);
 
   revalidatePath("/team");
+  return mapRowToTeamMember(data);
 }
 
-export async function patchTeamMember(id: string, patch: Partial<TeamMember>) {
+export async function patchTeamMember(profileId: string, patch: Partial<TeamMember>): Promise<TeamMember> {
   const supabase = await supabaseServer();
 
-  // Whitelist allowed patch keys
   const allowed: (keyof TeamMember)[] = [
     "auth_user_id",
     "display_name",
@@ -74,19 +100,8 @@ export async function patchTeamMember(id: string, patch: Partial<TeamMember>) {
   const { data, error } = await supabase
     .from("user_profiles")
     .update(safePatch)
-    .eq("profile_id", id) // <- IMPORTANT: profile_id, not id
-    .select(`
-      profile_id,
-      auth_user_id,
-      display_name,
-      department_id,
-      role_id,
-      wage,
-      salary,
-      rev_share,
-      created_at,
-      updated_at
-    `)
+    .eq("profile_id", profileId)
+    .select(TEAM_SELECT)
     .single();
 
   if (error) throw new Error(error.message);

@@ -6,8 +6,9 @@ import { patchCompany } from "@/lib/companies/actions";
 
 import CompaniesList from "@/components/companies/CompaniesList";
 import ArchiveIntro from "@/components/archive/ArchiveIntro";
-import ArchiveCreate from "@/components/archive/ArchiveCreate";
 import CreateCompanyInline from "@/components/companies/CreateCompanyInline";
+import Icon from "@/components/ui/icons";
+
 
 import type { CompanyContactOption } from "@/components/companies/InlineCompanyCard";
 
@@ -43,27 +44,25 @@ export default function CompaniesClient({
   return (
     <div className={isPending ? "pm-is-saving" : undefined}>
       {/* Header row */}
-      <div
-        style={{
-          display: "flex",
-          alignItems: "flex-start",
-          justifyContent: "space-between",
-          gap: 16,
-        }}
-      >
-        <ArchiveIntro entity="company" title="Companies" />
+      <div >
+<ArchiveIntro
+  entity="company"
+  title="Companies"
+  create={{
+    icon: <Icon name="plus" />,
+    ariaLabel: "New company",
+    panel: ({ close }) => (
+      <CreateCompanyInline
+        primaryContactOptions={primaryContactOptions}
+        onCreated={(created) =>
+          setCompanies((prev) => [created, ...prev])
+        }
+        onClose={close}
+      />
+    ),
+  }}
+/>
 
-        <ArchiveCreate buttonLabel="New company">
-          {({ close }: { close: () => void }) => (
-            <CreateCompanyInline
-              primaryContactOptions={primaryContactOptions}
-              onCreated={(created) =>
-                setCompanies((prev) => [created, ...prev])
-              }
-              onClose={close}
-            />
-          )}
-        </ArchiveCreate>
       </div>
 
       <CompaniesList

@@ -5,6 +5,8 @@ import { useMemo, useState, useTransition } from "react";
 import { DEAL_STAGE_KEYS } from "@/lib/deals/stages";
 import type { DealStage } from "@/lib/deals/stages";
 import type { Deal } from "@/lib/deals/types";
+import { createDealAction } from "@/lib/deals/deal-actions/actions";
+
 
 import DealsBoard from "@/components/deals/DealsBoard";
 import DealCard, {
@@ -88,29 +90,37 @@ export default function DealsView({
     });
   }
 
-  return (
-    <div className={pending ? "pm-is-saving" : undefined}>
-      {/* Kanban board (grid only; no section/container/title/create) */}
-      <DealsBoard dealsByStage={dealsByStage} onDealClick={handleDealClick} />
+return (
+  <div className={pending ? "pm-is-saving" : undefined}>
+    {/* Kanban board (grid only; no section/container/title/create) */}
+    <DealsBoard dealsByStage={dealsByStage} onDealClick={handleDealClick} />
 
-      {/* Details panel BELOW kanban (no extra pm-container) */}
-      <div id="pm-deal-details" style={{ marginTop: 24 }}>
-        {selectedDeal ? (
-          <DealCard
-            deal={selectedDeal}
-            stageOptions={stageOptions}
-            serviceOptions={serviceOptions}
-            budgetOptions={budgetOptions}
-            proposalHref={null}
-            onPatchDeal={handlePatchDeal}
-            onCreateAction={(dealId, action) => {
-              console.log("create action", dealId, action);
-            }}
-          />
-        ) : (
-          <div className="pm-muted">Click a deal tag to view details.</div>
-        )}
-      </div>
+    {/* Details panel BELOW kanban (in normal flow) */}
+    <div id="pm-deal-details" style={{ marginTop: 24 }}>
+      {selectedDeal ? (
+        <DealCard
+          deal={selectedDeal}
+          stageOptions={stageOptions}
+          serviceOptions={serviceOptions}
+          budgetOptions={budgetOptions}
+          proposalHref={null}
+          onPatchDeal={handlePatchDeal}
+          onCreateAction={async (dealId, action) => {
+            await createDealAction({
+              deal_id: dealId,
+              action: action.text ?? null,
+              notes: action.notes ?? null,
+              action_date: action.date || null,
+              status: Boolean(action.done),
+            });
+          }}
+        />
+      ) : (
+        <div className="pm-muted">Click a deal tag to view details.</div>
+      )}
     </div>
-  );
+  </div>
+);
+
+
 }

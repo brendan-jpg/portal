@@ -50,9 +50,15 @@ export default function CreateCompanyInline({
     setDraft((d) => ({ ...d, ...patch }));
   }
 
-  function onCancel() {
+  function resetDraft() {
     setDraft(EMPTY_DRAFT);
     setError("");
+  }
+
+  // Use this if you ever close from inside this component.
+  // (If the parent toggle simply unmounts this component, state resets on mount anyway.)
+  function handleClose() {
+    resetDraft();
     onClose();
   }
 
@@ -86,8 +92,8 @@ export default function CreateCompanyInline({
       try {
         const created = await createCompany(payload);
         onCreated(created);
-        setDraft(EMPTY_DRAFT);
-        onClose();
+        resetDraft();
+        onClose(); // close after successful create
       } catch (e: any) {
         setError(e?.message ?? "Failed to create company.");
       }
@@ -108,7 +114,7 @@ export default function CreateCompanyInline({
         mode="create"
         onDraftChange={onDraftChange}
         onCreate={onCreate}
-        onCancel={onCancel}
+        /* no onCancel anymore */
       />
     </div>
   );

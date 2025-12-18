@@ -5,7 +5,23 @@ import type { DealStage } from "@/lib/deals/stages";
 import type { CreateDealInput, Deal } from "@/lib/deals/types";
 import { revalidatePath } from "next/cache";
 
-export async function createDeal(input: CreateDealInput) {
+const DEAL_SELECT = `
+  id,
+  company_name,
+  stage,
+  budget,
+  service_category_id,
+  first_name,
+  last_name,
+  email,
+  phone,
+  website,
+  display_name,
+  created_at,
+  updated_at
+`;
+
+export async function createDeal(input: CreateDealInput): Promise<Deal> {
   const supabase = await supabaseServer();
 
   const payload = {
@@ -22,10 +38,16 @@ export async function createDeal(input: CreateDealInput) {
     website: input.website ?? null,
   };
 
-  const { error } = await supabase.from("deals").insert(payload);
+  const { data, error } = await supabase
+    .from("deals")
+    .insert(payload)
+    .select(DEAL_SELECT)
+    .single();
+
   if (error) throw new Error(error.message);
 
   revalidatePath("/deals");
+  return data as Deal;
 }
 
 export async function moveDealStage(dealId: string, stage: DealStage) {
@@ -40,7 +62,7 @@ export async function moveDealStage(dealId: string, stage: DealStage) {
 export async function patchDeal(dealId: string, patch: Partial<Deal>) {
   const supabase = await supabaseServer();
 
-  // Whitelist allowed patch keys (prevents accidental junk updates)
+  // Whitelist allowed patch keys
   const allowed: (keyof Deal)[] = [
     "company_name",
     "service_category_id",
@@ -62,9 +84,7 @@ export async function patchDeal(dealId: string, patch: Partial<Deal>) {
     .from("deals")
     .update(safePatch)
     .eq("id", dealId)
-    .select(
-      "id,company_name,stage,budget,service_category_id,first_name,last_name,email,phone,website"
-    )
+    .select(DEAL_SELECT)
     .single();
 
   if (error) throw new Error(error.message);
@@ -72,4 +92,3 @@ export async function patchDeal(dealId: string, patch: Partial<Deal>) {
   revalidatePath("/deals");
   return data as Deal;
 }
-

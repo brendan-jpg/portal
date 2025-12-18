@@ -14,6 +14,9 @@ export type Contact = {
 
   // UI-only
   href?: string | null;
+
+  // ✅ UI-only join table convenience
+  company_ids?: string[]; // linked companies (contact_companies)
 };
 
 export function contactFullName(c: Contact) {

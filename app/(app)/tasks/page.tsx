@@ -6,14 +6,17 @@ import {
   getOwnerOptions,
   getTaskTypeOptions,
 } from "@/lib/tasks/queries";
+import { getCurrentRoleSlug } from "@/lib/auth/getCurrentRoleSlug";
 
 export default async function TasksPage() {
-  const [tasks, projectOptions, ownerOptions, taskTypeOptions] = await Promise.all([
-    getTasks(), // no filters (like revenue)
-    getProjectOptions(),
-    getOwnerOptions(),
-    getTaskTypeOptions(),
-  ]);
+  const [tasks, projectOptions, ownerOptions, taskTypeOptions, roleSlug] =
+    await Promise.all([
+      getTasks(),
+      getProjectOptions(),
+      getOwnerOptions(),
+      getTaskTypeOptions(),
+      getCurrentRoleSlug(),
+    ]);
 
   return (
     <section className="pm-section" data-entity="task">
@@ -23,6 +26,7 @@ export default async function TasksPage() {
           projectOptions={projectOptions}
           ownerOptions={ownerOptions}
           taskTypeOptions={taskTypeOptions}
+          roleSlug={roleSlug}
         />
       </div>
     </section>

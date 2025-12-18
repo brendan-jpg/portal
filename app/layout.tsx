@@ -4,7 +4,8 @@ import { Geist, Geist_Mono } from "next/font/google";
 /* ===== Global CSS buckets ===== */
 import "../styles/tokens.css";
 import "../styles/globals.css";
-import "../styles/card.css";
+import "../styles/cards.css";
+import "../styles/icons.css";
 import "../styles/sidebar.css";
 import "../styles/archives.css";
 import "../styles/singles.css";

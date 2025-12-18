@@ -1,68 +1,9 @@
-/* =========================
-   PAGE UTILITIES
-========================= */
 
-.pm-page-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--pm-gap-l);
-}
-
-.pm-pre {
-  white-space: pre-wrap;
-  background: var(--pm-surface);
-  border: 1px solid var(--pm-border);
-  border-radius: var(--pm-radius);
-  padding: var(--pm-pad-l);
-  box-shadow: var(--pm-shadow-soft);
-  color: var(--pm-text);
-}
-
-/* =========================
-   DEALS — HEADER / CREATE
-========================= */
-
-.pm-deals__head {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--pm-sec-pad);
-  color: var(--pm-accent);
-}
-
-.pm-new-btn {
-  display: flex;
-  align-items: center;
-  align-self: center;
-  justify-content: center;
-  gap: var(--pm-gap);
-  height: 35px;
-  width: 35px;
-  background-color: var(--pm-accent);
-  border-radius: 50px;
-}
-
-.pm-deal-create-wrap {
-  flex: 1;
-  max-width: 520px;
-}
-
-.pm-deal-create {
-  display: flex;
-  gap: 8px;
-}
-
-/* =========================
-   DEALS — BOARD
-   (deduped: keep ONE naming system)
-========================= */
 
 .pm-deals__grid {
   display: grid;
-  grid-template-columns: 1fr 1fr 1fr 1fr 1fr 1fr;
-  gap: 0px;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 0;
   align-items: start;
   border-radius: var(--pm-radius-s);
   overflow: hidden;
@@ -73,7 +14,7 @@
   border: 1px solid var(--pm-border);
   padding: var(--pm-pad-s);
   background: color-mix(in srgb, var(--pm-surface) 85%, transparent);
-  height: 50vh;;
+  height: 50vh;
 }
 
 .pm-deals-col__head {
@@ -103,7 +44,7 @@
 .pm-deals-col__list {
   display: flex;
   flex-direction: column;
-        align-items: center;
+  align-items: center;
   background-color: var(--pm-bg);
   gap: var(--pm-gap);
   padding: var(--pm-gap);
@@ -114,18 +55,38 @@
   display: flex;
   justify-content: center;
   height: 8%;
-  font-size: var(--pm-fs-body-sm); font-weight: var(--pm-fw-bold); color: var(--pm-surface-elevated);
+  font-size: var(--pm-fs-body-sm);
+  font-weight: var(--pm-fw-bold);
+  color: var(--pm-surface-elevated);
+}
+
+.pm-action-group-wrap .pm-card__row__1 {
+  display: grid;
+  gap: var(--pm-gap);
+  grid-template-columns: 5fr 2fr 1fr;
+}
+
+.pm-action-status-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
 }
 
 
-/* Tag */
+/* =========================
+   DEAL TAG
+========================= */
+
 .pm-deal-tag {
+  position: relative;
   padding: 10px 12px;
   border-radius: var(--pm-radius-m);
   background: var(--pm-surface-elevated);
   border: 1px solid var(--pm-bg-dark);
   cursor: pointer;
   transition: filter .15s, transform .1s;
+  width: 95%;
 }
 
 .pm-deal-tag:hover {
@@ -133,90 +94,78 @@
   transform: translateY(-1px);
 }
 
+/* Peak accent bar */
+.pm-deal-tag::before {
+  content: "";
+  position: absolute;
+  top: 6px;
+  left: 8px;
+  right: 8px;
+  height: 3px;
+  border-radius: 999px;
+  background: currentColor;
+  opacity: 0.75;
+}
+
 .pm-deal-tag__name {
+  font-size: var(--pm-fs-body-lg);
   font-weight: var(--pm-fw-semibold);
 }
 
 .pm-deal-tag__value {
   font-size: 0.75rem;
-  color: var(--pm-muted);
+  color: white !important;
+  font-weight: var(--pm-fw-semibold);
 }
 
-
-/* Stage coloring for chip ONLY (optional) */
+/* Stage coloring — TAG ONLY (no background fill) */
 .pm-deal-tag[data-stage="discovery"],
 .pm-deal-tag[data-stage="demo"],
 .pm-deal-tag[data-stage="negotiation"] {
+  color: var(--pm-accent);
   border-color: var(--pm-accent-tran-50);
 }
 
-.pm-deal-tag[data-stage="awaiting"] { border-color: var(--pm-warning-tran-50); }
-.pm-deal-tag[data-stage="won"]      { border-color: var(--pm-success-tran-50); }
-.pm-deal-tag[data-stage="lost"]     { border-color: var(--pm-danger-tran-50); }
+.pm-deal-tag[data-stage="awaiting"] {
+  color: var(--pm-warning);
+  border-color: var(--pm-warning-tran-50);
+}
+
+.pm-deal-tag[data-stage="won"] {
+  color: var(--pm-success);
+  border-color: var(--pm-success-tran-50);
+}
+
+.pm-deal-tag[data-stage="lost"] {
+  color: var(--pm-danger);
+  border-color: var(--pm-danger-tran-50);
+}
 
 
-/* Card */
+/* =========================
+   DEAL CARD
+========================= */
+
 .pm-deal-card {
-  border-radius: 16px;
-  padding: 18px;
+  border-radius: var(--pm-radius);
+  padding: var(--pm-pad-s);
   background: var(--pm-surface, rgba(255,255,255,0.06));
   border: 1px solid var(--pm-border, rgba(255,255,255,0.10));
 }
 
-.pm-deal-card__head {
-  margin-bottom: 14px;
-}
-
-.pm-deal-card__titleWrap {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  align-self: center;
-  gap: 16px;
-  background-color: var(--pm-surface);
-  border-radius: var(--pm-radius);
-  padding: var(--pm-pad-s);
-}
-
-.pm-deal-card__titleLeft {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  min-width: 0;
-}
-
-.pm-deal-card__title {
-  line-height: 1.15;
-  font-size: var(--pm-fs-h3);
-  font-weight: 600;
-  color: var(--pm-text, #fff);
-  overflow: hidden;
-  text-overflow: ellipsis;
-    gap: 0px;
-  line-height: 1;
-}
 
 .pm-icon-budget {
-    background-color: var(--pm-bg);
+  background-color: var(--pm-bg);
   border-radius: var(--pm-radius-s);
-  padding: auto;
-  align-self: center;
   height: 30px;
   width: 30px;
+  align-self: center;
 }
 
-.pm-fancy-text {
-  opacity: 0.75;
-  font-weight: 600;
-  font-size: var(--pm-fs-body);
-  letter-spacing: 0.02em;
-  color: var(--pm-accent);
-}
 
 .pm-deal-card__stageWrap {
   display: grid;
   grid-template-columns: 1fr 4fr;
-  gap: 0px;
 }
 
 .pm-deal-card__stageLabel {
@@ -227,7 +176,6 @@
   display: grid;
   grid-template-columns: 1.15fr 0.85fr;
   gap: var(--pm-gap);
-
 }
 
 .pm-deal-card__col {
@@ -241,6 +189,11 @@
     grid-template-columns: 1fr;
   }
 }
+
+
+/* =========================
+   GRID / UTILITIES
+========================= */
 
 .pm-grid-2 {
   display: grid;
@@ -260,6 +213,11 @@
   margin: 14px 0;
 }
 
+
+/* =========================
+   ACTIONS
+========================= */
+
 .pm-deal-card__actionsHead {
   display: flex;
   align-items: baseline;
@@ -272,19 +230,11 @@
   font-size: 16px;
 }
 
-
 .pm-action-group-wrap {
   display: grid;
   gap: 12px;
-    background-color: var(--pm-surface);
+  background-color: var(--pm-surface);
   border-radius: var(--pm-radius);
-}
-
-.pm-action-status-wrap {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
 }
 
 .pm-action-status {
@@ -292,31 +242,15 @@
   height: 20px;
 }
 
-.pm-btn {
-  border: 1px solid var(--pm-border, rgba(255,255,255,0.12));
-  background: var(--pm-accent, #7aa7ff);
-  color: #0b0f18;
-  border-radius: 12px;
-  padding: 10px 14px;
-  font-weight: 700;
-  cursor: pointer;
-}
 
-.pm-btn:active {
-  transform: translateY(1px);
-}
+/* =========================
+   ACCESSIBILITY
+========================= */
 
-/* optional */
-.pm-autosize {
-  resize: vertical;
-}
-
-/* accessibility helper */
 .sr-only {
   position: absolute;
   width: 1px;
   height: 1px;
-  padding: 0;
   margin: -1px;
   overflow: hidden;
   clip: rect(0,0,0,0);
@@ -325,53 +259,57 @@
 }
 
 
+/* =========================
+   GLOBAL STAGE BACKGROUNDS
+   (EXCLUDES DEAL TAGS)
+========================= */
 
-
-/* Stage color-coding (works with your Next stage keys if you match them) */
-
-/* Discovery / Demo / Negotiation = accent */
-[data-stage="discovery"],
-[data-stage="demo"],
-[data-stage="negotiation"] {
+[data-stage="discovery"]:not(.pm-deal-tag),
+[data-stage="demo"]:not(.pm-deal-tag),
+[data-stage="negotiation"]:not(.pm-deal-tag) {
   background-color: var(--pm-accent-tran-50);
   border-color: var(--pm-accent-tran-50);
 }
-[data-stage="discovery"] i, [data-stage="discovery"] svg,
-[data-stage="demo"] i, [data-stage="demo"] svg,
-[data-stage="negotiation"] i, [data-stage="negotiation"] svg {
+
+[data-stage="discovery"]:not(.pm-deal-tag) i,
+[data-stage="demo"]:not(.pm-deal-tag) i,
+[data-stage="negotiation"]:not(.pm-deal-tag) i,
+[data-stage="discovery"]:not(.pm-deal-tag) svg,
+[data-stage="demo"]:not(.pm-deal-tag) svg,
+[data-stage="negotiation"]:not(.pm-deal-tag) svg {
   color: var(--pm-accent);
   stroke: var(--pm-accent);
 }
 
-/* Awaiting signature */
-[data-stage="awaiting"] {
+[data-stage="awaiting"]:not(.pm-deal-tag) {
   background-color: var(--pm-warning-tran-50);
   border-color: var(--pm-warning-tran-50);
 }
-[data-stage="awaiting"] i,
-[data-stage="awaiting"] svg {
+
+[data-stage="awaiting"]:not(.pm-deal-tag) i,
+[data-stage="awaiting"]:not(.pm-deal-tag) svg {
   color: var(--pm-warning);
   stroke: var(--pm-warning);
 }
 
-/* Closed won */
-[data-stage="won"] {
+[data-stage="won"]:not(.pm-deal-tag) {
   background-color: var(--pm-success-tran-50);
   border-color: var(--pm-success-tran-50);
 }
-[data-stage="won"] i,
-[data-stage="won"] svg {
+
+[data-stage="won"]:not(.pm-deal-tag) i,
+[data-stage="won"]:not(.pm-deal-tag) svg {
   color: var(--pm-success);
   stroke: var(--pm-success);
 }
 
-/* Closed lost */
-[data-stage="lost"] {
+[data-stage="lost"]:not(.pm-deal-tag) {
   background-color: var(--pm-danger-tran-50);
   border-color: var(--pm-danger-tran-50);
 }
-[data-stage="lost"] i,
-[data-stage="lost"] svg {
+
+[data-stage="lost"]:not(.pm-deal-tag) i,
+[data-stage="lost"]:not(.pm-deal-tag) svg {
   color: var(--pm-danger);
   stroke: var(--pm-danger);
 }

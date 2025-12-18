@@ -1,9 +1,13 @@
+// lib/projects/queries.ts
 import { supabaseServer } from "@/lib/supabase/server";
 import type { Project } from "./types";
 
 export type Option = { id: string; label: string };
 
-const PROJECT_SELECT = `
+/**
+ * ✅ Exported so actions.ts can reuse the exact same select shape
+ */
+export const PROJECT_SELECT = `
   id,
   display_name,
   company_id,
@@ -19,10 +23,14 @@ const PROJECT_SELECT = `
   project_employees:project_employees ( user_id )
 `;
 
-function mapProjectRow(row: any): Project {
+/**
+ * ✅ Exported so actions.ts can map inserts/updates the same way as queries
+ */
+export function mapProjectRow(row: any): Project {
   const fallbackName =
-    [row.service_categories?.name, row.companies?.name].filter(Boolean).join(" — ") ||
-    "Project";
+    [row.service_categories?.name, row.companies?.name]
+      .filter(Boolean)
+      .join(" — ") || "Project";
 
   const teamUserIds: string[] = Array.isArray(row.project_employees)
     ? row.project_employees
@@ -47,7 +55,7 @@ function mapProjectRow(row: any): Project {
     created_at: row.created_at,
     updated_at: row.updated_at,
 
-    // ✅ ADD THIS FIELD to your Project type:
+    // ✅ ensure your Project type includes this (optional is fine)
     team_user_ids: teamUserIds,
   } as unknown as Project;
 }
@@ -155,14 +163,17 @@ export async function getTeamMemberOptions(): Promise<Option[]> {
 }
 
 /**
- * One-stop “page data” loader (Revenue-style)
+ * ✅ One-stop “page data” loader (Revenue-style)
+ * NOW includes companyOptions for Create Project UI.
  */
 export async function getProjectsPageData() {
-  const [projects, serviceOptions, teamMemberOptions] = await Promise.all([
-    getProjects(),
-    getServiceCategoryOptions(),
-    getTeamMemberOptions(),
-  ]);
+  const [projects, companyOptions, serviceOptions, teamMemberOptions] =
+    await Promise.all([
+      getProjects(),
+      getCompanyOptions(),
+      getServiceCategoryOptions(),
+      getTeamMemberOptions(),
+    ]);
 
-  return { projects, serviceOptions, teamMemberOptions };
+  return { projects, companyOptions, serviceOptions, teamMemberOptions };
 }

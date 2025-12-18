@@ -3,6 +3,7 @@ import type { DealStage } from "@/lib/deals/stages";
 export type Deal = {
   id: string;
 
+  // DB fields
   company_name: string;
   service_category_id?: string | null;
   budget?: number | null;
@@ -13,6 +14,12 @@ export type Deal = {
   email?: string | null;
   phone?: string | null;
   website?: string | null;
+
+  // trigger-driven
+  display_name?: string | null;
+
+  created_at?: string;
+  updated_at?: string;
 };
 
 export type CreateDealInput = {
@@ -28,4 +35,3 @@ export type CreateDealInput = {
   phone?: string | null;
   website?: string | null;
 };
-
