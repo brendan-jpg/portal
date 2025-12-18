@@ -1,7 +1,7 @@
-import SingleIntro from "@/components/single/SingleIntro";
-import PayrollClient from "@/components/team/payroll/PayrollClient";
+import ArchiveIntro from "@/components/archive/ArchiveIntro";
+import PayrollClient from "@/components/payroll/PayrollClient";
+import { getPayrollTasksForTeam } from "@/lib/payroll/queries";
 import { getTeamMembers } from "@/lib/team/queries";
-import { getPayrollTasksForTeam } from "@/lib/team/payroll/queries";
 
 export default async function PayrollPage() {
   const members = await getTeamMembers();
@@ -10,10 +10,8 @@ export default async function PayrollPage() {
   return (
     <section className="pm-section" data-entity="payroll">
       <div className="pm-container">
-        <SingleIntro entity="base" title="Payroll" subtitle="Time + pay by team member" />
         <PayrollClient members={members} tasks={tasks} />
       </div>
     </section>
   );
 }
-

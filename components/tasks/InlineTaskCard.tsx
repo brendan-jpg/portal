@@ -6,7 +6,7 @@ import type { Task } from "@/lib/tasks/types";
 
 type Option = { id: string; label: string };
 
-type Props = {
+type BaseProps = {
   task: Task;
 
   projectOptions: Option[];
@@ -15,9 +15,32 @@ type Props = {
 
   freqOptions?: Option[];
 
-  onPatchTask: (taskId: string, patch: Partial<Task>) => void;
   defaultExpanded?: boolean;
 };
+
+type EditProps = {
+  mode?: "edit";
+  onPatchTask: (taskId: string, patch: Partial<Task>) => void;
+  onDraftChange?: never;
+  onCreate?: never;
+  onCancel?: never;
+};
+
+type CreateProps = {
+  mode: "create";
+  onPatchTask?: never;
+
+  // In create mode we mutate a draft in parent state
+  onDraftChange: (patch: Partial<Task>) => void;
+
+  // Called when user hits Create
+  onCreate?: () => Promise<void> | void;
+
+  // Optional cancel hook (usually closes panel)
+  onCancel?: () => void;
+};
+
+type Props = BaseProps & (EditProps | CreateProps);
 
 function formatMMDD(d: string | null | undefined) {
   if (!d) return "";
@@ -54,17 +77,30 @@ export default function InlineTaskCard({
   ownerOptions,
   taskTypeOptions,
   freqOptions,
-  onPatchTask,
   defaultExpanded = false,
+
+  mode = "edit",
+
+  // edit
+  onPatchTask,
+
+  // create
+  onDraftChange,
+  onCreate,
+  onCancel,
 }: Props) {
-  const [expanded, setExpanded] = React.useState(Boolean(defaultExpanded));
+  const isCreate = mode === "create";
+  const [expanded, setExpanded] = React.useState(Boolean(defaultExpanded) || isCreate);
 
   function patch(p: Partial<Task>) {
-    onPatchTask(task.id, p);
+    if (isCreate) onDraftChange?.(p);
+    else onPatchTask?.(task.id, p);
   }
 
   const projectLabel =
-    task.project_name ?? findOptionById(projectOptions, task.project_id)?.label ?? "";
+    task.project_name ??
+    findOptionById(projectOptions, task.project_id)?.label ??
+    "";
 
   const canonicalTaskTypeLabel =
     task.task_type_name ??
@@ -80,31 +116,41 @@ export default function InlineTaskCard({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [task.task_type_id, task.task_type_custom, task.task_type_name]);
 
-  function commitTaskTypeFromInput(value: string) {
-    const raw = (value ?? "").trim();
+function commitTaskTypeFromInput(value: string) {
+  const raw = (value ?? "").trim();
 
-    if (!raw) {
-      patch({ task_type_id: null, task_type_custom: null });
-      return;
-    }
-
-    const match = findOptionByLabel(taskTypeOptions, raw);
-
-    if (match) {
-      patch({ task_type_id: match.id, task_type_custom: null });
-    } else {
-      patch({ task_type_id: null, task_type_custom: raw });
-    }
+  if (!raw) {
+    patch({ task_type_id: null, task_type_custom: null });
+    return;
   }
+
+  const match = findOptionByLabel(taskTypeOptions, raw);
+
+  if (match) {
+    patch({ task_type_id: match.id, task_type_custom: null });
+  } else {
+    patch({ task_type_id: null, task_type_custom: raw });
+  }
+}
+
 
   const qty = task.quantity ?? 0;
   const dueShort = formatMMDD(task.due_date ?? null);
 
+  const canCreate =
+    isCreate &&
+    (
+      (task.task_type_id != null) ||
+      (task.task_type_custom != null && String(task.task_type_custom).trim() !== "") ||
+      (taskInput ?? "").trim() !== ""
+    );
+
   return (
     <div
       className="pm-card pm-task-card pm-inline-editor"
-      data-post={task.id}
+      data-post={isCreate ? "draft" : task.id}
       aria-expanded={expanded ? "true" : "false"}
+      data-mode={mode}
     >
       <button
         type="button"
@@ -120,7 +166,6 @@ export default function InlineTaskCard({
             <span className="pm-task-card__qty">({qty})</span>
             <span className="pm-task-card__dash"> - </span>
 
-            {/* add pm-expander-text so strike-through rule applies */}
             <span className="pm-task-card__task pm-expander-text">
               {taskInput || "—"}
             </span>
@@ -137,27 +182,28 @@ export default function InlineTaskCard({
         <span className="pm-task-card__bar-right">
           <span className="pm-task-card__due">{dueShort}</span>
 
-          <span
-            className="pm-task-card__done"
-            onClick={(e) => e.stopPropagation()}
-            onMouseDown={(e) => e.stopPropagation()}
-          >
-            {/* add pm-completed so custom checkbox CSS applies */}
-            <input
-              className="pm-completed"
-              type="checkbox"
-              checked={Boolean(task.completed)}
-              onChange={(e) =>
-                patch({
-                  completed: e.target.checked,
-                  date_completed: e.target.checked
-                    ? new Date().toISOString().slice(0, 10)
-                    : null,
-                })
-              }
-              aria-label="Mark complete"
-            />
-          </span>
+          {!isCreate ? (
+            <span
+              className="pm-task-card__done"
+              onClick={(e) => e.stopPropagation()}
+              onMouseDown={(e) => e.stopPropagation()}
+            >
+              <input
+                className="pm-completed"
+                type="checkbox"
+                checked={Boolean(task.completed)}
+                onChange={(e) =>
+                  patch({
+                    completed: e.target.checked,
+                    date_completed: e.target.checked
+                      ? new Date().toISOString().slice(0, 10)
+                      : null,
+                  })
+                }
+                aria-label="Mark complete"
+              />
+            </span>
+          ) : null}
         </span>
       </button>
 
@@ -182,13 +228,13 @@ export default function InlineTaskCard({
               <div className="pm-label">Task</div>
               <input
                 className="pm-input"
-                list={`pm-task-types-${task.id}`}
+                list={`pm-task-types-${isCreate ? "draft" : task.id}`}
                 value={taskInput}
                 onChange={(e) => setTaskInput(e.target.value)}
                 onBlur={() => commitTaskTypeFromInput(taskInput)}
                 placeholder="Pick or type…"
               />
-              <datalist id={`pm-task-types-${task.id}`}>
+              <datalist id={`pm-task-types-${isCreate ? "draft" : task.id}`}>
                 {taskTypeOptions.map((o) => (
                   <option key={o.id} value={o.label} />
                 ))}
@@ -248,7 +294,7 @@ export default function InlineTaskCard({
             </div>
 
             <div className="pm-field">
-              <div className="pm-label">Owner</div>
+              <div className="pm-label">Assignee</div>
               <select
                 className="pm-input"
                 value={task.owner_user_id ?? ""}
@@ -281,21 +327,41 @@ export default function InlineTaskCard({
               rows={5}
               value={task.work_completed_links ?? ""}
               placeholder="One URL per line"
-              onChange={(e) => patch({ work_completed_links: e.target.value || null })}
+              onChange={(e) =>
+                patch({ work_completed_links: e.target.value || null })
+              }
             />
           </div>
 
-          <div className="pm-field" style={{ marginTop: 12 }}>
-            <textarea className="pm-input" rows={2} placeholder="Add a comment..." />
-          </div>
+          {isCreate ? (
+            <div style={{ marginTop: 12, display: "flex", gap: 8 }}>
+              <button
+                type="button"
+                className="pm-btn"
+                disabled={!canCreate}
+                onClick={() => onCreate?.()}
+              >
+                Create
+              </button>
+              <button type="button" className="pm-btn" onClick={() => onCancel?.()}>
+                Cancel
+              </button>
+            </div>
+          ) : (
+            <>
+              <div className="pm-field" style={{ marginTop: 12 }}>
+                <textarea className="pm-input" rows={2} placeholder="Add a comment..." />
+              </div>
 
-          <button
-            type="button"
-            className="pm-btn pm-btn--wide"
-            style={{ marginTop: 10 }}
-          >
-            Add comment
-          </button>
+              <button
+                type="button"
+                className="pm-btn pm-btn--wide"
+                style={{ marginTop: 10 }}
+              >
+                Add comment
+              </button>
+            </>
+          )}
         </div>
       ) : null}
     </div>

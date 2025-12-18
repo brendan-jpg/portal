@@ -1,16 +1,14 @@
-import ArchiveIntro from "@/components/archive/ArchiveIntro";
-import TeamList from "@/components/team/TeamList";
-import { getTeamMembers } from "@/lib/team/queries";
+// app/(app)/team/page.tsx
+import TeamClient from "@/components/team/TeamClient";
+import { getTeamPageData } from "@/lib/team/queries";
 
 export default async function TeamPage() {
-  const team = await getTeamMembers();
+  const data = await getTeamPageData();
 
   return (
     <section className="pm-section" data-entity="base">
       <div className="pm-container">
-        <ArchiveIntro entity="base" title="Team" />
-
-        <TeamList team={team} />
+        <TeamClient {...data} />
       </div>
     </section>
   );

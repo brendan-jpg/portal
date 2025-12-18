@@ -18,5 +18,7 @@ export type Project = {
 
   // UI-only
   href?: string | null;
-};
 
+  // ✅ REQUIRED for "team member associated" filter
+  team_user_ids?: string[]; // auth.users.id[]
+};

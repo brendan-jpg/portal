@@ -12,7 +12,7 @@ type Props = {
     | "budget"
     | "date"
     | "plus"
-    | "service"
+    | "department"
     | "status";
   className?: string;
 };
@@ -26,7 +26,7 @@ const ICON_PATHS: Record<Props["name"], string> = {
   budget: "/pm-budget.svg",
   date: "/pm-date-icon.svg",
   plus: "/pm-plus-icon.svg",
-  service: "/pm-services.svg",
+  department: "/pm-department.svg",
   status: "/pm-status-icon.svg",
 };
 

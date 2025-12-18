@@ -1,8 +1,5 @@
 export type TeamMember = {
-  // UI id = user_profiles.profile_id
   id: string;
-
-  // Important for linking to project_employees (auth.users)
   auth_user_id?: string | null;
 
   display_name?: string | null;
@@ -20,6 +17,5 @@ export type TeamMember = {
   created_at?: string;
   updated_at?: string;
 
-  // UI-only
-  href?: string | null;
+  project_ids?: string[];
 };

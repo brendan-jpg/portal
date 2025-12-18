@@ -1,7 +1,7 @@
 "use server";
 
 import { supabaseServer } from "@/lib/supabase/server";
-import type { Company } from "@/lib/companies/types";
+import type { Company, WebsiteCMS } from "@/lib/companies/types";
 import { revalidatePath } from "next/cache";
 
 export type CreateCompanyInput = {
@@ -11,7 +11,7 @@ export type CreateCompanyInput = {
   street_address?: string | null;
 
   website?: string | null;
-  website_cms?: string | null;
+  website_cms?: WebsiteCMS;
   website_email?: string | null;
   website_password?: string | null;
 
@@ -22,11 +22,11 @@ export type CreateCompanyInput = {
   primary_contact_id?: string | null;
 };
 
-export async function createCompany(input: CreateCompanyInput) {
+export async function createCompany(input: CreateCompanyInput): Promise<Company> {
   const supabase = await supabaseServer();
 
   const payload = {
-    name: input.name,
+    name: input.name?.trim(),
 
     business_phone: input.business_phone ?? null,
     street_address: input.street_address ?? null,
@@ -43,16 +43,40 @@ export async function createCompany(input: CreateCompanyInput) {
     primary_contact_id: input.primary_contact_id ?? null,
   };
 
-  const { error } = await supabase.from("companies").insert(payload);
+  if (!payload.name) throw new Error("Company name is required.");
+
+  const { data, error } = await supabase
+    .from("companies")
+    .insert(payload)
+    .select(
+      `
+      id,
+      name,
+      business_phone,
+      street_address,
+      website,
+      website_cms,
+      website_email,
+      website_password,
+      looker_studio_link,
+      ga4_property_id,
+      ga4_property_start_date,
+      primary_contact_id,
+      created_at,
+      updated_at
+      `
+    )
+    .single();
+
   if (error) throw new Error(error.message);
 
   revalidatePath("/companies");
+  return data as Company;
 }
 
 export async function patchCompany(companyId: string, patch: Partial<Company>) {
   const supabase = await supabaseServer();
 
-  // Whitelist allowed patch keys (prevents accidental junk updates)
   const allowed: (keyof Company)[] = [
     "name",
     "business_phone",

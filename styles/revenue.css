@@ -1,0 +1,52 @@
+.pm-revenue-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--pm-gap-l);
+}
+
+
+
+.pm-revenue-card .pm-card__row__1 {
+    display: grid;
+    grid-template-columns: 6fr 1fr;
+    gap: var(--pm-gap-l);
+    width: 100%;
+}
+
+
+.pm-revenue-billing-cycle {
+      display: flex;
+  align-items: center;
+  padding: 0.45rem 0.9rem;
+  border-radius: var(--pm-radius-m);
+  border: 1px solid var(--pm-bg-dark);
+  background: var(--pm-surface-elevated);
+
+  font-weight: var(--pm-fw-semibold);
+  color: var(--pm-text);
+  height: fit-content;
+}
+
+
+.pm-label-row-2 {
+    display: grid;
+    gap: var(--pm-gap-l);
+    grid-template-columns: 1fr 2fr 1fr 1fr 1fr 2fr;
+}
+
+.pm-margin-root {
+    display: flex;
+    gap: var(--pm-gap-l);
+    justify-content: flex-end;
+    width: 100%;
+}
+
+.pm-total-field {
+    display: flex;
+    flex-direction: row;
+}
+
+.pm-vertical {
+    display: flex;
+    flex-direction: column;
+}

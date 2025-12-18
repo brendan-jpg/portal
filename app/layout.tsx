@@ -8,6 +8,7 @@ import "../styles/card.css";
 import "../styles/sidebar.css";
 import "../styles/archives.css";
 import "../styles/singles.css";
+import "../styles/filters.css";
 import "../styles/analytics.css";
 import "../styles/deals.css";
 import "../styles/companies.css";
@@ -15,6 +16,8 @@ import "../styles/contacts.css";
 import "../styles/projects.css";
 import "../styles/tasks.css";
 import "../styles/team.css";
+import "../styles/payroll.css";
+import "../styles/revenue.css";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",

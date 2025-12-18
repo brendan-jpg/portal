@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { TeamMember } from "@/lib/team/types";
+import PmIcon from "@/components/ui/icons";
 
 function fmtMoney(n: number) {
   return n.toLocaleString("en-US", { style: "currency", currency: "USD" });
@@ -21,28 +22,32 @@ export default function EmployeePayrollCard({
   const total = salaryPay + revSharePay;
 
   return (
-    <section
+    <div
       className="pm-card pm-inline-editor pm-contractor-card"
       data-user={member.auth_user_id ?? ""}
       data-salary={member.salary ?? ""}
       data-role={(member.role_name ?? "").toLowerCase()}
       data-rev-share={member.rev_share ?? ""}
     >
-      <Link
-        className="pm-with-icon"
-        href={`/team/${member.id}`}
-        style={{ marginBottom: "var(--pm-sec-pad-s)" }}
-      >
-        <span className="pm-icon-inline" aria-hidden="true">
-          👥
-        </span>
+      {/* Card title */}
+      <div className="pm-card__row__1">
+        <div className="pm-card__col__1">
+          <div className="pm-card__title_icon_wrap">
+            <div className="pm-card__icon">
+              <PmIcon name="team" className="pm-icon" />
 
-        <div className="pm-card-title">
-          <span className="pm-fancy-text">Team</span>
-          <br />
-          {member.display_name ?? "Team member"}
+              <div className="pm-card__title">
+                <span className="pm-card__title_kicker">Team</span>
+                <span className="pm-card__title_value">
+                  {member.display_name ?? "Team member"}
+                </span>
+              </div>
+            </div>
+          </div>
         </div>
-      </Link>
+      </div>
+
+
 
       {/* Employee band (matches screenshot layout intent) */}
       <div className="pm-data-label-row-1">
@@ -87,6 +92,6 @@ export default function EmployeePayrollCard({
           <span className="pm-contractor-pay-value">{fmtMoney(total)}</span>
         </div>
       </div>
-    </section>
+    </div>
   );
 }

@@ -1,0 +1,83 @@
+.pm-contractor-card {
+    display: flex;
+    flex-direction: column;
+  row-gap: var(--pm-gap-l);
+}
+
+.pm-data-label-row-1,
+.pm-data-row-1 {
+  display: grid;
+  grid-template-columns:
+    0.5fr   /* Qty */
+    2fr     /* Task */
+    2fr     /* Project */
+    1fr     /* Completed */
+    0.7fr   /* Time */
+    0.5fr
+    0.5fr;
+  gap: var(--pm-gap-l);
+  width: 100%;
+}
+
+.pm-data-label-row-1 {
+  border: none;
+}
+
+.pm-data-row-1 {
+  border-bottom: 1px solid var(--pm-text);
+}
+
+.bottom-white {
+  border-bottom: 1px solid var(--pm-bg);
+}
+
+.pm-time-total {
+  display: flex;
+  align-items: center;
+}
+
+.pm-date-range-display {
+  display: flex;
+  border-top: 2px solid var(--pm-accent);
+  padding-top: var(--pm-gap-l);
+  gap: 0.75rem;
+}
+
+.pm-contractor-range {
+  font-weight: 500;
+}
+
+.pm-contractor-time-summary {
+  display: flex;
+  border-top: 2px solid var(--pm-accent);
+  padding-top: var(--pm-gap-l);
+  gap: 0.75rem;
+}
+
+.pm-contractor-time-value {
+  color: var(--pm-text);
+}
+
+.pm-sign {
+  display: flex;
+  align-self: flex-end;
+  width: 25px;
+  justify-content: center;
+}
+
+.pm-contractor-pay-summary {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-top: 2px solid var(--pm-accent);
+  padding-top: var(--pm-gap-l);
+  background: var(--pm-surface-elevated);
+}
+
+.pm-contractor-pay-value {
+  font-weight: 600;
+  font-size: var(--pm-fs-h4);
+}
+
+

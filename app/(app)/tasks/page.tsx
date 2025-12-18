@@ -1,10 +1,15 @@
-import ArchiveIntro from "@/components/archive/ArchiveIntro";
-import TasksList from "@/components/tasks/TasksList";
-import { getTasks, getProjectOptions, getOwnerOptions, getTaskTypeOptions } from "@/lib/tasks/queries";
+// app/(app)/tasks/page.tsx
+import TasksClient from "@/components/tasks/TasksClient";
+import {
+  getTasks,
+  getProjectOptions,
+  getOwnerOptions,
+  getTaskTypeOptions,
+} from "@/lib/tasks/queries";
 
 export default async function TasksPage() {
   const [tasks, projectOptions, ownerOptions, taskTypeOptions] = await Promise.all([
-    getTasks(),
+    getTasks(), // no filters (like revenue)
     getProjectOptions(),
     getOwnerOptions(),
     getTaskTypeOptions(),
@@ -13,9 +18,7 @@ export default async function TasksPage() {
   return (
     <section className="pm-section" data-entity="task">
       <div className="pm-container">
-        <ArchiveIntro entity="task" title="Tasks" />
-
-        <TasksList
+        <TasksClient
           tasks={tasks}
           projectOptions={projectOptions}
           ownerOptions={ownerOptions}

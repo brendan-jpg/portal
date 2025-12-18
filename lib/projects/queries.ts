@@ -3,84 +3,33 @@ import type { Project } from "./types";
 
 export type Option = { id: string; label: string };
 
-export async function getProjects(): Promise<Project[]> {
-  const supabase = await supabaseServer();
+const PROJECT_SELECT = `
+  id,
+  display_name,
+  company_id,
+  service_category_id,
+  start_date,
+  budget,
+  created_at,
+  updated_at,
 
-  const { data, error } = await supabase
-    .from("projects")
-    .select(`
-      id,
-      display_name,
-      company_id,
-      service_category_id,
-      start_date,
-      budget,
-      created_at,
-      updated_at,
-      companies:company_id ( name ),
-      service_categories:service_category_id ( name )
-    `)
-    .order("created_at", { ascending: false });
+  companies:company_id ( name ),
+  service_categories:service_category_id ( name ),
 
-  if (error) throw new Error(error.message);
+  project_employees:project_employees ( user_id )
+`;
 
-  return (data ?? []).map((row: any) => {
-    const fallbackName =
-      [row.service_categories?.name, row.companies?.name]
-        .filter(Boolean)
-        .join(" — ") || "Project";
-
-    return {
-      id: row.id,
-      name: row.display_name ?? fallbackName,
-
-      company_id: row.company_id ?? null,
-      company_name: row.companies?.name ?? null,
-
-      service_category_id: row.service_category_id ?? null,
-      service_category_name: row.service_categories?.name ?? null,
-
-      start_date: row.start_date ?? null,
-      budget: row.budget ?? null,
-
-      created_at: row.created_at,
-      updated_at: row.updated_at,
-    };
-  }) as Project[];
-}
-
-export async function getProjectById(id: string): Promise<Project> {
-  const supabase = await supabaseServer();
-
-  if (!id || id === "undefined") {
-    throw new Error(`getProjectById called with invalid id: ${String(id)}`);
-  }
-
-  const { data, error } = await supabase
-    .from("projects")
-    .select(`
-      id,
-      display_name,
-      company_id,
-      service_category_id,
-      start_date,
-      budget,
-      created_at,
-      updated_at,
-      companies:company_id ( name ),
-      service_categories:service_category_id ( name )
-    `)
-    .eq("id", id)
-    .maybeSingle();
-
-  if (error) throw new Error(error.message);
-  if (!data) throw new Error(`Project not found for id=${id}`);
-
-  const row: any = data;
+function mapProjectRow(row: any): Project {
   const fallbackName =
-    [row.service_categories?.name, row.companies?.name]
-      .filter(Boolean)
-      .join(" — ") || "Project";
+    [row.service_categories?.name, row.companies?.name].filter(Boolean).join(" — ") ||
+    "Project";
+
+  const teamUserIds: string[] = Array.isArray(row.project_employees)
+    ? row.project_employees
+        .map((pe: any) => pe?.user_id)
+        .filter(Boolean)
+        .map((x: any) => String(x))
+    : [];
 
   return {
     id: row.id,
@@ -97,7 +46,46 @@ export async function getProjectById(id: string): Promise<Project> {
 
     created_at: row.created_at,
     updated_at: row.updated_at,
-  } as Project;
+
+    // ✅ ADD THIS FIELD to your Project type:
+    team_user_ids: teamUserIds,
+  } as unknown as Project;
+}
+
+/**
+ * Revenue-style: fetch all projects once, filter on client
+ * Includes team_user_ids via project_employees join.
+ */
+export async function getProjects(): Promise<Project[]> {
+  const supabase = await supabaseServer();
+
+  const { data, error } = await supabase
+    .from("projects")
+    .select(PROJECT_SELECT)
+    .order("created_at", { ascending: false });
+
+  if (error) throw new Error(error.message);
+
+  return (data ?? []).map(mapProjectRow) as Project[];
+}
+
+export async function getProjectById(id: string): Promise<Project> {
+  const supabase = await supabaseServer();
+
+  if (!id || id === "undefined") {
+    throw new Error(`getProjectById called with invalid id: ${String(id)}`);
+  }
+
+  const { data, error } = await supabase
+    .from("projects")
+    .select(PROJECT_SELECT)
+    .eq("id", id)
+    .maybeSingle();
+
+  if (error) throw new Error(error.message);
+  if (!data) throw new Error(`Project not found for id=${id}`);
+
+  return mapProjectRow(data);
 }
 
 export async function getProjectsByCompanyId(companyId: string): Promise<Project[]> {
@@ -107,52 +95,17 @@ export async function getProjectsByCompanyId(companyId: string): Promise<Project
 
   const { data, error } = await supabase
     .from("projects")
-    .select(`
-      id,
-      display_name,
-      company_id,
-      service_category_id,
-      start_date,
-      budget,
-      created_at,
-      updated_at,
-      companies:company_id ( name ),
-      service_categories:service_category_id ( name )
-    `)
+    .select(PROJECT_SELECT)
     .eq("company_id", companyId)
     .order("created_at", { ascending: false });
 
   if (error) throw new Error(error.message);
 
-  return (data ?? []).map((row: any) => {
-    const fallbackName =
-      [row.service_categories?.name, row.companies?.name]
-        .filter(Boolean)
-        .join(" — ") || "Project";
-
-    return {
-      id: row.id,
-      name: row.display_name ?? fallbackName,
-
-      company_id: row.company_id ?? null,
-      company_name: row.companies?.name ?? null,
-
-      service_category_id: row.service_category_id ?? null,
-      service_category_name: row.service_categories?.name ?? null,
-
-      start_date: row.start_date ?? null,
-      budget: row.budget ?? null,
-
-      created_at: row.created_at,
-      updated_at: row.updated_at,
-    };
-  }) as Project[];
+  return (data ?? []).map(mapProjectRow) as Project[];
 }
 
-
 /**
- * Options for project selects
- * (used on /projects/[id] inline page)
+ * Options for project selects (used on /projects/[id] inline page)
  */
 export async function getCompanyOptions(): Promise<Option[]> {
   const supabase = await supabaseServer();
@@ -178,4 +131,38 @@ export async function getServiceCategoryOptions(): Promise<Option[]> {
   if (error) throw new Error(error.message);
 
   return (data ?? []).map((s: any) => ({ id: s.id, label: s.name }));
+}
+
+/**
+ * Team member options for the Projects filter
+ * Uses user_profiles.auth_user_id as the id because project_employees.user_id should be auth.users.id.
+ */
+export async function getTeamMemberOptions(): Promise<Option[]> {
+  const supabase = await supabaseServer();
+
+  const { data, error } = await supabase
+    .from("user_profiles")
+    .select(`auth_user_id, display_name`)
+    .not("auth_user_id", "is", null)
+    .order("display_name", { ascending: true, nullsFirst: false });
+
+  if (error) throw new Error(error.message);
+
+  return (data ?? []).map((u: any) => ({
+    id: u.auth_user_id,
+    label: (u.display_name ?? "").trim() || u.auth_user_id,
+  }));
+}
+
+/**
+ * One-stop “page data” loader (Revenue-style)
+ */
+export async function getProjectsPageData() {
+  const [projects, serviceOptions, teamMemberOptions] = await Promise.all([
+    getProjects(),
+    getServiceCategoryOptions(),
+    getTeamMemberOptions(),
+  ]);
+
+  return { projects, serviceOptions, teamMemberOptions };
 }

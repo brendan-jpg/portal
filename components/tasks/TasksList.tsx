@@ -14,21 +14,35 @@ type Props = {
   taskTypeOptions: Option[];
 };
 
-export default function TasksList({ tasks: initialTasks, projectOptions, ownerOptions, taskTypeOptions }: Props) {
-  if (!initialTasks.length) return <div className="pm-muted">No tasks yet.</div>;
-
-  const [tasks, setTasks] = React.useState<Task[]>(initialTasks);
+export default function TasksList({
+  tasks: incomingTasks,
+  projectOptions,
+  ownerOptions,
+  taskTypeOptions,
+}: Props) {
+  const [tasks, setTasks] = React.useState<Task[]>(incomingTasks);
   const [isPending, startTransition] = React.useTransition();
+
+  // ✅ CRITICAL: keep local optimistic state in sync when filters change
+  React.useEffect(() => {
+    setTasks(incomingTasks);
+  }, [incomingTasks]);
 
   function onPatchTask(taskId: string, patch: Partial<Task>) {
     // optimistic update
-    setTasks((prev) => prev.map((t) => (t.id === taskId ? { ...t, ...patch } : t)));
+    setTasks((prev) =>
+      prev.map((t) => (t.id === taskId ? { ...t, ...patch } : t))
+    );
 
     startTransition(async () => {
       const updated = await patchTask(taskId, patch);
-      setTasks((prev) => prev.map((t) => (t.id === taskId ? { ...t, ...updated } : t)));
+      setTasks((prev) =>
+        prev.map((t) => (t.id === taskId ? { ...t, ...updated } : t))
+      );
     });
   }
+
+  if (!tasks.length) return <div className="pm-muted">No tasks yet.</div>;
 
   return (
     <div className={isPending ? "pm-is-saving" : undefined}>

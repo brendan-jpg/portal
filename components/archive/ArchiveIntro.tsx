@@ -23,16 +23,37 @@ const ENTITY_ICON: Record<Entity, React.ComponentProps<typeof Icon>["name"]> = {
 
 type Props = {
   entity: Entity;
-  title: string;                 // e.g. "Companies"
-  onNew?: () => void;             // optional handler for later
-  newLabel?: string;              // overrides default ("New Company", etc.)
+  title: string;
+
+  // Center slot (filters, tabs, search, etc.)
+  center?: React.ReactNode;
+
+  // Right slot (create button, inline form, etc.)
+  right?: React.ReactNode;
+
+  // Back-compat: simple "New" button
+  onNew?: () => void;
+  newLabel?: string;
+
+  // Optional: allow hiding the right button even if onNew exists (rare)
+  showNewButton?: boolean;
 };
 
-export default function ArchiveIntro({ entity, title, onNew, newLabel }: Props) {
+export default function ArchiveIntro({
+  entity,
+  title,
+  center,
+  right,
+
+  onNew,
+  newLabel,
+  showNewButton = true,
+}: Props) {
   const btnLabel = newLabel ?? `New ${ENTITY_LABEL[entity]}`;
 
   return (
     <div data-entity={entity} className="pm-page-intro">
+      {/* LEFT */}
       <div className="pm-page-intro__left">
         <div className="pm-page-intro__title">
           <span className="pm-page-intro__icon">
@@ -42,15 +63,19 @@ export default function ArchiveIntro({ entity, title, onNew, newLabel }: Props) 
         </div>
       </div>
 
-      <div className="pm-page-intro__center" />
+      {/* CENTER */}
+      <div className="pm-page-intro__center">{center ?? null}</div>
 
-     <div className="pm-page-intro__right">
-  {onNew && (
-    <button className="pm-btn" type="button" onClick={onNew}>
-      {btnLabel}
-    </button>
-  )}
-</div>
+      {/* RIGHT */}
+      <div className="pm-page-intro__right">
+        {right ?? null}
+
+        {right == null && showNewButton && onNew && (
+          <button className="pm-btn" type="button" onClick={onNew}>
+            {btnLabel}
+          </button>
+        )}
+      </div>
     </div>
   );
 }

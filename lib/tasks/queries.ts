@@ -1,41 +1,36 @@
+// lib/tasks/queries.ts (FULL REPLACE)
+
 import { supabaseServer } from "@/lib/supabase/server";
 import type { Task } from "./types";
 
 export type Option = { id: string; label: string };
 
-export async function getTasks(): Promise<Task[]> {
-  const supabase = await supabaseServer();
+const TASK_SELECT = `
+  id,
+  name,
+  project_id,
+  quantity,
+  due_date,
+  date_completed,
+  frequency,
+  task_type_id,
+  task_type_custom,
+  work_completed_links,
+  description,
+  completed,
+  time_hour,
+  time_minute,
+  owner_user_id,
+  completed_by_user_id,
+  created_at,
+  updated_at,
 
-  const { data, error } = await supabase
-    .from("tasks")
-    .select(`
-      id,
-      name,
-      project_id,
-      quantity,
-      due_date,
-      date_completed,
-      frequency,
-      task_type_id,
-      task_type_custom,
-      work_completed_links,
-      description,
-      completed,
-      time_hour,
-      time_minute,
-      owner_user_id,
-      completed_by_user_id,
-      created_at,
-      updated_at,
+  projects:project_id ( display_name ),
+  task_types:task_type_id ( name )
+`;
 
-      projects:project_id ( display_name ),
-      task_types:task_type_id ( name )
-    `)
-    .order("created_at", { ascending: false });
-
-  if (error) throw new Error(error.message);
-
-  return (data ?? []).map((row: any) => ({
+function mapTaskRow(row: any): Task {
+  return {
     id: row.id,
 
     name: row.name ?? null,
@@ -67,9 +62,24 @@ export async function getTasks(): Promise<Task[]> {
     // UI helpers
     project_name: row.projects?.display_name ?? null,
     task_type_name: row.task_types?.name ?? null,
-  })) as Task[];
+  } as Task;
 }
 
+/**
+ * Tasks archive query (Revenue-style: fetch once, filter in client)
+ */
+export async function getTasks(): Promise<Task[]> {
+  const supabase = await supabaseServer();
+
+  const { data, error } = await supabase
+    .from("tasks")
+    .select(TASK_SELECT)
+    .order("created_at", { ascending: false });
+
+  if (error) throw new Error(error.message);
+
+  return (data ?? []).map(mapTaskRow) as Task[];
+}
 
 export async function getTasksByProjectId(projectId: string): Promise<Task[]> {
   const supabase = await supabaseServer();
@@ -78,69 +88,14 @@ export async function getTasksByProjectId(projectId: string): Promise<Task[]> {
 
   const { data, error } = await supabase
     .from("tasks")
-    .select(`
-      id,
-      name,
-      project_id,
-      quantity,
-      due_date,
-      date_completed,
-      frequency,
-      task_type_id,
-      task_type_custom,
-      work_completed_links,
-      description,
-      completed,
-      time_hour,
-      time_minute,
-      owner_user_id,
-      completed_by_user_id,
-      created_at,
-      updated_at,
-
-      projects:project_id ( display_name ),
-      task_types:task_type_id ( name )
-    `)
+    .select(TASK_SELECT)
     .eq("project_id", projectId)
     .order("created_at", { ascending: false });
 
   if (error) throw new Error(error.message);
 
-  return (data ?? []).map((row: any) => ({
-    id: row.id,
-
-    name: row.name ?? null,
-    project_id: row.project_id ?? null,
-
-    quantity: row.quantity ?? null,
-    due_date: row.due_date ?? null,
-    date_completed: row.date_completed ?? null,
-
-    frequency: row.frequency ?? null,
-
-    task_type_id: row.task_type_id ?? null,
-    task_type_custom: row.task_type_custom ?? null,
-
-    work_completed_links: row.work_completed_links ?? null,
-    description: row.description ?? null,
-
-    completed: row.completed ?? null,
-
-    time_hour: row.time_hour ?? null,
-    time_minute: row.time_minute ?? null,
-
-    owner_user_id: row.owner_user_id ?? null,
-    completed_by_user_id: row.completed_by_user_id ?? null,
-
-    created_at: row.created_at,
-    updated_at: row.updated_at,
-
-    // UI helpers
-    project_name: row.projects?.display_name ?? null,
-    task_type_name: row.task_types?.name ?? null,
-  })) as Task[];
+  return (data ?? []).map(mapTaskRow) as Task[];
 }
-
 
 /**
  * Options for the Task "Task type" combobox
@@ -172,7 +127,10 @@ export async function getProjectOptions(): Promise<Option[]> {
 
   if (error) throw new Error(error.message);
 
-  return (data ?? []).map((p: any) => ({ id: p.id, label: p.display_name ?? p.id }));
+  return (data ?? []).map((p: any) => ({
+    id: p.id,
+    label: p.display_name ?? p.id,
+  }));
 }
 
 /**

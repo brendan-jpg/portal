@@ -1,8 +1,8 @@
 "use server";
 
 import { supabaseServer } from "@/lib/supabase/server";
-import type { Task } from "@/lib/tasks/types";
 import { revalidatePath } from "next/cache";
+import type { Task } from "@/lib/tasks/types";
 
 export type CreateTaskInput = {
   name?: string | null;
@@ -51,12 +51,36 @@ function mapRowToTask(row: any): Task {
     created_at: row.created_at,
     updated_at: row.updated_at,
 
+    // UI helpers (joined)
     project_name: row.projects?.display_name ?? null,
     task_type_name: row.task_types?.name ?? null,
   };
 }
 
-export async function createTask(input: CreateTaskInput) {
+const TASK_SELECT = `
+  id,
+  name,
+  project_id,
+  quantity,
+  due_date,
+  date_completed,
+  frequency,
+  task_type_id,
+  task_type_custom,
+  work_completed_links,
+  description,
+  completed,
+  time_hour,
+  time_minute,
+  owner_user_id,
+  completed_by_user_id,
+  created_at,
+  updated_at,
+  projects:project_id ( display_name ),
+  task_types:task_type_id ( name )
+`;
+
+export async function createTask(input: CreateTaskInput): Promise<Task> {
   const supabase = await supabaseServer();
 
   const payload = {
@@ -76,13 +100,19 @@ export async function createTask(input: CreateTaskInput) {
     owner_user_id: input.owner_user_id ?? null,
   };
 
-  const { error } = await supabase.from("tasks").insert(payload);
+  const { data, error } = await supabase
+    .from("tasks")
+    .insert(payload)
+    .select(TASK_SELECT)
+    .single();
+
   if (error) throw new Error(error.message);
 
   revalidatePath("/tasks");
+  return mapRowToTask(data);
 }
 
-export async function patchTask(taskId: string, patch: Partial<Task>) {
+export async function patchTask(taskId: string, patch: Partial<Task>): Promise<Task> {
   const supabase = await supabaseServer();
 
   const allowed: (keyof Task)[] = [
@@ -112,28 +142,7 @@ export async function patchTask(taskId: string, patch: Partial<Task>) {
     .from("tasks")
     .update(safePatch)
     .eq("id", taskId)
-    .select(`
-      id,
-      name,
-      project_id,
-      quantity,
-      due_date,
-      date_completed,
-      frequency,
-      task_type_id,
-      task_type_custom,
-      work_completed_links,
-      description,
-      completed,
-      time_hour,
-      time_minute,
-      owner_user_id,
-      completed_by_user_id,
-      created_at,
-      updated_at,
-      projects:project_id ( display_name ),
-      task_types:task_type_id ( name )
-    `)
+    .select(TASK_SELECT)
     .single();
 
   if (error) throw new Error(error.message);

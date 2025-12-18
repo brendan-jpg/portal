@@ -1,0 +1,170 @@
+.filter-wrap {
+    display: flex;
+    flex-direction: row;
+    gap: var(--pm-gap-l);
+}
+
+.pm-filter {
+  position: relative;
+      display: flex;
+    flex-direction: row;
+  width: 140px;
+  padding-left: 4px;
+  background-color: var(--pm-bg-dark);
+  border: 1px solid rgb(from var(--pm-accent) r g b / 50%);
+  border-radius: var(--pm-radius-s);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.pm-filter:hover {
+    border-color: var(--pm-accent);
+}
+
+.pm-filter.is-open {
+    border-color: var(--pm-accent);
+  box-shadow: 0 0 0 1px rgba(88, 28, 135, 0.45);
+}
+
+.pm-filter .pm-mini-icon svg {
+    background-color: var(--pm-surface-elevated);
+    align-self: center;
+    width: 20px;
+    height: 20px;
+}
+
+
+.pm-filter-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+ border: none;
+  cursor: pointer;
+  color: var(--pm-bg);
+  font-size: var(--pm-fs-body);
+  background-color: var(--pm-bg-dark);
+  width: 100%;
+  overflow: hidden;
+}
+
+.pm-filter-title {
+  flex: 0 0 auto;
+  font-size: var(--pm-fs-body);
+  color: var(--pm-bg);
+}
+
+/* This is the bit that must not push layout around */
+.pm-filter-value {
+  flex: 1 1 auto;
+  min-width: 0;         /* REQUIRED so ellipsis works in flex */
+  text-align: right;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: var(--pm-fs-body);
+  color: var(--pm-text-muted);
+}
+
+.pm-filter-toggle i {
+  flex: 0 0 auto;       /* don't let icon shrink */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+
+.pm-filter.is-open .pm-filter-toggle i {
+  transform: rotate(180deg);
+}
+
+
+.pm-filter-menu {
+     position: absolute;
+  inset-inline: 0;
+  top: calc(100% + 0.4rem);
+  border-radius: var(--pm-radius-s);
+  border: 1px solid rgb(from var(--pm-accent) r g b / 50%);
+  box-shadow: var(--pm-shadow-lg);
+  padding: 0.4rem 0;
+  max-height: 280px;
+  overflow: hidden auto;
+
+  opacity: 0;
+  transform: translateY(4px);
+  pointer-events: none;
+  transition:
+    opacity 0.16s ease,
+    transform 0.16s ease;
+  z-index: 10;
+    background-color: var(--pm-surface-elevated);
+}
+
+.pm-filter.is-open .pm-filter-menu {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.pm-filter-option {
+  all: unset;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.32rem 0.75rem;
+  font-size: var(--pm-fs-body);
+  cursor: pointer;
+  color: var(--pm-bg);
+  border: 0px;
+}
+
+
+.pm-filter-option:hover {
+  background: var(--pm-surface);
+  color: var(--pm-accent);
+  border: 0px;
+}
+
+/* Selected state (keep this so the active option is styled) */
+.pm-filter-option.is-checked {
+  background: var(--pm-surface-elevated);
+}
+
+/* Label */
+.pm-option-label {
+  flex: 1 1 auto;
+  text-align: right; /* or left, whatever you’re using now */
+}
+
+.is-checked {
+  color: var(--pm-accent);
+}
+
+
+/* Clear All */
+.pm-filters-reset {
+  border: 1px solid rgb(from var(--pm-accent) r g b / 50%);
+  border-radius: calc(var(--pm-radius-s) + 2px);
+  cursor: pointer;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between; /* space text + X */
+  gap: 0.4rem;
+
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.pm-filters-reset i {
+  opacity: 0.55;
+  transition: opacity 0.2s ease;
+  font-weight: 500;
+}
+
+/* Hover */
+.pm-filters-reset:hover {
+  background-color: var(--pm-bg-med);
+  border-color: var(--pm-accent);
+}

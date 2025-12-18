@@ -4,7 +4,7 @@ import * as React from "react";
 import { useMemo, useState, useTransition } from "react";
 import { DEAL_STAGE_KEYS } from "@/lib/deals/stages";
 import type { DealStage } from "@/lib/deals/stages";
-import type { Deal, CreateDealInput } from "@/lib/deals/types";
+import type { Deal } from "@/lib/deals/types";
 
 import DealsBoard from "@/components/deals/DealsBoard";
 import DealCard, {
@@ -16,7 +16,6 @@ type DealsByStage = Record<DealStage, Deal[]>;
 
 type Props = {
   initialDeals: Deal[];
-  title?: string;
 
   // options for selects in DealCard
   stageOptions: { value: DealStage; label: string }[];
@@ -24,17 +23,14 @@ type Props = {
   budgetOptions: DealBudgetOption[];
 
   // server actions
-  onCreateDeal: (input: CreateDealInput) => Promise<void>;
   onPatchDeal: (dealId: string, patch: Partial<Deal>) => Promise<Deal>;
 };
 
 export default function DealsView({
   initialDeals,
-  title = "Deals",
   stageOptions,
   serviceOptions,
   budgetOptions,
-  onCreateDeal,
   onPatchDeal,
 }: Props) {
   const [deals, setDeals] = useState<Deal[]>(initialDeals);
@@ -70,55 +66,35 @@ export default function DealsView({
 
   function handleDealClick(d: Deal) {
     setSelectedId(d.id);
-    // optionally scroll details into view
+
+    // scroll details into view (optional)
     const el = document.getElementById("pm-deal-details");
     el?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
-async function handleCreateDeal(input: CreateDealInput): Promise<void> {
-  return new Promise<void>((resolve, reject) => {
-    startTransition(async () => {
-      try {
-        await onCreateDeal(input);
-
-        // If you're doing optimistic insert, keep it here.
-        // If you instead rely on revalidatePath + refresh, you can do:
-        // router.refresh();
-
-        resolve();
-      } catch (err) {
-        reject(err);
-      }
-    });
-  });
-}
-
   function handlePatchDeal(dealId: string, patch: Partial<Deal>) {
     // optimistic update
-    setDeals((prev) => prev.map((d) => (d.id === dealId ? { ...d, ...patch } : d)));
+    setDeals((prev) =>
+      prev.map((d) => (d.id === dealId ? { ...d, ...patch } : d))
+    );
 
     startTransition(async () => {
       try {
         const saved = await onPatchDeal(dealId, patch);
         setDeals((prev) => prev.map((d) => (d.id === dealId ? saved : d)));
       } catch (e) {
-        // if something fails, you can choose to refetch instead.
         console.error(e);
       }
     });
   }
 
   return (
-    <>
-      <DealsBoard
-        dealsByStage={dealsByStage}
-        title={pending ? `${title} (saving…)` : title}
-        onDealClick={handleDealClick}
-        onCreateDeal={handleCreateDeal}
-      />
+    <div className={pending ? "pm-is-saving" : undefined}>
+      {/* Kanban board (grid only; no section/container/title/create) */}
+      <DealsBoard dealsByStage={dealsByStage} onDealClick={handleDealClick} />
 
-      {/* Details panel BELOW kanban */}
-      <div className="pm-container" id="pm-deal-details" style={{ marginTop: 24 }}>
+      {/* Details panel BELOW kanban (no extra pm-container) */}
+      <div id="pm-deal-details" style={{ marginTop: 24 }}>
         {selectedDeal ? (
           <DealCard
             deal={selectedDeal}
@@ -128,7 +104,6 @@ async function handleCreateDeal(input: CreateDealInput): Promise<void> {
             proposalHref={null}
             onPatchDeal={handlePatchDeal}
             onCreateAction={(dealId, action) => {
-              // wire later to deal_actions table
               console.log("create action", dealId, action);
             }}
           />
@@ -136,6 +111,6 @@ async function handleCreateDeal(input: CreateDealInput): Promise<void> {
           <div className="pm-muted">Click a deal tag to view details.</div>
         )}
       </div>
-    </>
+    </div>
   );
 }
