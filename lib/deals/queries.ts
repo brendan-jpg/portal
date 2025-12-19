@@ -41,3 +41,32 @@ export async function getDealServiceOptions(): Promise<{ id: string; label: stri
 
   return (data ?? []).map((s: any) => ({ id: s.id, label: s.name }));
 }
+
+export async function getDealById(dealId: string): Promise<Deal | null> {
+  const supabase = await supabaseServer();
+
+  if (!dealId || dealId === "undefined") return null;
+
+  const { data, error } = await supabase
+    .from("deals")
+    .select(`
+      id,
+      company_name,
+      stage,
+      budget,
+      service_category_id,
+      first_name,
+      last_name,
+      email,
+      phone,
+      website,
+      display_name,
+      created_at,
+      updated_at
+    `)
+    .eq("id", dealId)
+    .maybeSingle();
+
+  if (error) throw new Error(error.message);
+  return (data as Deal) ?? null;
+}

@@ -36,6 +36,7 @@ export default function CreateDealInline({
   return (
     <DealCard
       mode="create"
+      actions={[]}
       deal={{
         id: "draft",
         company_name: "",
@@ -53,7 +54,6 @@ export default function CreateDealInline({
       budgetOptions={budgetOptions}
       proposalHref={null}
       onCreateDeal={handleCreate}
-      /* no onCancelCreate anymore */
     />
   );
 }

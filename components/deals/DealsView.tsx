@@ -5,8 +5,7 @@ import { useMemo, useState, useTransition } from "react";
 import { DEAL_STAGE_KEYS } from "@/lib/deals/stages";
 import type { DealStage } from "@/lib/deals/stages";
 import type { Deal } from "@/lib/deals/types";
-import { createDealAction } from "@/lib/deals/deal-actions/actions";
-
+import type { DealAction } from "@/lib/deals/deal-actions/types";
 
 import DealsBoard from "@/components/deals/DealsBoard";
 import DealCard, {
@@ -18,28 +17,38 @@ type DealsByStage = Record<DealStage, Deal[]>;
 
 type Props = {
   initialDeals: Deal[];
+  actionsByDealId: Record<string, DealAction[]>;
 
-  // options for selects in DealCard
   stageOptions: { value: DealStage; label: string }[];
   serviceOptions: DealServiceOption[];
   budgetOptions: DealBudgetOption[];
 
-  // server actions
   onPatchDeal: (dealId: string, patch: Partial<Deal>) => Promise<Deal>;
+
+  onCreateAction: (
+    dealId: string,
+    action: { text: string; date: string; notes: string; done: boolean }
+  ) => Promise<DealAction> | DealAction;
 };
 
 export default function DealsView({
   initialDeals,
+  actionsByDealId,
   stageOptions,
   serviceOptions,
   budgetOptions,
   onPatchDeal,
+  onCreateAction,
 }: Props) {
   const [deals, setDeals] = useState<Deal[]>(initialDeals);
   const [selectedId, setSelectedId] = useState<string | null>(
     initialDeals[0]?.id ?? null
   );
   const [pending, startTransition] = useTransition();
+
+  React.useEffect(() => {
+    setDeals(initialDeals);
+  }, [initialDeals]);
 
   const dealsByStage: DealsByStage = useMemo(() => {
     const seeded = Object.fromEntries(
@@ -68,17 +77,12 @@ export default function DealsView({
 
   function handleDealClick(d: Deal) {
     setSelectedId(d.id);
-
-    // scroll details into view (optional)
     const el = document.getElementById("pm-deal-details");
     el?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
   function handlePatchDeal(dealId: string, patch: Partial<Deal>) {
-    // optimistic update
-    setDeals((prev) =>
-      prev.map((d) => (d.id === dealId ? { ...d, ...patch } : d))
-    );
+    setDeals((prev) => prev.map((d) => (d.id === dealId ? { ...d, ...patch } : d)));
 
     startTransition(async () => {
       try {
@@ -90,37 +94,26 @@ export default function DealsView({
     });
   }
 
-return (
-  <div className={pending ? "pm-is-saving" : undefined}>
-    {/* Kanban board (grid only; no section/container/title/create) */}
-    <DealsBoard dealsByStage={dealsByStage} onDealClick={handleDealClick} />
+  return (
+    <div className={pending ? "pm-is-saving" : undefined}>
+      <DealsBoard dealsByStage={dealsByStage} onDealClick={handleDealClick} />
 
-    {/* Details panel BELOW kanban (in normal flow) */}
-    <div id="pm-deal-details" style={{ marginTop: 24 }}>
-      {selectedDeal ? (
-        <DealCard
-          deal={selectedDeal}
-          stageOptions={stageOptions}
-          serviceOptions={serviceOptions}
-          budgetOptions={budgetOptions}
-          proposalHref={null}
-          onPatchDeal={handlePatchDeal}
-          onCreateAction={async (dealId, action) => {
-            await createDealAction({
-              deal_id: dealId,
-              action: action.text ?? null,
-              notes: action.notes ?? null,
-              action_date: action.date || null,
-              status: Boolean(action.done),
-            });
-          }}
-        />
-      ) : (
-        <div className="pm-muted">Click a deal tag to view details.</div>
-      )}
+      <div id="pm-deal-details" style={{ marginTop: 24 }}>
+        {selectedDeal ? (
+          <DealCard
+            deal={selectedDeal}
+            stageOptions={stageOptions}
+            serviceOptions={serviceOptions}
+            budgetOptions={budgetOptions}
+            proposalHref={null}
+            onPatchDeal={handlePatchDeal}
+            onCreateAction={onCreateAction}
+            actions={actionsByDealId[selectedDeal.id] ?? []}
+          />
+        ) : (
+          <div className="pm-muted">Click a deal tag to view details.</div>
+        )}
+      </div>
     </div>
-  </div>
-);
-
-
+  );
 }

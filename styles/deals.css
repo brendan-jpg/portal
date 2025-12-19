@@ -69,8 +69,8 @@
 .pm-action-status-wrap {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
+  align-items: start;
+  justify-content: start;
 }
 
 
@@ -151,8 +151,48 @@
   padding: var(--pm-pad-s);
   background: var(--pm-surface, rgba(255,255,255,0.06));
   border: 1px solid var(--pm-border, rgba(255,255,255,0.10));
+  gap: var(--pm-gap-l);
+  display: flex;
+  flex-direction: column;
 }
 
+.pm-deal-card .pm-card__row__1 {
+  display: grid;
+  grid-template-columns: 5fr 1fr;
+  gap: var(--pm-gap-l);
+  background: var(--pm-surface-elevated);
+  border-radius: var(--pm-radius-m);
+    border: 1px solid var(--pm-bg-dark);
+    padding: .45rem .9rem;
+}
+
+.pm-deal-card .pm-card__row__2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--pm-gap-l);
+}
+
+.pm-deal-card .pm-card__row__3 {
+  display: grid;
+  grid-template-columns: 5fr 2fr 1fr;
+  gap: var(--pm-gap-l);
+}
+
+.pm-deal-card .pm-card__row__4 {
+  display: block;
+}
+
+.pm-deal-card .pm-card__col__1 {
+  background-color: var(--pm-surface);
+  border-radius: var(--pm-radius);
+  padding: var(--pm-pad-l);
+}
+
+.pm-deal-card .pm-card__col__2 {
+  background-color: var(--pm-surface);
+  border-radius: var(--pm-radius);
+  padding: var(--pm-pad-l);
+}
 
 .pm-icon-budget {
   background-color: var(--pm-bg);
@@ -160,34 +200,6 @@
   height: 30px;
   width: 30px;
   align-self: center;
-}
-
-
-.pm-deal-card__stageWrap {
-  display: grid;
-  grid-template-columns: 1fr 4fr;
-}
-
-.pm-deal-card__stageLabel {
-  align-self: center;
-}
-
-.pm-deal-card__body2col {
-  display: grid;
-  grid-template-columns: 1.15fr 0.85fr;
-  gap: var(--pm-gap);
-}
-
-.pm-deal-card__col {
-  background-color: var(--pm-surface);
-  border-radius: var(--pm-radius);
-  padding: var(--pm-pad-l);
-}
-
-@media (max-width: 900px) {
-  .pm-deal-card__body2col {
-    grid-template-columns: 1fr;
-  }
 }
 
 
@@ -219,15 +231,145 @@
 ========================= */
 
 .pm-deal-card__actionsHead {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
+  display: grid;
+  grid-template-columns: 2fr 4fr 2fr;
+  width: 100%;
 }
 
-.pm-deal-card__actionsTitle {
-  margin: 0;
-  font-size: 16px;
+.pm-deal-card__action_cycles {
+  display: flex;
+  flex-direction: row;
+  gap: var(--pm-gap);
+  justify-content: center;
+  align-items: center;
+}
+
+/* Action cycle buttons: All / Last / Next */
+.pm-action-cycle {
+  appearance: none;
+  background: transparent;
+  border: 1px solid var(--pm-border-subtle, rgba(0,0,0,0.1));
+  border-radius: 999px;
+
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+
+  color: var(--pm-text-muted);
+  cursor: pointer;
+
+  transition:
+    color 0.15s ease,
+    background-color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+/* Hover (non-active, non-disabled) */
+.pm-action-cycle:hover:not(.is-active):not(:disabled) {
+  color: var(--pm-text);
+  border-color: var(--pm-border, rgba(0,0,0,0.25));
+  background: var(--pm-surface-elevated, rgba(0,0,0,0.03));
+}
+
+/* Active cycle */
+.pm-action-cycle.is-active {
+  color: var(--pm-accent, currentColor);
+  border-color: var(--pm-accent, currentColor);
+  background: var(--pm-accent-soft, rgba(0,0,0,0.06));
+  transform: scale(1.06);
+}
+
+/* Disabled (create mode) */
+.pm-action-cycle:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Container spacing (optional but recommended) */
+.pm-deal-card__action_cycles {
+  display: flex;
+  gap: 6px;
+}
+
+
+/* List wrapper */
+.pm-deal-actionsList {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Individual action card */
+.pm-deal-action {
+  display: grid;
+  grid-template-columns: 1fr 4fr 1fr;
+  padding: 8px 10px;
+  background: var(--pm-surface);
+  border-radius: var(--pm-radius-s);
+  box-shadow: var(--pm-shadow-soft);
+}
+
+/* Left side: badge + action text */
+.pm-deal-action__title {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  min-width: 0; /* allow text truncation */
+}
+
+/* Status badge */
+.pm-badge {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 6px;
+  border-radius: 999px;
+  white-space: nowrap;
+  line-height: 1;
+}
+
+.pm-badge.is-done {
+  background: rgba(0, 200, 120, 0.15);
+  color: rgb(0, 160, 100);
+}
+
+.pm-badge.is-open {
+  background: rgba(255, 170, 0, 0.15);
+  color: rgb(190, 120, 0);
+}
+
+/* Action text */
+.pm-deal-action__text {
+  font-size: var(--pm-fs-body-lg);
+  font-weight: 500;
+  color: var(--pm-text);
+  margin-left: 5px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Date (right side) */
+.pm-deal-action__date {
+  display: flex;
+  justify-content: end;
+  font-size: var(--pm-fs-body-sm);
+    font-weight: 500;
+  color: var(--pm-text);
+  white-space: nowrap;
+}
+
+/* Notes (second row) */
+.pm-deal-action__notes {
+  font-size: var(--pm-fs-body);
+  color: var(--pm-text-muted);
+  line-height: 1.4;
+}
+
+
+.pm-proposal {
+  justify-content: center;
+  align-items: center;
 }
 
 .pm-action-group-wrap {

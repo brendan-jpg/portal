@@ -36,6 +36,20 @@ export type DealActionDraft = {
   done: boolean;
 };
 
+// matches lib/deals/deal-actions/types.ts
+export type DealAction = {
+  id: string;
+  deal_id: string;
+
+  action?: string | null;
+  notes?: string | null;
+  action_date?: string | null; // YYYY-MM-DD
+  status: boolean;
+
+  created_at?: string;
+  updated_at?: string;
+};
+
 type CreateInput = Omit<Deal, "id">;
 
 type Props = {
@@ -46,6 +60,9 @@ type Props = {
   budgetOptions: DealBudgetOption[];
 
   proposalHref?: string | null;
+
+  /** NEW: actions for this deal */
+  actions?: DealAction[];
 
   // edit mode
   onPatchDeal?: (dealId: string, patch: Partial<Deal>) => void;
@@ -65,6 +82,8 @@ type Props = {
    */
   onCancelCreate?: () => void;
 };
+
+type ActionCycle = "all" | "last" | "next";
 
 function formatMoneyMonthly(n?: number | null) {
   if (n == null || Number.isNaN(n)) return "";
@@ -99,12 +118,129 @@ function normOptionalText(v: string): string | null {
   return t ? t : null;
 }
 
+function formatDateMDY(date?: string | null) {
+  if (!date) return "";
+
+  const [y, m, d] = date.split("-");
+  if (!y || !m || !d) return date;
+
+  return `${Number(m)}/${Number(d)}/${y.slice(-2)}`;
+}
+
+
+function todayYYYYMMDD() {
+  const d = new Date();
+  const yyyy = d.getFullYear();
+  const mm = String(d.getMonth() + 1).padStart(2, "0");
+  const dd = String(d.getDate()).padStart(2, "0");
+  return `${yyyy}-${mm}-${dd}`;
+}
+
+function cmpAsc(a?: string | null, b?: string | null) {
+  return String(a ?? "").localeCompare(String(b ?? ""));
+}
+function cmpDesc(a?: string | null, b?: string | null) {
+  return -cmpAsc(a, b);
+}
+
+function sortActionsForAll(list: DealAction[], today: string) {
+  // Upcoming first, then past, each by date asc. No-date at end.
+  const copy = [...list];
+  copy.sort((a, b) => {
+    const ad = (a.action_date ?? "").trim();
+    const bd = (b.action_date ?? "").trim();
+
+    const aHas = Boolean(ad);
+    const bHas = Boolean(bd);
+    if (!aHas && !bHas) return 0;
+    if (!aHas) return 1;
+    if (!bHas) return -1;
+
+    const aUpcoming = ad >= today;
+    const bUpcoming = bd >= today;
+    if (aUpcoming !== bUpcoming) return aUpcoming ? -1 : 1;
+
+    return cmpAsc(ad, bd);
+  });
+  return copy;
+}
+
+function pickLast(actions: DealAction[], today: string) {
+  // Prefer done OR past, most recent date
+  const candidates = actions.filter((a) => {
+    const done = Boolean(a.status);
+    const dt = (a.action_date ?? "").trim();
+    const past = dt && dt < today;
+    return done || past;
+  });
+
+  if (candidates.length) {
+    return [...candidates].sort((x, y) => cmpDesc(x.action_date, y.action_date))[0];
+  }
+
+  // Fallback: latest dated
+  const dated = actions.filter((a) => (a.action_date ?? "").trim());
+  if (dated.length) {
+    return [...dated].sort((x, y) => cmpDesc(x.action_date, y.action_date))[0];
+  }
+
+  return actions[0] ?? null;
+}
+
+function pickNext(actions: DealAction[], today: string) {
+  // Prefer upcoming AND not done, soonest date
+  const candidates = actions.filter((a) => {
+    const done = Boolean(a.status);
+    const dt = (a.action_date ?? "").trim();
+    const upcoming = dt && dt >= today;
+    return !done && upcoming;
+  });
+
+  if (candidates.length) {
+    return [...candidates].sort((x, y) => cmpAsc(x.action_date, y.action_date))[0];
+  }
+
+  // Fallback: earliest not done
+  const notDone = actions.filter((a) => !Boolean(a.status));
+  if (notDone.length) {
+    const dated = notDone.filter((a) => (a.action_date ?? "").trim());
+    if (dated.length) {
+      return [...dated].sort((x, y) => cmpAsc(x.action_date, y.action_date))[0];
+    }
+    return notDone[0];
+  }
+
+  return null;
+}
+
+function ActionItem({ a }: { a: DealAction }) {
+  const done = Boolean(a.status);
+  const date = formatDateMDY(a.action_date);
+  const title = (a.action ?? "").trim();
+  const notes = (a.notes ?? "").trim();
+
+  return (
+    <div className="pm-deal-action">
+        <div className="pm-deal-action__title">
+          <span className={done ? "pm-badge is-done" : "pm-badge is-open"}>
+            {done ? "Closed" : "Open"}
+          </span>
+          <span className="pm-deal-action__text">{title || "—"}</span>
+        </div>
+
+      {notes ? <div className="pm-deal-action__notes">{notes}</div> : null}
+      {date ? <div className="pm-deal-action__date">{date}</div> : null}
+    </div>
+  );
+}
+
 export default function DealCard({
   deal,
   stageOptions,
   serviceOptions,
   budgetOptions,
   proposalHref,
+  actions = [],
   onPatchDeal,
   onCreateAction,
 
@@ -132,14 +268,14 @@ export default function DealCard({
     done: false,
   });
 
+  const [cycle, setCycle] = React.useState<ActionCycle>("next");
+
   /**
    * Inline typing fields (EDIT MODE): local draft + commit on blur/enter.
    * In CREATE MODE: we render using `draft` and ignore commits.
    */
   const firstName = useInlineDraft<string>({
-    value: isCreate
-      ? String(draft.first_name ?? "")
-      : String(deal.first_name ?? ""),
+    value: isCreate ? String(draft.first_name ?? "") : String(deal.first_name ?? ""),
     onCommit: async (next) => {
       if (isCreate) return;
       onPatchDeal?.(deal.id, { first_name: normOptionalText(next) });
@@ -147,9 +283,7 @@ export default function DealCard({
   });
 
   const lastName = useInlineDraft<string>({
-    value: isCreate
-      ? String(draft.last_name ?? "")
-      : String(deal.last_name ?? ""),
+    value: isCreate ? String(draft.last_name ?? "") : String(deal.last_name ?? ""),
     onCommit: async (next) => {
       if (isCreate) return;
       onPatchDeal?.(deal.id, { last_name: normOptionalText(next) });
@@ -173,12 +307,9 @@ export default function DealCard({
   });
 
   const companyName = useInlineDraft<string>({
-    value: isCreate
-      ? String(draft.company_name ?? "")
-      : String(deal.company_name ?? ""),
+    value: isCreate ? String(draft.company_name ?? "") : String(deal.company_name ?? ""),
     onCommit: async (next) => {
       if (isCreate) return;
-      // company_name is required string in your type, so keep it as string
       onPatchDeal?.(deal.id, { company_name: next });
     },
   });
@@ -191,10 +322,7 @@ export default function DealCard({
     },
   });
 
-  const serviceLabel = getServiceLabel(
-    draft.service_category_id ?? null,
-    serviceOptions
-  );
+  const serviceLabel = getServiceLabel(draft.service_category_id ?? null, serviceOptions);
   const budgetLabel = formatMoneyMonthly(draft.budget ?? null);
 
   const titleLine = [
@@ -248,6 +376,17 @@ export default function DealCard({
     setAction({ text: "", date: "", notes: "", done: false });
   }
 
+  const today = todayYYYYMMDD();
+
+  const allSorted = React.useMemo(() => sortActionsForAll(actions, today), [actions, today]);
+  const last = React.useMemo(() => pickLast(allSorted, today), [allSorted, today]);
+  const next = React.useMemo(() => pickNext(allSorted, today), [allSorted, today]);
+
+  const visibleActions =
+    cycle === "all" ? allSorted : cycle === "last" ? (last ? [last] : []) : next ? [next] : [];
+
+  const isActive = (k: ActionCycle) => (cycle === k ? "is-active" : "");
+
   return (
     <div
       className="pm-card pm-deal-card pm-inline-editor"
@@ -257,32 +396,28 @@ export default function DealCard({
     >
       {/* ROW 1: Header / Title + Stage */}
       <div className="pm-card__row__1">
-        <div className="pm-card__col__1">
-          <div className="pm-card__title_icon_wrap">
-            <div className="pm-card__icon" aria-hidden="true">
-              <span className="pm-icon">
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  width="24"
-                  height="24"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <path d="M15 9c0-1.7-1.7-3-3.5-3S8 7 8 8.5s1.5 2.5 3.5 3 3.5 1.3 3.5 3-1.7 3-3.5 3S8 16.3 8 14.5" />
-                  <path d="M12 3v3" />
-                  <path d="M12 18v3" />
-                </svg>
-              </span>
-            </div>
+        <div className="pm-card__title_icon_wrap">
+          <div className="pm-card__icon" aria-hidden="true">
+            <span className="pm-icon">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M15 9c0-1.7-1.7-3-3.5-3S8 7 8 8.5s1.5 2.5 3.5 3 3.5 1.3 3.5 3-1.7 3-3.5 3S8 16.3 8 14.5" />
+                <path d="M12 3v3" />
+                <path d="M12 18v3" />
+              </svg>
+            </span>
 
             <div className="pm-card__title">
-              <span className="pm-card__title_kicker">
-                {isCreate ? "New Deal" : "Deal"}
-              </span>
+              <span className="pm-card__title_kicker">{isCreate ? "New Deal" : "Deal"}</span>
               <span className="pm-card__title_value">
                 {titleLine || (isCreate ? "Fill out the fields below…" : "—")}
               </span>
@@ -290,29 +425,25 @@ export default function DealCard({
           </div>
         </div>
 
-        <div className="pm-card__col__2">
-          <div className="pm-field">
-            <div className="pm-label">Stage</div>
-            <select
-              className="pm-input pm-deal-stage"
-              value={draft.stage ?? ""}
-              onChange={(e) =>
-                patch({ stage: (e.target.value || null) as DealStage | null })
-              }
-            >
-              <option value="">—</option>
-              {stageOptions.map((opt) => (
-                <option key={opt.value} value={opt.value}>
-                  {opt.label}
-                </option>
-              ))}
-            </select>
-          </div>
+        <div className="pm-field">
+          <div className="pm-label">Stage</div>
+          <select
+            className="pm-input pm-deal-stage"
+            value={draft.stage ?? ""}
+            onChange={(e) => patch({ stage: (e.target.value || null) as DealStage | null })}
+          >
+            <option value="">—</option>
+            {stageOptions.map((opt) => (
+              <option key={opt.value} value={opt.value}>
+                {opt.label}
+              </option>
+            ))}
+          </select>
         </div>
       </div>
 
       {/* BODY ROW: 2-column layout */}
-      <div className="pm-card__row__1">
+      <div className="pm-card__row__2">
         {/* LEFT COLUMN: Deal fields */}
         <div className="pm-card__col__1">
           <div className="pm-grid-2">
@@ -323,15 +454,10 @@ export default function DealCard({
                 type="text"
                 placeholder="First name"
                 autoComplete="off"
-                value={
-                  isCreate ? String(draft.first_name ?? "") : firstName.draft
-                }
+                value={isCreate ? String(draft.first_name ?? "") : firstName.draft}
                 onChange={(e) => {
-                  if (isCreate) {
-                    setDraft((d) => ({ ...d, first_name: e.target.value }));
-                  } else {
-                    firstName.setDraft(e.target.value);
-                  }
+                  if (isCreate) setDraft((d) => ({ ...d, first_name: e.target.value }));
+                  else firstName.setDraft(e.target.value);
                 }}
                 onFocus={isCreate ? undefined : firstName.bind.onFocus}
                 onBlur={isCreate ? undefined : firstName.bind.onBlur}
@@ -348,11 +474,8 @@ export default function DealCard({
                 autoComplete="off"
                 value={isCreate ? String(draft.last_name ?? "") : lastName.draft}
                 onChange={(e) => {
-                  if (isCreate) {
-                    setDraft((d) => ({ ...d, last_name: e.target.value }));
-                  } else {
-                    lastName.setDraft(e.target.value);
-                  }
+                  if (isCreate) setDraft((d) => ({ ...d, last_name: e.target.value }));
+                  else lastName.setDraft(e.target.value);
                 }}
                 onFocus={isCreate ? undefined : lastName.bind.onFocus}
                 onBlur={isCreate ? undefined : lastName.bind.onBlur}
@@ -369,11 +492,8 @@ export default function DealCard({
                 autoComplete="off"
                 value={isCreate ? String(draft.email ?? "") : email.draft}
                 onChange={(e) => {
-                  if (isCreate) {
-                    setDraft((d) => ({ ...d, email: e.target.value }));
-                  } else {
-                    email.setDraft(e.target.value);
-                  }
+                  if (isCreate) setDraft((d) => ({ ...d, email: e.target.value }));
+                  else email.setDraft(e.target.value);
                 }}
                 onFocus={isCreate ? undefined : email.bind.onFocus}
                 onBlur={isCreate ? undefined : email.bind.onBlur}
@@ -390,11 +510,8 @@ export default function DealCard({
                 autoComplete="off"
                 value={isCreate ? String(draft.phone ?? "") : phone.draft}
                 onChange={(e) => {
-                  if (isCreate) {
-                    setDraft((d) => ({ ...d, phone: e.target.value }));
-                  } else {
-                    phone.setDraft(e.target.value);
-                  }
+                  if (isCreate) setDraft((d) => ({ ...d, phone: e.target.value }));
+                  else phone.setDraft(e.target.value);
                 }}
                 onFocus={isCreate ? undefined : phone.bind.onFocus}
                 onBlur={isCreate ? undefined : phone.bind.onBlur}
@@ -413,17 +530,10 @@ export default function DealCard({
                 type="text"
                 placeholder="Company name"
                 autoComplete="off"
-                value={
-                  isCreate
-                    ? String(draft.company_name ?? "")
-                    : companyName.draft
-                }
+                value={isCreate ? String(draft.company_name ?? "") : companyName.draft}
                 onChange={(e) => {
-                  if (isCreate) {
-                    setDraft((d) => ({ ...d, company_name: e.target.value }));
-                  } else {
-                    companyName.setDraft(e.target.value);
-                  }
+                  if (isCreate) setDraft((d) => ({ ...d, company_name: e.target.value }));
+                  else companyName.setDraft(e.target.value);
                 }}
                 onFocus={isCreate ? undefined : companyName.bind.onFocus}
                 onBlur={isCreate ? undefined : companyName.bind.onBlur}
@@ -440,11 +550,8 @@ export default function DealCard({
                 autoComplete="off"
                 value={isCreate ? String(draft.website ?? "") : website.draft}
                 onChange={(e) => {
-                  if (isCreate) {
-                    setDraft((d) => ({ ...d, website: e.target.value }));
-                  } else {
-                    website.setDraft(e.target.value);
-                  }
+                  if (isCreate) setDraft((d) => ({ ...d, website: e.target.value }));
+                  else website.setDraft(e.target.value);
                 }}
                 onFocus={isCreate ? undefined : website.bind.onFocus}
                 onBlur={isCreate ? undefined : website.bind.onBlur}
@@ -461,9 +568,7 @@ export default function DealCard({
               <select
                 className="pm-input"
                 value={draft.service_category_id ?? ""}
-                onChange={(e) =>
-                  patch({ service_category_id: e.target.value || null })
-                }
+                onChange={(e) => patch({ service_category_id: e.target.value || null })}
               >
                 <option value="">—</option>
                 {serviceOptions.map((opt) => (
@@ -513,99 +618,136 @@ export default function DealCard({
 
         {/* RIGHT COLUMN: Actions */}
         <div className="pm-card__col__2">
-          <div className="pm-section-label">
-            <span className="pm-section-label__text">Actions</span>
-            <span className="pm-divider" />
-          </div>
+          <div className="pm-deal-card__actionsHead">
+            <div className="pm-section-label">
+              <span className="pm-section-label__text">Actions</span>
+            </div>
 
-          <div
-            className="pm-field"
-            style={{
-              display: "flex",
-              justifyContent: "space-between",
-              gap: 12,
-            }}
-          >
-            {proposalHref ? (
-              <a className="pm-link" href={proposalHref}>
-                View Proposal
-              </a>
-            ) : (
-              <span className="pm-muted">View Proposal</span>
-            )}
+            <div className="pm-deal-card__action_cycles">
+              <button
+                type="button"
+                className={`pm-action-cycle ${isActive("all")}`}
+                onClick={() => setCycle("all")}
+                disabled={isCreate}
+              >
+                All
+              </button>
+              <button
+                type="button"
+                className={`pm-action-cycle ${isActive("last")}`}
+                onClick={() => setCycle("last")}
+                disabled={isCreate}
+              >
+                Last
+              </button>
+              <button
+                type="button"
+                className={`pm-action-cycle ${isActive("next")}`}
+                onClick={() => setCycle("next")}
+                disabled={isCreate}
+              >
+                Next
+              </button>
+            </div>
+
+            <div className="pm-field pm-proposal">
+              {proposalHref ? (
+                <a className="pm-link" href={proposalHref}>
+                  View Proposal
+                </a>
+              ) : (
+                <span>View Proposal</span>
+              )}
+            </div>
           </div>
 
           <div className="pm-divider-1" role="separator" />
 
           {isCreate ? (
-            <div className="pm-muted">
-              Create the deal first to add actions.
-            </div>
+            <div className="pm-muted">Create the deal first to add actions.</div>
           ) : (
-            <div className="pm-action-group-wrap">
-              <div className="pm-card__row__1">
-                <label className="pm-field">
-                  <span className="pm-label">Action</span>
-                  <input
-                    className="pm-input"
-                    type="text"
-                    value={action.text}
-                    placeholder="Action…"
-                    autoComplete="off"
-                    onChange={(e) =>
-                      setAction((s) => ({ ...s, text: e.target.value }))
-                    }
-                  />
-                </label>
+            <>
+              {/* List */}
+              {visibleActions.length ? (
+                <div className="pm-deal-actionsList">
+                  {visibleActions.map((a) => (
+                    <ActionItem key={a.id} a={a} />
+                  ))}
+                </div>
+              ) : (
+                <div className="pm-muted">
+                  {cycle === "all"
+                    ? "No actions yet."
+                    : cycle === "last"
+                    ? "No last action yet."
+                    : "No next action yet."}
+                </div>
+              )}
 
-                <label className="pm-field">
-                  <span className="pm-label">Date</span>
-                  <input
-                    className="pm-input"
-                    type="date"
-                    value={action.date}
-                    onChange={(e) =>
-                      setAction((s) => ({ ...s, date: e.target.value }))
-                    }
-                  />
-                </label>
+              <div className="pm-divider-1" role="separator" />
 
-                <label className="pm-field pm-action-status-wrap">
-                  <span className="pm-label">Status</span>
-                  <input
-                    className="pm-input pm-action-status"
-                    type="checkbox"
-                    checked={action.done}
-                    onChange={(e) =>
-                      setAction((s) => ({ ...s, done: e.target.checked }))
-                    }
-                  />
-                </label>
+              {/* Create action form (unchanged) */}
+              <div className="pm-action-group-wrap">
+                <div className="pm-card__row__3">
+                  <label className="pm-field">
+                    <span className="pm-label">Action</span>
+                    <input
+                      className="pm-input"
+                      type="text"
+                      value={action.text}
+                      placeholder="Action…"
+                      autoComplete="off"
+                      onChange={(e) =>
+                        setAction((s) => ({ ...s, text: e.target.value }))
+                      }
+                    />
+                  </label>
+
+                  <label className="pm-field">
+                    <span className="pm-label">Date</span>
+                    <input
+                      className="pm-input"
+                      type="date"
+                      value={action.date}
+                      onChange={(e) =>
+                        setAction((s) => ({ ...s, date: e.target.value }))
+                      }
+                    />
+                  </label>
+
+                  <label className="pm-field pm-action-status-wrap">
+                    <span className="pm-label">Status</span>
+                    <input
+                      className="pm-input pm-action-status"
+                      type="checkbox"
+                      checked={action.done}
+                      onChange={(e) =>
+                        setAction((s) => ({ ...s, done: e.target.checked }))
+                      }
+                    />
+                  </label>
+                </div>
+
+                <div className="pm-card__row__4">
+                  <label className="pm-field">
+                    <span className="pm-label">Notes</span>
+                    <textarea
+                      className="pm-desc"
+                      value={action.notes}
+                      placeholder="Notes…"
+                      rows={3}
+                      onChange={(e) =>
+                        setAction((s) => ({ ...s, notes: e.target.value }))
+                      }
+                    />
+                  </label>
+                </div>
+
+                <button className="pm-create-btn" type="button" onClick={createAction}>
+                  Create
+                </button>
               </div>
-
-              <div className="pm-card__row__2">
-                <label className="pm-field">
-                  <span className="pm-label">Notes</span>
-                  <textarea
-                    className="pm-input pm-autosize"
-                    value={action.notes}
-                    placeholder="Notes…"
-                    rows={3}
-                    onChange={(e) =>
-                      setAction((s) => ({ ...s, notes: e.target.value }))
-                    }
-                  />
-                </label>
-              </div>
-
-              <button
-                className="pm-create-btn"
-                type="button"
-                onClick={createAction}
-              >
-                Create
-              </button>
-            </div>
+            </>
           )}
         </div>
       </div>
