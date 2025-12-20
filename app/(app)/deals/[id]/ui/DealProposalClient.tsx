@@ -431,13 +431,13 @@ export default function DealProposalClient({
         {editor.groups.length ? (
           <div className="pm-deal-actionsList" style={{ display: "grid", gap: 12 }}>
             {editor.groups.map((g) => (
-              <div key={g.key} className="pm-card" style={{ padding: 12 }}>
+              <div key={g.key}>
                 <div
-                  className="pm-deal-action__top"
+                  className="pm-proposal__top"
                   style={{ display: "flex", alignItems: "center", gap: 10 }}
                 >
                   <div
-                    className="pm-deal-action__title"
+                    className="pm-proposal__title"
                     style={{ fontWeight: 800 }}
                   >
                     {g.title}
@@ -458,7 +458,7 @@ export default function DealProposalClient({
                   {g.items.map((it) => (
                     <div
                       key={it.template_id}
-                      className="pm-deal-action"
+                      className="pm-proposal-row"
                       style={{
                         display: "grid",
                         gridTemplateColumns: "1fr 120px 120px",

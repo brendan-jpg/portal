@@ -19,6 +19,7 @@ import "../styles/tasks.css";
 import "../styles/team.css";
 import "../styles/payroll.css";
 import "../styles/revenue.css";
+import "../styles/proposals.css";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",

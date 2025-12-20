@@ -52,7 +52,6 @@ export default function CreateDealInline({
       stageOptions={stageOptions}
       serviceOptions={serviceOptions}
       budgetOptions={budgetOptions}
-      proposalHref={null}
       onCreateDeal={handleCreate}
     />
   );

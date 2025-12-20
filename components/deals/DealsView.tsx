@@ -105,7 +105,6 @@ export default function DealsView({
             stageOptions={stageOptions}
             serviceOptions={serviceOptions}
             budgetOptions={budgetOptions}
-            proposalHref={null}
             onPatchDeal={handlePatchDeal}
             onCreateAction={onCreateAction}
             actions={actionsByDealId[selectedDeal.id] ?? []}

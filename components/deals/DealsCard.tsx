@@ -2,6 +2,8 @@
 
 import * as React from "react";
 import { useInlineDraft } from "@/components/shared/useInlineDraft";
+import Link from "next/link";
+
 
 export type DealStage =
   | "discovery"
@@ -59,7 +61,6 @@ type Props = {
   serviceOptions: DealServiceOption[];
   budgetOptions: DealBudgetOption[];
 
-  proposalHref?: string | null;
 
   /** NEW: actions for this deal */
   actions?: DealAction[];
@@ -239,7 +240,6 @@ export default function DealCard({
   stageOptions,
   serviceOptions,
   budgetOptions,
-  proposalHref,
   actions = [],
   onPatchDeal,
   onCreateAction,
@@ -650,15 +650,16 @@ export default function DealCard({
               </button>
             </div>
 
-            <div className="pm-field pm-proposal">
-              {proposalHref ? (
-                <a className="pm-link" href={proposalHref}>
-                  View Proposal
-                </a>
-              ) : (
-                <span>View Proposal</span>
-              )}
-            </div>
+<div className="pm-field pm-proposal">
+  {!isCreate ? (
+    <Link className="pm-link" href={`/deals/${deal.id}`}>
+      Build Proposal
+    </Link>
+  ) : (
+    <span>Build Proposal</span>
+  )}
+</div>
+
           </div>
 
           <div className="pm-divider-1" role="separator" />

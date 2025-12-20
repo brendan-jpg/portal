@@ -172,6 +172,15 @@
   gap: var(--pm-gap-l);
 }
 
+.pm-deal-card .pm-link {
+  font-size: var(--pm-fs-body);
+  font-weight: 500;
+  padding: 5px 8px;
+  border-radius: var(--pm-pad-s);
+  background-color: var(--pm-bg);
+  color: var(--pm-bg-dark);
+}
+
 .pm-deal-card .pm-card__row__3 {
   display: grid;
   grid-template-columns: 5fr 2fr 1fr;
@@ -232,7 +241,7 @@
 
 .pm-deal-card__actionsHead {
   display: grid;
-  grid-template-columns: 2fr 4fr 2fr;
+  grid-template-columns: 2fr 3fr 2fr;
   width: 100%;
 }
 
