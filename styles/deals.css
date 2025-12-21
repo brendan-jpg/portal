@@ -241,7 +241,7 @@
 
 .pm-deal-card__actionsHead {
   display: grid;
-  grid-template-columns: 2fr 3fr 2fr;
+  grid-template-columns: 1fr 3fr 2fr;
   width: 100%;
 }
 
@@ -313,10 +313,12 @@
 .pm-deal-action {
   display: grid;
   grid-template-columns: 1fr 4fr 1fr;
-  padding: 8px 10px;
+  padding: 4px 4px;
   background: var(--pm-surface);
   border-radius: var(--pm-radius-s);
   box-shadow: var(--pm-shadow-soft);
+  position: relative;
+  height: 40px;
 }
 
 /* Left side: badge + action text */
@@ -324,6 +326,7 @@
   display: flex;
   flex-direction: column;
   align-items: start;
+  justify-content: end;
   min-width: 0; /* allow text truncation */
 }
 
@@ -332,9 +335,13 @@
   font-size: 11px;
   font-weight: 600;
   padding: 2px 6px;
-  border-radius: 999px;
+    border-radius: var(--pm-radius-s) 0 var(--pm-radius-s);
   white-space: nowrap;
   line-height: 1;
+  position: absolute;
+  top: 0;
+  left: 0;
+
 }
 
 .pm-badge.is-done {
@@ -366,6 +373,7 @@
     font-weight: 500;
   color: var(--pm-text);
   white-space: nowrap;
+  padding-right: 8px;
 }
 
 /* Notes (second row) */

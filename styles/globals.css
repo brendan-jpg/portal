@@ -136,6 +136,24 @@ a:hover { text-decoration: none; }
     margin-top: var(--pm-gap-l);
 }
 
+.pm-create-btn-2 {
+      min-width: 80px;
+    width: 100%;
+    padding: var(--pm-pad-s);
+    border: 1px solid;
+    border-radius: var(--pm-radius-s);
+    border-color: var(--pm-accent);
+    background: var(--pm-bg-med);
+    color: var(--pm-surface);
+    font-weight: var(--pm-fw-bold);
+    font-size: var(--pm-fs-body);
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    transition: var(--pm-transition);
+    margin-top: var(--pm-gap-l);
+}
+
 /* Form fields (global) */
 input:not([type="checkbox"]):not([type="radio"]),
 textarea,

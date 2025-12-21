@@ -1,5 +1,6 @@
 "use server";
 
+import { supabaseAdmin } from "@/lib/supabase/admin";
 import { supabaseServer } from "@/lib/supabase/server";
 import type { DealProposal, DealProposalFile } from "./types";
 
@@ -53,4 +54,20 @@ export async function getProposalFiles(
 
   if (error) throw new Error(error.message);
   return (data ?? []) as DealProposalFile[];
+}
+
+export async function getDraftPdfPathByProposalId(proposalId: string): Promise<string | null> {
+  const admin = supabaseAdmin();
+
+  const { data, error } = await admin
+    .from("deal_proposal_files")
+    .select("storage_path")
+    .eq("proposal_id", proposalId)
+    .eq("kind", "draft_pdf")
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+  if (error) throw new Error(error.message);
+  return data?.storage_path ?? null;
 }

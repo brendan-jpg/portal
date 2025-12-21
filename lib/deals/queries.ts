@@ -29,18 +29,22 @@ export async function getDeals(): Promise<Deal[]> {
 }
 
 
-export async function getDealServiceOptions(): Promise<{ id: string; label: string }[]> {
+export async function getDealServiceOptions(): Promise<
+  { id: string; label: string }[]
+> {
   const supabase = await supabaseServer();
 
   const { data, error } = await supabase
     .from("service_categories")
-    .select("id, name")
+    .select("id, name, slug")
+    .neq("slug", "paid-media") // ✅ hide parent category from deal selects
     .order("name", { ascending: true });
 
   if (error) throw new Error(error.message);
 
   return (data ?? []).map((s: any) => ({ id: s.id, label: s.name }));
 }
+
 
 export async function getDealById(dealId: string): Promise<Deal | null> {
   const supabase = await supabaseServer();

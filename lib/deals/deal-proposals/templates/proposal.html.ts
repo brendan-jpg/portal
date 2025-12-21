@@ -6,15 +6,34 @@ export function proposalHtmlTemplate(data: {
   website: string;
   service: string;
   budget: string;
-  month1Items: string[];
-  month2Overview: string;
-  tasks: { qty: string; label: string }[];
+
+  // legacy (keep)
+  month1Items?: string[];
+  month2Overview?: string;
+  tasks?: { qty: string; label: string }[];
+
+  // ✅ new (preferred)
+  phases?: {
+    title: string; // "Month 1", "Month 2", "Month 3+"
+    groups: {
+      title: string; // "Setup", "Management", "Reporting"
+      items: { qty: string; label: string; notes?: string }[];
+    }[];
+  }[];
+
   terms: string;
   authorization: string;
   founderSignatureUrl?: string;
   founderSignedDate?: string;
   clientSignatureDataUrl?: string;
 }) {
+  const phases = Array.isArray(data.phases) ? data.phases : null;
+
+  // Back-compat: if phases not provided, render the old structure
+  const legacyMonth1Items = Array.isArray(data.month1Items) ? data.month1Items : [];
+  const legacyMonth2Overview = data.month2Overview ?? "";
+  const legacyTasks = Array.isArray(data.tasks) ? data.tasks : [];
+
   return `
 <!DOCTYPE html>
 <html>
@@ -23,7 +42,7 @@ export function proposalHtmlTemplate(data: {
 <title>Digital Marketing Recommendations</title>
 <style>
   /* KEEP YOUR CSS EXACTLY AS-IS */
-  ${/* paste your <style> block here verbatim */""}
+  ${/* paste your <style> block here verbatim */ ""}
 </style>
 </head>
 <body>
@@ -55,18 +74,55 @@ export function proposalHtmlTemplate(data: {
 <p><span class="label">Service:</span> ${data.service}</p>
 <p><span class="label">Budget:</span> ${data.budget}</p>
 
-<h2>Month 1</h2>
-<ul class="month-list">
-  ${data.month1Items.map(i => `<li>${i}</li>`).join("")}
-</ul>
+${
+  phases
+    ? `
+      ${phases
+        .map((ph) => {
+          const groups = Array.isArray(ph.groups) ? ph.groups : [];
+          return `
+            <h2>${ph.title}</h2>
 
-<h2>Month 2+</h2>
-<p>${data.month2Overview}</p>
+            ${groups
+              .map((g) => {
+                const items = Array.isArray(g.items) ? g.items : [];
+                if (!items.length) return "";
 
-<table class="tasks-table">
-  <tr><th>Qty</th><th>Task Type</th></tr>
-  ${data.tasks.map(t => `<tr><td>${t.qty}</td><td>${t.label}</td></tr>`).join("")}
-</table>
+                return `
+                  <h3>${g.title}</h3>
+                  <table class="tasks-table">
+                    <tr><th>Qty</th><th>Task Type</th><th>Notes</th></tr>
+                    ${items
+                      .map((t) => {
+                        const qty = t.qty ?? "";
+                        const label = t.label ?? "";
+                        const notes = t.notes ?? "";
+                        return `<tr><td>${qty}</td><td>${label}</td><td>${notes}</td></tr>`;
+                      })
+                      .join("")}
+                  </table>
+                `;
+              })
+              .join("")}
+          `;
+        })
+        .join("")}
+    `
+    : `
+      <h2>Month 1</h2>
+      <ul class="month-list">
+        ${legacyMonth1Items.map((i) => `<li>${i}</li>`).join("")}
+      </ul>
+
+      <h2>Month 2+</h2>
+      <p>${legacyMonth2Overview}</p>
+
+      <table class="tasks-table">
+        <tr><th>Qty</th><th>Task Type</th></tr>
+        ${legacyTasks.map((t) => `<tr><td>${t.qty}</td><td>${t.label}</td></tr>`).join("")}
+      </table>
+    `
+}
 
 <h2>Terms</h2>
 <p>${data.terms}</p>

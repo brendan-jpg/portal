@@ -21,6 +21,25 @@ export type CreateTaskInput = {
   owner_user_id?: string | null;
 };
 
+export type CreateTaskRowInput = {
+  name?: string | null;
+  project_id?: string | null;
+
+  quantity?: number | null;
+  due_date?: string | null;
+  frequency?: string | null;
+
+  task_type_id?: string | null;
+  task_type_custom?: string | null;
+  task_group_id?: string | null;
+
+  description?: string | null;
+  work_completed_links?: string | null;
+
+  owner_user_id?: string | null;
+  completed?: boolean | null;
+};
+
 const TASK_SELECT = `
   id,
   name,
@@ -111,8 +130,130 @@ async function getCurrentRoleSlug(
   return { user, roleSlug };
 }
 
+/**
+ * Default assignment (director) helpers
+ * Rule:
+ * - If owner_user_id is empty on create
+ * - Derive department from task_type (task_type -> task_group -> department, fallback task_type -> service_category -> department)
+ * - Find director in that department (user_profiles.role_id -> roles.slug === "director")
+ * - Assign tasks.owner_user_id = director.auth_user_id
+ */
+
+type AnySupabaseClient = {
+  from: (table: string) => any;
+};
+
+async function getDirectorRoleIdWithClient(
+  supabase: AnySupabaseClient
+): Promise<string | null> {
+  const { data, error } = await supabase
+    .from("roles")
+    .select("id")
+    .eq("slug", "director")
+    .single();
+
+  if (error) return null;
+  return (data as any)?.id ?? null;
+}
+
+async function deriveDepartmentIdFromTaskTypeWithClient(
+  supabase: AnySupabaseClient,
+  taskTypeId: string
+): Promise<string | null> {
+  const { data: tt, error: ttErr } = await supabase
+    .from("task_types")
+    .select("task_group_id, service_category_id")
+    .eq("id", taskTypeId)
+    .single();
+
+  if (ttErr || !tt) return null;
+
+  const taskGroupId = (tt as any)?.task_group_id ?? null;
+  if (taskGroupId) {
+    const { data: tg, error: tgErr } = await supabase
+      .from("task_groups")
+      .select("department_id")
+      .eq("id", taskGroupId)
+      .single();
+
+    if (!tgErr) {
+      const dept = (tg as any)?.department_id ?? null;
+      if (dept) return dept;
+    }
+  }
+
+  const serviceCategoryId = (tt as any)?.service_category_id ?? null;
+  if (serviceCategoryId) {
+    const { data: sc, error: scErr } = await supabase
+      .from("service_categories")
+      .select("department_id")
+      .eq("id", serviceCategoryId)
+      .single();
+
+    if (!scErr) {
+      const dept = (sc as any)?.department_id ?? null;
+      if (dept) return dept;
+    }
+  }
+
+  return null;
+}
+
+async function getDirectorAuthUserIdForDepartmentWithClient(
+  supabase: AnySupabaseClient,
+  departmentId: string
+): Promise<string | null> {
+  const directorRoleId = await getDirectorRoleIdWithClient(supabase);
+  if (!directorRoleId) return null;
+
+  const { data, error } = await supabase
+    .from("user_profiles")
+    .select("auth_user_id")
+    .eq("department_id", departmentId)
+    .eq("role_id", directorRoleId)
+    .not("auth_user_id", "is", null)
+    .limit(1)
+    .maybeSingle();
+
+  if (error) return null;
+  return (data as any)?.auth_user_id ?? null;
+}
+
+async function resolveDefaultOwnerUserIdForTaskTypeWithClient(
+  supabase: AnySupabaseClient,
+  taskTypeId: string | null
+): Promise<string | null> {
+  if (!taskTypeId || isBlank(taskTypeId)) return null;
+
+  const deptId = await deriveDepartmentIdFromTaskTypeWithClient(
+    supabase,
+    taskTypeId
+  );
+  if (!deptId) return null;
+
+  return await getDirectorAuthUserIdForDepartmentWithClient(supabase, deptId);
+}
+
+async function resolveDefaultOwnerUserId(
+  supabase: Awaited<ReturnType<typeof supabaseServer>>,
+  input: CreateTaskInput
+): Promise<string | null> {
+  if (!isBlank(input.owner_user_id)) return input.owner_user_id ?? null;
+  if (isBlank(input.task_type_id)) return null;
+
+  return await resolveDefaultOwnerUserIdForTaskTypeWithClient(
+    supabase as any,
+    String(input.task_type_id)
+  );
+}
+
+/**
+ * Public (session) createTask: uses supabaseServer() (RLS-aware)
+ */
 export async function createTask(input: CreateTaskInput): Promise<Task> {
   const supabase = await supabaseServer();
+
+  const owner_user_id = await resolveDefaultOwnerUserId(supabase, input);
 
   const payload = {
     name: input.name ?? null,
@@ -128,7 +269,7 @@ export async function createTask(input: CreateTaskInput): Promise<Task> {
     description: input.description ?? null,
     work_completed_links: input.work_completed_links ?? null,
 
-    owner_user_id: input.owner_user_id ?? null,
+    owner_user_id: owner_user_id ?? null,
 
     // If you want WP-style defaults on create, uncomment:
     // time_hour: "0",
@@ -145,6 +286,57 @@ export async function createTask(input: CreateTaskInput): Promise<Task> {
 
   revalidatePath("/tasks");
   return mapRowToTask(data);
+}
+
+/**
+ * Batch create for proposal conversion / admin flows:
+ * - caller provides a Supabase client (admin or server client)
+ * - applies same director-default assignment rule when owner_user_id is blank
+ * - inserts rows in one call
+ *
+ * NOTE: We do NOT revalidate here because admin flows may not map to a single page.
+ * Callers can revalidate whatever paths make sense.
+ */
+export async function createTasksBatchWithClient(
+  supabase: AnySupabaseClient,
+  inputs: CreateTaskRowInput[]
+): Promise<void> {
+  const rows: any[] = [];
+
+  for (const input of inputs) {
+    let owner_user_id = input.owner_user_id ?? null;
+
+    if (isBlank(owner_user_id)) {
+      owner_user_id = await resolveDefaultOwnerUserIdForTaskTypeWithClient(
+        supabase,
+        input.task_type_id ?? null
+      );
+    }
+
+    rows.push({
+      name: input.name ?? null,
+      project_id: input.project_id ?? null,
+
+      quantity: input.quantity ?? null,
+      due_date: input.due_date ?? null,
+      frequency: input.frequency ?? null,
+
+      task_type_id: input.task_type_id ?? null,
+      task_type_custom: input.task_type_custom ?? null,
+      task_group_id: input.task_group_id ?? null,
+
+      description: input.description ?? null,
+      work_completed_links: input.work_completed_links ?? null,
+
+      owner_user_id: owner_user_id ?? null,
+      completed: input.completed ?? false,
+    });
+  }
+
+  if (!rows.length) return;
+
+  const { error } = await supabase.from("tasks").insert(rows);
+  if (error) throw new Error(error.message);
 }
 
 export async function patchTask(
@@ -203,9 +395,7 @@ export async function patchTask(
 
       // null/empty is invalid
       if (isBlank(nextHour) || isBlank(nextMinute)) {
-        throw new Error(
-          "Enter time before completing."
-        );
+        throw new Error("Enter time before completing.");
       }
 
       // total must be > 0 (minutes must be > 0 if hours is 0)
@@ -213,9 +403,7 @@ export async function patchTask(
       const m = toInt(nextMinute);
 
       if (h === 0 && m === 0) {
-        throw new Error(
-          "Enter time before completing."
-        );
+        throw new Error("Enter time before completing.");
       }
     }
 

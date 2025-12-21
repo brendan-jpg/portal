@@ -5,14 +5,13 @@ import type { Deal } from "@/lib/deals/types";
 import type { DealProposal } from "@/lib/deals/deal-proposals/types";
 
 import {
-  upsertDraftProposal,
-  submitProposal,
-} from "@/lib/deals/deal-proposals/actions";
-import { getProposalTemplate } from "@/lib/deals/deal-proposals/templates/queries";
-import {
-  buildGroupsFromTemplate,
+  buildPhasesFromTemplate,
+  type ProposalPhase,
   type ProposalGroup,
 } from "@/lib/deals/deal-proposals/builder";
+
+import { upsertDraftProposal, submitProposal } from "@/lib/deals/deal-proposals/actions";
+import { getProposalTemplate } from "@/lib/deals/deal-proposals/templates/queries";
 
 type Props = {
   dealId: string;
@@ -24,21 +23,20 @@ type Props = {
 type ProposalEditor = {
   service_category_id: string | null;
   budget: number | null;
-  groups: ProposalGroup[];
+  phases: ProposalPhase[];
   terms?: string;
   authorization?: string;
 };
 
-function moneyMonthly(n?: number | null) {
-  if (n == null || Number.isNaN(Number(n))) return "";
-  return `$${Number(n).toLocaleString("en-US")}/m`;
+function dealProspectName(deal: Deal) {
+  return `${deal.first_name ?? ""} ${deal.last_name ?? ""}`.trim();
 }
 
 function emptyEditorFromDeal(deal: Deal): ProposalEditor {
   return {
     service_category_id: deal.service_category_id ?? null,
     budget: deal.budget ?? null,
-    groups: [],
+    phases: [],
     terms: "",
     authorization: "",
   };
@@ -47,14 +45,21 @@ function emptyEditorFromDeal(deal: Deal): ProposalEditor {
 function safeEditor(v: any, deal: Deal): ProposalEditor {
   if (!v || typeof v !== "object") return emptyEditorFromDeal(deal);
 
+  // Back-compat: old drafts might still have `groups`
+  const phasesFromSaved = Array.isArray(v.phases) ? (v.phases as ProposalPhase[]) : null;
+  const groupsFromSaved = Array.isArray(v.groups) ? (v.groups as ProposalGroup[]) : null;
+
+  const phases: ProposalPhase[] =
+    phasesFromSaved ??
+    (groupsFromSaved ? [{ key: "month_1", title: "Month 1", groups: groupsFromSaved }] : []);
+
   return {
     service_category_id:
       typeof v.service_category_id === "string"
         ? v.service_category_id
         : deal.service_category_id ?? null,
-    budget:
-      typeof v.budget === "number" ? v.budget : (deal.budget ?? null),
-    groups: Array.isArray(v.groups) ? (v.groups as ProposalGroup[]) : [],
+    budget: typeof v.budget === "number" ? v.budget : deal.budget ?? null,
+    phases,
     terms: typeof v.terms === "string" ? v.terms : "",
     authorization: typeof v.authorization === "string" ? v.authorization : "",
   };
@@ -66,26 +71,16 @@ export default function DealProposalClient({
   initialProposal,
   serviceOptions,
 }: Props) {
-  const [proposal, setProposal] = React.useState<DealProposal | null>(
-    initialProposal
-  );
+  const [proposal, setProposal] = React.useState<DealProposal | null>(initialProposal);
 
   const [editor, setEditor] = React.useState<ProposalEditor>(() =>
     safeEditor(initialProposal?.editor_json, deal)
   );
 
-  const [prospectName, setProspectName] = React.useState(
-    initialProposal?.prospect_name ?? ""
-  );
-  const [prospectEmail, setProspectEmail] = React.useState(
-    initialProposal?.prospect_email ?? ""
-  );
-  const [internalName, setInternalName] = React.useState(
-    initialProposal?.internal_name ?? ""
-  );
-  const [internalEmail, setInternalEmail] = React.useState(
-    initialProposal?.internal_email ?? ""
-  );
+  const [prospectName, setProspectName] = React.useState(initialProposal?.prospect_name ?? "");
+  const [prospectEmail, setProspectEmail] = React.useState(initialProposal?.prospect_email ?? "");
+  const [internalName, setInternalName] = React.useState(initialProposal?.internal_name ?? "");
+  const [internalEmail, setInternalEmail] = React.useState(initialProposal?.internal_email ?? "");
 
   const [templateLoading, setTemplateLoading] = React.useState(false);
   const [templateError, setTemplateError] = React.useState<string>("");
@@ -93,19 +88,23 @@ export default function DealProposalClient({
 
   const [pending, startTransition] = React.useTransition();
 
-  // Keep deal-derived defaults in sync if user switches deals
   React.useEffect(() => {
+    const fallbackName = dealProspectName(deal);
+    const fallbackEmail = deal.email ?? "";
+
     setProposal(initialProposal);
-    setProspectName(initialProposal?.prospect_name ?? "");
-    setProspectEmail(initialProposal?.prospect_email ?? "");
+
+    setProspectName(initialProposal?.prospect_name ?? fallbackName);
+    setProspectEmail(initialProposal?.prospect_email ?? fallbackEmail);
+
     setInternalName(initialProposal?.internal_name ?? "");
     setInternalEmail(initialProposal?.internal_email ?? "");
+
     setEditor(safeEditor(initialProposal?.editor_json, deal));
     setSigningUrl("");
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dealId]);
 
-  const canGenerate = Boolean(editor.service_category_id);
   const canSubmit = proposal?.status === "draft" || proposal == null;
   const status = proposal?.status ?? "draft";
 
@@ -119,43 +118,38 @@ export default function DealProposalClient({
     try {
       const tpl = await getProposalTemplate(serviceId);
 
-      const nextGroups = buildGroupsFromTemplate(
-        tpl.items,
-        tpl.rules,
-        editor.budget ?? null
-      );
+      const nextPhases = buildPhasesFromTemplate(tpl.items, tpl.rules, editor.budget ?? null);
 
       setEditor((prev) => {
         if (mode === "applyBudget") {
-          // Only update qty/included for matching template items; preserve notes + existing structure where possible
-          const nextByTemplate = new Map<
-            string,
-            { included: boolean; qty: number | null }
-          >();
+          // Preserve notes while applying qty/included from rules
+          const notesByTemplate = new Map<string, string>();
 
-          for (const g of nextGroups) {
-            for (const it of g.items) {
-              nextByTemplate.set(it.template_id, {
-                included: it.included,
-                qty: it.qty,
-              });
+          for (const ph of prev.phases ?? []) {
+            for (const g of ph.groups ?? []) {
+              for (const it of g.items ?? []) {
+                // store even empty notes so user clearing a note persists
+                notesByTemplate.set(it.template_id, it.notes ?? "");
+              }
             }
           }
 
-          const merged: ProposalGroup[] = (prev.groups ?? []).map((g) => ({
-            ...g,
-            items: (g.items ?? []).map((it) => {
-              const next = nextByTemplate.get(it.template_id);
-              if (!next) return it;
-              return { ...it, included: next.included, qty: next.qty };
-            }),
+          const mergedNext: ProposalPhase[] = (nextPhases ?? []).map((ph) => ({
+            ...ph,
+            groups: (ph.groups ?? []).map((g) => ({
+              ...g,
+              items: (g.items ?? []).map((it) => {
+                const notes = notesByTemplate.get(it.template_id);
+                return notes !== undefined ? { ...it, notes } : it;
+              }),
+            })),
           }));
 
-          return { ...prev, groups: merged };
+          return { ...prev, phases: mergedNext };
         }
 
-        // fresh generate: replace groups entirely
-        return { ...prev, groups: nextGroups };
+        // fresh generate: replace phases entirely
+        return { ...prev, phases: nextPhases };
       });
     } catch (e: any) {
       console.error(e);
@@ -165,28 +159,39 @@ export default function DealProposalClient({
     }
   }
 
-  // Auto-generate ONCE when a service is selected and no groups exist yet
+  // Auto-generate ONCE when a service is selected and no phases exist yet
   React.useEffect(() => {
     if (!editor.service_category_id) return;
-    if (editor.groups.length) return;
+    if (editor.phases.length) return;
     handleGenerateTasks("fresh");
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [editor.service_category_id]);
 
-  function patchGroupItem(
+  function patchPhaseGroupItem(
+    phaseKey: ProposalPhase["key"],
     groupKey: string,
     templateId: string,
     patch: Partial<ProposalGroup["items"][number]>
   ) {
+    const isReporting = String(groupKey ?? "").trim().toLowerCase() === "reporting";
+
     setEditor((prev) => ({
       ...prev,
-      groups: prev.groups.map((g) => {
-        if (g.key !== groupKey) return g;
+      phases: (prev.phases ?? []).map((ph) => {
+        const shouldPatchThisPhase = isReporting || ph.key === phaseKey;
+        if (!shouldPatchThisPhase) return ph;
+
         return {
-          ...g,
-          items: g.items.map((it) =>
-            it.template_id === templateId ? { ...it, ...patch } : it
-          ),
+          ...ph,
+          groups: (ph.groups ?? []).map((g) => {
+            if (g.key !== groupKey) return g;
+            return {
+              ...g,
+              items: (g.items ?? []).map((it) =>
+                it.template_id === templateId ? { ...it, ...patch } : it
+              ),
+            };
+          }),
         };
       }),
     }));
@@ -216,7 +221,6 @@ export default function DealProposalClient({
   async function handleSubmit() {
     startTransition(async () => {
       try {
-        // ensure latest editor is saved (so submit uses correct editor_json)
         const saved = await upsertDraftProposal({
           dealId,
           editor,
@@ -238,9 +242,12 @@ export default function DealProposalClient({
     });
   }
 
+  const phaseCount = editor.phases.length;
+  const groupCount = editor.phases.reduce((acc, ph) => acc + (ph.groups?.length ?? 0), 0);
+
   return (
     <div className={pending ? "pm-is-saving" : undefined}>
-      <div className="pm-card" style={{ padding: 16 }}>
+      <div className="pm-card pm-proposal-card">
         <div className="pm-section-label" style={{ marginBottom: 10 }}>
           <span className="pm-section-label__text">Proposal builder</span>
           <span className="pm-divider" />
@@ -260,8 +267,7 @@ export default function DealProposalClient({
                 setEditor((p) => ({
                   ...p,
                   service_category_id: e.target.value || null,
-                  // changing service should reset groups so auto-generate runs
-                  groups: [],
+                  phases: [], // reset so auto-generate runs
                 }))
               }
             >
@@ -288,48 +294,7 @@ export default function DealProposalClient({
                 }))
               }
             />
-            <div className="pm-muted" style={{ marginTop: 6 }}>
-              Current deal: {moneyMonthly(deal.budget ?? null)}
-            </div>
           </label>
-        </div>
-
-        <div
-          style={{
-            display: "flex",
-            gap: 10,
-            marginTop: 12,
-            flexWrap: "wrap",
-          }}
-        >
-          <button
-            className="pm-btn"
-            type="button"
-            disabled={!canGenerate || templateLoading}
-            onClick={() => handleGenerateTasks("fresh")}
-          >
-            {templateLoading ? "Loading…" : "Generate task groups"}
-          </button>
-
-          <button
-            className="pm-btn"
-            type="button"
-            disabled={!canGenerate || !editor.groups.length || templateLoading}
-            onClick={() => handleGenerateTasks("applyBudget")}
-          >
-            Apply budget quantities
-          </button>
-
-          <div style={{ flex: 1 }} />
-
-          <button
-            className="pm-btn"
-            type="button"
-            onClick={handleSaveDraft}
-            disabled={pending}
-          >
-            Save draft
-          </button>
         </div>
 
         {templateError ? (
@@ -340,19 +305,10 @@ export default function DealProposalClient({
 
         {signingUrl ? (
           <>
-            <div
-              className="pm-divider-1"
-              role="separator"
-              style={{ margin: "14px 0" }}
-            />
+            <div className="pm-divider-1" role="separator" style={{ margin: "14px 0" }} />
             <div className="pm-field">
               <div className="pm-label">Signing link</div>
-              <a
-                className="pm-link"
-                href={signingUrl}
-                target="_blank"
-                rel="noreferrer"
-              >
+              <a className="pm-link" href={signingUrl} target="_blank" rel="noreferrer">
                 {signingUrl}
               </a>
               <div className="pm-muted" style={{ marginTop: 6 }}>
@@ -362,11 +318,7 @@ export default function DealProposalClient({
           </>
         ) : null}
 
-        <div
-          className="pm-divider-1"
-          role="separator"
-          style={{ margin: "14px 0" }}
-        />
+        <div className="pm-divider-1" role="separator" style={{ margin: "14px 0" }} />
 
         {/* People */}
         <div className="pm-grid-2">
@@ -411,132 +363,124 @@ export default function DealProposalClient({
           </label>
         </div>
 
-        <div
-          className="pm-divider-1"
-          role="separator"
-          style={{ margin: "14px 0" }}
-        />
+        <div className="pm-divider-1" />
 
-        {/* Groups */}
-        <div className="pm-section-label" style={{ marginBottom: 10 }}>
+        {/* Phases */}
+        <div className="pm-section-label">
           <span className="pm-section-label__text">Task groups</span>
           <span className="pm-divider" />
           <span className="pm-muted">
-            {editor.groups.length
-              ? `${editor.groups.length} groups`
-              : "No groups yet"}
+            {phaseCount ? `${phaseCount} phases · ${groupCount} groups` : "No groups yet"}
+            {templateLoading ? " · loading…" : ""}
           </span>
         </div>
 
-        {editor.groups.length ? (
-          <div className="pm-deal-actionsList" style={{ display: "grid", gap: 12 }}>
-            {editor.groups.map((g) => (
-              <div key={g.key}>
-                <div
-                  className="pm-proposal__top"
-                  style={{ display: "flex", alignItems: "center", gap: 10 }}
-                >
-                  <div
-                    className="pm-proposal__title"
-                    style={{ fontWeight: 800 }}
-                  >
-                    {g.title}
-                  </div>
-                  <div className="pm-muted" style={{ marginLeft: "auto" }}>
-                    {g.items.filter((i) => i.included).length}/{g.items.length}{" "}
-                    included
-                  </div>
+        {/* Apply budget */}
+        <div style={{ display: "flex", gap: 10, marginTop: 10 }}>
+          <button
+            className="pm-create-btn-2"
+            type="button"
+            onClick={() => handleGenerateTasks("applyBudget")}
+            disabled={!editor.service_category_id || templateLoading || pending}
+          >
+            Apply budget
+          </button>
+
+          <button
+            className="pm-create-btn-2"
+            type="button"
+            onClick={() => handleGenerateTasks("fresh")}
+            disabled={!editor.service_category_id || templateLoading || pending}
+          >
+            Regenerate groups
+          </button>
+        </div>
+
+        {editor.phases.length ? (
+          <div className="pm-proposalList">
+            {editor.phases.map((ph) => (
+              <div className="pm-proposal__phase" key={ph.key}>
+                <div className="pm-section-label" style={{ marginTop: 14 }}>
+                  <span className="pm-section-label__text">{ph.title}</span>
+                  <span className="pm-divider" />
+                  <span className="pm-muted">{ph.groups.length ? `${ph.groups.length} groups` : "No groups"}</span>
                 </div>
 
-                <div
-                  className="pm-divider-1"
-                  role="separator"
-                  style={{ margin: "10px 0" }}
-                />
-
-                <div style={{ display: "grid", gap: 8 }}>
-                  {g.items.map((it) => (
-                    <div
-                      key={it.template_id}
-                      className="pm-proposal-row"
-                      style={{
-                        display: "grid",
-                        gridTemplateColumns: "1fr 120px 120px",
-                        gap: 10,
-                        alignItems: "center",
-                      }}
-                    >
-                      <div
-                        className="pm-deal-action__text"
-                        style={{
-                          display: "flex",
-                          alignItems: "center",
-                          gap: 10,
-                        }}
-                      >
-                        <input
-                          type="checkbox"
-                          checked={it.included}
-                          onChange={(e) =>
-                            patchGroupItem(g.key, it.template_id, {
-                              included: e.target.checked,
-                            })
-                          }
-                        />
-                        <span style={{ opacity: it.included ? 1 : 0.55 }}>
-                          {it.label}
-                        </span>
-                      </div>
-
-                      <div>
-                        <input
-                          className="pm-input"
-                          type="number"
-                          value={it.qty == null ? "" : String(it.qty)}
-                          placeholder={it.qty == null ? "—" : ""}
-                          disabled={it.qty == null}
-                          onChange={(e) =>
-                            patchGroupItem(g.key, it.template_id, {
-                              qty: e.target.value ? Number(e.target.value) : 0,
-                            })
-                          }
-                        />
-                        {it.unit ? (
-                          <div className="pm-muted" style={{ marginTop: 4 }}>
-                            {it.unit}
-                          </div>
-                        ) : null}
-                      </div>
-
-                      <div>
-                        <input
-                          className="pm-input"
-                          value={it.notes ?? ""}
-                          placeholder="Notes…"
-                          onChange={(e) =>
-                            patchGroupItem(g.key, it.template_id, {
-                              notes: e.target.value,
-                            })
-                          }
-                        />
+                {ph.groups.map((g) => (
+                  <div className="pm-proposal__group" key={`${ph.key}:${g.key}`}>
+                    <div className="pm-proposal__top">
+                      <div className="pm-proposal__title">{g.title}</div>
+                      <div className="pm-muted" style={{ marginLeft: "auto" }}>
+                        {g.items.filter((i) => i.included).length}/{g.items.length} included
                       </div>
                     </div>
-                  ))}
-                </div>
+
+                    <div />
+
+                    <div className="pm-card-grid">
+                      {g.items.map((it) => (
+                        <div key={it.template_id} className="pm-proposal-row">
+                          <div>
+                            <input
+                              className="pm-input"
+                              type="number"
+                              value={it.qty == null ? "" : String(it.qty)}
+                              placeholder={it.qty == null ? "—" : ""}
+                              disabled={it.qty == null}
+                              onChange={(e) =>
+                                patchPhaseGroupItem(ph.key, g.key, it.template_id, {
+                                  qty: e.target.value ? Number(e.target.value) : 0,
+                                })
+                              }
+                            />
+                            {it.unit ? (
+                              <div className="pm-muted" style={{ marginTop: 4 }}>
+                                {it.unit}
+                              </div>
+                            ) : null}
+                          </div>
+
+                          <div>
+                            <span className="pm-proposal__text">{it.label}</span>
+                          </div>
+
+                          <div>
+                            <input
+                              className="pm-input"
+                              value={it.notes ?? ""}
+                              placeholder="Notes…"
+                              onChange={(e) =>
+                                patchPhaseGroupItem(ph.key, g.key, it.template_id, {
+                                  notes: e.target.value,
+                                })
+                              }
+                            />
+                          </div>
+
+                          <div>
+                            <input
+                              type="checkbox"
+                              checked={it.included}
+                              onChange={(e) =>
+                                patchPhaseGroupItem(ph.key, g.key, it.template_id, {
+                                  included: e.target.checked,
+                                })
+                              }
+                            />
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ))}
               </div>
             ))}
           </div>
         ) : (
-          <div className="pm-muted">
-            Pick a service and task groups will generate automatically.
-          </div>
+          <div className="pm-muted">Pick a service and task groups will generate automatically.</div>
         )}
 
-        <div
-          className="pm-divider-1"
-          role="separator"
-          style={{ margin: "14px 0" }}
-        />
+        <div className="pm-divider-1" role="separator" style={{ margin: "14px 0" }} />
 
         {/* Terms / Authorization */}
         <div className="pm-grid-2">
@@ -546,9 +490,7 @@ export default function DealProposalClient({
               className="pm-desc"
               rows={6}
               value={editor.terms ?? ""}
-              onChange={(e) =>
-                setEditor((p) => ({ ...p, terms: e.target.value }))
-              }
+              onChange={(e) => setEditor((p) => ({ ...p, terms: e.target.value }))}
               placeholder="Terms…"
             />
           </label>
@@ -559,25 +501,22 @@ export default function DealProposalClient({
               className="pm-desc"
               rows={6}
               value={editor.authorization ?? ""}
-              onChange={(e) =>
-                setEditor((p) => ({ ...p, authorization: e.target.value }))
-              }
+              onChange={(e) => setEditor((p) => ({ ...p, authorization: e.target.value }))}
               placeholder="Authorization…"
             />
           </label>
-
         </div>
-          <div>          
-            <button
-            className="pm-create-btn"
-            type="button"
-            onClick={handleSubmit}
-            disabled={!canSubmit || pending}
-          >
+
+        <div>
+          <button className="pm-create-btn-2" type="button" onClick={handleSaveDraft} disabled={pending}>
+            Save draft
+          </button>
+
+          <button className="pm-create-btn" type="button" onClick={handleSubmit} disabled={!canSubmit || pending}>
             Build & Send
           </button>
-          </div>
-          
+        </div>
+
         <div className="pm-muted" style={{ marginTop: 10 }}>
           Tip: Save draft before submitting so your PDF matches what you see here.
         </div>
