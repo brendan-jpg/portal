@@ -18,4 +18,7 @@ export type TeamMember = {
   updated_at?: string;
 
   project_ids?: string[];
+
+    // UI-only helpers
+  href?: string | null;
 };
