@@ -30,31 +30,12 @@ function parseReferencesHeader(v: any): string[] | null {
 }
 
 export async function POST(req: Request) {
-  // --- Minimal verification: shared secret header ---
-  // Set this in Resend webhook settings (if supported) OR front it with your own gateway.
-  // If you do this, set:
-  // RESEND_WEBHOOK_SECRET="some-long-random"
-  const secret = process.env.RESEND_WEBHOOK_SECRET;
-  if (secret) {
-    const got = req.headers.get("x-webhook-secret");
-    if (got !== secret) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-  }
 
-  // If you later use Svix verification, you’ll need the RAW body:
-  // const raw = await req.text();
 
   const body = await req.json().catch(() => null);
   if (!body) return NextResponse.json({ error: "Bad JSON" }, { status: 400 });
 
-  /**
-   * Resend inbound payload shapes can vary depending on their receiving/webhook configuration.
-   * We defensively read common locations:
-   * - body.data.*
-   * - body.email.*
-   * - body.*
-   */
+
   const data = body.data ?? body.email ?? body;
 
   const from = data.from ?? data.sender ?? {};
