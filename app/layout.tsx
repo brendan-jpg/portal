@@ -20,6 +20,7 @@ import "../styles/team.css";
 import "../styles/payroll.css";
 import "../styles/revenue.css";
 import "../styles/proposals.css";
+import "../styles/leads.css";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",

@@ -1,0 +1,174 @@
+/* styles/leads.css (or wherever you keep page css)
+   Minimal styles that assume your token system exists.
+   Keep/rename classes as you like. */
+
+.pm-toolbar {
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px;
+  border-bottom: 1px solid var(--pm-border, rgba(255,255,255,.12));
+}
+
+.pm-toolbar__left {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.pm-input,
+.pm-select,
+.pm-textarea {
+  width: 100%;
+  background: var(--pm-surface, rgba(255,255,255,.06));
+  border: 1px solid var(--pm-border, rgba(255,255,255,.12));
+  color: inherit;
+  border-radius: 10px;
+  padding: 10px 12px;
+  outline: none;
+}
+
+.pm-input-wrap {
+  width: 260px;
+  max-width: 70vw;
+}
+
+.pm-textarea {
+  resize: vertical;
+}
+
+.pm-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.pm-list-row {
+  display: flex;
+  gap: 14px;
+  padding: 12px;
+  border-bottom: 1px solid var(--pm-border, rgba(255,255,255,.12));
+}
+
+.pm-lead-row__main {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.pm-lead-row__actions {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: flex-start;
+}
+
+.pm-lead-row__top {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.pm-lead-row__name {
+  font-weight: 800;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pm-lead-row__meta {
+  margin-top: 4px;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.pm-dot {
+  opacity: .6;
+}
+
+.pm-lead-row__preview {
+  margin-top: 8px;
+  opacity: .95;
+}
+
+.pm-lead-row__foot {
+  margin-top: 8px;
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  opacity: .8;
+}
+
+.pm-pill {
+  font-size: 12px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--pm-border, rgba(255,255,255,.12));
+  background: var(--pm-surface-elevated, rgba(255,255,255,.08));
+}
+
+/* modal */
+.pm-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+}
+
+.pm-modal__backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0,0,0,.55);
+}
+
+.pm-modal__panel {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(760px, calc(100vw - 24px));
+  transform: translate(-50%, -50%);
+  border-radius: 16px;
+  border: 1px solid var(--pm-border, rgba(255,255,255,.14));
+  background: var(--pm-bg, #0b0f18);
+  box-shadow: 0 30px 90px rgba(0,0,0,.55);
+  overflow: hidden;
+}
+
+.pm-modal__header,
+.pm-modal__footer {
+  padding: 12px;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: center;
+  border-bottom: 1px solid var(--pm-border, rgba(255,255,255,.12));
+}
+
+.pm-modal__footer {
+  border-bottom: none;
+  border-top: 1px solid var(--pm-border, rgba(255,255,255,.12));
+  justify-content: flex-end;
+}
+
+.pm-modal__body {
+  padding: 12px;
+}
+
+.pm-modal__title {
+  font-weight: 900;
+  font-size: 16px;
+}
+
+.pm-label {
+  display: block;
+  margin-bottom: 6px;
+  opacity: .85;
+  font-weight: 700;
+}
+
+.pm-error {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(255, 0, 0, 0.12);
+  border: 1px solid rgba(255, 0, 0, 0.25);
+}

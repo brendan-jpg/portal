@@ -14,8 +14,6 @@ type BaseProps = {
   ownerOptions: Option[];
   taskTypeOptions: Option[];
 
-  freqOptions?: Option[];
-
   defaultExpanded?: boolean;
 
   // pass from server (tasks/page.tsx) -> TasksClient -> TasksList -> InlineTaskCard
@@ -94,9 +92,32 @@ const MINUTE_OPTIONS = [
   "55",
 ];
 
+/** Your enum values in Supabase */
+type TaskFrequency = "none" | "daily" | "weekly" | "monthly";
+const FREQ_OPTIONS: { value: TaskFrequency; label: string }[] = [
+  { value: "none", label: "None" },
+  { value: "daily", label: "Daily" },
+  { value: "weekly", label: "Weekly" },
+  { value: "monthly", label: "Monthly" },
+];
+
 function normOptionalText(v: string): string | null {
   const t = (v ?? "").trim();
   return t ? t : null;
+}
+
+function toInt(v: any) {
+  const n = parseInt(String(v ?? "").trim(), 10);
+  if (!Number.isFinite(n)) return 0;
+  return Math.max(0, n);
+}
+
+function normalizeFrequency(v: unknown): TaskFrequency {
+  const s = String(v ?? "").trim().toLowerCase();
+  if (s === "daily" || s === "weekly" || s === "monthly" || s === "none")
+    return s;
+  // If you have old rows w/ null/empty, coerce to none
+  return "none";
 }
 
 export default function InlineTaskCard({
@@ -104,7 +125,6 @@ export default function InlineTaskCard({
   projectOptions,
   ownerOptions,
   taskTypeOptions,
-  freqOptions,
   defaultExpanded = false,
   roleSlug,
 
@@ -160,11 +180,8 @@ export default function InlineTaskCard({
   // Keep the inline-draft value synced when taskLabel changes due to selects/DB
   React.useEffect(() => {
     if (isCreate) {
-      // In create mode, keep draft aligned with whatever the parent draft is
       taskInputDraft.setDraft(String(taskLabel ?? ""));
     } else if (String(taskLabel ?? "") !== String(taskInputDraft.draft ?? "")) {
-      // The hook already syncs when not editing, but this ensures the bar text
-      // updates immediately if task type changes programmatically.
       taskInputDraft.setDraft(String(taskLabel ?? ""));
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -190,14 +207,6 @@ export default function InlineTaskCard({
       if (isCreate) return;
       const n = String(next ?? "").trim() === "" ? null : Number(next);
       patch({ quantity: Number.isFinite(n as any) ? (n as any) : null } as any);
-    },
-  });
-
-  const freqDraft = useInlineDraft<string>({
-    value: String(task.frequency ?? ""),
-    onCommit: async (next) => {
-      if (isCreate) return;
-      patch({ frequency: normOptionalText(next) } as any);
     },
   });
 
@@ -231,12 +240,6 @@ export default function InlineTaskCard({
   const hour = String(task.time_hour ?? "0");
   const minute = String(task.time_minute ?? "0");
 
-  function toInt(v: any) {
-    const n = parseInt(String(v ?? "").trim(), 10);
-    if (!Number.isFinite(n)) return 0;
-    return Math.max(0, n);
-  }
-
   const hourVal = hour.trim() === "" ? null : toInt(hour);
   const minuteVal = minute.trim() === "" ? null : toInt(minute);
 
@@ -260,6 +263,8 @@ export default function InlineTaskCard({
   function stopBarToggle(e: React.SyntheticEvent) {
     e.stopPropagation();
   }
+
+  const freqValue = normalizeFrequency(task.frequency);
 
   return (
     <div
@@ -387,11 +392,8 @@ export default function InlineTaskCard({
                 value={isCreate ? String(task.quantity ?? "") : qtyDraft.draft}
                 onChange={(e) => {
                   const v = e.target.value;
-                  if (isCreate) {
-                    patch({ quantity: v ? Number(v) : null } as any);
-                  } else {
-                    qtyDraft.setDraft(v);
-                  }
+                  if (isCreate) patch({ quantity: v ? Number(v) : null } as any);
+                  else qtyDraft.setDraft(v);
                 }}
                 onFocus={isCreate ? undefined : qtyDraft.bind.onFocus}
                 onBlur={isCreate ? undefined : qtyDraft.bind.onBlur}
@@ -404,32 +406,25 @@ export default function InlineTaskCard({
               <input
                 className="pm-input"
                 list={`pm-task-types-${isCreate ? "draft" : task.id}`}
-                value={isCreate ? String(taskInputDraft.draft ?? "") : taskInputDraft.draft}
+                value={String(taskInputDraft.draft ?? "")}
                 onChange={(e) => {
                   const v = e.target.value;
-                  if (isCreate) {
-                    // In create mode: keep local input + set custom on blur (below)
-                    taskInputDraft.setDraft(v);
-                  } else {
-                    taskInputDraft.setDraft(v);
-                  }
+                  taskInputDraft.setDraft(v);
                 }}
                 onFocus={isCreate ? undefined : taskInputDraft.bind.onFocus}
                 onBlur={() => {
-                  // Commit behavior differs by mode:
                   if (isCreate) {
-                    // Update draft task_type_* fields when leaving the input
                     const raw = (taskInputDraft.draft ?? "").trim();
-                    if (!raw) patch({ task_type_id: null, task_type_custom: null } as any);
+                    if (!raw)
+                      patch({ task_type_id: null, task_type_custom: null } as any);
                     else {
                       const match = findOptionByLabel(taskTypeOptions, raw);
-                      if (match) patch({ task_type_id: match.id, task_type_custom: null } as any);
+                      if (match)
+                        patch({ task_type_id: match.id, task_type_custom: null } as any);
                       else patch({ task_type_id: null, task_type_custom: raw } as any);
                     }
                     return;
                   }
-
-                  // Edit mode: let the hook commit (which calls commitTaskTypeFromInput)
                   taskInputDraft.bind.onBlur();
                 }}
                 onKeyDown={(e) => {
@@ -480,35 +475,19 @@ export default function InlineTaskCard({
 
             <div className="pm-field">
               <div className="pm-label">Freq</div>
-              {freqOptions?.length ? (
-                <select
-                  className="pm-input"
-                  value={task.frequency ?? ""}
-                  onChange={(e) => patch({ frequency: e.target.value || null })}
-                >
-                  <option value="">None</option>
-                  {freqOptions.map((o) => (
-                    <option key={o.id} value={o.id}>
-                      {o.label}
-                    </option>
-                  ))}
-                </select>
-              ) : (
-                <input
-                  className="pm-input"
-                  type="text"
-                  value={isCreate ? String(task.frequency ?? "") : freqDraft.draft}
-                  placeholder="None"
-                  onChange={(e) => {
-                    const v = e.target.value;
-                    if (isCreate) patch({ frequency: v || null } as any);
-                    else freqDraft.setDraft(v);
-                  }}
-                  onFocus={isCreate ? undefined : freqDraft.bind.onFocus}
-                  onBlur={isCreate ? undefined : freqDraft.bind.onBlur}
-                  onKeyDown={isCreate ? undefined : freqDraft.bind.onKeyDown}
-                />
-              )}
+              <select
+                className="pm-input"
+                value={freqValue}
+                onChange={(e) =>
+                  patch({ frequency: normalizeFrequency(e.target.value) } as any)
+                }
+              >
+                {FREQ_OPTIONS.map((o) => (
+                  <option key={o.value} value={o.value}>
+                    {o.label}
+                  </option>
+                ))}
+              </select>
             </div>
 
             <div className="pm-field">

@@ -76,25 +76,116 @@ function looksLikeEmail(v: string) {
   return s.includes("@") && s.includes(".");
 }
 
-function pickEditorSections(editor: any) {
-  // Supports:
-  // editor_json.month1Items / month2Overview / tasks / terms / authorization
-  const month1Items = safeArr(editor?.month1Items)
-    .map((x) => safeStr(x))
-    .filter(Boolean);
 
-  const month2Overview = safeStr(editor?.month2Overview);
-
-  const tasks = safeArr(editor?.tasks).map((t) => ({
-    qty: safeStr(t?.qty ?? t?.quantity ?? ""),
-    label: safeStr(t?.label ?? t?.task ?? t?.name ?? ""),
-  }));
-
+function pickEditorSections(editor: any): {
+  phases: {
+    title: string;
+    groups: {
+      title: string;
+      items: { qty: string; label: string; notes?: string }[];
+    }[];
+  }[];
+  terms: string;
+  authorization: string;
+} {
   const terms = safeStr(editor?.terms);
   const authorization = safeStr(editor?.authorization);
 
-  return { month1Items, month2Overview, tasks, terms, authorization };
+  const phasesRaw = Array.isArray(editor?.phases) ? editor.phases : null;
+  const legacyGroups = Array.isArray(editor?.groups) ? editor.groups : null;
+
+  // Back-compat: wrap legacy groups into Month 1
+  const phasesInput: any[] =
+    phasesRaw ??
+    (legacyGroups ? [{ key: "month_1", title: "Month 1", groups: legacyGroups }] : []);
+
+  // Type guards so TS stops screaming about nulls
+  const isNonNull = <T,>(v: T | null | undefined): v is T => v != null;
+
+  const isPhase = (v: any): v is { title: string; groups: any[] } =>
+    v && typeof v === "object" && typeof v.title === "string" && Array.isArray(v.groups);
+
+  const isGroup = (v: any): v is { title: string; items: any[] } =>
+    v && typeof v === "object" && typeof v.title === "string" && Array.isArray(v.items);
+
+  // Clean into the exact shape proposalHtmlTemplate expects
+  const cleaned = phasesInput
+    .map((ph) => {
+      const phaseKey = safeStr(ph?.key).toLowerCase();
+      let phaseTitle = safeStr(ph?.title).trim();
+
+      // If title missing, infer from key
+      if (!phaseTitle) {
+        if (phaseKey === "month_1") phaseTitle = "Month 1";
+        else if (phaseKey === "month_2") phaseTitle = "Month 2";
+        else if (phaseKey === "month_3_plus") phaseTitle = "Month 3+";
+        else phaseTitle = "Month";
+      }
+
+      const groups = safeArr(ph?.groups)
+        .map((g: any) => {
+          const groupTitle =
+            safeStr(g?.title).trim() ||
+            safeStr(g?.key).trim() ||
+            safeStr(g?.group_key).trim() ||
+            "General";
+
+          const items = safeArr(g?.items)
+            .filter((it: any) => Boolean(it?.included))
+            .map((it: any) => {
+              const label = safeStr(it?.label ?? it?.name ?? "").trim();
+              if (!label) return null;
+
+              return {
+                qty: it?.qty == null ? "" : safeStr(it?.qty),
+                label,
+                notes: safeStr(it?.notes ?? "").trim() || undefined,
+              };
+            })
+            .filter(isNonNull);
+
+          if (!items.length) return null;
+
+          return { title: groupTitle, items };
+        })
+        .filter(isNonNull);
+
+      if (!groups.length) return null;
+
+      // IMPORTANT: return NO `key` field here — template doesn’t want it
+      return { title: phaseTitle, groups };
+    })
+    .filter(isNonNull)
+    .filter(isPhase)
+    .map((ph) => ({
+      title: ph.title,
+      groups: ph.groups.filter(isGroup),
+    }));
+
+  // Month N+ rule:
+  // - The last phase should be Month N+ (ongoing recurring)
+  if (cleaned.length) {
+    const lastIdx = cleaned.length - 1;
+    const last = cleaned[lastIdx];
+
+    // If it doesn't already have "+", add it
+    if (!last.title.includes("+")) {
+      const m = last.title.match(/^Month\s+(\d+)/i);
+      if (m?.[1]) {
+        cleaned[lastIdx] = { ...last, title: `Month ${m[1]}+` };
+      } else if (last.title.toLowerCase() === "month 3") {
+        cleaned[lastIdx] = { ...last, title: "Month 3+" };
+      } else if (last.title.toLowerCase() === "month 2") {
+        cleaned[lastIdx] = { ...last, title: "Month 2+" };
+      } else if (last.title.toLowerCase() === "month 1") {
+        cleaned[lastIdx] = { ...last, title: "Month 1+" };
+      }
+    }
+  }
+
+  return { phases: cleaned, terms, authorization };
 }
+
 
 async function fetchDealBasics(dealId: string) {
   const supabase = await supabaseServer();
@@ -290,7 +381,6 @@ async function convertSignedProposalToProject(input: {
   if (projErr) throw new Error(projErr.message);
   if (!project?.id) throw new Error("Failed to create project.");
 
-  // ✅ TS-safe, non-null id
   const projectId = project.id as string;
 
   // Map task_groups and task_types for this service category
@@ -353,10 +443,7 @@ async function convertSignedProposalToProject(input: {
 
         const notes = safeStr(it?.notes ?? it?.description ?? "").trim() || null;
 
-        const groupIdFromSlug = groupKey
-          ? groupBySlug.get(groupKey) ?? null
-          : null;
-
+        const groupIdFromSlug = groupKey ? groupBySlug.get(groupKey) ?? null : null;
         const typeRec = typeByName.get(label.toLowerCase()) ?? null;
 
         // Preserve phase info in description
@@ -367,7 +454,7 @@ async function convertSignedProposalToProject(input: {
 
         taskRows.push({
           name: label,
-          project_id: projectId, // ✅ TS-safe
+          project_id: projectId,
           quantity: qty,
           description: finalDescription,
           completed: false,
@@ -399,7 +486,7 @@ async function convertSignedProposalToProject(input: {
   const { error: updDealErr } = await admin
     .from("deals")
     .update({
-      converted_project_id: projectId, // ✅ TS-safe
+      converted_project_id: projectId,
       converted_at: nowIso(),
     })
     .eq("id", deal.id)
@@ -589,8 +676,7 @@ export async function submitProposal(
 
   const contactPhone = (deal.phone ?? "") || "—";
 
-  const { month1Items, month2Overview, tasks, terms, authorization } =
-    pickEditorSections(sent.editor_json);
+  const { phases, terms, authorization } = pickEditorSections(sent.editor_json);
 
   // build template html
   const html = proposalHtmlTemplate({
@@ -601,20 +687,16 @@ export async function submitProposal(
     companyName: deal.company_name ?? "—",
     website: deal.website ?? "",
 
-    // map later if you want
     service: "",
     budget:
       deal.budget != null
         ? `$${Number(deal.budget).toLocaleString("en-US")}/m`
         : "",
 
-    month1Items,
-    month2Overview,
-    tasks,
+    phases,
     terms,
     authorization,
 
-    // internal / founder block (optional)
     founderSignatureUrl: "",
     founderSignedDate: toMDY(submittedAt),
   });
@@ -823,8 +905,7 @@ export async function signProposal(input: {
 
   const contactPhone = deal.phone ?? "—";
 
-  const { month1Items, month2Overview, tasks, terms, authorization } =
-    pickEditorSections(proposal.editor_json);
+  const { phases, terms, authorization } = pickEditorSections(proposal.editor_json);
 
   // Generate signed PDF (embed signature into HTML)
   const html = proposalHtmlTemplate({
@@ -841,9 +922,7 @@ export async function signProposal(input: {
         ? `$${Number(deal.budget).toLocaleString("en-US")}/m`
         : "",
 
-    month1Items,
-    month2Overview,
-    tasks,
+    phases,
     terms,
     authorization,
 
@@ -978,9 +1057,7 @@ export async function signProposal(input: {
     <p><strong>Proposal:</strong> v${proposal.version}</p>
     ${
       convertedProjectId
-        ? `<p><strong>Project created:</strong> ${escapeHtml(
-            convertedProjectId
-          )}</p>`
+        ? `<p><strong>Project created:</strong> ${escapeHtml(convertedProjectId)}</p>`
         : ""
     }
   `,

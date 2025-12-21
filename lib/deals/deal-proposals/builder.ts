@@ -50,10 +50,26 @@ function normalizePhaseKey(v: any): ProposalPhaseKey {
   return "month_1";
 }
 
+/**
+ * IMPORTANT:
+ * Titles here are BASE titles only (no "+").
+ * The "+” is added dynamically to the LAST phase that actually exists.
+ */
 function phaseTitleFromKey(key: ProposalPhaseKey) {
   if (key === "month_1") return "Month 1";
   if (key === "month_2") return "Month 2";
-  return "Month 3+";
+  return "Month 3";
+}
+
+function addPlusToLastPhase(phases: ProposalPhase[]): ProposalPhase[] {
+  if (!phases.length) return phases;
+
+  const lastIndex = phases.length - 1;
+
+  return phases.map((ph, idx) => ({
+    ...ph,
+    title: idx === lastIndex ? `${ph.title}+` : ph.title,
+  }));
 }
 
 function groupTitleFromKey(key: string) {
@@ -115,7 +131,8 @@ function ensureReportingInAllPhases(phases: ProposalPhase[]): ProposalPhase[] {
 /**
  * Backwards compatible:
  * - If your template items don't have a `phase` field yet, everything goes into Month 1.
- * - If you add `phase` to proposal_task_templates, it will auto-separate into Month 1/2/3+.
+ * - If you add `phase` to proposal_task_templates, it will auto-separate into Month 1/2/3.
+ * - The LAST phase returned is always displayed as "Month N+".
  */
 export function buildPhasesFromTemplate(
   templateItems: any[],
@@ -202,13 +219,16 @@ export function buildPhasesFromTemplate(
 
     out.push({
       key: k,
-      title: phaseTitleFromKey(k),
+      title: phaseTitleFromKey(k), // base title only
       groups: nonEmpty,
     });
   }
 
   // ✅ Reporting appears in every month (if present in any month)
-  return ensureReportingInAllPhases(out);
+  const withReporting = ensureReportingInAllPhases(out);
+
+  // ✅ Recurring services: last phase is "Month N+"
+  return addPlusToLastPhase(withReporting);
 }
 
 /**

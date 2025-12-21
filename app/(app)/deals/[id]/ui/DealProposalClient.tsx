@@ -10,7 +10,10 @@ import {
   type ProposalGroup,
 } from "@/lib/deals/deal-proposals/builder";
 
-import { upsertDraftProposal, submitProposal } from "@/lib/deals/deal-proposals/actions";
+import {
+  upsertDraftProposal,
+  submitProposal,
+} from "@/lib/deals/deal-proposals/actions";
 import { getProposalTemplate } from "@/lib/deals/deal-proposals/templates/queries";
 
 type Props = {
@@ -25,20 +28,31 @@ type ProposalEditor = {
   budget: number | null;
   phases: ProposalPhase[];
   terms?: string;
-  authorization?: string;
+  authorization_sig?: string | null; // ✅ signature field (dataURL)
 };
 
 function dealProspectName(deal: Deal) {
   return `${deal.first_name ?? ""} ${deal.last_name ?? ""}`.trim();
 }
 
+const DEFAULT_TERMS = `*All work performed by Peak Marketing is done on a month to month basis. We want to earn your trust and prove value month in and month out. 
+However, please understand that results are never immediate and the work takes time to materialize into ROI.
+
+Payment will be collected on the monthly anniversary date, or date specified and agreed to
+in writing by both Peak Marketing and The Client.
+
+We ask that, should you desire to stop the relationship with Peak Marketing, that a
+minimum 30 day notice be given in writing via email.
+
+We look forward to working with you and helping you reach your business goals!`;
+
 function emptyEditorFromDeal(deal: Deal): ProposalEditor {
   return {
     service_category_id: deal.service_category_id ?? null,
     budget: deal.budget ?? null,
     phases: [],
-    terms: "",
-    authorization: "",
+    terms: DEFAULT_TERMS,
+    authorization_sig: null,
   };
 }
 
@@ -53,6 +67,11 @@ function safeEditor(v: any, deal: Deal): ProposalEditor {
     phasesFromSaved ??
     (groupsFromSaved ? [{ key: "month_1", title: "Month 1", groups: groupsFromSaved }] : []);
 
+  const terms =
+    typeof v.terms === "string" && v.terms.trim().length
+      ? v.terms
+      : DEFAULT_TERMS;
+
   return {
     service_category_id:
       typeof v.service_category_id === "string"
@@ -60,9 +79,134 @@ function safeEditor(v: any, deal: Deal): ProposalEditor {
         : deal.service_category_id ?? null,
     budget: typeof v.budget === "number" ? v.budget : deal.budget ?? null,
     phases,
-    terms: typeof v.terms === "string" ? v.terms : "",
-    authorization: typeof v.authorization === "string" ? v.authorization : "",
+    terms,
+    authorization_sig: typeof v.authorization_sig === "string" ? v.authorization_sig : null,
   };
+}
+
+/** ✅ Same signature pad approach as your client signer, but controlled (supports prefill) */
+function SignaturePad({
+  value,
+  onChange,
+}: {
+  value: string;
+  onChange: (dataUrl: string, hasInk: boolean) => void;
+}) {
+  const ref = React.useRef<HTMLCanvasElement | null>(null);
+  const drawing = React.useRef(false);
+  const didDraw = React.useRef(false);
+
+  function getPos(e: React.PointerEvent) {
+    const c = ref.current!;
+    const r = c.getBoundingClientRect();
+    return { x: e.clientX - r.left, y: e.clientY - r.top };
+  }
+
+  function start(e: React.PointerEvent) {
+    if (!ref.current) return;
+    drawing.current = true;
+
+    const ctx = ref.current.getContext("2d")!;
+    ctx.lineWidth = 2;
+    ctx.lineCap = "round";
+
+    const p = getPos(e);
+    ctx.beginPath();
+    ctx.moveTo(p.x, p.y);
+
+    try {
+      (e.target as Element).setPointerCapture?.(e.pointerId);
+    } catch {
+      // ignore
+    }
+  }
+
+  function move(e: React.PointerEvent) {
+    if (!drawing.current || !ref.current) return;
+    const ctx = ref.current.getContext("2d")!;
+    const p = getPos(e);
+
+    ctx.lineTo(p.x, p.y);
+    ctx.stroke();
+
+    if (!didDraw.current) didDraw.current = true;
+  }
+
+  function end() {
+    if (!ref.current) return;
+    if (!drawing.current) return;
+
+    drawing.current = false;
+
+    if (didDraw.current) {
+      onChange(ref.current.toDataURL("image/png"), true);
+    } else {
+      onChange("", false);
+    }
+  }
+
+  function clear() {
+    if (!ref.current) return;
+    const ctx = ref.current.getContext("2d")!;
+    ctx.clearRect(0, 0, ref.current.width, ref.current.height);
+    didDraw.current = false;
+    onChange("", false);
+  }
+
+  // Prefill canvas if value exists (e.g. saved draft)
+  React.useEffect(() => {
+    if (!ref.current) return;
+    const c = ref.current;
+    const ctx = c.getContext("2d")!;
+    ctx.clearRect(0, 0, c.width, c.height);
+
+    if (!value) {
+      didDraw.current = false;
+      return;
+    }
+
+    const img = new Image();
+    img.onload = () => {
+      ctx.clearRect(0, 0, c.width, c.height);
+      // fit image into canvas (keeps it simple)
+      ctx.drawImage(img, 0, 0, c.width, c.height);
+      didDraw.current = true;
+    };
+    img.src = value;
+  }, [value]);
+
+  return (
+    <div>
+      <div className="pm-label" style={{ marginTop: 4, marginBottom: 1 }}>
+        Signature
+      </div>
+
+      <canvas
+        ref={ref}
+        width={560}
+        height={80}
+        style={{
+          width: "100%",
+          height: 80,
+          borderRadius: 10,
+          border: "1px solid var(--pm-border, rgba(255,255,255,.12))",
+          background: "var(--pm-surface, rgba(255,255,255,.04))",
+          touchAction: "none",
+          cursor: "crosshair",
+        }}
+        onPointerDown={start}
+        onPointerMove={move}
+        onPointerUp={end}
+        onPointerLeave={end}
+      />
+
+      <div style={{ display: "flex", justifyContent: "flex-end", marginTop: 0 }}>
+        <button className="pm-btn" type="button" onClick={clear}>
+          Clear
+        </button>
+      </div>
+    </div>
+  );
 }
 
 export default function DealProposalClient({
@@ -117,18 +261,15 @@ export default function DealProposalClient({
 
     try {
       const tpl = await getProposalTemplate(serviceId);
-
       const nextPhases = buildPhasesFromTemplate(tpl.items, tpl.rules, editor.budget ?? null);
 
       setEditor((prev) => {
         if (mode === "applyBudget") {
-          // Preserve notes while applying qty/included from rules
           const notesByTemplate = new Map<string, string>();
 
           for (const ph of prev.phases ?? []) {
             for (const g of ph.groups ?? []) {
               for (const it of g.items ?? []) {
-                // store even empty notes so user clearing a note persists
                 notesByTemplate.set(it.template_id, it.notes ?? "");
               }
             }
@@ -148,7 +289,6 @@ export default function DealProposalClient({
           return { ...prev, phases: mergedNext };
         }
 
-        // fresh generate: replace phases entirely
         return { ...prev, phases: nextPhases };
       });
     } catch (e: any) {
@@ -159,7 +299,6 @@ export default function DealProposalClient({
     }
   }
 
-  // Auto-generate ONCE when a service is selected and no phases exist yet
   React.useEffect(() => {
     if (!editor.service_category_id) return;
     if (editor.phases.length) return;
@@ -403,7 +542,9 @@ export default function DealProposalClient({
                 <div className="pm-section-label" style={{ marginTop: 14 }}>
                   <span className="pm-section-label__text">{ph.title}</span>
                   <span className="pm-divider" />
-                  <span className="pm-muted">{ph.groups.length ? `${ph.groups.length} groups` : "No groups"}</span>
+                  <span className="pm-muted">
+                    {ph.groups.length ? `${ph.groups.length} groups` : "No groups"}
+                  </span>
                 </div>
 
                 {ph.groups.map((g) => (
@@ -483,28 +624,35 @@ export default function DealProposalClient({
         <div className="pm-divider-1" role="separator" style={{ margin: "14px 0" }} />
 
         {/* Terms / Authorization */}
-        <div className="pm-grid-2">
+        <div>
           <label className="pm-field">
             <span className="pm-label">Terms</span>
             <textarea
-              className="pm-desc"
-              rows={6}
+              className="pm-terms pm-desc"
+              rows={10}
               value={editor.terms ?? ""}
               onChange={(e) => setEditor((p) => ({ ...p, terms: e.target.value }))}
               placeholder="Terms…"
             />
           </label>
 
-          <label className="pm-field">
-            <span className="pm-label">Authorization</span>
-            <textarea
-              className="pm-desc"
-              rows={6}
-              value={editor.authorization ?? ""}
-              onChange={(e) => setEditor((p) => ({ ...p, authorization: e.target.value }))}
-              placeholder="Authorization…"
+          <div className="pm-field">
+
+            <SignaturePad
+              value={editor.authorization_sig ?? ""}
+              onChange={(dataUrl, hasInk) => {
+                // store only when ink exists (keeps DB clean)
+                setEditor((p) => ({
+                  ...p,
+                  authorization_sig: hasInk && dataUrl ? dataUrl : null,
+                }));
+              }}
             />
-          </label>
+
+            <div className="pm-muted" style={{ marginTop: 6 }}>
+              This signature is saved with the draft and can be embedded in the PDF (separate from the prospect’s signature).
+            </div>
+          </div>
         </div>
 
         <div>

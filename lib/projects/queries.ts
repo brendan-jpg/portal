@@ -4,6 +4,8 @@ import type { Project } from "./types";
 
 export type Option = { id: string; label: string };
 
+export type ProjectsOrder = "created_desc" | "start_asc" | "start_desc";
+
 /**
  * ✅ Exported so actions.ts can reuse the exact same select shape
  */
@@ -28,9 +30,8 @@ export const PROJECT_SELECT = `
  */
 export function mapProjectRow(row: any): Project {
   const fallbackName =
-    [row.service_categories?.name, row.companies?.name]
-      .filter(Boolean)
-      .join(" — ") || "Project";
+    [row.service_categories?.name, row.companies?.name].filter(Boolean).join(" — ") ||
+    "Project";
 
   const teamUserIds: string[] = Array.isArray(row.project_employees)
     ? row.project_employees
@@ -60,17 +61,34 @@ export function mapProjectRow(row: any): Project {
   } as unknown as Project;
 }
 
+function applyOrder(q: any, order: ProjectsOrder) {
+  // deterministic secondary ordering so UI doesn't jump
+  if (order === "start_asc") {
+    return q
+      .order("start_date", { ascending: true, nullsFirst: false })
+      .order("created_at", { ascending: false });
+  }
+
+  if (order === "start_desc") {
+    return q
+      .order("start_date", { ascending: false, nullsFirst: false })
+      .order("created_at", { ascending: false });
+  }
+
+  return q.order("created_at", { ascending: false });
+}
+
 /**
  * Revenue-style: fetch all projects once, filter on client
  * Includes team_user_ids via project_employees join.
  */
-export async function getProjects(): Promise<Project[]> {
+export async function getProjects(order: ProjectsOrder = "created_desc"): Promise<Project[]> {
   const supabase = await supabaseServer();
 
-  const { data, error } = await supabase
-    .from("projects")
-    .select(PROJECT_SELECT)
-    .order("created_at", { ascending: false });
+  let q = supabase.from("projects").select(PROJECT_SELECT);
+  q = applyOrder(q, order);
+
+  const { data, error } = await q;
 
   if (error) throw new Error(error.message);
 
@@ -96,16 +114,18 @@ export async function getProjectById(id: string): Promise<Project> {
   return mapProjectRow(data);
 }
 
-export async function getProjectsByCompanyId(companyId: string): Promise<Project[]> {
+export async function getProjectsByCompanyId(
+  companyId: string,
+  order: ProjectsOrder = "created_desc"
+): Promise<Project[]> {
   const supabase = await supabaseServer();
 
   if (!companyId || companyId === "undefined") return [];
 
-  const { data, error } = await supabase
-    .from("projects")
-    .select(PROJECT_SELECT)
-    .eq("company_id", companyId)
-    .order("created_at", { ascending: false });
+  let q = supabase.from("projects").select(PROJECT_SELECT).eq("company_id", companyId);
+  q = applyOrder(q, order);
+
+  const { data, error } = await q;
 
   if (error) throw new Error(error.message);
 
@@ -166,10 +186,10 @@ export async function getTeamMemberOptions(): Promise<Option[]> {
  * ✅ One-stop “page data” loader (Revenue-style)
  * NOW includes companyOptions for Create Project UI.
  */
-export async function getProjectsPageData() {
+export async function getProjectsPageData(order: ProjectsOrder = "created_desc") {
   const [projects, companyOptions, serviceOptions, teamMemberOptions] =
     await Promise.all([
-      getProjects(),
+      getProjects(order),
       getCompanyOptions(),
       getServiceCategoryOptions(),
       getTeamMemberOptions(),

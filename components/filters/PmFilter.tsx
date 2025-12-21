@@ -31,12 +31,11 @@ function ChevronDown({ className = "" }: { className?: string }) {
 }
 
 /* ==========================
-   Outside click helper
-   (FIXED typing)
+   Outside click + Escape helper
 ========================== */
-function useOutsideClick(
+function useDismiss(
   ref: React.RefObject<HTMLElement | null>,
-  onOutside: () => void,
+  onDismiss: () => void,
   when: boolean
 ) {
   React.useEffect(() => {
@@ -46,16 +45,32 @@ function useOutsideClick(
       const el = ref.current;
       if (!el) return;
       if (el.contains(e.target as Node)) return;
-      onOutside();
+      onDismiss();
+    }
+
+    function onKey(e: KeyboardEvent) {
+      if (e.key === "Escape") onDismiss();
     }
 
     document.addEventListener("mousedown", onDown);
-    return () => document.removeEventListener("mousedown", onDown);
-  }, [ref, onOutside, when]);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [ref, onDismiss, when]);
 }
 
+export type PmFilterKey =
+  | "date"
+  | "start"
+  | "service"
+  | "budget"
+  | "team"
+  // allow custom keys without breaking
+  | (string & {});
+
 export default function PmFilter<T extends string>({
-  // matches WP: data-filter="date|service|budget"
   filterKey,
   title,
   iconName,
@@ -64,7 +79,7 @@ export default function PmFilter<T extends string>({
   defaultValue,
   onChange,
 }: {
-  filterKey: "date" | "service" | "budget" | (string & {});
+  filterKey: PmFilterKey;
   title: string;
   iconName: React.ComponentProps<typeof PmIcon>["name"];
   value: T;
@@ -75,7 +90,7 @@ export default function PmFilter<T extends string>({
   const wrapRef = React.useRef<HTMLDivElement | null>(null);
   const [open, setOpen] = React.useState(false);
 
-  useOutsideClick(wrapRef, () => setOpen(false), open);
+  useDismiss(wrapRef, () => setOpen(false), open);
 
   const selected = options.find((o) => o.value === value);
   const label = selected?.label ?? "All";

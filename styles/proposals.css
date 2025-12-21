@@ -106,3 +106,11 @@ align-self: center;
   gap: var(--pm-gap);
   
 }
+
+.pm-terms {
+  font-size: var(--pm-fs-body-sm);
+  width: 100%;
+  white-space: pre-wrap;   /* keep line breaks + wrap */
+  word-wrap: break-word;   /* legacy safety */
+  overflow-wrap: break-word; /* modern wrapping */
+}

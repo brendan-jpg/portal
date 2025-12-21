@@ -5,14 +5,25 @@ import PmFilterBar from "@/components/filters/PmFilterBar";
 import PmFilter, { type PmFilterOption } from "@/components/filters/PmFilter";
 import PmFiltersReset from "@/components/filters/PmFiltersReset";
 
-export type StartKey = "all" | "upcoming" | "this_year" | "this_month" | "last_month";
+export type StartKey =
+  | "all"
+  | "this_year"
+  | "this_month"
+  | "last_month"
+  | "start_asc"
+  | "start_desc";
 
 const START_OPTIONS: PmFilterOption<StartKey>[] = [
   { value: "all", label: "All" },
-  { value: "upcoming", label: "Upcoming" },
+
+  // Range filters
   { value: "this_month", label: "This month" },
   { value: "last_month", label: "Last month" },
   { value: "this_year", label: "This year" },
+
+  // Sorting options (started date)
+  { value: "start_asc", label: "Soonest" },
+  { value: "start_desc", label: "Latest" },
 ];
 
 type Option = { id: string; label: string };
@@ -53,17 +64,26 @@ export default function ProjectFilters({
   onClear: () => void;
 }) {
   const serviceFilterOptions: PmFilterOption<string>[] = React.useMemo(
-    () => [{ value: "all", label: "All" }, ...serviceOptions.map(o => ({ value: o.id, label: o.label }))],
+    () => [
+      { value: "all", label: "All" },
+      ...serviceOptions.map((o) => ({ value: o.id, label: o.label })),
+    ],
     [serviceOptions]
   );
 
   const budgetFilterOptions: PmFilterOption<string>[] = React.useMemo(
-    () => [{ value: "all", label: "All" }, ...budgetOptions.map(b => ({ value: b, label: b }))],
+    () => [
+      { value: "all", label: "All" },
+      ...budgetOptions.map((b) => ({ value: b, label: b })),
+    ],
     [budgetOptions]
   );
 
   const teamFilterOptions: PmFilterOption<string>[] = React.useMemo(
-    () => [{ value: "all", label: "All" }, ...teamMemberOptions.map(o => ({ value: o.id, label: o.label }))],
+    () => [
+      { value: "all", label: "All" },
+      ...teamMemberOptions.map((o) => ({ value: o.id, label: o.label })),
+    ],
     [teamMemberOptions]
   );
 
@@ -91,7 +111,7 @@ export default function ProjectFilters({
 
       <PmFilter
         filterKey="start"
-        title="Start date"
+        title="Started"
         iconName="date"
         value={startKey}
         defaultValue="all"
@@ -101,7 +121,7 @@ export default function ProjectFilters({
 
       <PmFilter
         filterKey="team"
-        title="Team member"
+        title="Team"
         iconName="team"
         value={teamMemberId}
         defaultValue="all"

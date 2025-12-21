@@ -49,6 +49,9 @@ export function LeftSidebar() {
         </SidebarDropdown>
 
         <SidebarDropdown label="Sales">
+          <Link className="sidebar-dropdown-link" href="/leads">
+            <span className="sidebar-link-txt">Leads</span>
+          </Link>
           <Link className="sidebar-dropdown-link" href="/deals">
             <span className="sidebar-link-txt">Deals</span>
           </Link>
