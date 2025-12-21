@@ -36,7 +36,6 @@ export default function CreateTaskInline({
   projectOptions,
   ownerOptions,
   taskTypeOptions,
-  freqOptions,
   onCreate,
   onCreated,
   onCancel,
@@ -44,11 +43,11 @@ export default function CreateTaskInline({
   projectOptions: Option[];
   ownerOptions: Option[];
   taskTypeOptions: Option[];
-  freqOptions?: Option[];
   onCreate: (input: CreateTaskInput) => Promise<Task>;
   onCreated?: (task: Task) => void;
-  onCancel: () => void; // this is effectively "close panel"
+  onCancel: () => void;
 }) {
+
   const [draft, setDraft] = React.useState<Task>(() => emptyDraft());
 
   function toCreateInput(t: Task): CreateTaskInput {
@@ -74,7 +73,6 @@ export default function CreateTaskInline({
       projectOptions={projectOptions}
       ownerOptions={ownerOptions}
       taskTypeOptions={taskTypeOptions}
-      freqOptions={freqOptions}
       onDraftChange={(p) => setDraft((cur) => ({ ...cur, ...p }))}
       onCreate={async () => {
         const created = await onCreate(toCreateInput(draft));
