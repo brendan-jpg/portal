@@ -19,7 +19,7 @@ type SidebarIcon =
   | "budget"
   | "date"
   | "plus"
-  | "service";
+  | "department";
 
 type Props = {
   href: string;
