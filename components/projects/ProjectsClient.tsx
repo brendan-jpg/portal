@@ -29,7 +29,6 @@ function inStartRange(startDate: string | null | undefined, key: StartKey) {
   const thisYearStart = new Date(now.getFullYear(), 0, 1);
   const nextYearStart = new Date(now.getFullYear() + 1, 0, 1);
 
-  if (key === "upcoming") return s >= ymd(now);
   if (key === "this_month") return s >= ymd(thisMonthStart) && s < ymd(nextMonthStart);
   if (key === "last_month") return s >= ymd(lastMonthStart) && s < ymd(thisMonthStart);
   if (key === "this_year") return s >= ymd(thisYearStart) && s < ymd(nextYearStart);

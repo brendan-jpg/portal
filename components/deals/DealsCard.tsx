@@ -145,7 +145,7 @@ function cmpDesc(a?: string | null, b?: string | null) {
 }
 
 function sortActionsForAll(list: DealAction[], today: string) {
-  // Upcoming first, then past, each by date asc. No-date at end.
+
   const copy = [...list];
   copy.sort((a, b) => {
     const ad = (a.action_date ?? "").trim();
