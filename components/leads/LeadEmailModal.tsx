@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { sendLeadEmail } from "@/lib/leads/actions";
+import Icon from "@/components/ui/icons";
 
 type LeadRow = {
   id: string;
@@ -30,31 +31,31 @@ function leadName(l: LeadRow) {
 }
 
 export default function LeadEmailModal({ open, lead, onClose }: Props) {
-  // ✅ NARROW ONCE
-  if (!open || !lead) return null;
-  const safeLead = lead;
-
+  // ✅ Hooks must be unconditional (always called)
   const [subject, setSubject] = React.useState("");
   const [text, setText] = React.useState("");
   const [error, setError] = React.useState<string | null>(null);
   const [isPending, startTransition] = React.useTransition();
 
+  // Reset when a new lead opens (or when opening)
   React.useEffect(() => {
+    if (!open || !lead) return;
     setError(null);
     setSubject("");
     setText("");
-  }, [safeLead.id]);
+  }, [open, lead?.id]);
 
-  const canSend =
-    !isPending && !isBlank(subject) && !isBlank(text);
+  const canSend = open && !!lead && !isPending && !isBlank(subject) && !isBlank(text);
 
   function onSend() {
+    if (!lead) return;
+
     setError(null);
 
     startTransition(async () => {
       try {
         await sendLeadEmail({
-          lead_id: safeLead.id,
+          lead_id: lead.id,
           subject: subject.trim(),
           text: text.trim(),
         });
@@ -65,6 +66,9 @@ export default function LeadEmailModal({ open, lead, onClose }: Props) {
     });
   }
 
+  // ✅ Return null AFTER hooks
+  if (!open || !lead) return null;
+
   return (
     <div className="pm-modal">
       <div className="pm-modal__backdrop" onClick={onClose} />
@@ -74,12 +78,18 @@ export default function LeadEmailModal({ open, lead, onClose }: Props) {
           <div>
             <div className="pm-modal__title">Email lead</div>
             <div className="pm-muted">
-              To: {leadName(safeLead)} — {safeLead.email}
+              To: {leadName(lead)} — {lead.email}
             </div>
           </div>
 
-          <button className="pm-btn pm-btn--ghost" onClick={onClose}>
-            Close
+          <button
+            type="button"
+            className="pm-close-btn"
+            onClick={onClose}
+            aria-label="Close"
+            title="Close"
+          >
+            <Icon name="close" />
           </button>
         </div>
 
@@ -111,12 +121,8 @@ export default function LeadEmailModal({ open, lead, onClose }: Props) {
         </div>
 
         <div className="pm-modal__footer">
-          <button className="pm-btn" onClick={onClose} disabled={isPending}>
-            Cancel
-          </button>
-
           <button
-            className="pm-btn pm-btn--primary"
+            className="pm-email-btn"
             onClick={onSend}
             disabled={!canSend}
           >

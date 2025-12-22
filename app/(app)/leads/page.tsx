@@ -1,7 +1,7 @@
 // app/(app)/leads/page.tsx
 import * as React from "react";
 import { supabaseServer } from "@/lib/supabase/server";
-import LeadsListClient from "@/components/leads/LeadsListClient";
+import LeadsPageClient from "@/components/leads/LeadsPageClient";
 
 export const dynamic = "force-dynamic";
 
@@ -55,29 +55,20 @@ export default async function LeadsPage() {
 
   if (error) {
     return (
-      <div className="pm-page">
+      <section className="pm-section">
         <div className="pm-card">
           <div className="pm-card__title">Leads</div>
           <div className="pm-muted">Error: {error.message}</div>
         </div>
-      </div>
+      </section>
     );
   }
 
   const leads = (data ?? []) as unknown as LeadRow[];
 
-  return (
-    <div className="pm-page">
-      <div className="pm-page-header">
-        <div>
-          <div className="pm-page-title">Leads</div>
-          <div className="pm-muted">
-            List + email threads (simple: 1 conversation per lead).
-          </div>
-        </div>
-      </div>
+  // If you already have team members somewhere, pass them in here.
+  // For now: empty list (Owner filter will still show "Unassigned" + "All")
+  const ownerOptions: { id: string; label: string }[] = [];
 
-      <LeadsListClient leads={leads} />
-    </div>
-  );
+  return <LeadsPageClient leads={leads} ownerOptions={ownerOptions} />;
 }

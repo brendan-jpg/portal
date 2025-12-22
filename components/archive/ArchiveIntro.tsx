@@ -3,7 +3,7 @@
 import * as React from "react";
 import Icon from "@/components/ui/icons";
 
-type Entity = "company" | "contact" | "project" | "task" | "team" | "base";
+type Entity = "company" | "contact" | "project" | "task" | "team" | "lead" | "base";
 
 const ENTITY_LABEL: Record<Entity, string> = {
   company: "Company",
@@ -11,6 +11,7 @@ const ENTITY_LABEL: Record<Entity, string> = {
   project: "Project",
   task: "Task",
   team: "Team member",
+  lead: "Lead",
   base: "Item",
 };
 
@@ -20,39 +21,30 @@ const ENTITY_ICON: Record<Entity, React.ComponentProps<typeof Icon>["name"]> = {
   project: "project",
   task: "task",
   team: "team",
+  lead: "contact", // pick whatever fits your icon set (contact works well for leads)
   base: "status",
 };
 
 type CreateConfig = {
-  label?: string; // defaults to `New ${ENTITY_LABEL[entity]}`
-  icon?: React.ReactNode; // e.g. <Icon name="plus" />
-  ariaLabel?: string; // for icon-only buttons
+  label?: string;
+  icon?: React.ReactNode;
+  ariaLabel?: string;
   panel: (ctx: { close: () => void }) => React.ReactNode;
 };
 
 type Props = {
   entity: Entity;
   title: string;
-
   subtitle?: string;
 
-  // Center slot (filters, tabs, search, etc.)
   center?: React.ReactNode;
-
-  // Right slot (extra controls)
   right?: React.ReactNode;
 
-  // Back-compat: simple "New" button
   onNew?: () => void;
   newLabel?: string;
-
-  // Optional: allow hiding the right button even if onNew exists (rare)
   showNewButton?: boolean;
 
-  // ✅ NEW: inline create panel that renders like a card row
   create?: CreateConfig;
-
-  // Optional compact spacing
   isCompact?: boolean;
 };
 
@@ -79,8 +71,6 @@ export default function ArchiveIntro({
   const defaultNewLabel = newLabel ?? `New ${ENTITY_LABEL[entity]}`;
   const createLabel = create?.label ?? defaultNewLabel;
   const createIcon = create?.icon ?? <Icon name="plus" />;
-
-  // If they pass an icon, treat trigger as icon-only (like your WP toggle)
   const isIconOnly = Boolean(create?.icon);
 
   const shouldShowDefaultNew =
@@ -109,9 +99,8 @@ export default function ArchiveIntro({
         {/* CENTER */}
         <div className="pm-page-intro__center">{center ?? null}</div>
 
-            {/* RIGHT */}
+        {/* RIGHT */}
         <div className="pm-page-intro__right">
-          {/* custom right slot always allowed */}
           {right ?? null}
 
           {create && (
@@ -127,7 +116,6 @@ export default function ArchiveIntro({
             </button>
           )}
 
-          {/* Back-compat default New button (only when no `right` and no `create`) */}
           {shouldShowDefaultNew && (
             <button className="pm-btn" type="button" onClick={onNew}>
               {defaultNewLabel}
@@ -136,11 +124,9 @@ export default function ArchiveIntro({
         </div>
       </div>
 
-      {/* Inline create panel row (pushes list down) */}
       {create && open ? (
         <div className="pm-new-toggle-panel">{create.panel({ close })}</div>
       ) : null}
     </div>
   );
 }
-

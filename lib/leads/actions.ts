@@ -382,6 +382,73 @@ export async function sendLeadEmail(
   return msg as any;
 }
 
+export type LeadMessageRow = {
+  id: string;
+  lead_id: string;
+
+  direction: "inbound" | "outbound" | string;
+
+  subject: string | null;
+  preview: string | null;
+
+  from_email: string | null;
+  to_email: string | null;
+
+  occurred_at: string | null;
+};
+
+export async function getLeadMessages(input: {
+  lead_id: string;
+  limit?: number;
+}): Promise<LeadMessageRow[]> {
+  const supabase = await supabaseServer();
+
+  const limit = Math.min(Math.max(input.limit ?? 50, 1), 200);
+
+  const { data, error } = await supabase
+    .from("lead_messages")
+    .select(
+      `
+      id,
+      lead_id,
+      direction,
+      subject,
+      text_body,
+      from_email,
+      to_email,
+      occurred_at
+    `
+    )
+    .eq("lead_id", input.lead_id)
+    .order("occurred_at", { ascending: false })
+    .limit(limit);
+
+  if (error) throw new Error(error.message);
+
+  const rows = (data ?? []) as Array<{
+    id: string;
+    lead_id: string;
+    direction: string | null;
+    subject: string | null;
+    text_body: string | null;
+    from_email: string | null;
+    to_email: string | null;
+    occurred_at: string | null;
+  }>;
+
+  return rows.map((m) => ({
+    id: m.id,
+    lead_id: m.lead_id,
+    direction: m.direction ?? "inbound",
+    subject: m.subject ?? null,
+    preview: previewFromText(m.text_body ?? null),
+    from_email: m.from_email ?? null,
+    to_email: m.to_email ?? null,
+    occurred_at: m.occurred_at ?? null,
+  }));
+}
+
+
 /** --------------------
  * ADMIN helper used by inbound webhook
  * -------------------*/

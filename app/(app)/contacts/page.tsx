@@ -6,7 +6,7 @@ export default async function ContactsPage() {
 
   return (
     <section className="pm-section" data-entity="contact">
-      <div className="pm-container">
+      <div>
         <ContactsClient initialContacts={contacts} companyOptions={companyOptions} />
       </div>
     </section>
