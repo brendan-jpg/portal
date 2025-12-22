@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { supabaseServer } from "@/lib/supabase/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import type { Lead, LeadConversation, LeadMessage } from "@/lib/leads/types";
-import { Resend, type CreateEmailOptions } from "resend";
+import { Resend } from "resend";
 
 const resend = new Resend(process.env.RESEND_API_KEY!);
 
@@ -291,15 +291,14 @@ export async function sendLeadEmail(
   );
 
   // Your current sending identity (edit these):
-  const from = process.env.RESEND_FROM_EMAIL!; // e.g. "Brendan <hello@devdomain.com>"
-  const replyToAddress = process.env.RESEND_REPLY_TO_EMAIL ?? null; // e.g. "reply@devdomain.com"
+  const from = process.env.RESEND_FROM_EMAIL!; // e.g. "Peak Portal <leads@mail.yourdomain.com>"
+  const replyToAddress = process.env.RESEND_REPLY_TO_EMAIL ?? null; // e.g. "leads@mail.yourdomain.com"
 
   // Build headers for threading
   const headers: Record<string, string> = {};
   if (inReplyTo) headers["In-Reply-To"] = inReplyTo;
   if (refChain.length) headers["References"] = refChain.join(" ");
 
-  // Build payload in a TS-friendly way (avoid undefined fields that break union narrowing)
   // Build payload in a TS-proof way (Resend CreateEmailOptions union is brittle in some versions)
   const payload: any = {
     from,
@@ -312,16 +311,10 @@ export async function sendLeadEmail(
     payload.replyTo = replyToAddress;
   }
 
-  if (html) {
-    payload.html = html;
-  }
-
-  if (text) {
-    payload.text = text;
-  }
+  if (html) payload.html = html;
+  if (text) payload.text = text;
 
   const sendRes = await resend.emails.send(payload);
-
 
   // Resend returns { id } when accepted
   const provider_message_id =
@@ -448,7 +441,6 @@ export async function getLeadMessages(input: {
   }));
 }
 
-
 /** --------------------
  * ADMIN helper used by inbound webhook
  * -------------------*/
@@ -464,6 +456,8 @@ export async function adminUpsertInboundForLead(params: {
   message_id?: string | null;
   in_reply_to?: string | null;
   reference_ids?: string[] | null;
+
+  provider_message_id?: string | null;
 }): Promise<void> {
   const admin = supabaseAdmin();
 
@@ -541,29 +535,74 @@ export async function adminUpsertInboundForLead(params: {
   const occurred_at = params.occurred_at ?? new Date().toISOString();
   const preview = previewFromText(params.text ?? null);
 
-  const { error: msgErr } = await admin.from("lead_messages").insert({
-    conversation_id: convoId,
-    lead_id: leadId,
-    direction: "inbound",
-    status: "received",
-    from_name: params.from_name ?? null,
-    from_email: email,
-    to_email: params.to_email ?? null,
-    subject: params.subject ?? null,
-    text_body: params.text ?? null,
-    html_body: params.html ?? null,
-    occurred_at,
-    message_id,
-    in_reply_to,
-    reference_ids,
-    provider: "resend",
-    provider_message_id: null,
-    provider_error: null,
-  });
+  const { data: inserted, error: msgErr } = await admin
+    .from("lead_messages")
+    .insert({
+      conversation_id: convoId,
+      lead_id: leadId,
+      direction: "inbound",
+      status: "received",
+      from_name: params.from_name ?? null,
+      from_email: email,
+      to_email: params.to_email ?? null,
+      subject: params.subject ?? null,
+      text_body: params.text ?? null,
+      html_body: params.html ?? null,
+      occurred_at,
+      message_id,
+      in_reply_to,
+      reference_ids,
+      provider: "resend",
+      provider_message_id: params.provider_message_id ?? null,
+      provider_error: null,
+    })
+    .select("id")
+    .single();
 
   if (msgErr) throw new Error(msgErr.message);
 
-  // 4) update lead & conversation summary
+  // 4) Fetch email body from Resend if missing and we have provider id
+  if (
+    inserted?.id &&
+    params.provider_message_id &&
+    !params.text &&
+    !params.html
+  ) {
+    try {
+
+const res = await (resend as any).emails.receiving.get(params.provider_message_id);
+
+// Resend returns received email content here:
+const text_body =
+  (res as any)?.data?.text ??
+  (res as any)?.data?.plain_text ??
+  (res as any)?.data?.plainText ??
+  null;
+
+const html_body =
+  (res as any)?.data?.html ??
+  (res as any)?.data?.html_body ??
+  (res as any)?.data?.htmlBody ??
+  null;
+
+
+      if (text_body || html_body) {
+        await admin
+          .from("lead_messages")
+          .update({ text_body, html_body })
+          .eq("id", inserted.id);
+      }
+    } catch (err: any) {
+      await admin
+        .from("lead_messages")
+        .update({
+          provider_error: err?.message ?? "Failed to fetch email body",
+        })
+        .eq("id", inserted.id);
+    }
+  }
+
+  // 5) update lead & conversation summary
   await admin
     .from("leads")
     .update({
@@ -580,4 +619,7 @@ export async function adminUpsertInboundForLead(params: {
       last_message_preview: preview,
     })
     .eq("id", convoId);
+
+  revalidatePath("/leads");
+  revalidatePath(`/leads/${leadId}`);
 }
