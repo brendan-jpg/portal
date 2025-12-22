@@ -4,7 +4,6 @@ import * as React from "react";
 import { useInlineDraft } from "@/components/shared/useInlineDraft";
 import Link from "next/link";
 
-
 export type DealStage =
   | "discovery"
   | "demo"
@@ -61,8 +60,7 @@ type Props = {
   serviceOptions: DealServiceOption[];
   budgetOptions: DealBudgetOption[];
 
-
-  /** NEW: actions for this deal */
+  /** actions for this deal */
   actions?: DealAction[];
 
   // edit mode
@@ -99,21 +97,6 @@ function getServiceLabel(
   return options.find((o) => o.id === serviceCategoryId)?.label ?? "";
 }
 
-function emptyDealDraft(): Deal {
-  return {
-    id: "draft",
-    company_name: "",
-    stage: "discovery",
-    service_category_id: null,
-    budget: null,
-    first_name: "",
-    last_name: "",
-    email: "",
-    phone: "",
-    website: "",
-  };
-}
-
 function normOptionalText(v: string): string | null {
   const t = (v ?? "").trim();
   return t ? t : null;
@@ -127,7 +110,6 @@ function formatDateMDY(date?: string | null) {
 
   return `${Number(m)}/${Number(d)}/${y.slice(-2)}`;
 }
-
 
 function todayYYYYMMDD() {
   const d = new Date();
@@ -145,7 +127,6 @@ function cmpDesc(a?: string | null, b?: string | null) {
 }
 
 function sortActionsForAll(list: DealAction[], today: string) {
-
   const copy = [...list];
   copy.sort((a, b) => {
     const ad = (a.action_date ?? "").trim();
@@ -222,12 +203,12 @@ function ActionItem({ a }: { a: DealAction }) {
 
   return (
     <div className="pm-deal-action">
-        <div className="pm-deal-action__title">
-          <span className={done ? "pm-badge is-done" : "pm-badge is-open"}>
-            {done ? "Closed" : "Open"}
-          </span>
-          <span className="pm-deal-action__text">{title || "—"}</span>
-        </div>
+      <div className="pm-deal-action__title">
+        <span className={done ? "pm-badge is-done" : "pm-badge is-open"}>
+          {done ? "Closed" : "Open"}
+        </span>
+        <span className="pm-deal-action__text">{title || "—"}</span>
+      </div>
 
       {notes ? <div className="pm-deal-action__notes">{notes}</div> : null}
       {date ? <div className="pm-deal-action__date">{date}</div> : null}
@@ -251,15 +232,21 @@ export default function DealCard({
 }: Props) {
   const isCreate = mode === "create";
 
-  const [draft, setDraft] = React.useState<Deal>(() =>
-    isCreate ? emptyDealDraft() : deal
-  );
+  /**
+   * ✅ IMPORTANT:
+   * In create mode we must initialize the draft from the provided `deal` prop,
+   * so CreateDealInline can prefill fields (e.g., from a Lead conversion).
+   */
+  const [draft, setDraft] = React.useState<Deal>(() => deal);
 
-  // keep draft in sync in edit mode when selected deal changes
+  /**
+   * Keep draft synced:
+   * - edit mode: selected deal changes
+   * - create mode: upstream `deal` prop changes (e.g., convert_lead changes)
+   */
   React.useEffect(() => {
-    if (!isCreate) setDraft(deal);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [deal.id, isCreate, deal]);
+    setDraft(deal);
+  }, [deal]);
 
   const [action, setAction] = React.useState<DealActionDraft>({
     text: "",
@@ -650,16 +637,15 @@ export default function DealCard({
               </button>
             </div>
 
-<div className="pm-field pm-proposal">
-  {!isCreate ? (
-    <Link className="pm-link" href={`/deals/${deal.id}`}>
-      Build Proposal
-    </Link>
-  ) : (
-    <span>Build Proposal</span>
-  )}
-</div>
-
+            <div className="pm-field pm-proposal">
+              {!isCreate ? (
+                <Link className="pm-link" href={`/deals/${deal.id}`}>
+                  Build Proposal
+                </Link>
+              ) : (
+                <span>Build Proposal</span>
+              )}
+            </div>
           </div>
 
           <div className="pm-divider-1" role="separator" />
@@ -687,7 +673,7 @@ export default function DealCard({
 
               <div className="pm-divider-1" role="separator" />
 
-              {/* Create action form (unchanged) */}
+              {/* Create action form */}
               <div className="pm-action-group-wrap">
                 <div className="pm-card__row__3">
                   <label className="pm-field">
@@ -698,9 +684,7 @@ export default function DealCard({
                       value={action.text}
                       placeholder="Action…"
                       autoComplete="off"
-                      onChange={(e) =>
-                        setAction((s) => ({ ...s, text: e.target.value }))
-                      }
+                      onChange={(e) => setAction((s) => ({ ...s, text: e.target.value }))}
                     />
                   </label>
 
@@ -710,9 +694,7 @@ export default function DealCard({
                       className="pm-input"
                       type="date"
                       value={action.date}
-                      onChange={(e) =>
-                        setAction((s) => ({ ...s, date: e.target.value }))
-                      }
+                      onChange={(e) => setAction((s) => ({ ...s, date: e.target.value }))}
                     />
                   </label>
 
@@ -722,9 +704,7 @@ export default function DealCard({
                       className="pm-input pm-action-status"
                       type="checkbox"
                       checked={action.done}
-                      onChange={(e) =>
-                        setAction((s) => ({ ...s, done: e.target.checked }))
-                      }
+                      onChange={(e) => setAction((s) => ({ ...s, done: e.target.checked }))}
                     />
                   </label>
                 </div>
@@ -737,9 +717,7 @@ export default function DealCard({
                       value={action.notes}
                       placeholder="Notes…"
                       rows={3}
-                      onChange={(e) =>
-                        setAction((s) => ({ ...s, notes: e.target.value }))
-                      }
+                      onChange={(e) => setAction((s) => ({ ...s, notes: e.target.value }))}
                     />
                   </label>
                 </div>

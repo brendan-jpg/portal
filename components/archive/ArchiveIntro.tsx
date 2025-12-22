@@ -21,7 +21,7 @@ const ENTITY_ICON: Record<Entity, React.ComponentProps<typeof Icon>["name"]> = {
   project: "project",
   task: "task",
   team: "team",
-  lead: "contact", // pick whatever fits your icon set (contact works well for leads)
+  lead: "contact",
   base: "status",
 };
 
@@ -46,6 +46,13 @@ type Props = {
 
   create?: CreateConfig;
   isCompact?: boolean;
+
+  /** ✅ Uncontrolled: initial open state */
+  defaultOpen?: boolean;
+
+  /** ✅ Controlled: parent owns open state (optional) */
+  open?: boolean;
+  onOpenChange?: (next: boolean) => void;
 };
 
 export default function ArchiveIntro({
@@ -61,8 +68,27 @@ export default function ArchiveIntro({
 
   create,
   isCompact,
+
+  defaultOpen = false,
+  open: openControlled,
+  onOpenChange,
 }: Props) {
-  const [open, setOpen] = React.useState(false);
+  const isControlled = typeof openControlled === "boolean";
+
+  const [openUncontrolled, setOpenUncontrolled] = React.useState(defaultOpen);
+
+  // If defaultOpen changes (rare), keep uncontrolled state in sync.
+  React.useEffect(() => {
+    if (!isControlled) setOpenUncontrolled(defaultOpen);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [defaultOpen]);
+
+  const open = isControlled ? (openControlled as boolean) : openUncontrolled;
+
+  function setOpen(next: boolean) {
+    if (!isControlled) setOpenUncontrolled(next);
+    onOpenChange?.(next);
+  }
 
   function close() {
     setOpen(false);
@@ -107,7 +133,7 @@ export default function ArchiveIntro({
             <button
               className="pm-new-toggle-btn"
               type="button"
-              onClick={() => setOpen((v) => !v)}
+              onClick={() => setOpen(!open)}
               aria-expanded={open}
               aria-label={isIconOnly ? create.ariaLabel ?? createLabel : undefined}
               title={isIconOnly ? createLabel : undefined}

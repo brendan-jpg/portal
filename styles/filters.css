@@ -25,11 +25,11 @@
   box-shadow: 0 0 0 1px rgba(88, 28, 135, 0.45);
 }
 
-.pm-filter .pm-mini-icon svg {
+.pm-filter i svg {
     background-color: var(--pm-surface-elevated);
     align-self: center;
-    width: 20px;
-    height: 20px;
+    width: 15px;
+    height: 15px;
 }
 
 
@@ -41,7 +41,7 @@
   cursor: pointer;
   color: var(--pm-bg);
   font-size: var(--pm-fs-body);
-  background-color: var(--pm-bg-dark);
+  background-color: var(--pm-surface);
   width: 100%;
   overflow: hidden;
 }
@@ -64,7 +64,7 @@
   color: var(--pm-text-muted);
 }
 
-.pm-filter-toggle i {
+.pm-filter-toggle svg {
   flex: 0 0 auto;       /* don't let icon shrink */
   display: flex;
   align-items: center;
@@ -72,7 +72,7 @@
 }
 
 
-.pm-filter.is-open .pm-filter-toggle i {
+.pm-filter.is-open .pm-filter-toggle svg {
   transform: rotate(180deg);
 }
 
@@ -84,9 +84,11 @@
   border-radius: var(--pm-radius-s);
   border: 1px solid rgb(from var(--pm-accent) r g b / 50%);
   box-shadow: var(--pm-shadow-lg);
-  padding: 0.4rem 0;
+  padding: .4rem 0;
   max-height: 280px;
   overflow: hidden auto;
+  min-width: 100%;
+  width: fit-content;
 
   opacity: 0;
   transform: translateY(4px);
@@ -115,6 +117,7 @@
   cursor: pointer;
   color: var(--pm-bg);
   border: 0px;
+  text-wrap: nowrap;
 }
 
 

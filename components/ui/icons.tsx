@@ -13,7 +13,8 @@ type IconName =
   | "plus"
   | "department"
   | "status"
-  | "close";
+  | "close"
+  | "caret";
 
 type Props = {
   name: IconName;
@@ -31,7 +32,8 @@ const ICON_PATHS: Record<IconName, string> = {
   plus: "/pm-plus-icon.svg",
   department: "/pm-department.svg",
   status: "/pm-status-icon.svg",
-  close: "/close.svg",
+  caret: "/pm-caret.svg",
+  close: "/pm-close.svg",
 };
 
 export default function PmIcon({ name, className = "" }: Props) {
@@ -54,11 +56,8 @@ export default function PmIcon({ name, className = "" }: Props) {
     };
   }, [name]);
 
-  return (
-    <span
-      className={`pm-icon ${className}`}
-      aria-hidden="true"
-      dangerouslySetInnerHTML={{ __html: svg }}
-    />
-  );
+return (
+<i dangerouslySetInnerHTML={{ __html: svg }} />
+);
+
 }

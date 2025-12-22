@@ -87,12 +87,6 @@ a:hover { text-decoration: none; }
   max-height: 35px;
 }
 
-.pm-input--static {
-  display: flex;
-  align-items: center;
-  min-height: 40px;
-}
-
 .pm-link {
   text-decoration: none;
   color: var(--pm-accent, #7aa7ff);
@@ -238,13 +232,28 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover { opacity: 1; }
   width: 100%;
 }
 
-/* Middle column scrolls */
 .pm-shell-main {
   min-width: 0;
   height: 100dvh;
   overflow-y: auto;
   overflow-x: hidden;
+
+  /* subtle corner accent wash (does NOT create scrollbars) */
+  background:
+    radial-gradient(
+      circle at bottom right,
+      color-mix(in srgb, var(--pm-accent) 30%, transparent) 0%,
+      transparent 10%
+    ),
+    var(--pm-bg);
+
+  box-shadow:
+    0 2px 6px rgba(0, 0, 0, 0.25),
+    inset 0 1px 0 rgba(255, 255, 255, 0.04);
 }
+
+
+
 
 /* Sticky sidebars */
 .left-sidebar,

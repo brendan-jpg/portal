@@ -102,7 +102,7 @@ div.pm-card__icon { cursor: default; }
 
 /* The SVG inside your title chip */
 /* Inline SVG icon wrapper */
-.pm-card__icon .pm-icon {
+.pm-card__icon svg {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -110,7 +110,7 @@ div.pm-card__icon { cursor: default; }
 }
 
 /* The SVG itself */
-.pm-card__icon .pm-icon svg {
+.pm-card__icon svg {
   width: 24px;
   height: 24px;
   stroke: currentColor;
@@ -121,8 +121,8 @@ div.pm-card__icon { cursor: default; }
 }
 
 /* Hover / focus states */
-.pm-card__icon:hover .pm-icon svg,
-.pm-card__icon:focus-visible .pm-icon svg {
+.pm-card__icon:hover svg,
+.pm-card__icon:focus-visible svg {
   stroke: var(--pm-accent);
 }
 

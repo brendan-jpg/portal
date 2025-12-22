@@ -1,9 +1,16 @@
+// components/leads/LeadsListClient.tsx
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import LeadEmailModal from "@/components/leads/LeadEmailModal";
 import Icon from "@/components/ui/icons";
-import { getLeadMessages, type LeadMessageRow, sendLeadEmail } from "@/lib/leads/actions";
+import {
+  getLeadMessages,
+  type LeadMessageRow,
+  sendLeadEmail,
+} from "@/lib/leads/actions";
+import { useOutsideClick } from "@/components/shared/useOutsideClick";
 
 type LeadRow = {
   id: string;
@@ -62,12 +69,31 @@ export default function LeadsListClient({ leads }: Props) {
     Record<string, LeadMessageRow[]>
   >({});
   const [loadingLeadId, setLoadingLeadId] = React.useState<string | null>(null);
-  const [errorByLead, setErrorByLead] = React.useState<Record<string, string>>({});
+  const [errorByLead, setErrorByLead] = React.useState<Record<string, string>>(
+    {}
+  );
 
   // quick reply state (only for the open lead)
   const [replyText, setReplyText] = React.useState("");
   const [replyError, setReplyError] = React.useState<string | null>(null);
   const [replyPending, startReply] = React.useTransition();
+
+  // ✅ outside-click close (only applies to the currently-open card)
+  const openCardRef = React.useRef<HTMLDivElement | null>(null);
+
+  // stable close fn so the hook doesn't rebind every render
+  const closeOpenThread = React.useCallback(() => {
+    if (!openLeadId) return;
+    setOpenLeadId(null);
+    setReplyText("");
+    setReplyError(null);
+  }, [openLeadId]);
+
+  useOutsideClick(openCardRef, () => {
+    // don't close if no thread open
+    if (!openLeadId) return;
+    closeOpenThread();
+  });
 
   async function fetchThread(leadId: string) {
     setLoadingLeadId(leadId);
@@ -90,9 +116,7 @@ export default function LeadsListClient({ leads }: Props) {
 
   async function toggleThread(leadId: string) {
     if (openLeadId === leadId) {
-      setOpenLeadId(null);
-      setReplyText("");
-      setReplyError(null);
+      closeOpenThread();
       return;
     }
 
@@ -108,23 +132,8 @@ export default function LeadsListClient({ leads }: Props) {
 
   function latestMessageIdForThread(msgs: LeadMessageRow[] | undefined) {
     if (!msgs || msgs.length === 0) return null;
-
     // msgs are ordered DESC by occurred_at in getLeadMessages()
-    // choose the newest message as reply target (keeps threading correct)
     return msgs[0]?.id ?? null;
-  }
-
-  function bestSubjectForThread(l: LeadRow, msgs: LeadMessageRow[] | undefined) {
-    // prefer latest message subject, fall back to convo summary, then something stable
-    const s =
-      msgs?.[0]?.subject ??
-      l.convo?.last_message_preview ?? // not a subject, but keeps it non-empty
-      null;
-
-    // if last_message_preview is used, it'll be weird; better fallback:
-    const fallback = `Re: ${leadDisplayName(l)}`;
-    const out = safeReSubject(msgs?.[0]?.subject ?? null);
-    return out !== "Re:" ? out : fallback;
   }
 
   function onSendQuickReply(l: LeadRow) {
@@ -135,10 +144,8 @@ export default function LeadsListClient({ leads }: Props) {
     const msgs = messagesByLead[leadId];
     const replyToMessageId = latestMessageIdForThread(msgs);
 
-    // Use a reasonable subject:
     const subject =
-      safeReSubject(msgs?.[0]?.subject ?? null) ||
-      `Re: ${leadDisplayName(l)}`;
+      safeReSubject(msgs?.[0]?.subject ?? null) || `Re: ${leadDisplayName(l)}`;
 
     setReplyError(null);
 
@@ -152,8 +159,6 @@ export default function LeadsListClient({ leads }: Props) {
         });
 
         setReplyText("");
-
-        // refresh the thread so the outbound appears immediately
         await fetchThread(leadId);
       } catch (e: any) {
         setReplyError(e?.message ?? "Failed to send.");
@@ -179,61 +184,58 @@ export default function LeadsListClient({ leads }: Props) {
             const err = errorByLead[l.id];
 
             return (
-              <div key={l.id} className="pm-card pm-lead-card">
+              <div
+                key={l.id}
+                className="pm-lead-card"
+                // ✅ only the open card gets the ref; outside-click closes it
+                ref={isOpen ? openCardRef : null}
+              >
                 <div className="pm-lead-card__main">
                   {/* TOP */}
                   <div className="pm-lead-card__top">
                     <div className="pm-lead-card__tittle__wrap">
                       <span className={`pm-pill pm-pill--${String(l.status)}`}>
-                      {String(l.status)}
-                    </span>
+                        {String(l.status)}
+                      </span>
 
                       <span className="pm-lead-card__name">
                         {leadDisplayName(l)}
                       </span>
-                   </div>
+                    </div>
 
-<div className="pm-lead-card__meta">
-  {l.company_name ? (
-    <span>{l.company_name}</span>
-  ) : null}
+                    <div className="pm-lead-card__meta">
+                      {l.company_name ? <span>{l.company_name}</span> : null}
 
-  {l.company_name && l.phone ? <span className="pm-dot">•</span> : null}
+                      {l.company_name && l.phone ? (
+                        <span className="pm-dot">•</span>
+                      ) : null}
 
-  {l.phone ? (
-    <span>{l.phone}</span>
-  ) : null}
+                      {l.phone ? <span>{l.phone}</span> : null}
 
-  {(l.company_name || l.phone) && l.email ? <span className="pm-dot">•</span> : null}
+                      {(l.company_name || l.phone) && l.email ? (
+                        <span className="pm-dot">•</span>
+                      ) : null}
 
-  <span>{l.email}</span>
-</div>
+                      <span>{l.email}</span>
+                    </div>
 
+                    <div className="pm-thread-toggle__wrap">
+                        <Link
+  href={`/deals?convert_lead=${l.id}`}
+  className="pm-link--convert"
+  title="Convert lead to deal"
+>
+  Convert
+</Link>
 
-                  <div className="pm-thread-toggle__wrap">
-              <button
-                 type="button"
-                  className={`pm-thread-toggle ${isOpen ? "is-open" : ""}`}
-                  onClick={() => toggleThread(l.id)}
-                  aria-expanded={isOpen}
-                  aria-label={isOpen ? "Hide thread" : "Show thread"}
-                  title={isOpen ? "Hide thread" : "Show thread"}
-                   >
-                    <Icon name="plus" />
-              </button>
-              </div>
+                      <button
+                        className="pm-email-btn"
+                        onClick={() => setEmailLead(l)}
+                      >
+                        Email
+                      </button>
+                    </div>
                   </div>
-
-                  {/* PREVIEW */}
-                  {l.convo?.last_message_preview ? (
-                    <div className="pm-lead-card__preview">
-                      {l.convo.last_message_preview}
-                    </div>
-                  ) : (
-                    <div className="pm-lead-card__preview pm-muted">
-                      No messages yet.
-                    </div>
-                  )}
 
                   {/* FOOT */}
                   <div className="pm-lead-card__foot">
@@ -253,10 +255,14 @@ export default function LeadsListClient({ leads }: Props) {
                     </div>
 
                     <button
-                      className="pm-email-btn"
-                      onClick={() => setEmailLead(l)}
+                      type="button"
+                      className={`pm-thread-toggle ${isOpen ? "is-open" : ""}`}
+                      onClick={() => toggleThread(l.id)}
+                      aria-expanded={isOpen}
+                      aria-label={isOpen ? "Hide thread" : "Show thread"}
+                      title={isOpen ? "Hide thread" : "Show thread"}
                     >
-                      Email
+                      <Icon name="caret" />
                     </button>
                   </div>
 
@@ -283,7 +289,9 @@ export default function LeadsListClient({ leads }: Props) {
                               <div className="pm-lead-msg__meta pm-muted">
                                 <span>{m.subject ?? "(no subject)"}</span>
                                 <span className="pm-dot">•</span>
-                                <span>{fmtDate(m.occurred_at ?? null) || "—"}</span>
+                                <span>
+                                  {fmtDate(m.occurred_at ?? null) || "—"}
+                                </span>
                               </div>
 
                               <div className="pm-lead-msg__preview">

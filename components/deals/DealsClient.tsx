@@ -1,10 +1,12 @@
 "use client";
 
 import * as React from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+
 import ArchiveIntro from "@/components/archive/ArchiveIntro";
 import CreateDealInline from "@/components/deals/CreateDealInline";
-import Icon from "@/components/ui/icons";
 import DealsView from "@/components/deals/DealsView";
+import Icon from "@/components/ui/icons";
 
 import type { Deal, CreateDealInput } from "@/lib/deals/types";
 import type { DealStage } from "@/lib/deals/stages";
@@ -23,6 +25,7 @@ export default function DealsClient({
   budgetOptions,
   onCreateDeal,
   onPatchDeal,
+  initialDeal,
 }: {
   deals: Deal[];
   actionsByDealId: Record<string, DealAction[]>;
@@ -31,14 +34,35 @@ export default function DealsClient({
   budgetOptions: BudgetOption[];
   onCreateDeal: (input: CreateDealInput) => Promise<Deal>;
   onPatchDeal: (dealId: string, patch: Partial<Deal>) => Promise<Deal>;
+  initialDeal?: Partial<Omit<Deal, "id">>;
 }) {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const convertLeadId = searchParams.get("convert_lead");
+
   const [deals, setDeals] = React.useState<Deal[]>(initialDeals);
-  const [actionsByDealId, setActionsByDealId] = React.useState<Record<string, DealAction[]>>(
-    initialActionsByDealId ?? {}
-  );
+  const [actionsByDealId, setActionsByDealId] = React.useState<
+    Record<string, DealAction[]>
+  >(initialActionsByDealId ?? {});
+
+  // control ArchiveIntro "create panel" open state so it can auto-open
+  const [createOpen, setCreateOpen] = React.useState(false);
 
   React.useEffect(() => setDeals(initialDeals), [initialDeals]);
-  React.useEffect(() => setActionsByDealId(initialActionsByDealId ?? {}), [initialActionsByDealId]);
+  React.useEffect(
+    () => setActionsByDealId(initialActionsByDealId ?? {}),
+    [initialActionsByDealId]
+  );
+
+  // ✅ Auto-open create panel when coming in via /deals?convert_lead=...
+  React.useEffect(() => {
+    if (convertLeadId) setCreateOpen(true);
+  }, [convertLeadId]);
+
+  function closeCreatePanelAndClearParam() {
+    setCreateOpen(false);
+    if (convertLeadId) router.replace("/deals");
+  }
 
   async function onCreateAction(
     dealId: string,
@@ -65,6 +89,8 @@ export default function DealsClient({
       <ArchiveIntro
         entity="base"
         title="Deals"
+        open={createOpen}
+        onOpenChange={setCreateOpen}
         create={{
           label: "New deal",
           icon: <Icon name="plus" />,
@@ -78,8 +104,15 @@ export default function DealsClient({
               onCreated={(created) => {
                 setDeals((prev) => [created, ...prev]);
                 setActionsByDealId((prev) => ({ ...prev, [created.id]: [] }));
+
+                // if this came from a conversion, clear the URL param + close panel
+                closeCreatePanelAndClearParam();
               }}
-              onClose={close}
+              onClose={() => {
+                close();
+                closeCreatePanelAndClearParam();
+              }}
+              initialDeal={initialDeal}
             />
           ),
         }}

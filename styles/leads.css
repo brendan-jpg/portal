@@ -5,10 +5,21 @@
 .pm-lead-card {
   flex: 1 1 auto;
   min-width: 0;
+  background: var(--pm-surface);
+    border: 1px solid var(--pm-bg-surface-elevated);
+    border-radius: var(--pm-radius);
+    padding: var(--pm-pad-l);
+    padding-bottom: 6px;
+    z-index: 5;
+    box-shadow: var(--pm-shadow-dark), 0 0 0 1px #ffffff08;
+    position: relative;
 }
 
 .pm-lead-card__main {
   margin-top: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--pm-gap-l);
 }
 
 .pm-lead-card__actions {
@@ -60,10 +71,11 @@
 
 /* Footer */
 .pm-lead-card__foot {
-  margin-top: 8px;
   display: flex;
   justify-content: space-between;
   gap: var(--pm-gap);
+  border-top: 1px solid var(--pm-text-muted);
+  padding-top: var(--pm-gap);
 }
 
 
@@ -193,28 +205,118 @@
   border: 1px solid var(--pm-danger-tran-50, rgba(255, 0, 0, 0.25));
 }
 
+.pm-link--convert {
+    /* layout */
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+    position: relative; /* required */
+  overflow: hidden;
 
+  /* sizing */
+  padding: 7px 12px;
+  border-radius: var(--pm-radius);
+
+  /* typography */
+  font-size: var(--pm-fs-body);
+  font-weight: 600;
+  letter-spacing: 0.2px;
+  text-decoration: underline;
+
+  /* colors */
+  color: var(--pm-text);
+
+  /* interaction */
+  cursor: pointer;
+  user-select: none;
+
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    transform 120ms ease;
+}
 /* =========================
    EMAIL BUTTON — match your button language
 ========================= */
 
 .pm-email-btn {
-  padding: 5px 12px;
-  border: 1px solid var(--pm-accent);
-  border-radius: var(--pm-radius-s);
-  background: var(--pm-bg);
-  color: var(--pm-surface);
-  font-weight: var(--pm-fw-semibold);
+  /* layout */
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+    position: relative; /* required */
+  overflow: hidden;
+
+  /* sizing */
+  padding: 7px 12px;
+  border-radius: var(--pm-radius);
+
+  /* typography */
   font-size: var(--pm-fs-body);
-  text-align: center;
-  transition: filter 0.15s ease, transform 0.1s ease;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+
+  /* colors */
+  color: var(--pm-text);
+  background: var(--pm-surface-elevated);
+  border: 1px solid var(--pm-border);
+
+  /* interaction */
   cursor: pointer;
+  user-select: none;
+
+  /* depth */
+  box-shadow:
+    0 2px 6px rgba(0, 0, 0, 0.25),
+    inset 0 1px 0 rgba(255, 255, 255, 0.04);
+
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    transform 120ms ease;
 }
 
+.pm-email-btn::after {
+  content: "";
+  position: absolute;
+  inset: auto -20% -20% auto; /* bottom-right bias */
+  width: 140%;
+  height: 140%;
+
+  background: radial-gradient(
+    circle at bottom right,
+    color-mix(in srgb, var(--pm-accent) 35%, transparent) 0%,
+    transparent 55%
+  );
+
+  opacity: 0.85;
+  pointer-events: none;
+  transition: opacity 160ms ease, transform 160ms ease;
+}
+
+
 .pm-email-btn:hover {
-  filter: brightness(1.05);
+  background: var(--pm-surface-hover);
+  border-color: var(--pm-accent);
+  box-shadow:
+    0 6px 16px rgba(0, 0, 0, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
   transform: translateY(-1px);
 }
+
+.pm-email-btn:hover::after {
+  opacity: 1;
+  transform: translate(4px, 4px);
+}
+
+.pm-email-btn:active::after {
+  opacity: 0.7;
+  transform: translate(1px, 1px);
+}
+
+
 
 .pm-close-btn {
   height: 20px;
@@ -282,34 +384,35 @@
 }
 
 .pm-thread-toggle {
-  display: flex;
-  justify-content: center;
-  align-self: end;
-  align-items: center;
-  height: 30px;
-  width: 30px;
-  border-radius: 50px;
-  border: 1px solid var(--pm-accent);
-  cursor: pointer;
+  all: unset;
 }
 
-.pm-thread-toggle .pm-icon svg {
-    display: flex;
+.pm-thread-toggle i {
+  display: flex;
   justify-content: center;
   align-self: center;
   align-items: center;
-  height: 20px;
-  width: 20px;
-  color: var(--pm-accent);
+  height: 25px;
+  width: 25px;
+  border-radius: 50px;
+
+  cursor: pointer;
   transition: transform 0.15s ease;
+  background-color: var(--pm-surface);
+  color: var(--pm-bg);
 }
 
-.pm-thread-toggle:hover .pm-icon svg {
+.pm-thread-toggle:hover i {
   transform: scale(1.05);
+  color: var(--pm-accent);
 }
 
-.pm-thread-toggle.is-open .pm-icon svg {
-  transform: rotate(45deg) scale(1.05);
+.pm-thread-toggle.is-open i {
+  transform: rotate(180deg) scale(1.05);
 }
 
-
+.pm-lead-reply__actions {
+  display: flex;
+  flex-direction: row;
+  justify-content: end;
+}

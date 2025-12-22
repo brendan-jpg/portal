@@ -80,7 +80,7 @@
 
 .pm-deal-tag {
   position: relative;
-  padding: 10px 12px;
+  padding: 6px 12px;
   border-radius: var(--pm-radius-m);
   background: var(--pm-surface-elevated);
   border: 1px solid var(--pm-bg-dark);
@@ -94,21 +94,8 @@
   transform: translateY(-1px);
 }
 
-/* Peak accent bar */
-.pm-deal-tag::before {
-  content: "";
-  position: absolute;
-  top: 6px;
-  left: 8px;
-  right: 8px;
-  height: 3px;
-  border-radius: 999px;
-  background: currentColor;
-  opacity: 0.75;
-}
-
 .pm-deal-tag__name {
-  font-size: var(--pm-fs-body-lg);
+  font-size: var(--pm-fs-body);
   font-weight: var(--pm-fw-semibold);
 }
 
@@ -352,6 +339,27 @@
 .pm-badge.is-open {
   background: rgba(255, 170, 0, 0.15);
   color: rgb(190, 120, 0);
+}
+
+.pm-proposal .pm-link {
+    appearance: none;
+    text-decoration: none;
+    border: 1px solid var(--pm-border-subtle, #0000001a);
+    color: var(--pm-text-muted);
+    background: none;
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1;
+    transition: color 0.15s, background-color 0.15s, border-color 0.15s;
+}
+
+.pm-proposal .pm-link:hover {
+    color: var(--pm-success);
+    border-color: var(--pm-success);
+    transform: scale(1.03);
+    text-decoration: none;
 }
 
 /* Action text */

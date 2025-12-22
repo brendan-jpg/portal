@@ -1,3 +1,4 @@
+// components/deals/CreateDealInline.tsx
 "use client";
 
 import * as React from "react";
@@ -17,6 +18,20 @@ type Props = {
   onCreate: (input: CreateDealInput) => Promise<Deal>;
   onCreated: (created: Deal) => void;
   onClose: () => void;
+
+  initialDeal?: Partial<Omit<Deal, "id">>; // ✅ add
+};
+
+const EMPTY: Omit<Deal, "id"> = {
+  company_name: "",
+  stage: "discovery",
+  service_category_id: null,
+  budget: null,
+  first_name: "",
+  last_name: "",
+  email: "",
+  phone: "",
+  website: "",
 };
 
 export default function CreateDealInline({
@@ -26,6 +41,7 @@ export default function CreateDealInline({
   onCreate,
   onCreated,
   onClose,
+  initialDeal,
 }: Props) {
   async function handleCreate(input: Omit<Deal, "id">) {
     const created = await onCreate(input as unknown as CreateDealInput);
@@ -33,21 +49,18 @@ export default function CreateDealInline({
     onClose();
   }
 
+  const draft = React.useMemo(
+    () => ({ ...EMPTY, ...(initialDeal ?? {}) }),
+    [initialDeal]
+  );
+
   return (
     <DealCard
       mode="create"
       actions={[]}
       deal={{
         id: "draft",
-        company_name: "",
-        stage: "discovery",
-        service_category_id: null,
-        budget: null,
-        first_name: "",
-        last_name: "",
-        email: "",
-        phone: "",
-        website: "",
+        ...draft,
       }}
       stageOptions={stageOptions}
       serviceOptions={serviceOptions}
