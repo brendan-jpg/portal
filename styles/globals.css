@@ -389,3 +389,6 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover { opacity: 1; }
   --pm-sidebar-shadow-active: var(--pm-shadow-in);
 }
 
+.doodoo {
+  background-color: blue;
+}
