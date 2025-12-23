@@ -1,4 +1,3 @@
-// lib/leads/actions.ts
 "use server";
 
 import { revalidatePath } from "next/cache";
@@ -7,7 +6,7 @@ import { supabaseAdmin } from "@/lib/supabase/admin";
 import type { Lead, LeadConversation, LeadMessage } from "@/lib/leads/types";
 import { Resend } from "resend";
 
-const resend = new Resend(process.env.RESEND_API_KEY || "");
+const resend = new Resend(process.env.RESEND_API_KEY!);
 
 /* ======================
    helpers
@@ -27,50 +26,65 @@ function previewFromText(text: string | null, max = 160) {
   return s.length <= max ? s : s.slice(0, max - 1) + "…";
 }
 
+function cleanMessageId(v: any): string | null {
+  const s = String(v ?? "").trim();
+  if (!s) return null;
+  if (s.startsWith("<") && s.endsWith(">")) return s;
+  const m = s.match(/<[^>]+>/);
+  return m ? m[0] : `<${s}>`;
+}
+
+function dedupe(arr: string[]) {
+  return Array.from(new Set(arr));
+}
+
 /**
- * 🔥 CRITICAL
- * Resend inbound bodies are NOT guaranteed to exist immediately.
- * We MUST retry until html/text appears.
+ * Resend inbound bodies are NOT guaranteed immediately after webhook.
+ * Retry until html/text is present.
  */
-async function fetchInboundBody(emailId: string): Promise<{ html: string | null; text: string | null }> {
+async function fetchInboundBody(emailId: string) {
   if (isBlank(process.env.RESEND_API_KEY)) {
     throw new Error("Missing RESEND_API_KEY");
   }
 
-  const delays = [0, 500, 1500, 3000, 6000, 10000];
+  // keep it reasonable for serverless
+  const delays = [0, 300, 900, 1800, 3000, 4500];
 
-  let lastKeys: string[] | null = null;
+  let lastErr: any = null;
 
   for (const delay of delays) {
     if (delay) await new Promise((r) => setTimeout(r, delay));
 
-    const { data, error } = await resend.emails.receiving.get(emailId);
+    try {
+      const { data, error } = await resend.emails.receiving.get(emailId);
+      if (error) throw new Error(error.message);
 
-    if (error) {
-      throw new Error(error.message);
-    }
+      const hasHtml = !!(data as any)?.html;
+      const hasText = !!(data as any)?.text;
 
-    lastKeys = data ? Object.keys(data) : null;
+      // optional debug (leave on while you’re fixing it)
+      console.log("[resend.receiving.get]", {
+        emailId,
+        delay,
+        hasHtml,
+        hasText,
+        keys: data ? Object.keys(data as any) : null,
+      });
 
-    // Helpful local debugging (won't break prod)
-    console.log("[RESEND RECEIVING CHECK]", {
-      emailId,
-      delay,
-      hasHtml: !!data?.html,
-      hasText: !!data?.text,
-      keys: lastKeys,
-    });
-
-    if (data?.html || data?.text) {
-      return {
-        html: data.html ?? null,
-        text: data.text ?? null,
-      };
+      if (hasHtml || hasText) {
+        return {
+          html: ((data as any).html ?? null) as string | null,
+          text: ((data as any).text ?? null) as string | null,
+        };
+      }
+    } catch (e: any) {
+      lastErr = e;
     }
   }
 
   throw new Error(
-    `Inbound email body not available after retries (emailId=${emailId}, keys=${lastKeys?.join(",") ?? "none"})`
+    lastErr?.message ??
+      "Inbound email body not available after retries (receiving.get)"
   );
 }
 
@@ -93,6 +107,7 @@ const CONVO_SELECT = `
 const MESSAGE_SELECT = `
   id, conversation_id, lead_id, direction, status,
   from_name, from_email, to_email,
+  cc_email, bcc_email,
   subject, text_body, html_body, occurred_at,
   message_id, in_reply_to, reference_ids,
   provider, provider_message_id, provider_error,
@@ -115,13 +130,13 @@ export async function upsertLeadByEmail(input: {
   const email = normEmail(input.email);
   if (isBlank(email)) throw new Error("Email is required.");
 
-  const { data: existing, error: selErr } = await supabase
+  const { data: existing, error: exErr } = await supabase
     .from("leads")
     .select(LEAD_SELECT)
     .eq("email", email)
     .maybeSingle();
 
-  if (selErr) throw new Error(selErr.message);
+  if (exErr) throw new Error(exErr.message);
   if (existing) return existing as Lead;
 
   const { data, error } = await supabase
@@ -144,16 +159,18 @@ export async function upsertLeadByEmail(input: {
   return data as Lead;
 }
 
-export async function getOrCreateLeadConversation(leadId: string): Promise<LeadConversation> {
+export async function getOrCreateLeadConversation(
+  leadId: string
+): Promise<LeadConversation> {
   const supabase = await supabaseServer();
 
-  const { data: existing, error: selErr } = await supabase
+  const { data: existing, error: exErr } = await supabase
     .from("lead_conversations")
     .select(CONVO_SELECT)
     .eq("lead_id", leadId)
     .maybeSingle();
 
-  if (selErr) throw new Error(selErr.message);
+  if (exErr) throw new Error(exErr.message);
   if (existing) return existing as LeadConversation;
 
   const { data, error } = await supabase
@@ -175,13 +192,19 @@ export type SendLeadEmailInput = {
   subject: string;
   text?: string | null;
   html?: string | null;
+
+  // ✅ UI uses this
+  reply_to_message_id?: string | null;
 };
 
-export async function sendLeadEmail(input: SendLeadEmailInput): Promise<LeadMessage> {
-  if (isBlank(process.env.RESEND_API_KEY)) throw new Error("Missing RESEND_API_KEY");
+export async function sendLeadEmail(
+  input: SendLeadEmailInput
+): Promise<LeadMessage> {
   if (isBlank(process.env.RESEND_FROM_EMAIL)) throw new Error("Missing RESEND_FROM_EMAIL");
   if (isBlank(input.subject)) throw new Error("Subject is required.");
-  if (isBlank(input.text) && isBlank(input.html)) throw new Error("Email must include text or html.");
+  if (isBlank(input.text) && isBlank(input.html)) {
+    throw new Error("Email must include text or html.");
+  }
 
   const supabase = await supabaseServer();
 
@@ -197,18 +220,50 @@ export async function sendLeadEmail(input: SendLeadEmailInput): Promise<LeadMess
 
   const convo = await getOrCreateLeadConversation((lead as any).id);
 
-  // Avoid CreateEmailOptions TS union headaches by casting
-  const emailPayload = {
+  // Threading from an existing message (optional)
+  let in_reply_to: string | null = null;
+  let reference_ids: string[] | null = null;
+
+  if (!isBlank(input.reply_to_message_id)) {
+    const { data: m, error: mErr } = await supabase
+      .from("lead_messages")
+      .select("message_id, reference_ids")
+      .eq("id", String(input.reply_to_message_id))
+      .eq("conversation_id", convo.id)
+      .maybeSingle();
+
+    if (mErr) throw new Error(mErr.message);
+
+    in_reply_to = cleanMessageId((m as any)?.message_id ?? null);
+    const refs = (m as any)?.reference_ids;
+    reference_ids = Array.isArray(refs) ? (refs as string[]) : null;
+  }
+
+  const emailPayload: any = {
     from: process.env.RESEND_FROM_EMAIL!,
     to: (lead as any).email,
     subject: input.subject,
-    ...(input.text ? { text: input.text } : {}),
-    ...(input.html ? { html: input.html } : {}),
-  } as any;
+  };
 
+  if (!isBlank(input.text)) emailPayload.text = input.text;
+  if (!isBlank(input.html)) emailPayload.html = input.html;
+
+  if (in_reply_to || (reference_ids && reference_ids.length)) {
+    emailPayload.headers = {
+      ...(in_reply_to ? { "In-Reply-To": in_reply_to } : {}),
+      ...(reference_ids?.length ? { References: reference_ids.join(" ") } : {}),
+    };
+  }
+
+  // ✅ cast avoids Resend TS union issues
   const res = await resend.emails.send(emailPayload as any);
 
   const occurred_at = new Date().toISOString();
+
+  const provider_message_id =
+    (res as any)?.data?.id ?? (res as any)?.id ?? null;
+  const provider_error =
+    (res as any)?.error?.message ?? null;
 
   const { data: msg, error } = await supabase
     .from("lead_messages")
@@ -216,16 +271,19 @@ export async function sendLeadEmail(input: SendLeadEmailInput): Promise<LeadMess
       conversation_id: convo.id,
       lead_id: (lead as any).id,
       direction: "outbound",
-      status: "sent",
+      status: provider_error ? "failed" : "sent",
       from_email: process.env.RESEND_FROM_EMAIL!,
       to_email: (lead as any).email,
       subject: input.subject,
       text_body: input.text ?? null,
       html_body: input.html ?? null,
       occurred_at,
+      message_id: null,
+      in_reply_to,
+      reference_ids,
       provider: "resend",
-      provider_message_id: (res as any)?.data?.id ?? (res as any)?.id ?? null,
-      provider_error: (res as any)?.error?.message ?? null,
+      provider_message_id,
+      provider_error,
     })
     .select(MESSAGE_SELECT)
     .single();
@@ -233,14 +291,25 @@ export async function sendLeadEmail(input: SendLeadEmailInput): Promise<LeadMess
   if (error) throw new Error(error.message);
 
   await supabase
+    .from("leads")
+    .update({
+      status: "contacted",
+      last_contacted_at: occurred_at,
+    })
+    .eq("id", (lead as any).id);
+
+  await supabase
     .from("lead_conversations")
     .update({
       last_message_at: occurred_at,
       last_message_preview: previewFromText(input.text ?? null),
+      subject_canonical: convo.subject_canonical ?? input.subject,
     })
     .eq("id", convo.id);
 
   revalidatePath("/leads");
+  revalidatePath(`/leads/${(lead as any).id}`);
+
   return msg as LeadMessage;
 }
 
@@ -259,13 +328,18 @@ export type LeadMessageRow = {
   occurred_at: string | null;
 };
 
-export async function getLeadMessages(input: { lead_id: string; limit?: number }): Promise<LeadMessageRow[]> {
+export async function getLeadMessages(input: {
+  lead_id: string;
+  limit?: number;
+}): Promise<LeadMessageRow[]> {
   const supabase = await supabaseServer();
   const limit = Math.min(Math.max(input.limit ?? 50, 1), 200);
 
   const { data, error } = await supabase
     .from("lead_messages")
-    .select("id, lead_id, direction, subject, text_body, from_email, to_email, occurred_at")
+    .select(
+      `id, lead_id, direction, subject, text_body, from_email, to_email, occurred_at`
+    )
     .eq("lead_id", input.lead_id)
     .order("occurred_at", { ascending: false })
     .limit(limit);
@@ -293,158 +367,203 @@ export async function adminUpsertInboundForLead(params: {
   from_name?: string | null;
   to_email?: string | null;
   subject?: string | null;
-  text?: string | null;
-  html?: string | null;
   occurred_at?: string | null;
 
-  // 🔥 REQUIRED: Resend "email_id" for receiving.get(...)
+  // webhook metadata
+  message_id?: string | null;
+  in_reply_to?: string | null;
+  reference_ids?: string[] | null;
+
+  // 🔥 REQUIRED: Resend "email_id" used for receiving.get
   provider_message_id: string;
 }): Promise<void> {
-  if (isBlank(process.env.RESEND_API_KEY)) throw new Error("Missing RESEND_API_KEY");
-
   const admin = supabaseAdmin();
 
-  const fromEmailNorm = normEmail(params.from_email);
-  if (isBlank(fromEmailNorm)) throw new Error("Inbound missing from_email");
-  if (isBlank(params.provider_message_id)) throw new Error("Inbound missing provider_message_id (email_id)");
+  const from_email = normEmail(params.from_email);
+  if (isBlank(from_email)) throw new Error("Missing from_email");
+
+  const occurred_at = params.occurred_at ?? new Date().toISOString();
 
   // 1) lead
-  const { data: leadRow, error: leadSelErr } = await admin
+  const { data: leadRow, error: leadErr } = await admin
     .from("leads")
     .select("id")
-    .eq("email", fromEmailNorm)
+    .eq("email", from_email)
     .maybeSingle();
 
-  if (leadSelErr) throw new Error(leadSelErr.message);
+  if (leadErr) throw new Error(leadErr.message);
 
   let leadId = (leadRow as any)?.id ?? null;
 
   if (!leadId) {
-    const { data: newLead, error: leadInsErr } = await admin
+    const { data: created, error: cErr } = await admin
       .from("leads")
-      .insert({ email: fromEmailNorm, status: "new" })
+      .insert({ email: from_email, status: "new" })
       .select("id")
       .single();
 
-    if (leadInsErr) throw new Error(leadInsErr.message);
-    leadId = (newLead as any).id;
+    if (cErr) throw new Error(cErr.message);
+    leadId = (created as any).id;
   }
 
-  // 2) conversation (1 per lead)
-  const { data: convoRow, error: convoSelErr } = await admin
+  // 2) conversation (one per lead)
+  const { data: convoRow, error: convoErr } = await admin
     .from("lead_conversations")
     .select("id")
     .eq("lead_id", leadId)
     .maybeSingle();
 
-  if (convoSelErr) throw new Error(convoSelErr.message);
+  if (convoErr) throw new Error(convoErr.message);
 
   let convoId = (convoRow as any)?.id ?? null;
 
   if (!convoId) {
-    const { data: newConvo, error: convoInsErr } = await admin
+    const { data: created, error: cErr } = await admin
       .from("lead_conversations")
       .insert({ lead_id: leadId, status: "open" })
       .select("id")
       .single();
 
-    if (convoInsErr) throw new Error(convoInsErr.message);
-    convoId = (newConvo as any).id;
+    if (cErr) throw new Error(cErr.message);
+    convoId = (created as any).id;
   }
 
-  const occurred_at = params.occurred_at ?? new Date().toISOString();
+  // 3) dedupe by message_id (you have unique index)
+  const message_id = cleanMessageId(params.message_id ?? null);
+  const in_reply_to = cleanMessageId(params.in_reply_to ?? null);
+  const reference_ids = params.reference_ids?.length
+    ? dedupe(params.reference_ids.map((x) => cleanMessageId(x)).filter(Boolean) as string[])
+    : null;
 
-  // 3) dedupe by provider_message_id (Resend email_id is unique per received email)
-  const { data: existingMsg, error: msgSelErr } = await admin
-    .from("lead_messages")
-    .select("id, text_body, html_body")
-    .eq("provider", "resend")
-    .eq("provider_message_id", params.provider_message_id)
-    .maybeSingle();
-
-  if (msgSelErr) throw new Error(msgSelErr.message);
-
-  let messageId = (existingMsg as any)?.id ?? null;
-
-  if (!messageId) {
-    const { data: inserted, error: insertErr } = await admin
+  if (message_id) {
+    const { data: dup, error: dupErr } = await admin
       .from("lead_messages")
-      .insert({
-        conversation_id: convoId,
-        lead_id: leadId,
-        direction: "inbound",
-        status: "received",
-        from_name: params.from_name ?? null,
-        from_email: fromEmailNorm,
-        to_email: params.to_email ?? null,
-        subject: params.subject ?? null,
-        text_body: params.text ?? null, // if webhook ever includes it
-        html_body: params.html ?? null,
-        occurred_at,
-        provider: "resend",
-        provider_message_id: params.provider_message_id,
+      .select("id, text_body, html_body, provider_message_id")
+      .eq("message_id", message_id)
+      .maybeSingle();
+
+    if (dupErr) throw new Error(dupErr.message);
+
+    // already inserted -> but we can still try to backfill body if missing
+    if ((dup as any)?.id) {
+      const existingId = (dup as any).id as string;
+
+      const hasBody = !isBlank((dup as any)?.text_body) || !isBlank((dup as any)?.html_body);
+      if (!hasBody) {
+        const body = await fetchInboundBody(params.provider_message_id);
+        await admin
+          .from("lead_messages")
+          .update({
+            text_body: body.text,
+            html_body: body.html,
+            provider_message_id: params.provider_message_id,
+            provider_error: null,
+          })
+          .eq("id", existingId);
+      }
+
+      await admin
+        .from("leads")
+        .update({
+          status: "replied",
+          last_inbound_at: occurred_at,
+        })
+        .eq("id", leadId);
+
+      await admin
+        .from("lead_conversations")
+        .update({
+          last_message_at: occurred_at,
+          last_message_preview: previewFromText(
+            !hasBody ? (await fetchInboundBody(params.provider_message_id)).text : ((dup as any)?.text_body ?? null)
+          ),
+          subject_canonical: params.subject ?? null,
+        })
+        .eq("id", convoId);
+
+      revalidatePath("/leads");
+      revalidatePath(`/leads/${leadId}`);
+      return;
+    }
+  }
+
+  // 4) insert stub message first (no bodies)
+  const { data: inserted, error: insertErr } = await admin
+    .from("lead_messages")
+    .insert({
+      conversation_id: convoId,
+      lead_id: leadId,
+      direction: "inbound",
+      status: "received",
+      from_name: params.from_name ?? null,
+      from_email,
+      to_email: params.to_email ?? null,
+      subject: params.subject ?? null,
+      text_body: null,
+      html_body: null,
+      occurred_at,
+      message_id,
+      in_reply_to,
+      reference_ids,
+      provider: "resend",
+      provider_message_id: params.provider_message_id,
+      provider_error: null,
+    })
+    .select("id")
+    .single();
+
+  if (insertErr) throw new Error(insertErr.message);
+  if (!inserted?.id) throw new Error("Failed to insert inbound lead message");
+
+  // 5) fetch body + update message
+  try {
+    const body = await fetchInboundBody(params.provider_message_id);
+
+    await admin
+      .from("lead_messages")
+      .update({
+        text_body: body.text,
+        html_body: body.html,
         provider_error: null,
       })
-      .select("id")
-      .single();
-
-    if (insertErr) throw new Error(insertErr.message);
-    messageId = (inserted as any).id;
-  }
-
-  // 4) ALWAYS fetch body if missing (this is the whole point)
-  const alreadyHasBody = !!(existingMsg as any)?.text_body || !!(existingMsg as any)?.html_body;
-  const webhookHasBody = !!params.text || !!params.html;
-
-  if (!alreadyHasBody && !webhookHasBody) {
-    try {
-      const body = await fetchInboundBody(params.provider_message_id);
-
-      await admin
-        .from("lead_messages")
-        .update({
-          text_body: body.text,
-          html_body: body.html,
-          provider_error: null,
-        })
-        .eq("id", messageId);
-
-      await admin
-        .from("lead_conversations")
-        .update({
-          last_message_at: occurred_at,
-          last_message_preview: previewFromText(body.text),
-        })
-        .eq("id", convoId);
-    } catch (err: any) {
-      await admin
-        .from("lead_messages")
-        .update({
-          provider_error: err?.message ?? "Failed to fetch inbound body",
-        })
-        .eq("id", messageId);
-
-      // still update convo metadata so UI shows the inbound happened
-      await admin
-        .from("lead_conversations")
-        .update({
-          last_message_at: occurred_at,
-          last_message_preview: previewFromText(params.subject ?? "Inbound email"),
-        })
-        .eq("id", convoId);
-    }
-  } else {
-    // If we already had body (or webhook provided it), ensure convo is updated
-    const preview = previewFromText(params.text ?? (existingMsg as any)?.text_body ?? null) ?? previewFromText(params.subject ?? null);
+      .eq("id", inserted.id);
 
     await admin
       .from("lead_conversations")
       .update({
         last_message_at: occurred_at,
-        last_message_preview: preview,
+        last_message_preview: previewFromText(body.text),
+        subject_canonical: params.subject ?? null,
+      })
+      .eq("id", convoId);
+  } catch (e: any) {
+    await admin
+      .from("lead_messages")
+      .update({
+        provider_error: e?.message ?? "Failed to fetch inbound body",
+      })
+      .eq("id", inserted.id);
+
+    // still update conversation timestamps, just preview null
+    await admin
+      .from("lead_conversations")
+      .update({
+        last_message_at: occurred_at,
+        last_message_preview: null,
+        subject_canonical: params.subject ?? null,
       })
       .eq("id", convoId);
   }
 
+  // 6) update lead
+  await admin
+    .from("leads")
+    .update({
+      status: "replied",
+      last_inbound_at: occurred_at,
+    })
+    .eq("id", leadId);
+
   revalidatePath("/leads");
+  revalidatePath(`/leads/${leadId}`);
 }

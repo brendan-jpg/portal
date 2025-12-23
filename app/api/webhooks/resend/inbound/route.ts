@@ -1,4 +1,4 @@
-
+// app/api/resend/inbound/route.ts
 import { NextResponse } from "next/server";
 import { Webhook } from "svix";
 import { adminUpsertInboundForLead } from "@/lib/leads/actions";
@@ -35,15 +35,18 @@ function parseReferencesHeader(v: any): string[] | null {
   const matches = s.match(/<[^>]+>/g);
   if (matches?.length) return matches;
 
-  return s
+  const parts = s
     .split(/\s+/)
     .map(cleanMessageId)
     .filter(Boolean) as string[];
+
+  return parts.length ? parts : null;
 }
 
 function parseFromField(v: any): { email: string | null; name: string | null } {
   if (!v) return { email: null, name: null };
 
+  // object shape
   if (typeof v === "object") {
     const email = v.email ? String(v.email).trim() : "";
     const name = v.name ? String(v.name).trim() : "";
@@ -52,6 +55,7 @@ function parseFromField(v: any): { email: string | null; name: string | null } {
 
   const s = String(v).trim();
 
+  // "Name <email@domain.com>"
   const m = s.match(/^\s*(.*?)\s*<([^>]+)>\s*$/);
   if (m) {
     return {
@@ -60,6 +64,7 @@ function parseFromField(v: any): { email: string | null; name: string | null } {
     };
   }
 
+  // "email@domain.com"
   if (s.includes("@")) return { email: s, name: null };
 
   return { email: null, name: null };
@@ -113,16 +118,17 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Bad JSON" }, { status: 400 });
   }
 
-  // Only handle received events
-  if (event?.type !== "email.received") {
+  // We only care about received events
+  if (event?.type && event.type !== "email.received") {
     return NextResponse.json({ ok: true, ignored: true });
   }
 
   const data = event?.data;
   if (!data) {
-    return NextResponse.json({ error: "Missing event.data" }, { status: 400 });
+    return NextResponse.json({ error: "Missing event data" }, { status: 400 });
   }
 
+  // 🔥 Resend receiving API key is event.data.email_id
   const email_id = String(data.email_id ?? "");
   if (isBlank(email_id)) {
     return NextResponse.json(
@@ -131,40 +137,69 @@ export async function POST(req: Request) {
     );
   }
 
-  const parsedFrom = parseFromField(data.from ?? null);
-  const from_email = parsedFrom.email;
-  const from_name = parsedFrom.name;
+  const provider_message_id = email_id;
 
-  if (isBlank(from_email)) {
-    return NextResponse.json({ error: "Missing from email" }, { status: 400 });
+  const parsedFrom = parseFromField(data.from ?? null);
+  const from_email = parsedFrom.email ? String(parsedFrom.email).trim() : "";
+  const from_name = parsedFrom.name ? String(parsedFrom.name).trim() : null;
+
+  if (isBlank(from_email) || !from_email.includes("@")) {
+    return NextResponse.json({ error: "Missing/invalid from email" }, { status: 400 });
   }
 
-  const to_email = (Array.isArray(data.to) ? data.to[0] : data.to) ?? null;
+  // data.to is usually array of strings; keep it simple
+  let to_email: string | null = null;
+  if (Array.isArray(data.to)) {
+    const first = data.to[0];
+    to_email =
+      typeof first === "string"
+        ? first
+        : first?.email
+        ? String(first.email)
+        : null;
+  } else if (typeof data.to === "string") {
+    to_email = data.to;
+  } else if (data.to?.email) {
+    to_email = String(data.to.email);
+  }
+
   const subject = (data.subject ?? null) as string | null;
 
-  // Bodies are missing by design; we fetch with receiving.get(email_id)
+  // Bodies are missing in webhook by design
   const text: string | null = null;
   const html: string | null = null;
 
   const headers = data.headers ?? {};
 
-  // not used by actions (but keeping parsing here doesn't hurt if you want it later)
-  const _message_id = cleanMessageId(data.message_id ?? null);
-  const _in_reply_to = cleanMessageId(headers["in-reply-to"] ?? headers["In-Reply-To"] ?? null);
-  const _reference_ids = parseReferencesHeader(headers["references"] ?? headers["References"] ?? null);
+  const message_id = cleanMessageId(
+    data.message_id ??
+      headers["message-id"] ??
+      headers["Message-ID"] ??
+      null
+  );
 
-  const occurred_at = (data.created_at ?? event.created_at ?? new Date().toISOString()) as string;
+  const in_reply_to = cleanMessageId(
+    headers["in-reply-to"] ?? headers["In-Reply-To"] ?? null
+  );
+
+  const reference_ids = parseReferencesHeader(
+    headers["references"] ?? headers["References"] ?? null
+  );
+
+  const occurred_at =
+    data.created_at ?? event.created_at ?? new Date().toISOString();
 
   try {
     await adminUpsertInboundForLead({
-      from_email: String(from_email),
+      from_email,
       from_name,
-      to_email: to_email ? String(to_email) : null,
+      to_email,
       subject,
-      text,
-      html,
       occurred_at,
-      provider_message_id: email_id, // ✅ Resend receiving id
+      message_id,
+      in_reply_to,
+      reference_ids,
+      provider_message_id,
     });
 
     return NextResponse.json({ ok: true, email_id });
