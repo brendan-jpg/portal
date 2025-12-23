@@ -391,4 +391,5 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover { opacity: 1; }
 
 .doodoo {
   background-color: blue;
+  padding: auto;
 }
