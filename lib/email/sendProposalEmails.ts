@@ -17,7 +17,7 @@ type Input = {
 };
 
 export async function sendProposalEmails(input: Input) {
-  const from = input.fromEmail ?? "Peak Portal <onboarding@resend.dev>";
+  const from = input.fromEmail ?? "Portal <brendan@mail.stratalogik.io>";
 
   const prospectEmail = (input.proposal.prospect_email ?? "").trim();
   const prospectName = (input.proposal.prospect_name ?? "").trim() || "there";

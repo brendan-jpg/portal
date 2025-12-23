@@ -1,3 +1,4 @@
+// app/api/resend/inbound/route.ts
 import { NextResponse } from "next/server";
 import { Webhook } from "svix";
 import { adminUpsertInboundForLead } from "@/lib/leads/actions";
@@ -30,6 +31,36 @@ function parseReferencesHeader(v: any): string[] | null {
   if (matches?.length) return matches;
 
   return s.split(/\s+/).map(cleanMessageId).filter(Boolean) as string[];
+}
+
+/**
+ * Resend inbound webhook usually provides:
+ *   from: "Name <email@domain.com>"  (string)
+ * Sometimes providers send object-ish shapes; support both.
+ */
+function parseFromField(v: any): { email: string | null; name: string | null } {
+  if (!v) return { email: null, name: null };
+
+  if (typeof v === "object") {
+    const email = v.email != null ? String(v.email).trim() : "";
+    const name = v.name != null ? String(v.name).trim() : "";
+    return { email: email || null, name: name || null };
+  }
+
+  const s = String(v).trim();
+
+  // "Name <email@domain.com>"
+  const m = s.match(/^\s*(.*?)\s*<([^>]+)>\s*$/);
+  if (m) {
+    const name = m[1]?.trim() || null;
+    const email = m[2]?.trim() || null;
+    return { email, name };
+  }
+
+  // "email@domain.com"
+  if (s.includes("@")) return { email: s, name: null };
+
+  return { email: null, name: null };
 }
 
 /* ---------- webhook verification ---------- */
@@ -82,42 +113,71 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Bad JSON" }, { status: 400 });
   }
 
-  const data = body.data ?? body.email ?? body;
+  // Resend sends an event wrapper: { type, created_at, data: {...} }
+  const event = body;
+  const data = event?.data ?? body?.data ?? body?.email ?? body;
 
-  const from = data.from ?? data.sender ?? {};
-  const from_email = (from.email ?? data.from_email ?? data.from) as string | undefined;
-  const from_name = (from.name ?? data.from_name ?? null) as string | null;
+  // ✅ from is typically a string like "Name <email@domain.com>"
+  const parsedFrom = parseFromField(data.from ?? data.sender ?? null);
+  const from_email = parsedFrom.email ?? (data.from_email ? String(data.from_email) : null);
+  const from_name =
+    (parsedFrom.name ?? (data.from_name ?? null)) as string | null;
 
   const to_email =
-    (data.to?.[0]?.email ?? data.to?.[0] ?? data.to_email ?? data.to ?? null) as
-      | string
-      | null;
+    (data.to?.[0]?.email ??
+      data.to?.[0] ??
+      data.to_email ??
+      data.to ??
+      null) as string | null;
 
   const subject = (data.subject ?? null) as string | null;
 
-  // NOTE: Resend inbound webhooks usually DO NOT include bodies
-  const text = (data.text ?? data.text_body ?? null) as string | null;
+  // NOTE: inbound webhook often does NOT include bodies
+  const text = (data.text ?? data.text_body ?? data.plain_text ?? null) as
+    | string
+    | null;
   const html = (data.html ?? data.html_body ?? null) as string | null;
 
   const hdrs = data.headers ?? data.raw?.headers ?? {};
+
+  // message_id often present on data.message_id; keep header fallback too
   const message_id = cleanMessageId(
-    hdrs["message-id"] ?? hdrs["Message-ID"] ?? data.message_id ?? null
+    data.message_id ??
+      hdrs["message-id"] ??
+      hdrs["Message-ID"] ??
+      data.messageId ??
+      null
   );
 
   const in_reply_to = cleanMessageId(
-    hdrs["in-reply-to"] ?? hdrs["In-Reply-To"] ?? data.in_reply_to ?? null
+    hdrs["in-reply-to"] ??
+      hdrs["In-Reply-To"] ??
+      data.in_reply_to ??
+      data.inReplyTo ??
+      null
   );
 
   const reference_ids = parseReferencesHeader(
-    hdrs["references"] ?? hdrs["References"] ?? data.reference_ids ?? null
+    hdrs["references"] ??
+      hdrs["References"] ??
+      data.reference_ids ??
+      data.references ??
+      null
   );
 
   const occurred_at =
-    data.date ?? data.received_at ?? data.created_at ?? new Date().toISOString();
+    data.created_at ??
+    data.date ??
+    data.received_at ??
+    event?.created_at ??
+    new Date().toISOString();
 
-  // Resend received-email ID (needed later to fetch body)
+  // ✅ CRITICAL: Resend inbound uses email_id (not id)
   const provider_message_id =
-    (data.id ?? body?.data?.id ?? body?.id ?? null) as string | null;
+    (data.email_id ??
+      event?.data?.email_id ??
+      body?.data?.email_id ??
+      null) as string | null;
 
   if (isBlank(from_email)) {
     return NextResponse.json({ error: "Missing from email" }, { status: 400 });
