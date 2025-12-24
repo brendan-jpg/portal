@@ -13,7 +13,7 @@ function Field({
 }) {
   return (
     <div className="pm-field pm-vertical">
-      <div className="pm-fs-body-lg">{label}</div>
+      <div className="pm-fs-body">{label}</div>
       <span className={`pm-h3 ${valueClassName}`}>{value}</span>
     </div>
   );

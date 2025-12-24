@@ -37,7 +37,7 @@ export default async function CompanyPage({ params }: Props) {
           <SingleIntro
             entity="company"
             title={company.name}
-            subtitle="Company details"
+            ="Company details"
           />
 
           <InlineCompanyCardClient

@@ -9,13 +9,19 @@ export default async function CompaniesPage() {
   ]);
 
   return (
-    <section className="pm-section" data-entity="company">
-      <div className="pm-container">
+    <div className="pm-page-grid" data-entity="company">
+      {/* LEFT COLUMN */}
+      <div className="pm-page-main">
         <CompaniesClient
           initialCompanies={companies}
           primaryContactOptions={primaryContactOptions}
         />
       </div>
-    </section>
+
+      {/* RIGHT COLUMN (reserved for future modules) */}
+      <div className="pm-page-side">
+        {/* optional: stats, insights, activity */}
+      </div>
+    </div>
   );
 }

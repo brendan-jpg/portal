@@ -2,7 +2,7 @@
 "use client";
 
 import * as React from "react";
-import ArchiveIntro from "@/components/archive/ArchiveIntro";
+import PageIntro from "@/components/page/PageIntro";
 import RevenueFilters from "@/components/revenue/RevenueFilters";
 import RevenueCard from "@/components/revenue/RevenueCard";
 import type { RevenueProjectRow } from "@/lib/revenue/types";
@@ -169,11 +169,10 @@ export default function RevenueClient({ projects }: { projects: RevenueProjectRo
 
   return (
     <>
-      <ArchiveIntro
+      <PageIntro
         entity="project"
-        title="Revenue"
         showNewButton={false}
-        center={
+        left={
           <RevenueFilters
             rangeKey={rangeKey}
             onRangeChange={setRangeKey}

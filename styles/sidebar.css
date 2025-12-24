@@ -3,124 +3,18 @@
    ========================================================= */
 
 .left-sidebar {
+      top: var(--pm-sec-pad);
+  height: calc(100dvh - (var(--pm-sec-pad) * 2));
   position: sticky;
-  top: 0;
-  height: 100dvh;
-
+  border-radius: var(--pm-radius);
   display: flex;
   flex-direction: column;
   gap: var(--pm-sec-pad);
   padding: var(--pm-pad-l);
-
-  /* anchor pseudo glow */
   position: sticky;
   z-index: 0;
-
-  background:
-    radial-gradient(at 30% 20%, rgba(255,255,255,0.04), transparent 55%),
-    radial-gradient(at 80% 70%, rgba(255,255,255,0.03), transparent 60%),
-    #0d0d0d;
-
-  border-right: 1px solid var(--pm-bg-med);
-
-  /* Unified sidebar shadow system */
-  box-shadow: var(--pm-sidebar-shadow);
-  transition:
-    box-shadow var(--pm-transition),
-    transform var(--pm-transition);
+  background-color: var(--pm-bg);
 }
-
-.left-sidebar:hover {
-  box-shadow: var(--pm-sidebar-shadow-hover);
-}
-
-/* Right-edge glow band sweeping into the dashboard */
-.left-sidebar::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  right: -10px; /* glow into main area */
-  width: 10px;
-
-  pointer-events: none;
-
-  background: radial-gradient(
-    circle at left center,
-    color-mix(in srgb, var(--pm-accent) 75%, transparent) 0%,
-    transparent 70%
-  );
-
-  opacity: 0.7;
-  background-size: 100% 300%;
-  background-repeat: no-repeat;
-
-  animation: pm-side-glow 3.8s ease-in-out infinite;
-}
-
-/* Shared keyframes (keep ONE copy sitewide) */
-@keyframes pm-side-glow {
-  0%   { background-position: 0% 0%; }
-  50%  { background-position: 0% 100%; }
-  100% { background-position: 0% 0%; }
-}
-
-
-.right-sidebar {
-  display: flex;
-  flex-direction: column;
-  gap: var(--pm-sec-pad);
-  padding: var(--pm-pad-l);
-
-  background:
-    radial-gradient(at 30% 20%, rgba(255,255,255,0.04), transparent 55%),
-    radial-gradient(at 80% 70%, rgba(255,255,255,0.03), transparent 60%),
-    #0d0d0d;
-  border-left: 1px solid var(--pm-bg-med);
-
-  box-shadow: var(--pm-sidebar-shadow);
-  transition:
-    box-shadow var(--pm-transition),
-    transform var(--pm-transition);
-
-  /* Anchor the glow band */
-  z-index: 0;
-  position: sticky;
-  /* anchor ::after */
-  position: sticky;
-  /* sorry for repetition safety — final value is sticky */
-  position: sticky;
-  /* actual anchor for ::after */
-  position: relative;
-}
-
-.right-sidebar:hover {
-  box-shadow: var(--pm-sidebar-shadow-hover);
-}
-
-/* Vertical glow sweeping into the dashboard from the LEFT edge */
-.right-sidebar::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: -10px; /* glow toward the center */
-  width: 10px;
-
-  pointer-events: none;
-
-  background: radial-gradient(
-    circle at right center,
-    color-mix(in srgb, var(--pm-accent) 75%, transparent) 0%,
-    transparent 70%
-  );
-
-  opacity: 0.7;
-  background-size: 100% 300%;
-  background-repeat: no-repeat;
-  animation: pm-side-glow 3.8s ease-in-out infinite;
-}
-
 
 
 /* Header (logo row) */

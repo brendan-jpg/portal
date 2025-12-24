@@ -4,7 +4,7 @@ import * as React from "react";
 import type { Contact } from "@/lib/contacts/types";
 import { patchContact, setContactCompanies } from "@/lib/contacts/actions";
 
-import ArchiveIntro from "@/components/archive/ArchiveIntro";
+import PageIntro from "@/components/page/PageIntro";
 import ContactsList from "@/components/contacts/ContactsList";
 import CreateContactInline from "@/components/contacts/CreateContactInline";
 import Icon from "@/components/ui/icons";
@@ -53,9 +53,8 @@ export default function ContactsClient({ initialContacts, companyOptions }: Prop
   return (
     <div className={isPending ? "pm-is-saving" : undefined}>
       <div>
-<ArchiveIntro
+<PageIntro
   entity="contact"
-  title="Contacts"
   create={{
     icon: <Icon name="plus" />,
     ariaLabel: "New contact",

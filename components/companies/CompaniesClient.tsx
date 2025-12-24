@@ -5,7 +5,7 @@ import type { Company } from "@/lib/companies/types";
 import { patchCompany } from "@/lib/companies/actions";
 
 import CompaniesList from "@/components/companies/CompaniesList";
-import ArchiveIntro from "@/components/archive/ArchiveIntro";
+import PageIntro from "@/components/page/PageIntro";
 import CreateCompanyInline from "@/components/companies/CreateCompanyInline";
 import Icon from "@/components/ui/icons";
 
@@ -45,9 +45,8 @@ export default function CompaniesClient({
     <div className={isPending ? "pm-is-saving" : undefined}>
       {/* Header row */}
       <div >
-<ArchiveIntro
+<PageIntro
   entity="company"
-  title="Companies"
   create={{
     icon: <Icon name="plus" />,
     ariaLabel: "New company",

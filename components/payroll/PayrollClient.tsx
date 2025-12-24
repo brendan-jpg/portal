@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import ArchiveIntro from "@/components/archive/ArchiveIntro";
+import PageIntro from "@/components/page/PageIntro";
 import type { TeamMember } from "@/lib/team/types";
 import ContractorPayrollCard from "@/components/payroll/ContractorPayrollCard";
 import EmployeePayrollCard from "@/components/payroll/EmployeePayrollCard";
@@ -199,10 +199,9 @@ const roleOptions = React.useMemo((): PmFilterOption<string>[] => {
 
   return (
     <>
-        <ArchiveIntro
+        <PageIntro
         entity="base"
-        title="Payroll"
-        center={
+        left={
       <PayrollFilters
         rangeKey={rangeKey}
         onRangeChange={setRangeKey}

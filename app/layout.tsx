@@ -7,7 +7,7 @@ import "../styles/globals.css";
 import "../styles/cards.css";
 import "../styles/icons.css";
 import "../styles/sidebar.css";
-import "../styles/archives.css";
+import "../styles/pages.css";
 import "../styles/singles.css";
 import "../styles/filters.css";
 import "../styles/analytics.css";
@@ -21,6 +21,7 @@ import "../styles/payroll.css";
 import "../styles/revenue.css";
 import "../styles/proposals.css";
 import "../styles/leads.css";
+import "../styles/toolbar.css";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",

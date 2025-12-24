@@ -28,7 +28,7 @@ export default async function ContactPage({ params }: Props) {
     <>
       <section className="pm-section" data-entity="contact" data-id={id}>
         <div className="pm-container">
-          <SingleIntro entity="contact" title={title} subtitle="Contact details" />
+          <SingleIntro entity="contact" title={title} ="Contact details" />
 
           <InlineContactCardClient contact={contact} companyOptions={companyOptions} />
         </div>

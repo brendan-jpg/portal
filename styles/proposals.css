@@ -27,7 +27,7 @@
 }
 
 .pm-proposal_text {
-    font-size: var(--pm-fs-body-lg);
+    font-size: var(--pm-fs-body);
     color: var(--pm-text);
     text-overflow: ellipsis;
     white-space: nowrap;

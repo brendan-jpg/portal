@@ -364,7 +364,7 @@
 
 /* Action text */
 .pm-deal-action__text {
-  font-size: var(--pm-fs-body-lg);
+  font-size: var(--pm-fs-body);
   font-weight: 500;
   color: var(--pm-text);
   margin-left: 5px;

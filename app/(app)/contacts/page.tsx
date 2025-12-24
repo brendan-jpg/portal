@@ -5,10 +5,14 @@ export default async function ContactsPage() {
   const { contacts, companyOptions } = await getContactsPageData();
 
   return (
-    <section className="pm-section" data-entity="contact">
-      <div className="pm-container">
+    <div className="pm-page-grid" data-entity="contact">
+      {/* LEFT COLUMN */}
+      <div className="pm-page-main">
         <ContactsClient initialContacts={contacts} companyOptions={companyOptions} />
       </div>
-    </section>
+
+      {/* RIGHT COLUMN (reserved for future modules) */}
+      <div className="pm-page-side">{/* optional modules */}</div>
+    </div>
   );
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import ArchiveIntro from "@/components/archive/ArchiveIntro";
+import PageIntro from "@/components/page/PageIntro";
 import TeamList from "@/components/team/TeamList";
 import TeamFilters from "@/components/team/TeamFilters";
 import CreateTeamInline from "@/components/team/CreateTeamInline";
@@ -64,10 +64,9 @@ export default function TeamClient({
   return (
     <div className={isPending ? "pm-is-saving" : undefined}>
       <div>
-<ArchiveIntro
+<PageIntro
   entity="base"
-  title="Team"
-  center={
+  left={
     <TeamFilters
       departmentId={departmentId}
       onDepartmentChange={setDepartmentId}

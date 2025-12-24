@@ -1,0 +1,72 @@
+/* =========================
+   PAGE INTRO (filters + actions)
+========================= */
+
+.pm-page-introWrap {
+  width: 100%;
+  margin-bottom: var(--pm-gap-l);
+}
+
+.pm-page-intro {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--pm-gap-l);
+}
+
+.pm-page-intro.is-compact {
+  padding: var(--pm-pad-m) 0;
+}
+
+/* LEFT: filters / controls */
+.pm-page-intro__left {
+  display: flex;
+  align-items: center;
+  gap: var(--pm-gap);
+
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* Allow filter bars to shrink */
+.pm-page-intro__left > * {
+  min-width: 0;
+}
+
+/* RIGHT: actions */
+.pm-page-intro__right {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--pm-gap-s);
+
+  flex: 0 0 auto;
+}
+
+
+.pm-new-toggle-btn {
+  cursor: pointer;
+  transition: transform 0.2s ease;
+  border-radius: 100%;
+  border: none;
+  background-color: var(--pm-accent);
+  width: 30px;
+  height: 30px;
+}
+
+.pm-new-toggle-btn svg {
+  display: flex;
+  color: var(--pm-bg);
+  width: 20px;
+  height: 20px;
+}
+
+.pm-new-toggle-btn:hover {
+  transform: scale(1.1);
+}
+
+.pm-page-introWrap .pm-new-toggle-btn[aria-expanded="true"] {
+  transform: rotate(45deg);
+  text-shadow: 0 4px 14px
+    color-mix(in srgb, var(--pm-accent) 55%, transparent);
+}

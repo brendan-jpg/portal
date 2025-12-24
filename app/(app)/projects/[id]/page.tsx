@@ -45,7 +45,7 @@ export default async function ProjectPage({ params }: Props) {
       {/* PROJECT */}
       <section className="pm-section" data-entity="project" data-id={id}>
         <div className="pm-container">
-          <SingleIntro entity="project" title={project.name} subtitle="Project details" />
+          <SingleIntro entity="project" title={project.name} ="Project details" />
 
           <InlineProjectCardClient
             project={project}

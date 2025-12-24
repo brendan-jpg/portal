@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import ArchiveIntro from "../archive/ArchiveIntro";
+import PageIntro from "../page/PageIntro";
 import LeadsFilters, { type LeadUpdatedKey } from "@/components/leads/LeadsFilters";
 import LeadsListClient from "@/components/leads/LeadsListClient";
 
@@ -141,10 +141,9 @@ export default function LeadsPageClient({
 
   return (
     <div className="pm-container">
-      <ArchiveIntro
+      <PageIntro
         entity="lead"
-        title="Leads"
-        center={
+        left={
           <>
             <LeadsFilters
               statusVal={statusVal}

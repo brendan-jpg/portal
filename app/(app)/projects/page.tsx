@@ -6,8 +6,9 @@ export default async function ProjectsPage() {
     await getProjectsPageData();
 
   return (
-    <section className="pm-section" data-entity="project">
-      <div className="pm-container">
+    <div className="pm-page-grid" data-entity="project">
+      {/* LEFT COLUMN */}
+      <div className="pm-page-main">
         <ProjectsClient
           projects={projects}
           companyOptions={companyOptions}
@@ -15,6 +16,9 @@ export default async function ProjectsPage() {
           teamMemberOptions={teamMemberOptions}
         />
       </div>
-    </section>
+
+      {/* RIGHT COLUMN (reserved for future modules) */}
+      <div className="pm-page-side">{/* optional modules */}</div>
+    </div>
   );
 }

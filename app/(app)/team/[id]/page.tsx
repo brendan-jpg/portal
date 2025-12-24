@@ -31,7 +31,7 @@ export default async function TeamMemberPage({ params }: Props) {
         <SingleIntro
           entity="base"
           title={member.display_name ?? "Team member"}
-          subtitle="Team member details"
+          ="Team member details"
         />
 
         <InlineTeamMemberCardClient

@@ -12,12 +12,12 @@ export function PayrollModule() {
       <Divider />
 
       <div className="pm-field pm-vertical">
-        <div className="pm-fs-body-lg">Date range</div>
+        <div className="pm-fs-body">Date range</div>
         <span className="pm-h3 pm-grand-total-range">mm/dd - mm/dd</span>
       </div>
 
       <div className="pm-field pm-vertical">
-        <div className="pm-fs-body-lg">Cost</div>
+        <div className="pm-fs-body">Cost</div>
         <span className="pm-h3 pm-grand-total-value">$0.00</span>
       </div>
     </section>

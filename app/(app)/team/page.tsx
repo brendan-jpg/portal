@@ -6,11 +6,14 @@ export default async function TeamPage() {
   const data = await getTeamPageData();
 
   return (
-    <section className="pm-section" data-entity="base">
-      <div className="pm-container">
+    <div className="pm-page-grid" data-entity="base">
+      {/* LEFT COLUMN */}
+      <div className="pm-page-main">
         <TeamClient {...data} />
       </div>
-    </section>
+
+      {/* RIGHT COLUMN (reserved for future modules) */}
+      <div className="pm-page-side">{/* optional modules */}</div>
+    </div>
   );
 }
-

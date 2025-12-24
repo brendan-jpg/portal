@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import ArchiveIntro from "@/components/archive/ArchiveIntro";
+import PageIntro from "@/components/page/PageIntro";
 import ProjectFilters, { type StartKey } from "@/components/projects/ProjectFilters";
 import ProjectsList from "@/components/projects/ProjectsList";
 import type { Project } from "@/lib/projects/types";
@@ -110,10 +110,9 @@ export default function ProjectsClient({
       gap: 16,
     }}
   >
-    <ArchiveIntro
+    <PageIntro
       entity="project"
-      title="Projects"
-      center={
+      left={
         <ProjectFilters
           budgetVal={budgetVal}
           onBudgetChange={setBudgetVal}

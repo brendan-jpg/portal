@@ -1,4 +1,4 @@
-import ArchiveIntro from "@/components/archive/ArchiveIntro";
+import PageIntro from "@/components/page/PageIntro";
 import PayrollClient from "@/components/payroll/PayrollClient";
 import { getPayrollTasksForTeam } from "@/lib/payroll/queries";
 import { getTeamMembers } from "@/lib/team/queries";
@@ -8,10 +8,14 @@ export default async function PayrollPage() {
   const tasks = await getPayrollTasksForTeam(members);
 
   return (
-    <section className="pm-section" data-entity="payroll">
-      <div className="pm-container">
+    <div className="pm-page-grid" data-entity="payroll">
+      {/* LEFT COLUMN */}
+      <div className="pm-page-main">
         <PayrollClient members={members} tasks={tasks} />
       </div>
-    </section>
+
+      {/* RIGHT COLUMN (reserved for future modules) */}
+      <div className="pm-page-side">{/* optional modules */}</div>
+    </div>
   );
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import ArchiveIntro from "@/components/archive/ArchiveIntro";
+import PageIntro from "@/components/page/PageIntro";
 import TaskFilters from "@/components/tasks/TaskFilters";
 import TasksList from "@/components/tasks/TasksList";
 import CreateTaskInline from "@/components/tasks/CreateTaskInline";
@@ -62,9 +62,7 @@ export default function TasksClient({
 
     // Assignee
     if (assigneeId !== "all") {
-      list = list.filter(
-        (t) => String(t.owner_user_id ?? "") === String(assigneeId)
-      );
+      list = list.filter((t) => String(t.owner_user_id ?? "") === String(assigneeId));
     }
 
     // Due-date sort (nulls last)
@@ -84,46 +82,44 @@ export default function TasksClient({
 
   return (
     <>
-<ArchiveIntro
-  entity="task"
-  title="Tasks"
-  center={
-    <TaskFilters
-      dateSort={dateSort}
-      onDateSortChange={setDateSort}
-      status={status}
-      onStatusChange={setStatus}
-      projectId={projectId}
-      onProjectChange={setProjectId}
-      assigneeId={assigneeId}
-      onAssigneeChange={setAssigneeId}
-      projectOptions={projectOptions}
-      ownerOptions={ownerOptions}
-      onClear={clearFilters}
-    />
-  }
-  showNewButton={false}
-  create={{
-    label: "New task",
-    icon: <Icon name="plus" />,
-    ariaLabel: "Create new task",
-    panel: ({ close }) => (
-      <CreateTaskInline
-        projectOptions={projectOptions}
-        ownerOptions={ownerOptions}
-        taskTypeOptions={taskTypeOptions}
-        onCreate={createTask}
-        onCreated={(created) => {
-          // prepend newest task
-          setTasks((prev) => [created, ...prev]);
-          close();
+      <PageIntro
+        entity="task"
+        left={
+          <TaskFilters
+            dateSort={dateSort}
+            onDateSortChange={setDateSort}
+            status={status}
+            onStatusChange={setStatus}
+            projectId={projectId}
+            onProjectChange={setProjectId}
+            assigneeId={assigneeId}
+            onAssigneeChange={setAssigneeId}
+            projectOptions={projectOptions}
+            ownerOptions={ownerOptions}
+            onClear={clearFilters}
+          />
+        }
+        showNewButton={false}
+        create={{
+          label: "New task",
+          icon: <Icon name="plus" />,
+          ariaLabel: "Create new task",
+          panel: ({ close }) => (
+            <CreateTaskInline
+              projectOptions={projectOptions}
+              ownerOptions={ownerOptions}
+              taskTypeOptions={taskTypeOptions}
+              onCreate={createTask}
+              onCreated={(created) => {
+                // prepend newest task
+                setTasks((prev) => [created, ...prev]);
+                close();
+              }}
+              onCancel={close}
+            />
+          ),
         }}
-        onCancel={close}
       />
-    ),
-  }}
-/>
-
 
       <TasksList
         tasks={filteredTasks}

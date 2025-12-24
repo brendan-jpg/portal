@@ -10,7 +10,7 @@
   z-index: 5;
 
   /* Match your WP padding tokens */
-  padding: var(--pm-gap-l);
+  padding: var(--pm-gap);
 }
 
 /* Optional: if you wrap saving state */
@@ -105,7 +105,7 @@
 /* qty + task + project styling */
 .pm-task-card__qty {
   font-weight: 600;
-  font-size: var(--pm-fs-body-lg);
+  font-size: var(--pm-fs-body);
   color: var(--pm-text);
 }
 
@@ -116,7 +116,7 @@
 
 .pm-task-card__task {
   font-weight: 600;
-  font-size: var(--pm-fs-body-lg);
+  font-size: var(--pm-fs-body);
   color: var(--pm-text);
   min-width: 0;
   white-space: nowrap;
@@ -127,7 +127,7 @@
 /* optional: match your WP "expander text" behavior */
 .pm-expander-text {
   font-weight: 600;
-  font-size: var(--pm-fs-body-lg);
+  font-size: var(--pm-fs-body);
   color: var(--pm-text);
 }
 
@@ -141,7 +141,7 @@
 /* project label */
 .pm-task-card__project {
   font-weight: 600;
-  font-size: var(--pm-fs-body-lg);
+  font-size: var(--pm-fs-body);
   color: var(--pm-text);
   opacity: 0.95;
   min-width: 0;

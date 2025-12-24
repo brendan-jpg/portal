@@ -55,12 +55,16 @@ export default async function LeadsPage() {
 
   if (error) {
     return (
-      <section className="pm-section">
-        <div className="pm-card">
-          <div className="pm-card__title">Leads</div>
-          <div className="pm-muted">Error: {error.message}</div>
+      <div className="pm-page-grid" data-entity="lead">
+        <div className="pm-page-main">
+          <div className="pm-card">
+            <div className="pm-card__title">Leads</div>
+            <div className="pm-muted">Error: {error.message}</div>
+          </div>
         </div>
-      </section>
+
+        <div className="pm-page-side">{/* optional modules */}</div>
+      </div>
     );
   }
 
@@ -70,5 +74,13 @@ export default async function LeadsPage() {
   // For now: empty list (Owner filter will still show "Unassigned" + "All")
   const ownerOptions: { id: string; label: string }[] = [];
 
-  return <LeadsPageClient leads={leads} ownerOptions={ownerOptions} />;
+  return (
+    <div className="pm-page-grid" data-entity="lead">
+      <div className="pm-page-main">
+        <LeadsPageClient leads={leads} ownerOptions={ownerOptions} />
+      </div>
+
+      <div className="pm-page-side">{/* optional modules */}</div>
+    </div>
+  );
 }

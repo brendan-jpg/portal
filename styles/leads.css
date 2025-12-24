@@ -44,7 +44,7 @@
 }
 
 .pm-lead-card__name {
-  font-size: var(--pm-fs-body-lg);
+  font-size: var(--pm-fs-body);
   font-weight: var(--pm-fw-semibold);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -194,7 +194,7 @@
 
 .pm-modal__title {
   font-weight: var(--pm-fw-bold);
-  font-size: var(--pm-fs-body-lg);
+  font-size: var(--pm-fs-body);
 }
 
 /* Error matches your system a bit more */

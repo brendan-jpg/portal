@@ -51,8 +51,9 @@ export default async function DealsPage({
     : undefined;
 
   return (
-    <section className="pm-section" data-entity="deal">
-      <div className="pm-container">
+    <div className="pm-page-grid" data-entity="deal">
+      {/* LEFT COLUMN */}
+      <div className="pm-page-main">
         <DealsClient
           deals={deals}
           actionsByDealId={actionsByDealId}
@@ -64,6 +65,9 @@ export default async function DealsPage({
           initialDeal={initialDealFromLead}
         />
       </div>
-    </section>
+
+      {/* RIGHT COLUMN (reserved for future modules) */}
+      <div className="pm-page-side">{/* optional modules */}</div>
+    </div>
   );
 }

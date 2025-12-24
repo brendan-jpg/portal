@@ -15,51 +15,50 @@ const ENTITY_LABEL: Record<Entity, string> = {
   base: "Item",
 };
 
-const ENTITY_ICON: Record<Entity, React.ComponentProps<typeof Icon>["name"]> = {
-  company: "company",
-  contact: "contact",
-  project: "project",
-  task: "task",
-  team: "team",
-  lead: "contact",
-  base: "status",
-};
-
 type CreateConfig = {
+  /** Button text (defaults to New {Entity}) */
   label?: string;
+
+  /** If provided, button becomes icon-only and uses ariaLabel for accessibility */
   icon?: React.ReactNode;
+
+  /** Accessible label for icon-only button */
   ariaLabel?: string;
+
+  /** Render the create panel when open */
   panel: (ctx: { close: () => void }) => React.ReactNode;
 };
 
 type Props = {
   entity: Entity;
-  title: string;
-  subtitle?: string;
 
-  center?: React.ReactNode;
+  /** LEFT area (filters/controls) */
+  left?: React.ReactNode;
+
+  /** RIGHT area (actions: create/new/etc.) */
   right?: React.ReactNode;
 
+  /** Default "New X" button (only shows when create is not provided) */
   onNew?: () => void;
   newLabel?: string;
   showNewButton?: boolean;
 
+  /** Optional inline create toggle (panel) */
   create?: CreateConfig;
+
   isCompact?: boolean;
 
-  /** ✅ Uncontrolled: initial open state */
+  /** Uncontrolled: initial open state */
   defaultOpen?: boolean;
 
-  /** ✅ Controlled: parent owns open state (optional) */
+  /** Controlled: parent owns open state (optional) */
   open?: boolean;
   onOpenChange?: (next: boolean) => void;
 };
 
-export default function ArchiveIntro({
+export default function PageIntro({
   entity,
-  title,
-  subtitle,
-  center,
+  left,
   right,
 
   onNew,
@@ -74,10 +73,8 @@ export default function ArchiveIntro({
   onOpenChange,
 }: Props) {
   const isControlled = typeof openControlled === "boolean";
-
   const [openUncontrolled, setOpenUncontrolled] = React.useState(defaultOpen);
 
-  // If defaultOpen changes (rare), keep uncontrolled state in sync.
   React.useEffect(() => {
     if (!isControlled) setOpenUncontrolled(defaultOpen);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -95,41 +92,22 @@ export default function ArchiveIntro({
   }
 
   const defaultNewLabel = newLabel ?? `New ${ENTITY_LABEL[entity]}`;
+
   const createLabel = create?.label ?? defaultNewLabel;
   const createIcon = create?.icon ?? <Icon name="plus" />;
   const isIconOnly = Boolean(create?.icon);
 
-  const shouldShowDefaultNew =
-    right == null && showNewButton && Boolean(onNew) && !create;
+  const shouldShowDefaultNew = showNewButton && Boolean(onNew) && !create;
 
   return (
-    <div data-entity={entity} className="pm-archive-intro">
+    <div data-entity={entity} className="pm-page-introWrap">
       <div className={`pm-page-intro ${isCompact ? "is-compact" : ""}`}>
-        {/* LEFT */}
-        <div className="pm-page-intro__left">
-          <div className="pm-page-intro__title">
-            <span className="pm-page-intro__icon">
-              <Icon name={ENTITY_ICON[entity]} />
-            </span>
+        <div className="pm-page-intro__left">{left ?? null}</div>
 
-            <div className="pm-page-intro__text">
-              {subtitle ? (
-                <div className="pm-page-intro__subtitle">{subtitle}</div>
-              ) : null}
-
-              <h1 className="pm-h1">{title}</h1>
-            </div>
-          </div>
-        </div>
-
-        {/* CENTER */}
-        <div className="pm-page-intro__center">{center ?? null}</div>
-
-        {/* RIGHT */}
         <div className="pm-page-intro__right">
           {right ?? null}
 
-          {create && (
+          {create ? (
             <button
               className="pm-new-toggle-btn"
               type="button"
@@ -140,13 +118,13 @@ export default function ArchiveIntro({
             >
               {isIconOnly ? createIcon : createLabel}
             </button>
-          )}
+          ) : null}
 
-          {shouldShowDefaultNew && (
+          {shouldShowDefaultNew ? (
             <button className="pm-btn" type="button" onClick={onNew}>
               {defaultNewLabel}
             </button>
-          )}
+          ) : null}
         </div>
       </div>
 

@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 
-import ArchiveIntro from "@/components/archive/ArchiveIntro";
+import PageIntro from "@/components/page/PageIntro";
 import CreateDealInline from "@/components/deals/CreateDealInline";
 import DealsView from "@/components/deals/DealsView";
 import Icon from "@/components/ui/icons";
@@ -45,7 +45,7 @@ export default function DealsClient({
     Record<string, DealAction[]>
   >(initialActionsByDealId ?? {});
 
-  // control ArchiveIntro "create panel" open state so it can auto-open
+  // control PageIntro "create panel" open state so it can auto-open
   const [createOpen, setCreateOpen] = React.useState(false);
 
   React.useEffect(() => setDeals(initialDeals), [initialDeals]);
@@ -86,9 +86,8 @@ export default function DealsClient({
 
   return (
     <>
-      <ArchiveIntro
+      <PageIntro
         entity="base"
-        title="Deals"
         open={createOpen}
         onOpenChange={setCreateOpen}
         create={{

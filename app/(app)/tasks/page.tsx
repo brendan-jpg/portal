@@ -1,4 +1,5 @@
 // app/(app)/tasks/page.tsx
+
 import TasksClient from "@/components/tasks/TasksClient";
 import {
   getTasks,
@@ -19,8 +20,9 @@ export default async function TasksPage() {
     ]);
 
   return (
-    <section className="pm-section" data-entity="task">
-      <div className="pm-container">
+    <div className="pm-page-grid" data-entity="task">
+      {/* LEFT COLUMN */}
+      <div className="pm-page-main">
         <TasksClient
           tasks={tasks}
           projectOptions={projectOptions}
@@ -29,6 +31,9 @@ export default async function TasksPage() {
           roleSlug={roleSlug}
         />
       </div>
-    </section>
+
+      {/* RIGHT COLUMN (reserved for future modules) */}
+      <div className="pm-page-side">{/* optional modules */}</div>
+    </div>
   );
 }
