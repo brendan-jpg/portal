@@ -39,7 +39,7 @@ export default function PayrollFilters({
     <PmFilterBar>
       <PmFilter
         filterKey="date"
-        title="Date range"
+        title="Date"
         iconName="date"
         value={rangeKey}
         defaultValue="all"

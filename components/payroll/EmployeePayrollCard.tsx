@@ -11,19 +11,23 @@ function fmtMoney(n: number) {
 export default function EmployeePayrollCard({
   member,
   rangeLabel,
-  salaryPay,
+  annualSalary,
+  periodSalaryPay,
   revSharePay,
 }: {
   member: TeamMember;
   rangeLabel: string;
 
-  // computed in PayrollClient (range-aware)
-  salaryPay: number;
+  // salary is static (annual)
+  annualSalary: number;
+
+  // computed pay for the selected range
+  periodSalaryPay: number;
   revSharePay: number;
 }) {
-  const total = salaryPay + revSharePay;
+  const totalPay = periodSalaryPay + revSharePay;
 
-  // Employees currently have no task rows to expand.
+  // Employees have no expandable task table right now.
   const hasTasks = false;
   const isOpen = false;
 
@@ -37,15 +41,13 @@ export default function EmployeePayrollCard({
       data-has-tasks={hasTasks ? "1" : "0"}
       data-open={isOpen ? "1" : "0"}
     >
-      {/* Top row: title + caret (now matches Revenue kicker/value structure) */}
+      {/* Top row */}
       <div className="card__row__1 card__row__1--toggle">
         <div className="card__title_icon_wrap">
           <PmIcon name="team" />
           <div className="card__title">
             <span className="card__title_kicker">Team</span>
-            <span className="card__title_value">
-              {member.display_name ?? "Team member"}
-            </span>
+            <span className="card__title_value">{member.display_name ?? "Team member"}</span>
           </div>
         </div>
 
@@ -60,7 +62,7 @@ export default function EmployeePayrollCard({
         </button>
       </div>
 
-      {/* Bottom row: summary (always visible) */}
+      {/* Bottom row: summary */}
       <div className="data-label-row-1">
         <div />
         <div />
@@ -76,8 +78,16 @@ export default function EmployeePayrollCard({
 
         <div className="sum">
           <div className="sum__stack">
-            <div className="sum__label">Salary:</div>
-            <span className="sum__value">{fmtMoney(salaryPay)}</span>
+            <div className="sum__label">Salary (annual):</div>
+            <span className="sum__value">{fmtMoney(annualSalary)}</span>
+          </div>
+          <div className="sum__op"> </div>
+        </div>
+
+        <div className="sum">
+          <div className="sum__stack">
+            <div className="sum__label">Pay (this range):</div>
+            <span className="sum__value">{fmtMoney(periodSalaryPay)}</span>
           </div>
           <div className="sum__op">+</div>
         </div>
@@ -93,7 +103,7 @@ export default function EmployeePayrollCard({
         <div className="sum sum--total">
           <div className="sum__stack">
             <div className="sum__label">Total pay:</div>
-            <span className="sum__value">{fmtMoney(total)}</span>
+            <span className="sum__value">{fmtMoney(totalPay)}</span>
           </div>
         </div>
       </div>

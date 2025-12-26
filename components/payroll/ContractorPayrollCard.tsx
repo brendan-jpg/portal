@@ -39,8 +39,13 @@ function fmtDateMDY(dateStr: string | null) {
 }
 
 function taskTypeLabel(t: PayrollTaskRow) {
-  return t.task_types?.[0]?.name ?? t.task_type_custom ?? "";
+  return t.task_types?.name ?? t.task_type_custom ?? "";
 }
+
+function taskDisplayLabel(t: PayrollTaskRow) {
+  return (t.name ?? "").trim() || "(Untitled task)";
+}
+
 
 export default function ContractorPayrollCard({
   member,
@@ -72,7 +77,7 @@ export default function ContractorPayrollCard({
       data-has-tasks={hasTasks ? "1" : "0"}
       data-open={isOpen ? "1" : "0"}
     >
-      {/* Top row: title + caret (now matches Revenue kicker/value structure) */}
+      {/* Top row: title + caret */}
       <div className="card__row__1 card__row__1--toggle">
         <div className="card__title_icon_wrap">
           <PmIcon name="team" />
@@ -114,6 +119,7 @@ export default function ContractorPayrollCard({
           <div>
             {tasks.map((t) => {
               const mins = minutesTotal(t);
+              const qty = t.quantity ?? 1;
 
               return (
                 <div
@@ -125,11 +131,13 @@ export default function ContractorPayrollCard({
                   data-task-minutes={toInt(t.time_minute)}
                   data-date={(t.date_completed ?? "").replaceAll("-", "")}
                 >
-                  <div className="bottom-white">{t.quantity ?? ""}</div>
-                  <div className="bottom-white">{taskTypeLabel(t)}</div>
+                  <div className="bottom-white">{qty}</div>
 
-                  {/* TODO: project join later */}
-                  <div className="bottom-white">--</div>
+                  <div className="bottom-white">{taskDisplayLabel(t)}</div>
+
+                  <div className="bottom-white">
+                    {t.projects?.display_name ?? "--"}
+                  </div>
 
                   <div className="bottom-white">{fmtDateMDY(t.date_completed)}</div>
 
@@ -146,7 +154,7 @@ export default function ContractorPayrollCard({
         </div>
       ) : null}
 
-      {/* Bottom row: summary (always visible) */}
+      {/* Bottom row: summary */}
       <div className="data-label-row-1">
         <div />
         <div />
@@ -163,9 +171,7 @@ export default function ContractorPayrollCard({
         <div className="sum">
           <div className="sum__stack">
             <div className="sum__label">Time:</div>
-            <span className="sum__value sum__value--muted">
-              {fmtHM(totalMins)}
-            </span>
+            <span className="sum__value sum__value--muted">{fmtHM(totalMins)}</span>
           </div>
           <div className="sum__op">X</div>
         </div>

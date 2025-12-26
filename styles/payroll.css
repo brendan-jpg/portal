@@ -140,3 +140,22 @@
 .payroll-card .sum--total .sum__value {
   font-weight: 700;
 }
+
+
+/* Employee summary needs 8 grid cells (3 spacers + 5 sums) */
+.payroll-card.employee .data-label-row-1 {
+  grid-template-columns:
+    minmax(0, 0.5fr) /* Qty spacer */
+    minmax(0, 2fr)   /* Task spacer */
+    minmax(0, 2fr)   /* Project spacer */
+    minmax(0, 1fr)   /* Date range */
+    minmax(0, 0.7fr) /* Salary */
+    minmax(0, 0.5fr) /* Pay */
+    minmax(0, 0.5fr) /* Rev share */
+    minmax(0, 0.9fr);/* Total pay */
+}
+
+/* Prevent currency from breaking */
+.payroll-card.employee .sum__value {
+  white-space: nowrap;
+}

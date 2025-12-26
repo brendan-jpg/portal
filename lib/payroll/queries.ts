@@ -5,6 +5,9 @@ import type { PayrollTaskRow } from "./types";
 
 const PAYROLL_TASK_SELECT = `
   id,
+  name,
+  project_id,
+  projects:project_id ( display_name ),
   completed_by_user_id,
   quantity,
   completed,
@@ -31,9 +34,11 @@ export async function getPayrollTasksForTeam(
     .select(PAYROLL_TASK_SELECT)
     .in("completed_by_user_id", authIds)
     .eq("completed", true)
-    .order("date_completed", { ascending: false });
+    .order("date_completed", { ascending: false })
+    // ✅ THIS IS THE KEY LINE
+    .returns<PayrollTaskRow[]>();
 
   if (error) throw new Error(error.message);
 
-  return (data ?? []) as PayrollTaskRow[];
+  return data ?? [];
 }

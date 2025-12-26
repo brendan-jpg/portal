@@ -9,6 +9,12 @@ export type RangeKey =
 
 export type PayrollTaskRow = {
   id: string;
+
+  name: string | null;
+
+  project_id: string | null;
+  projects: { display_name: string | null } | null;
+
   completed_by_user_id: string | null;
 
   quantity: number | null;
@@ -19,6 +25,7 @@ export type PayrollTaskRow = {
   time_minute: string | null;
 
   task_type_custom: string | null;
-  task_types: { name: string }[] | null; // ✅ array
-};
 
+  // ✅ many-to-one join returns an OBJECT, not an array
+  task_types: { name: string | null } | null;
+};
