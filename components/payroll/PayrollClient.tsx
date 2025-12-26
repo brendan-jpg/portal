@@ -197,36 +197,39 @@ const roleOptions = React.useMemo((): PmFilterOption<string>[] => {
 
   const currentRangeLabel = React.useMemo(() => rangeLabel(rangeKey), [rangeKey]);
 
-  return (
-    <>
-        <PageIntro
+return (
+  <div className="page-grid" data-entity="payroll">
+    {/* MAIN */}
+    <div className="page-main">
+      <PageIntro
         entity="base"
         left={
-      <PayrollFilters
-        rangeKey={rangeKey}
-        onRangeChange={setRangeKey}
-        rangeOptions={rangeOptions}
-        roleKey={roleKey}
-        onRoleChange={setRoleKey}
-        roleOptions={roleOptions}
-        userKey={userKey}
-        onUserChange={setUserKey}
-        userOptions={userOptions}
-        onClear={clearAll}
+          <PayrollFilters
+            rangeKey={rangeKey}
+            onRangeChange={setRangeKey}
+            rangeOptions={rangeOptions}
+            roleKey={roleKey}
+            onRoleChange={setRoleKey}
+            roleOptions={roleOptions}
+            userKey={userKey}
+            onUserChange={setUserKey}
+            userOptions={userOptions}
+            onClear={clearAll}
+          />
+        }
+        showNewButton={false}
       />
-            }
-      showNewButton={false}
-    />
 
-      {/* Cards */}
-      <div className="pm-card-grid">
+      <div className="card-grid">
         {filteredMembers.map((m) => {
           const role = (m.role_name ?? "").toLowerCase();
-          const memberTasks = m.auth_user_id ? tasksByAuth.get(m.auth_user_id) ?? [] : [];
+          const memberTasks = m.auth_user_id
+            ? tasksByAuth.get(m.auth_user_id) ?? []
+            : [];
 
           if (role === "contractor") {
             return (
-              <div key={m.id} className="pm-card-wrap">
+              <div key={m.id} className="card-wrap">
                 <ContractorPayrollCard
                   member={m}
                   tasks={memberTasks}
@@ -237,16 +240,18 @@ const roleOptions = React.useMemo((): PmFilterOption<string>[] => {
           }
 
           const annual = Number(m.salary ?? 0);
-          const key = rangeKey;
-
           let salaryPay = annual;
-          if (key === "this_period" || key === "last_period") salaryPay = annual / 24;
-          else if (key === "this_month" || key === "last_month") salaryPay = annual / 12;
+
+          if (rangeKey === "this_period" || rangeKey === "last_period") {
+            salaryPay = annual / 24;
+          } else if (rangeKey === "this_month" || rangeKey === "last_month") {
+            salaryPay = annual / 12;
+          }
 
           const revSharePay = 0;
 
           return (
-            <div key={m.id} className="pm-card-wrap">
+            <div key={m.id} className="card-wrap">
               <EmployeePayrollCard
                 member={m}
                 rangeLabel={currentRangeLabel}
@@ -257,6 +262,14 @@ const roleOptions = React.useMemo((): PmFilterOption<string>[] => {
           );
         })}
       </div>
-    </>
-  );
+    </div>
+
+    {/* SIDE (future payroll rail) */}
+    <aside className="page-side" id="payroll-rail">
+      <div className="muted">
+        Select a team member to view payroll details.
+      </div>
+    </aside>
+  </div>
+);
 }

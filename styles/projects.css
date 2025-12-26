@@ -1,42 +1,42 @@
 
-.pm-project-card .pm-card__row__1 {
+.project-card .card__row__1 {
     display: grid;
     grid-template-columns: 2fr 3fr;
-    gap: var(--pm-gap-l);
+    gap: var(--gap-l);
     width: 100%;
 }
 
-.pm-project-card .pm-card__col__1 {
+.project-card .card__col__1 {
     display: flex;
 }
 
-.pm-project-card .pm-card__col__2 {
+.project-card .card__col__2 {
     display: grid;
     grid-template-columns: 1fr 1fr 1fr;
-    gap: var(--pm-gap);
+    gap: var(--gap);
 }
 
-.pm-inline-project-card {
+.inline-project-card {
     display: flex;
     flex-direction: column;
-    gap: var(--pm-gap-l);
+    gap: var(--gap-l);
 }
 
-.pm-inline-project-card .pm-card__row__1 {
+.inline-project-card .card__row__1 {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: var(--pm-gap);
+    gap: var(--gap);
 }
 
 
-.pm-tasks-header {
+.tasks-header {
   display: flex;
   align-items: center;
-  gap: var(--pm-gap);
+  gap: var(--gap);
 }
 
 /* Root container */
-.pm-task-status-switch {
+.task-status-switch {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
@@ -47,27 +47,27 @@
 }
 
 /* Labels */
-.pm-task-status-switch .pm-switch-label {
-  font-size: var(--pm-fs-body);
+.task-status-switch .switch-label {
+  font-size: var(--fs-body);
   font-weight: 500;
   opacity: 0.5;
-  color: var(--pm-surface-elevated);
+  color: var(--surface-elevated);
   transition: opacity 0.2s ease, color 0.2s ease;
 }
 
-.pm-task-status-switch .pm-switch-label.is-checked {
+.task-status-switch .switch-label.is-checked {
   opacity: 1;
 }
 
 /* Pill track */
-.pm-task-status-switch .pm-switch-toggle {
+.task-status-switch .switch-toggle {
   position: relative;
   width: 44px;
   height: 24px;
   padding: 0;
   border-radius: 999px;
-  border: 1px solid var(--pm-accent);
-  background: var(--pm-bg);
+  border: 1px solid var(--accent);
+  background: var(--bg-light);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -80,23 +80,23 @@
 }
 
 /* Closed state track */
-.pm-task-status-switch.is-closed .pm-switch-toggle {
-  background: var(--pm-accent-soft);
-  border-color: var(--pm-accent);
-  box-shadow: 0 0 0 1px var(--pm-shadow-accent);
+.task-status-switch.is-closed .switch-toggle {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--shadow-accent);
 }
 
 /* Knob */
-.pm-task-status-switch .pm-switch-knob {
+.task-status-switch .switch-knob {
   position: absolute;
   width: 18px;
   height: 18px;
   border-radius: 50%;
   left: 3px;
-  background: var(--pm-surface-elevated);
+  background: var(--surface-elevated);
   box-shadow:
-    0 0 0 1px var(--pm-shadow-100),
-    0 2px 4px var(--pm-shadow-300);
+    0 0 0 1px var(--shadow-100),
+    0 2px 4px var(--shadow-300);
   transition:
     left 0.2s ease,
     background 0.2s ease,
@@ -104,11 +104,11 @@
 }
 
 /* Closed knob position */
-.pm-task-status-switch.is-closed .pm-switch-knob {
+.task-status-switch.is-closed .switch-knob {
   left: calc(100% - 3px - 18px);
-  background: var(--pm-accent);
+  background: var(--accent);
   box-shadow:
-    0 0 0 1px var(--pm-shadow-100),
-    0 2px 6px var(--pm-shadow-accent);
+    0 0 0 1px var(--shadow-100),
+    0 2px 6px var(--shadow-accent);
 }
 

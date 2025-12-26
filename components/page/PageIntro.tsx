@@ -32,6 +32,9 @@ type CreateConfig = {
 type Props = {
   entity: Entity;
 
+  /** Optional title (display name) for ID pages */
+  title?: React.ReactNode;
+
   /** LEFT area (filters/controls) */
   left?: React.ReactNode;
 
@@ -58,6 +61,7 @@ type Props = {
 
 export default function PageIntro({
   entity,
+  title,
   left,
   right,
 
@@ -99,17 +103,31 @@ export default function PageIntro({
 
   const shouldShowDefaultNew = showNewButton && Boolean(onNew) && !create;
 
-  return (
-    <div data-entity={entity} className="pm-page-introWrap">
-      <div className={`pm-page-intro ${isCompact ? "is-compact" : ""}`}>
-        <div className="pm-page-intro__left">{left ?? null}</div>
+  const hasHeader = Boolean(title);
 
-        <div className="pm-page-intro__right">
+  return (
+    <div data-entity={entity} className="page-introWrap">
+      <div className={`page-intro ${isCompact ? "is-compact" : ""}`}>
+        <div className="page-intro__left">
+          {hasHeader ? (
+            <div>
+              <div className="kicker">{ENTITY_LABEL[entity]}</div>
+              <div className="h1">{title}</div>
+
+              {/* If you also passed filters/controls, render them under the title */}
+              {left ? <div style={{ marginTop: 10 }}>{left}</div> : null}
+            </div>
+          ) : (
+            left ?? null
+          )}
+        </div>
+
+        <div className="page-intro__right">
           {right ?? null}
 
           {create ? (
             <button
-              className="pm-new-toggle-btn"
+              className="new-toggle-btn"
               type="button"
               onClick={() => setOpen(!open)}
               aria-expanded={open}
@@ -121,7 +139,7 @@ export default function PageIntro({
           ) : null}
 
           {shouldShowDefaultNew ? (
-            <button className="pm-btn" type="button" onClick={onNew}>
+            <button className="btn" type="button" onClick={onNew}>
               {defaultNewLabel}
             </button>
           ) : null}
@@ -129,7 +147,7 @@ export default function PageIntro({
       </div>
 
       {create && open ? (
-        <div className="pm-new-toggle-panel">{create.panel({ close })}</div>
+        <div className="new-toggle-panel">{create.panel({ close })}</div>
       ) : null}
     </div>
   );

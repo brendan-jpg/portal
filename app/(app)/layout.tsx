@@ -1,16 +1,16 @@
-import { LeftSidebar } from "@/components/sidebar/left";
+import { LeftSidebar } from "@/components/sidebar";
 import { ToolbarProvider } from "@/components/toolbar/ToolbarContext";
 import { Toolbar } from "@/components/toolbar/Toolbar";
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="pm-shell" data-shell="app">
-      <LeftSidebar />
+    <div className="shell" data-shell="app">
+      <LeftSidebar/>
 
       <ToolbarProvider>
-        <main className="pm-shell-main">
+        <main className="shell-main">
           <Toolbar />
-          <div className="pm-shell-content">{children}</div>
+          <div className="shell-content">{children}</div>
         </main>
       </ToolbarProvider>
     </div>

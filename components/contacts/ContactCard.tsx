@@ -57,84 +57,78 @@ export default function ContactCard({
   const telHref = contact.phone ? `tel:${normalizeTel(contact.phone)}` : "";
   const mailHref = contact.email ? `mailto:${contact.email}` : "";
 
-  return (
-    <div
-      className="pm-card pm-contact-card pm-inline-editor"
-      data-post={contact.id}
-    >
-      <div className="pm-card__row__1">
-        <div className="pm-card__col__1">
-          <div className="pm-card__title_icon_wrap">
-            {href ? (
-              <Link className="pm-card__icon" href={href}>
-                {icon ?? defaultIcon()}
-                <div className="pm-card__title">
-                  <span className="pm-card__title_kicker">Contact</span>
-                  <span className="pm-card__title_value">{name}</span>
-                </div>
-              </Link>
-            ) : (
-              <div className="pm-card__icon">
-                {icon ?? defaultIcon()}
-                <div className="pm-card__title">
-                  <span className="pm-card__title_kicker">Contact</span>
-                  <span className="pm-card__title_value">{name}</span>
-                </div>
-              </div>
-            )}
-          </div>
+return (
+  <div
+    className="card contact-card"
+    data-post={contact.id}
+  >
+    <div className="card__row__1">
+      <div className="card__col__1">
+        <div className="card__title_icon_wrap">
+          <Link
+            className="card__icon"
+            href={`/contacts/${contact.id}`}
+          >
+            {icon ?? defaultIcon()}
+            <div className="card__title">
+              <span className="card__title_kicker">Contact</span>
+              <span className="card__title_value">{name}</span>
+            </div>
+          </Link>
         </div>
+      </div>
 
-        <div className="pm-card__col__2">
+
+        <div className="card__col__2">
           {/* Email */}
-          <div className="pm-field">
-            <div className="pm-label">Email</div>
+          <div className="field">
+            <div className="label">Email</div>
 
             {contact.email ? (
-              <a className="pm-input" href={mailHref}>
+              <a className="input" href={mailHref}>
                 {contact.email}
               </a>
             ) : canEdit ? (
               <input
-                className="pm-input"
+                className="input"
                 type="email"
                 value={contact.email ?? ""}
                 onChange={(e) => patch({ email: e.target.value })}
               />
             ) : (
-              <div className="pm-input" />
+              <div className="input" />
             )}
           </div>
 
           {/* Phone */}
-          <div className="pm-field">
-            <div className="pm-label">Phone</div>
+          <div className="field">
+            <div className="label">Phone</div>
 
             {contact.phone ? (
-              <a className="pm-input" href={telHref}>
+              <a className="input" href={telHref}>
                 {contact.phone}
               </a>
             ) : canEdit ? (
               <input
-                className="pm-input"
+                className="input"
                 type="text"
                 value={contact.phone ?? ""}
                 onChange={(e) => patch({ phone: e.target.value })}
               />
             ) : (
-              <div className="pm-input" />
+              <div className="input" />
             )}
           </div>
 
           {/* Linked user */}
-          <div className="pm-field">
-            <div className="pm-label">Linked user</div>
+          <div className="field">
+            <div className="label">Linked user</div>
 
             {!canEdit ? (
-              <div className="pm-input">{contact.linked_user_id ?? ""}</div>
+              <div className="input">{contact.linked_user_id ?? ""}</div>
             ) : (
               <input
-                className="pm-input"
+                className="input"
                 type="text"
                 value={contact.linked_user_id ?? ""}
                 onChange={(e) =>

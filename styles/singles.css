@@ -1,5 +1,5 @@
-.pm-related-section-label__text {
-    color: var(--pm-accent);
-    font-size: var(--pm-fs-h3); line-height: var(--pm-lh-heading); font-weight: var(--pm-fw-bold);
-    margin-bottom: var(--pm-gap-l);
+.related-section-label__text {
+    color: var(--accent);
+    font-size: var(--fs-h3); line-height: var(--lh-heading); font-weight: var(--fw-bold);
+    margin-bottom: var(--gap-l);
 }

@@ -30,40 +30,38 @@ type ToolbarRouteMeta = {
 };
 
 function routeMeta(pathname: string): ToolbarRouteMeta {
-  // normalize
   const p = (pathname || "/").split("?")[0].replace(/\/+$/, "") || "/";
 
-  // order matters (more specific first)
   if (p === "/" || p === "") return { entity: "base", title: "Dashboard" };
 
-  if (p.startsWith("/tasks")) return { entity: "task", title: "Tasks",};
-  if (p.startsWith("/projects")) return { entity: "project", title: "Projects",};
+  if (p.startsWith("/tasks")) return { entity: "task", title: "Tasks" };
+  if (p.startsWith("/projects")) return { entity: "project", title: "Projects" };
 
   if (p.startsWith("/companies")) return { entity: "company", title: "Companies" };
   if (p.startsWith("/contacts")) return { entity: "contact", title: "Contacts" };
 
   if (p.startsWith("/team")) return { entity: "team", title: "Team" };
 
-  if (p.startsWith("/leads")) return { entity: "lead", title: "Leads", };
-  if (p.startsWith("/deals")) return { entity: "base", title: "Deals", };
+  if (p.startsWith("/leads")) return { entity: "lead", title: "Leads" };
+  if (p.startsWith("/deals")) return { entity: "base", title: "Deals" };
 
-  if (p.startsWith("/revenue")) return { entity: "base", title: "Revenue", };
-  if (p.startsWith("/payroll")) return { entity: "base", title: "Payroll", };
+  if (p.startsWith("/revenue")) return { entity: "base", title: "Revenue" };
+  if (p.startsWith("/payroll")) return { entity: "base", title: "Payroll" };
 
   if (p.startsWith("/profile")) return { entity: "base", title: "Profile" };
-  if (p.startsWith("/notifications")) return { entity: "base", title: "Notifications" };
+  if (p.startsWith("/notifications"))
+    return { entity: "base", title: "Notifications" };
 
-  // fallback
   return { entity: "base", title: "Page" };
 }
 
 export function Toolbar() {
   const pathname = usePathname();
-  const { right } = useToolbar();
+  const { left, right } = useToolbar();
 
   const meta = React.useMemo(() => routeMeta(pathname), [pathname]);
 
-  // TODO: wire to real session data
+  // TODO: replace with your actual auth user when wired
   const user = {
     firstName: "Brendan",
     lastName: "McNulty",
@@ -71,25 +69,27 @@ export function Toolbar() {
     avatarUrl: null as string | null,
   };
 
-  // TODO: wire to real notifications
+  // TODO: wire real notifications
   const notifications: ToolbarNotification[] = [];
 
   return (
-    <div className="pm-toolbar" data-entity={meta.entity}>
-      <div className="pm-toolbar__left">
-        <div className="pm-toolbar-title">
-          <span className="pm-toolbar-title__icon" aria-hidden="true">
-            <Icon name={ENTITY_ICON[meta.entity]} />
-          </span>
+    <div className="toolbar" data-entity={meta.entity}>
+      <div className="toolbar__left">
+        {left ?? (
+          <div className="toolbar-title">
+            <span className="toolbar-title__icon" aria-hidden="true">
+              <Icon name={ENTITY_ICON[meta.entity]} />
+            </span>
 
-          <div className="pm-toolbar-title__text">
-            <div className="pm-toolbar-title__main">{meta.title}</div>
+            <div className="toolbar-title__text">
+              <div className="toolbar-title__main">{meta.title}</div>
+            </div>
           </div>
-        </div>
+        )}
       </div>
 
-      <div className="pm-toolbar__right">
-        {right ? <div className="pm-toolbar__extras">{right}</div> : null}
+      <div className="toolbar__right">
+        {right ? <div className="toolbar__extras">{right}</div> : null}
 
         <ToolbarNotifications items={notifications} />
         <ToolbarProfile

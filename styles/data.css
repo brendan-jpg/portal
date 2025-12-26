@@ -1,0 +1,103 @@
+/* =========================
+   ENTITY ACCENT OVERRIDES
+========================= */
+[data-entity="task"] {
+  --accent: var(--accent-task);
+  --focus-ring: 0 0 0 2px color-mix(in srgb, var(--accent-task) 35%, transparent);
+  --shadow-accent: 0 4px 14px color-mix(in srgb, var(--accent-task) 55%, transparent);
+  --shadow-accent-in: inset 0 2px 8px color-mix(in srgb, var(--accent-task) 50%, transparent);
+  --shadow-soft-accent: var(--shadow-accent), var(--shadow-light);
+}
+
+[data-entity="company"] {
+  --accent: var(--accent-company);
+  --focus-ring: 0 0 0 2px color-mix(in srgb, var(--accent-company) 35%, transparent);
+  --shadow-accent: 0 4px 14px color-mix(in srgb, var(--accent-company) 55%, transparent);
+  --shadow-accent-in: inset 0 2px 8px color-mix(in srgb, var(--accent-company) 50%, transparent);
+  --shadow-soft-accent: var(--shadow-accent), var(--shadow-light);
+}
+
+[data-entity="project"] {
+  --accent: var(--accent-project);
+  --focus-ring: 0 0 0 2px color-mix(in srgb, var(--accent-project) 35%, transparent);
+  --shadow-accent: 0 4px 14px color-mix(in srgb, var(--accent-project) 55%, transparent);
+  --shadow-accent-in: inset 0 2px 8px color-mix(in srgb, var(--accent-project) 50%, transparent);
+  --shadow-soft-accent: var(--shadow-accent), var(--shadow-light);
+}
+
+[data-entity="contact"] {
+  --accent: var(--accent-contact);
+  --focus-ring: 0 0 0 2px color-mix(in srgb, var(--accent-contact) 35%, transparent);
+  --shadow-accent: 0 4px 14px color-mix(in srgb, var(--accent-contact) 55%, transparent);
+  --shadow-accent-in: inset 0 2px 8px color-mix(in srgb, var(--accent-contact) 50%, transparent);
+  --shadow-soft-accent: var(--shadow-accent), var(--shadow-light);
+}
+
+[data-entity="base"] {
+  --accent: var(--accent-base);
+  --focus-ring: 0 0 0 2px color-mix(in srgb, var(--accent-base) 35%, transparent);
+  --shadow-accent: 0 4px 14px color-mix(in srgb, var(--accent-base) 55%, transparent);
+  --shadow-accent-in: inset 0 2px 8px color-mix(in srgb, var(--accent-base) 50%, transparent);
+  --shadow-soft-accent: var(--shadow-accent), var(--shadow-light);
+}
+
+/* Links/buttons inherit current accent */
+[data-entity] a:hover,
+[data-entity] button:hover {
+  color: var(--accent);
+}
+
+/* ---------- Dashboard accent via active left-sidebar link ---------- */
+.shell:has(.sidebar-link[aria-current="page"][data-entity="task"]),
+.shell:has(.sidebar-link.is-active[data-entity="task"]) {
+  --accent: var(--accent-task);
+  --focus-ring: 0 0 0 2px color-mix(in srgb, var(--accent-task) 35%, transparent);
+  --shadow-accent: 0 4px 14px color-mix(in srgb, var(--accent-task) 55%, transparent);
+  --shadow-accent-in: inset 0 2px 8px color-mix(in srgb, var(--accent-task) 50%, transparent);
+  --shadow-soft-accent: var(--shadow-accent), var(--shadow-light);
+}
+
+.shell:has(.sidebar-link[aria-current="page"][data-entity="company"]),
+.shell:has(.sidebar-link.is-active[data-entity="company"]) {
+  --accent: var(--accent-company);
+  --focus-ring: 0 0 0 2px color-mix(in srgb, var(--accent-company) 35%, transparent);
+  --shadow-accent: 0 4px 14px color-mix(in srgb, var(--accent-company) 55%, transparent);
+  --shadow-accent-in: inset 0 2px 8px color-mix(in srgb, var(--accent-company) 50%, transparent);
+  --shadow-soft-accent: var(--shadow-accent), var(--shadow-light);
+}
+
+.shell:has(.sidebar-link[aria-current="page"][data-entity="project"]),
+.shell:has(.sidebar-link.is-active[data-entity="project"]) {
+  --accent: var(--accent-project);
+  --focus-ring: 0 0 0 2px color-mix(in srgb, var(--accent-project) 35%, transparent);
+  --shadow-accent: 0 4px 14px color-mix(in srgb, var(--accent-project) 55%, transparent);
+  --shadow-accent-in: inset 0 2px 8px color-mix(in srgb, var(--accent-project) 50%, transparent);
+  --shadow-soft-accent: var(--shadow-accent), var(--shadow-light);
+}
+
+.shell:has(.sidebar-link[aria-current="page"][data-entity="contact"]),
+.shell:has(.sidebar-link.is-active[data-entity="contact"]) {
+  --accent: var(--accent-contact);
+  --focus-ring: 0 0 0 2px color-mix(in srgb, var(--accent-contact) 35%, transparent);
+  --shadow-accent: 0 4px 14px color-mix(in srgb, var(--accent-contact) 55%, transparent);
+  --shadow-accent-in: inset 0 2px 8px color-mix(in srgb, var(--accent-contact) 50%, transparent);
+  --shadow-soft-accent: var(--shadow-accent), var(--shadow-light);
+}
+
+.shell:has(.sidebar-link[aria-current="page"][data-entity="base"]),
+.shell:has(.sidebar-link.is-active[data-entity="base"]) {
+  --accent: var(--accent-base);
+  --focus-ring: 0 0 0 2px color-mix(in srgb, var(--accent-base) 35%, transparent);
+  --shadow-accent: 0 4px 14px color-mix(in srgb, var(--accent-base) 55%, transparent);
+  --shadow-accent-in: inset 0 2px 8px color-mix(in srgb, var(--accent-base) 50%, transparent);
+  --shadow-soft-accent: var(--shadow-accent), var(--shadow-light);
+}
+
+/* ---------- Shared sidebar shadow tokens (used by links + sidebars) ---------- */
+:root,
+[data-entity],
+.shell {
+  --sidebar-shadow:        var(--shadow-out);
+  --sidebar-shadow-hover:  var(--shadow-soft-accent);
+  --sidebar-shadow-active: var(--shadow-in);
+}

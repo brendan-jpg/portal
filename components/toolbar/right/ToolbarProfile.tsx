@@ -16,8 +16,8 @@ export function ToolbarProfile({
   avatarUrl,
 }: ToolbarProfileProps) {
   return (
-    <div className="pm-toolbar-profile">
-      <div className="pm-toolbar-profile__avatar">
+    <div className="toolbar-profile">
+      <div className="toolbar-profile__avatar">
         {avatarUrl ? (
           <Image
             src={avatarUrl}
@@ -26,18 +26,18 @@ export function ToolbarProfile({
             height={32}
           />
         ) : (
-          <span className="pm-toolbar-profile__initials">
+          <span className="toolbar-profile__initials">
             {firstName[0]}
             {lastName[0]}
           </span>
         )}
       </div>
 
-      <div className="pm-toolbar-profile__meta">
-        <span className="pm-toolbar-profile__name">
+      <div className="toolbar-profile__meta">
+        <span className="toolbar-profile__name">
           {firstName} {lastName}
         </span>
-        <span className="pm-toolbar-profile__email">{email}</span>
+        <span className="toolbar-profile__email">{email}</span>
       </div>
     </div>
   );

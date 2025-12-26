@@ -4,6 +4,9 @@ import * as React from "react";
 import PageIntro from "../page/PageIntro";
 import LeadsFilters, { type LeadUpdatedKey } from "@/components/leads/LeadsFilters";
 import LeadsListClient from "@/components/leads/LeadsListClient";
+import LeadEmailModal from "@/components/leads/LeadEmailModal";
+import CreateLeadInline from "@/components/leads/CreateLeadInline";
+import Icon from "@/components/ui/icons";
 
 type LeadRow = {
   id: string;
@@ -12,8 +15,10 @@ type LeadRow = {
   last_name: string | null;
   company_name: string | null;
   phone: string | null;
+  website: string | null;
   status: string;
   owner_user_id: string | null;
+  notes: string | null;
   last_contacted_at: string | null;
   last_inbound_at: string | null;
   created_at: string;
@@ -24,6 +29,7 @@ type LeadRow = {
     last_message_preview: string | null;
   } | null;
 };
+
 
 type Option = { id: string; label: string };
 
@@ -51,11 +57,16 @@ export default function LeadsPageClient({
   leads: LeadRow[];
   ownerOptions: Option[];
 }) {
+  // filters
   const [q, setQ] = React.useState("");
   const [statusVal, setStatusVal] = React.useState("all");
   const [ownerId, setOwnerId] = React.useState("all");
   const [updatedKey, setUpdatedKey] = React.useState<LeadUpdatedKey>("all");
 
+  // email modal
+  const [emailLead, setEmailLead] = React.useState<LeadRow | null>(null);
+
+  // derive filter options
   const statusOptions = React.useMemo(() => {
     const set = new Set<string>();
     leads.forEach((l) => set.add(String(l.status ?? "")));
@@ -140,28 +151,58 @@ export default function LeadsPageClient({
   }, [ownerOptions]);
 
   return (
-    <div className="pm-container">
-      <PageIntro
-        entity="lead"
-        left={
-          <>
-            <LeadsFilters
-              statusVal={statusVal}
-              onStatusChange={setStatusVal}
-              statusOptions={statusOptions}
-              ownerId={ownerId}
-              onOwnerChange={setOwnerId}
-              ownerOptions={ownerFilterOptions}
-              updatedKey={updatedKey}
-              onUpdatedChange={setUpdatedKey}
-              onClear={onClear}
-            />
-          </>
-        }
-        right={<div className="pm-muted">{filtered.length} leads</div>}
-      />
+    <>
+      <div className="page-grid" data-entity="lead">
+        {/* MAIN */}
+        <div className="page-main">
+          <PageIntro
+            entity="lead"
+            left={
+              <LeadsFilters
+                statusVal={statusVal}
+                onStatusChange={setStatusVal}
+                statusOptions={statusOptions}
+                ownerId={ownerId}
+                onOwnerChange={setOwnerId}
+                ownerOptions={ownerFilterOptions}
+                updatedKey={updatedKey}
+                onUpdatedChange={setUpdatedKey}
+                onClear={onClear}
+              />
+            }
+            right={<div className="muted">{filtered.length} leads</div>}
+            create={{
+              icon: <Icon name="plus" />,
+              ariaLabel: "New lead",
+              panel: ({ close }) => (
+                <CreateLeadInline
+                  onCreated={() => {
+                    // When create-lead is wired, prepend created lead to local state here.
+                    close();
+                  }}
+                  onClose={close}
+                />
+              ),
+            }}
+          />
 
-      <LeadsListClient leads={filtered} />
-    </div>
+          <LeadsListClient
+            leads={filtered}
+            onEmailLead={(l) => setEmailLead(l)}
+          />
+        </div>
+
+        {/* SIDE (no per-lead details anymore) */}
+        <aside className="page-side" id="leads-rail">
+          {/* data modules later */}
+        </aside>
+      </div>
+
+      <LeadEmailModal
+        open={!!emailLead}
+        lead={emailLead}
+        onClose={() => setEmailLead(null)}
+      />
+    </>
   );
 }

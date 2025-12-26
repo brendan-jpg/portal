@@ -2,11 +2,11 @@ export const dynamic = "force-dynamic";
 
 export default function ProfilePage() {
   return (
-    <div className="pm-page">
-      <h1 className="pm-page-title">Profile</h1>
+    <div className="page">
+      <h1 className="page-title">Profile</h1>
 
-      <div className="pm-card" style={{ marginTop: 16 }}>
-        <p className="pm-muted">
+      <div className="card" style={{ marginTop: 16 }}>
+        <p className="muted">
           Profile settings coming soon.
         </p>
       </div>

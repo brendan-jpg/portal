@@ -1,36 +1,36 @@
 
-.pm-company-card .pm-card__row__1 {
+.company-card .card__row__1 {
     display: grid;
     grid-template-columns: 2fr 3fr;
-    gap: var(--pm-gap-l);
+    gap: var(--gap-l);
     width: 100%;
 }
 
-.pm-company-card .pm-card__col__1 {
+.company-card .card__col__1 {
     display: flex;
 }
 
-.pm-company-card .pm-card__col__2 {
+.company-card .card__col__2 {
     display: grid;
     grid-template-columns: 1fr 1fr 1fr;
-    gap: var(--pm-gap);
+    gap: var(--gap);
 }
 
 
-.pm-inline-company-card {
+.inline-company-card {
     display: flex;
     flex-direction: column;
-    gap: var(--pm-gap-l);
+    gap: var(--gap-l);
 }
 
-.pm-inline-company-card .pm-card__row__1 {
+.inline-company-card .card__row__1 {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: var(--pm-gap-l);
+    gap: var(--gap-l);
     width: 100%;
 }
 
-.pm-inline-company-card .pm-card__col__1 {
+.inline-company-card .card__col__1 {
     display: flex;
     flex-direction: row;
     width: 100%;

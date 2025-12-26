@@ -15,7 +15,7 @@ type Props = {
 
 export default function DealsBoard({ dealsByStage, onDealClick }: Props) {
   return (
-    <div className="pm-deals__grid">
+    <div className="deals__grid">
       {DEAL_STAGES.map((s) => (
         <DealsColumn
           key={s.key}

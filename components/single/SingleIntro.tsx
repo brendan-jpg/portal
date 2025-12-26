@@ -15,23 +15,22 @@ const ENTITY_ICON: Record<Entity, React.ComponentProps<typeof Icon>["name"]> = {
 
 type Props = {
   entity: Entity;
-  title: string;        // e.g. "Acme Roofing"
-  ?: string;    // optional kicker / helper text
+  title: string;  
 };
 
 export default function SingleIntro({ entity, title,  }: Props) {
   return (
-    <div data-entity={entity} className="pm-page-intro pm-page-intro--single">
-      <div className="pm-page-intro__left">
-        <div className="pm-page-intro__title">
-          <span className="pm-page-intro__icon">
+    <div data-entity={entity} className="page-intro page-intro--single">
+      <div className="page-intro__left">
+        <div className="page-intro__title">
+          <span className="page-intro__icon">
             <Icon name={ENTITY_ICON[entity]} />
           </span>
 
-          <div className="pm-page-intro__text">
-            <h1 className="pm-h1">{title}</h1>
-            { && (
-              <div className="pm-page-intro__">
+          <div className="page-intro__text">
+            <h1 className="h1">{title}</h1>
+            { (
+              <div className="page-intro__">
                 {}
               </div>
             )}

@@ -1,8 +1,9 @@
-import Link from "next/link";
+"use client";
+
+import * as React from "react";
 import type { TeamMember } from "@/lib/team/types";
 import type { PayrollTaskRow } from "@/lib/payroll/types";
 import PmIcon from "@/components/ui/icons";
-
 
 function toInt(val: string | null) {
   const n = parseInt(String(val ?? "0"), 10);
@@ -18,7 +19,6 @@ function fmtMoney(n: number) {
 }
 
 function fmtRate(n: number) {
-  // $17/hr (no cents)
   return n.toLocaleString("en-US", {
     style: "currency",
     currency: "USD",
@@ -42,7 +42,6 @@ function taskTypeLabel(t: PayrollTaskRow) {
   return t.task_types?.[0]?.name ?? t.task_type_custom ?? "";
 }
 
-
 export default function ContractorPayrollCard({
   member,
   tasks,
@@ -56,119 +55,134 @@ export default function ContractorPayrollCard({
   const totalMins = tasks.reduce((sum, t) => sum + minutesTotal(t), 0);
   const totalPay = (totalMins / 60) * wage;
 
+  const hasTasks = tasks.length > 0;
+  const [isOpen, setIsOpen] = React.useState(false);
+
+  function toggle() {
+    if (!hasTasks) return;
+    setIsOpen((v) => !v);
+  }
+
   return (
     <div
-      className="pm-card pm-inline-editor pm-contractor-card"
+      className="card inline-editor payroll-card contractor"
       data-user={member.auth_user_id ?? ""}
       data-wage={member.wage ?? ""}
       data-role={(member.role_name ?? "").toLowerCase()}
+      data-has-tasks={hasTasks ? "1" : "0"}
+      data-open={isOpen ? "1" : "0"}
     >
-      {/* Card title */}
-      <div className="pm-card__row__1">
-        <div className="pm-card__col__1">
-          <div className="pm-card__title_icon_wrap">
-            <div className="pm-card__icon">
-              <PmIcon name="team" className="pm-icon" />
-
-              <div className="pm-card__title">
-                <span className="pm-card__title_kicker">Team</span>
-                <span className="pm-card__title_value">
-                  {member.display_name ?? "Team member"}
-                </span>
-              </div>
-            </div>
+      {/* Top row: title + caret (now matches Revenue kicker/value structure) */}
+      <div className="card__row__1 card__row__1--toggle">
+        <div className="card__title_icon_wrap">
+          <PmIcon name="team" />
+          <div className="card__title">
+            <span className="card__title_kicker">Team</span>
+            <span className="card__title_value">
+              {member.display_name ?? "Team member"}
+            </span>
           </div>
         </div>
+
+        <button
+          type="button"
+          className={`caret-btn ${hasTasks ? "" : "is-disabled"} ${
+            isOpen ? "is-open" : ""
+          }`}
+          onClick={toggle}
+          aria-expanded={hasTasks ? isOpen : false}
+          aria-disabled={!hasTasks}
+          title={hasTasks ? (isOpen ? "Hide tasks" : "Show tasks") : "No tasks"}
+        >
+          <PmIcon name="caret" />
+        </button>
       </div>
 
-      {/* Labels row */}
-      <div className="pm-data-label-row-1">
-        <div className="pm-label bottom-white">Qty</div>
-        <div className="pm-label bottom-white">Task</div>
-        <div className="pm-label bottom-white">Project</div>
-        <div className="pm-label bottom-white">Completed</div>
-        <div className="pm-label bottom-white">Time</div>
-        <div />
-        <div />
-      </div>
+      {/* Tasks (collapsed by default) */}
+      {hasTasks && isOpen ? (
+        <div className="collapse">
+          <div className="data-label-row-1">
+            <div className="label bottom-white">Qty</div>
+            <div className="label bottom-white">Task</div>
+            <div className="label bottom-white">Project</div>
+            <div className="label bottom-white">Completed</div>
+            <div className="label bottom-white">Time</div>
+            <div />
+            <div />
+          </div>
 
-      {/* Task rows */}
-      <div>
-        {tasks.length ? (
-          tasks.map((t) => {
-            const mins = minutesTotal(t);
+          <div>
+            {tasks.map((t) => {
+              const mins = minutesTotal(t);
 
-            return (
-              <div
-                key={t.id}
-                className="pm-data-row-1"
-                data-owner={member.auth_user_id ?? ""}
-                data-post={t.id}
-                data-task-hours={toInt(t.time_hour)}
-                data-task-minutes={toInt(t.time_minute)}
-                data-date={(t.date_completed ?? "").replaceAll("-", "")}
-              >
-                <div className="bottom-white">{t.quantity ?? ""}</div>
-                <div className="bottom-white">{taskTypeLabel(t)}</div>
+              return (
+                <div
+                  key={t.id}
+                  className="data-row-1"
+                  data-owner={member.auth_user_id ?? ""}
+                  data-post={t.id}
+                  data-task-hours={toInt(t.time_hour)}
+                  data-task-minutes={toInt(t.time_minute)}
+                  data-date={(t.date_completed ?? "").replaceAll("-", "")}
+                >
+                  <div className="bottom-white">{t.quantity ?? ""}</div>
+                  <div className="bottom-white">{taskTypeLabel(t)}</div>
 
-                {/* TODO: project join later */}
-                <div className="bottom-white">--</div>
+                  {/* TODO: project join later */}
+                  <div className="bottom-white">--</div>
 
-                <div className="bottom-white">{fmtDateMDY(t.date_completed)}</div>
+                  <div className="bottom-white">{fmtDateMDY(t.date_completed)}</div>
 
-                <div className="pm-time-total bottom-white">
-                  <span data-task-minutes-total={mins}>{fmtHM(mins)}</span>
+                  <div className="time-total bottom-white">
+                    <span data-task-minutes-total={mins}>{fmtHM(mins)}</span>
+                  </div>
+
+                  <div />
+                  <div />
                 </div>
-
-                <div />
-                <div />
-              </div>
-            );
-          })
-        ) : (
-          <div className="pm-muted" style={{ paddingTop: "var(--pm-gap-l)" }}>
-            No completed tasks in this range.
+              );
+            })}
           </div>
-        )}
-      </div>
+        </div>
+      ) : null}
 
-      {/* Summary band */}
-      <div className="pm-data-label-row-1">
+      {/* Bottom row: summary (always visible) */}
+      <div className="data-label-row-1">
         <div />
         <div />
         <div />
 
-        <div className="pm-date-range-display">
-          <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start" }}>
-            <div className="pm-label">Date range:</div>
-            <span className="pm-contractor-range">{rangeLabel}</span>
+        <div className="sum">
+          <div className="sum__stack">
+            <div className="sum__label">Date range:</div>
+            <span className="sum__value">{rangeLabel}</span>
           </div>
-          <div className="pm-sign" />
+          <div className="sum__op"> </div>
         </div>
 
-        <div className="pm-contractor-time-summary">
-          <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start" }}>
-            <div className="pm-label">Total time:</div>
-            <span className="pm-contractor-time-value">{fmtHM(totalMins)}</span>
+        <div className="sum">
+          <div className="sum__stack">
+            <div className="sum__label">Time:</div>
+            <span className="sum__value sum__value--muted">
+              {fmtHM(totalMins)}
+            </span>
           </div>
-          <div className="pm-sign" style={{ display: "flex" }}>
-            <div style={{ fontWeight: 600, textAlign: "center" }}>X</div>
-          </div>
+          <div className="sum__op">X</div>
         </div>
 
-        <div className="pm-contractor-time-summary">
-          <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start" }}>
-            <div className="pm-label">Rate:</div>
-            <span>{fmtRate(wage)}/hr</span>
+        <div className="sum">
+          <div className="sum__stack">
+            <div className="sum__label">Rate:</div>
+            <span className="sum__value">{fmtRate(wage)}/hr</span>
           </div>
-          <div className="pm-sign" style={{ display: "flex" }}>
-            <div style={{ fontWeight: 600, textAlign: "right" }}>=</div>
-          </div>
+          <div className="sum__op">=</div>
         </div>
 
-        <div className="pm-contractor-pay-summary">
-          <div className="pm-label">Total pay:</div>
-          <span className="pm-contractor-pay-value">{fmtMoney(totalPay)}</span>
+        <div className="sum sum--total">
+          <div className="sum__stack">
+            <div className="sum__label">Total pay:</div>
+            <span className="sum__value">{fmtMoney(totalPay)}</span>
+          </div>
         </div>
       </div>
     </div>

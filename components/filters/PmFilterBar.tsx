@@ -9,9 +9,9 @@ export default function PmFilterBar({
   children: React.ReactNode;
   className?: string;
 }) {
-  // Uses your WP classes: filter-wrap + pm-revenue-filter-wrap
+  // Uses your WP classes: filter-wrap + revenue-filter-wrap
   return (
-    <div className={`filter-wrap pm-revenue-filter-wrap ${className}`.trim()}>
+    <div className={`filter-wrap revenue-filter-wrap ${className}`.trim()}>
       {children}
     </div>
   );

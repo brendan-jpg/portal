@@ -190,23 +190,23 @@ export default function InlineCompanyCard({
 
   return (
     <div
-      className="pm-card pm-inline-company-card pm-inline-editor"
+      className="card inline-company-card inline-editor"
       data-post={company.id}
       data-mode={mode}
     >
       {/* Optional: you can render your icon somewhere if you want */}
-      {/* <div className="pm-card__icon">{cardIcon}</div> */}
+      {/* <div className="card__icon">{cardIcon}</div> */}
 
-      <div className="pm-section-label">
-        <span className="pm-section-label__text">Basic Info</span>
-        <span className="pm-divider"></span>
+      <div className="section-label">
+        <span className="section-label__text">Basic Info</span>
+        <span className="divider"></span>
       </div>
 
-      <div className="pm-card__row__1">
-        <div className="pm-field">
-          <div className="pm-label">Company name</div>
+      <div className="card__row__1">
+        <div className="field">
+          <div className="label">Company name</div>
           <input
-            className="pm-input"
+            className="input"
             type="text"
             value={isCreate ? (company.name ?? "") : nameDraft.draft}
             onChange={(e) => {
@@ -220,12 +220,12 @@ export default function InlineCompanyCard({
           />
         </div>
 
-        <div className="pm-field">
-          <div className="pm-label">Primary contact</div>
+        <div className="field">
+          <div className="label">Primary contact</div>
 
           {canSelectContact ? (
             <select
-              className="pm-input"
+              className="input"
               value={company.primary_contact_id ?? ""}
               onChange={(e) =>
                 patch({ primary_contact_id: e.target.value || null })
@@ -239,14 +239,14 @@ export default function InlineCompanyCard({
               ))}
             </select>
           ) : (
-            <div className="pm-input pm-muted">{primaryContactLabel || "—"}</div>
+            <div className="input muted">{primaryContactLabel || "—"}</div>
           )}
         </div>
 
-        <div className="pm-field">
-          <div className="pm-label">Business phone</div>
+        <div className="field">
+          <div className="label">Business phone</div>
           <input
-            className="pm-input"
+            className="input"
             type="text"
             value={isCreate ? (company.business_phone ?? "") : businessPhoneDraft.draft}
             placeholder="(555) 555-5555"
@@ -260,10 +260,10 @@ export default function InlineCompanyCard({
           />
         </div>
 
-        <div className="pm-field">
-          <div className="pm-label">Street address</div>
+        <div className="field">
+          <div className="label">Street address</div>
           <input
-            className="pm-input"
+            className="input"
             type="text"
             value={isCreate ? (company.street_address ?? "") : streetAddressDraft.draft}
             placeholder="123 Main St, City, ST"
@@ -278,16 +278,16 @@ export default function InlineCompanyCard({
         </div>
       </div>
 
-      <div className="pm-section-label">
-        <span className="pm-section-label__text">Website</span>
-        <span className="pm-divider"></span>
+      <div className="section-label">
+        <span className="section-label__text">Website</span>
+        <span className="divider"></span>
       </div>
 
-      <div className="pm-card__row__1">
-        <div className="pm-field">
-          <div className="pm-label">Website</div>
+      <div className="card__row__1">
+        <div className="field">
+          <div className="label">Website</div>
           <input
-            className="pm-input"
+            className="input"
             type="text"
             value={isCreate ? (company.website ?? "") : websiteDraft.draft}
             placeholder="example.com"
@@ -301,10 +301,10 @@ export default function InlineCompanyCard({
           />
         </div>
 
-        <div className="pm-field">
-          <div className="pm-label">Website CMS</div>
+        <div className="field">
+          <div className="label">Website CMS</div>
           <select
-            className="pm-input"
+            className="input"
             value={(company.website_cms as any) ?? ""}
             onChange={(e) =>
               patch({ website_cms: (e.target.value || null) as WebsiteCMS })
@@ -318,10 +318,10 @@ export default function InlineCompanyCard({
           </select>
         </div>
 
-        <div className="pm-field">
-          <div className="pm-label">Website email</div>
+        <div className="field">
+          <div className="label">Website email</div>
           <input
-            className="pm-input"
+            className="input"
             type="email"
             value={isCreate ? (company.website_email ?? "") : websiteEmailDraft.draft}
             placeholder="admin@example.com"
@@ -335,10 +335,10 @@ export default function InlineCompanyCard({
           />
         </div>
 
-        <div className="pm-field">
-          <div className="pm-label">Website password</div>
+        <div className="field">
+          <div className="label">Website password</div>
           <input
-            className="pm-input"
+            className="input"
             type="password"
             value={isCreate ? (company.website_password ?? "") : websitePasswordDraft.draft}
             placeholder="••••••••"
@@ -354,17 +354,17 @@ export default function InlineCompanyCard({
         </div>
       </div>
 
-      <div className="pm-section-label">
-        <span className="pm-section-label__text">Analytics</span>
-        <span className="pm-divider"></span>
+      <div className="section-label">
+        <span className="section-label__text">Analytics</span>
+        <span className="divider"></span>
       </div>
 
-      <div className="pm-card__row__1">
-        <div className="pm-card__col__1">
-          <div className="pm-field" style={{ width: "65%" }}>
-            <div className="pm-label">GA4 property ID</div>
+      <div className="card__row__1">
+        <div className="card__col__1">
+          <div className="field" style={{ width: "65%" }}>
+            <div className="label">GA4 property ID</div>
             <input
-              className="pm-input"
+              className="input"
               type="text"
               value={isCreate ? (company.ga4_property_id ?? "") : ga4PropertyIdDraft.draft}
               placeholder="123456789"
@@ -378,10 +378,10 @@ export default function InlineCompanyCard({
             />
           </div>
 
-          <div className="pm-field" style={{ width: "30%" }}>
-            <div className="pm-label">GA4 property start date</div>
+          <div className="field" style={{ width: "30%" }}>
+            <div className="label">GA4 property start date</div>
             <input
-              className="pm-input"
+              className="input"
               type="date"
               value={toDateInputValue(company.ga4_property_start_date as any)}
               onChange={(e) =>
@@ -391,10 +391,10 @@ export default function InlineCompanyCard({
           </div>
         </div>
 
-        <div className="pm-field">
-          <div className="pm-label">Looker Studio link</div>
+        <div className="field">
+          <div className="label">Looker Studio link</div>
           <textarea
-            className="pm-input"
+            className="input"
             rows={5}
             value={lookerText}
             placeholder='{"url":"https://...","notes":"..."}'
@@ -402,7 +402,7 @@ export default function InlineCompanyCard({
             onBlur={commitLookerJson}
           />
           {lookerError ? (
-            <div className="pm-muted" style={{ marginTop: 6 }}>
+            <div className="muted" style={{ marginTop: 6 }}>
               {lookerError}
             </div>
           ) : null}
@@ -411,17 +411,17 @@ export default function InlineCompanyCard({
 
       {/* Create-mode footer (Cancel removed) */}
       {isCreate ? (
-        <div className="pm-inline-editor__footer">
-          <div className="pm-inline-editor__footer__left">
-            <div className="pm-muted">
+        <div className="inline-editor__footer">
+          <div className="inline-editor__footer__left">
+            <div className="muted">
               {company.name?.trim() ? "" : "Add a company name to create."}
             </div>
           </div>
 
-          <div className="pm-inline-editor__footer__right">
+          <div className="inline-editor__footer__right">
             <button
               type="button"
-              className="pm-create-btn"
+              className="create-btn"
               onClick={onCreate}
               disabled={!company.name?.trim()}
             >

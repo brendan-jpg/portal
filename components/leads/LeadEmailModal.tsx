@@ -70,21 +70,21 @@ export default function LeadEmailModal({ open, lead, onClose }: Props) {
   if (!open || !lead) return null;
 
   return (
-    <div className="pm-modal">
-      <div className="pm-modal__backdrop" onClick={onClose} />
+    <div className="modal">
+      <div className="modal__backdrop" onClick={onClose} />
 
-      <div className="pm-modal__panel" role="dialog" aria-modal="true">
-        <div className="pm-modal__header">
+      <div className="modal__panel" role="dialog" aria-modal="true">
+        <div className="modal__header">
           <div>
-            <div className="pm-modal__title">Email lead</div>
-            <div className="pm-muted">
+            <div className="modal__title">Email lead</div>
+            <div className="muted">
               To: {leadName(lead)} — {lead.email}
             </div>
           </div>
 
           <button
             type="button"
-            className="pm-close-btn"
+            className="close-btn"
             onClick={onClose}
             aria-label="Close"
             title="Close"
@@ -93,10 +93,10 @@ export default function LeadEmailModal({ open, lead, onClose }: Props) {
           </button>
         </div>
 
-        <div className="pm-modal__body">
-          <label className="pm-label">Subject</label>
+        <div className="modal__body">
+          <label className="label">Subject</label>
           <input
-            className="pm-input"
+            className="input"
             value={subject}
             onChange={(e) => setSubject(e.target.value)}
             placeholder="Subject…"
@@ -104,9 +104,9 @@ export default function LeadEmailModal({ open, lead, onClose }: Props) {
 
           <div style={{ height: 12 }} />
 
-          <label className="pm-label">Message</label>
+          <label className="label">Message</label>
           <textarea
-            className="pm-textarea"
+            className="text-lightarea"
             value={text}
             onChange={(e) => setText(e.target.value)}
             placeholder="Write your email…"
@@ -114,15 +114,15 @@ export default function LeadEmailModal({ open, lead, onClose }: Props) {
           />
 
           {error && (
-            <div className="pm-error" style={{ marginTop: 12 }}>
+            <div className="error" style={{ marginTop: 12 }}>
               {error}
             </div>
           )}
         </div>
 
-        <div className="pm-modal__footer">
+        <div className="modal__footer">
           <button
-            className="pm-email-btn"
+            className="email-btn"
             onClick={onSend}
             disabled={!canSend}
           >

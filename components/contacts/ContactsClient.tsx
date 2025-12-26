@@ -6,24 +6,61 @@ import { patchContact, setContactCompanies } from "@/lib/contacts/actions";
 
 import PageIntro from "@/components/page/PageIntro";
 import ContactsList from "@/components/contacts/ContactsList";
+import InlineContactCard from "@/components/contacts/InlineContactCard";
 import CreateContactInline from "@/components/contacts/CreateContactInline";
 import Icon from "@/components/ui/icons";
 
+import ContactFilters, {
+  type ContactSortKey,
+  type ContactStatusKey,
+} from "./ContactFilters";
 
 type Option = { id: string; label: string };
 
 type Props = {
   initialContacts: Contact[];
   companyOptions: Option[];
+  ownerOptions: Option[];
 };
 
-export default function ContactsClient({ initialContacts, companyOptions }: Props) {
-  const [contacts, setContacts] = React.useState<Contact[]>(initialContacts);
-  const [isPending, startTransition] = React.useTransition();
+function contactName(c: Contact) {
+  const first = String(c.first_name ?? "").trim();
+  const last = String(c.last_name ?? "").trim();
+  const full = `${first} ${last}`.trim();
+  return full || String(c.email ?? "").trim() || "Unnamed contact";
+}
 
-  React.useEffect(() => {
-    setContacts(initialContacts);
-  }, [initialContacts]);
+export default function ContactsClient({
+  initialContacts,
+  companyOptions,
+  ownerOptions,
+}: Props) {
+  const [contacts, setContacts] = React.useState<Contact[]>(initialContacts);
+  const [pending, startTransition] = React.useTransition();
+
+  // filters
+  const [sortKey, setSortKey] = React.useState<ContactSortKey>("name_asc");
+  const [status, setStatus] = React.useState<ContactStatusKey>("all");
+  const [companyId, setCompanyId] = React.useState("all");
+  const [ownerId, setOwnerId] = React.useState("all");
+
+  // selection
+  const [selectedId, setSelectedId] = React.useState<string | null>(
+    initialContacts[0]?.id ?? null
+  );
+
+  React.useEffect(() => setContacts(initialContacts), [initialContacts]);
+
+  function clearFilters() {
+    setSortKey("name_asc");
+    setStatus("all");
+    setCompanyId("all");
+    setOwnerId("all");
+  }
+
+  function onContactSelect(c: Contact) {
+    setSelectedId(c.id);
+  }
 
   function onPatchContact(contactId: string, patch: Partial<Contact>) {
     setContacts((prev) =>
@@ -31,13 +68,18 @@ export default function ContactsClient({ initialContacts, companyOptions }: Prop
     );
 
     startTransition(async () => {
-      const updated = await patchContact(contactId, patch);
-      setContacts((prev) => prev.map((c) => (c.id === contactId ? updated : c)));
+      try {
+        const updated = await patchContact(contactId, patch);
+        setContacts((prev) =>
+          prev.map((c) => (c.id === contactId ? updated : c))
+        );
+      } catch (e) {
+        console.error(e);
+      }
     });
   }
 
   function onSetCompanies(contactId: string, companyIds: string[]) {
-    // optimistic update for UI
     setContacts((prev) =>
       prev.map((c) =>
         c.id === contactId ? { ...c, company_ids: companyIds } : c
@@ -45,34 +87,131 @@ export default function ContactsClient({ initialContacts, companyOptions }: Prop
     );
 
     startTransition(async () => {
-      const updated = await setContactCompanies(contactId, companyIds);
-      setContacts((prev) => prev.map((c) => (c.id === contactId ? updated : c)));
+      try {
+        const updated = await setContactCompanies(contactId, companyIds);
+        setContacts((prev) =>
+          prev.map((c) => (c.id === contactId ? updated : c))
+        );
+      } catch (e) {
+        console.error(e);
+      }
     });
   }
 
-  return (
-    <div className={isPending ? "pm-is-saving" : undefined}>
-      <div>
-<PageIntro
-  entity="contact"
-  create={{
-    icon: <Icon name="plus" />,
-    ariaLabel: "New contact",
-    panel: ({ close }) => (
-      <CreateContactInline
-        companyOptions={companyOptions}
-        onCreated={(created) => setContacts((prev) => [created, ...prev])}
-        onClose={close}
-      />
-    ),
-  }}
-/>
+  const filteredContacts = React.useMemo(() => {
+    let list = [...(contacts ?? [])];
 
+    // status placeholder (no-op for now)
+    if (status !== "all") {
+      // keep hook for later
+    }
+
+    if (companyId !== "all") {
+      list = list.filter((c) =>
+        (c.company_ids ?? []).map(String).includes(String(companyId))
+      );
+    }
+
+    // owner placeholder (no-op for now)
+    if (ownerId !== "all") {
+      // later: filter by owner_user_id
+    }
+
+    list.sort((a, b) => {
+      if (sortKey === "newest" || sortKey === "oldest") {
+        const ad = a.created_at ? new Date(a.created_at).getTime() : 0;
+        const bd = b.created_at ? new Date(b.created_at).getTime() : 0;
+        return sortKey === "newest" ? bd - ad : ad - bd;
+      }
+
+      const an = contactName(a).toLowerCase();
+      const bn = contactName(b).toLowerCase();
+      return sortKey === "name_asc"
+        ? an.localeCompare(bn)
+        : bn.localeCompare(an);
+    });
+
+    return list;
+  }, [contacts, status, companyId, ownerId, sortKey]);
+
+  // keep selection valid under filters
+  React.useEffect(() => {
+    setSelectedId((prev) => {
+      if (!filteredContacts.length) return null;
+      if (!prev) return filteredContacts[0].id;
+      const stillThere = filteredContacts.some((c) => c.id === prev);
+      return stillThere ? prev : filteredContacts[0].id;
+    });
+  }, [filteredContacts]);
+
+  const selectedContact = React.useMemo(() => {
+    if (!selectedId) return null;
+    return filteredContacts.find((c) => c.id === selectedId) ?? null;
+  }, [filteredContacts, selectedId]);
+
+  return (
+    <div
+      className={`page-grid${pending ? " is-saving" : ""}`}
+      data-entity="contact"
+    >
+      {/* MAIN */}
+      <div className="page-main">
+        <PageIntro
+          entity="contact"
+          left={
+            <ContactFilters
+              sortKey={sortKey}
+              onSortChange={setSortKey}
+              status={status}
+              onStatusChange={setStatus}
+              companyId={companyId}
+              onCompanyChange={setCompanyId}
+              companyOptions={companyOptions}
+              ownerId={ownerId}
+              onOwnerChange={setOwnerId}
+              ownerOptions={ownerOptions}
+              onClear={clearFilters}
+            />
+          }
+          create={{
+            icon: <Icon name="plus" />,
+            ariaLabel: "New contact",
+            panel: ({ close }) => (
+              <CreateContactInline
+                companyOptions={companyOptions}
+                onCreated={(created) => {
+                  setContacts((prev) => [created, ...prev]);
+                  setSelectedId(created.id);
+                  close();
+                }}
+                onClose={close}
+              />
+            ),
+          }}
+        />
+
+        <ContactsList
+          contacts={filteredContacts}
+          onContactSelect={onContactSelect}
+          selectedContactId={selectedId}
+          onPatchContact={onPatchContact}
+        />
       </div>
 
-      <ContactsList contacts={contacts} onPatchContact={onPatchContact} />
-      {/* Note: the archive list cards may not expose companies editing — that’s OK.
-          The InlineContactCard (on /contacts/[id]) will use onSetCompanies. */}
+      {/* SIDE (data only) */}
+      <aside className="page-side" id="contacts-rail">
+        {selectedContact ? (
+          <InlineContactCard
+            contact={selectedContact}
+            companyOptions={companyOptions}
+            mode="edit"
+            onPatchContact={onPatchContact}
+            onSetCompanies={onSetCompanies}
+          />
+        ) : (
+          <div className="muted">Select a contact to view details.</div>
+        )}
+      </aside>
     </div>
   );
 }

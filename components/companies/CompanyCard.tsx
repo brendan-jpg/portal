@@ -87,40 +87,40 @@ export default function CompanyCard({
     : "";
 
   return (
-    <div className="pm-card pm-company-card pm-inline-editor" data-post={company.id}>
-      <div className="pm-card__row__1">
-        <div className="pm-card__col__1">
-          <div className="pm-card__title_icon_wrap">
+    <div className="card company-card inline-editor" data-post={company.id}>
+      <div className="card__row__1">
+        <div className="card__col__1">
+          <div className="card__title_icon_wrap">
             {href ? (
-              <Link className="pm-card__icon" href={href}>
+              <Link className="card__icon" href={href}>
                 {icon ?? defaultIcon()}
-                <div className="pm-card__title">
-                  <span className="pm-card__title_kicker">Company</span>
-                  <span className="pm-card__title_value">{company.name}</span>
+                <div className="card__title">
+                  <span className="card__title_kicker">Company</span>
+                  <span className="card__title_value">{company.name}</span>
                 </div>
               </Link>
             ) : (
-              <div className="pm-card__icon">
+              <div className="card__icon">
                 {icon ?? defaultIcon()}
-                <div className="pm-card__title">
-                  <span className="pm-card__title_kicker">Company</span>
-                  <span className="pm-card__title_value">{company.name}</span>
+                <div className="card__title">
+                  <span className="card__title_kicker">Company</span>
+                  <span className="card__title_value">{company.name}</span>
                 </div>
               </div>
             )}
           </div>
         </div>
 
-        <div className="pm-card__col__2">
+        <div className="card__col__2">
           {/* Primary contact */}
-          <div className="pm-field">
-            <div className="pm-label">Primary contact</div>
+          <div className="field">
+            <div className="label">Primary contact</div>
 
             {!canEdit ? (
-              <div className="pm-input">{primaryContactLabel}</div>
+              <div className="input">{primaryContactLabel}</div>
             ) : canSelectContact ? (
               <select
-                className="pm-input"
+                className="input"
                 value={company.primary_contact_id ?? ""}
                 onChange={(e) => patch({ primary_contact_id: e.target.value || null })}
               >
@@ -134,47 +134,47 @@ export default function CompanyCard({
             ) : (
               // If you want to allow "free text" here, you should store it on CONTACT, not COMPANY.
               // So for now, just show the label as read-only even on inline pages without options.
-              <div className="pm-input">{primaryContactLabel}</div>
+              <div className="input">{primaryContactLabel}</div>
             )}
           </div>
 
           {/* Website */}
-          <div className="pm-field">
-            <div className="pm-label">Website</div>
+          <div className="field">
+            <div className="label">Website</div>
 
             {company.website ? (
-              <a className="pm-input" href={websiteHref} target="_blank" rel="noreferrer">
+              <a className="input" href={websiteHref} target="_blank" rel="noreferrer">
                 {company.website}
               </a>
             ) : canEdit ? (
               <input
-                className="pm-input"
+                className="input"
                 type="url"
                 value={company.website ?? ""}
                 onChange={(e) => patch({ website: e.target.value })}
               />
             ) : (
-              <div className="pm-input" />
+              <div className="input" />
             )}
           </div>
 
           {/* Business phone */}
-          <div className="pm-field">
-            <div className="pm-label">Business phone</div>
+          <div className="field">
+            <div className="label">Business phone</div>
 
             {company.business_phone ? (
-              <a className="pm-input" href={telHref}>
+              <a className="input" href={telHref}>
                 {company.business_phone}
               </a>
             ) : canEdit ? (
               <input
-                className="pm-input"
+                className="input"
                 type="text"
                 value={company.business_phone ?? ""}
                 onChange={(e) => patch({ business_phone: e.target.value })}
               />
             ) : (
-              <div className="pm-input" />
+              <div className="input" />
             )}
           </div>
         </div>

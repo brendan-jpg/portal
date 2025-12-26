@@ -65,8 +65,8 @@ export default function AnalyticsSummaryPanel({
     };
   }, [data, range]);
 
-  if (error) return <div className="pm-muted">Error loading summary</div>;
-  if (!data) return <div className="pm-muted">Loading summary…</div>;
+  if (error) return <div className="muted">Error loading summary</div>;
+  if (!data) return <div className="muted">Loading summary…</div>;
 
 const sessionsTotal = data.rows
   ?.reduce((sum: number, r: any) => sum + Number(r.sessions || 0), 0)
@@ -78,27 +78,27 @@ const usersTotal = data.rows
 
 
 return (
-  <div className="pm-client-dash-data-card pm-card">
-    <div className="pm-ga4-summary-wrapper">
-      <div className="pm-ga4-card-header">
-        <div className="pm-ga4-card-title">Users & Sessions</div>
-        <div className="pm-ga4-date-value">
+  <div className="client-dash-data-card card">
+    <div className="ga4-summary-wrapper">
+      <div className="ga4-card-header">
+        <div className="ga4-card-title">Users & Sessions</div>
+        <div className="ga4-date-value">
           {data.startDate} → {data.endDate}
         </div>
       </div>
 
-      <div className="pm-ga4-summary">
+      <div className="ga4-summary">
         <div>
-          <div className="pm-ga4-label">Sessions</div>
-          <div className="pm-ga4-value">{sessionsTotal}</div>
+          <div className="ga4-label">Sessions</div>
+          <div className="ga4-value">{sessionsTotal}</div>
         </div>
         <div>
-          <div className="pm-ga4-label">Users</div>
-          <div className="pm-ga4-value">{usersTotal}</div>
+          <div className="ga4-label">Users</div>
+          <div className="ga4-value">{usersTotal}</div>
         </div>
       </div>
 
-      <div className="pm-ga4-chart-wrapper">
+      <div className="ga4-chart-wrapper">
         <canvas ref={canvasRef} />
       </div>
     </div>

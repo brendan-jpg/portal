@@ -74,42 +74,42 @@ export function ToolbarNotifications({ items, unreadCount, onMarkAllRead }: Prop
   }, [open]);
 
   return (
-    <div className="pm-toolbar-notifs" ref={wrapRef}>
+    <div className="toolbar-notifs" ref={wrapRef}>
       <button
         ref={btnRef}
         type="button"
-        className="pm-toolbar-notifs__btn"
+        className="toolbar-notifs__btn"
         aria-label="Notifications"
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
       >
         <BellIcon />
-        {badge > 0 ? <span className="pm-toolbar-notifs__badge">{badge}</span> : null}
+        {badge > 0 ? <span className="toolbar-notifs__badge">{badge}</span> : null}
       </button>
 
-      <div className={`pm-toolbar-notifs__panel ${open ? "is-open" : ""}`} role="menu">
-        <div className="pm-toolbar-notifs__head">
-          <span className="pm-toolbar-notifs__title">Notifications</span>
+      <div className={`toolbar-notifs__panel ${open ? "is-open" : ""}`} role="menu">
+        <div className="toolbar-notifs__head">
+          <span className="toolbar-notifs__title">Notifications</span>
 
           {onMarkAllRead ? (
             <button
               type="button"
-              className="pm-toolbar-notifs__action"
+              className="toolbar-notifs__action"
               onClick={() => onMarkAllRead()}
             >
               Mark all read
             </button>
           ) : (
-            <span className="pm-toolbar-notifs__muted">
+            <span className="toolbar-notifs__muted">
               {items.length ? `${items.length} total` : "None"}
             </span>
           )}
         </div>
 
-        <div className="pm-toolbar-notifs__list">
+        <div className="toolbar-notifs__list">
           {items.length === 0 ? (
-            <div className="pm-toolbar-notifs__empty">You’re all caught up.</div>
+            <div className="toolbar-notifs__empty">You’re all caught up.</div>
           ) : (
             items.slice(0, 12).map((n) => (
               <NotificationRow key={n.id} n={n} onPick={() => setOpen(false)} />
@@ -117,9 +117,9 @@ export function ToolbarNotifications({ items, unreadCount, onMarkAllRead }: Prop
           )}
         </div>
 
-        <div className="pm-toolbar-notifs__foot">
+        <div className="toolbar-notifs__foot">
           <Link
-            className="pm-toolbar-notifs__viewall"
+            className="toolbar-notifs__viewall"
             href="/notifications"
             onClick={() => setOpen(false)}
           >
@@ -134,18 +134,18 @@ export function ToolbarNotifications({ items, unreadCount, onMarkAllRead }: Prop
 function NotificationRow({ n, onPick }: { n: ToolbarNotification; onPick: () => void }) {
   const content = (
     <>
-      <div className="pm-toolbar-notifs__rowTop">
-        <span className="pm-toolbar-notifs__rowTitle">{n.title}</span>
+      <div className="toolbar-notifs__rowTop">
+        <span className="toolbar-notifs__rowTitle">{n.title}</span>
         {n.createdAtLabel ? (
-          <span className="pm-toolbar-notifs__rowTime">{n.createdAtLabel}</span>
+          <span className="toolbar-notifs__rowTime">{n.createdAtLabel}</span>
         ) : null}
       </div>
 
-      {n.body ? <div className="pm-toolbar-notifs__rowBody">{n.body}</div> : null}
+      {n.body ? <div className="toolbar-notifs__rowBody">{n.body}</div> : null}
     </>
   );
 
-  const cls = `pm-toolbar-notifs__row ${n.unread ? "is-unread" : ""}`;
+  const cls = `toolbar-notifs__row ${n.unread ? "is-unread" : ""}`;
 
   return n.href ? (
     <Link className={cls} href={n.href} role="menuitem" onClick={onPick}>
@@ -161,7 +161,7 @@ function NotificationRow({ n, onPick }: { n: ToolbarNotification; onPick: () => 
 function BellIcon() {
   return (
     <svg
-      className="pm-toolbar-notifs__icon"
+      className="toolbar-notifs__icon"
       viewBox="0 0 24 24"
       width="18"
       height="18"

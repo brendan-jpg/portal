@@ -19,7 +19,10 @@ type SidebarIcon =
   | "budget"
   | "date"
   | "plus"
-  | "department";
+  | "department"
+  | "settings"
+  | "logout";
+
 
 type Props = {
   href: string;
@@ -39,7 +42,7 @@ export function SidebarLink({ href, label, entity, icon = "none" }: Props) {
       data-entity={entity}
       aria-current={isActive ? "page" : undefined}
     >
-      {icon !== "none" && <Icon name={icon} className="pm-sidebar-icon" />}
+      {icon !== "none" && <Icon name={icon} className="sidebar-icon" />}
       <span className="sidebar-link-txt">{label}</span>
     </Link>
   );

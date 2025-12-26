@@ -17,19 +17,19 @@ export default function AnalyticsTopPagesPanel({
     fetcher
   );
 
-  if (error) return <div className="pm-muted">Error loading top pages</div>;
-  if (!data) return <div className="pm-muted">Loading top pages…</div>;
+  if (error) return <div className="muted">Error loading top pages</div>;
+  if (!data) return <div className="muted">Loading top pages…</div>;
 
   return (
-    <div className="pm-client-dash-data-card pm-card">
-      <div className="pm-ga4-card-header">
-        <div className="pm-ga4-card-title">Top Pages</div>
-        <div className="pm-ga4-date-value">
+    <div className="client-dash-data-card card">
+      <div className="ga4-card-header">
+        <div className="ga4-card-title">Top Pages</div>
+        <div className="ga4-date-value">
           {data.startDate} → {data.endDate}
         </div>
       </div>
 
-      <table className="pm-ga4-table" style={{ width: "100%", borderCollapse: "collapse" }}>
+      <table className="ga4-table" style={{ width: "100%", borderCollapse: "collapse" }}>
         <thead>
           <tr>
             <th>Page</th>

@@ -108,37 +108,37 @@ export default function PmFilter<T extends string>({
   return (
     <div
       ref={wrapRef}
-      className={`pm-filter ${open ? "is-open" : ""}`}
+      className={`filter ${open ? "is-open" : ""}`}
       data-filter={filterKey}
       data-default={
         defaultValue !== undefined ? String(defaultValue) : undefined
       }
     >
       {/* Left icon */}
-      <PmIcon name={iconName} className="pm-mini-icon" />
+      <PmIcon name={iconName} className="mini-icon" />
 
       {/* Toggle */}
       <button
         type="button"
-        className="pm-filter-toggle"
+        className="filter-toggle"
         aria-haspopup="listbox"
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
       >
-        <span className="pm-filter-title">{title}</span>
-        <span className="pm-filter-value">{label}</span>
+        <span className="filter-title">{title}</span>
+        <span className="filter-value">{label}</span>
         <ChevronDown />
       </button>
 
       {/* Menu */}
-      <div className="pm-filter-menu" role="listbox" aria-label={title}>
+      <div className="filter-menu" role="listbox" aria-label={title}>
         {options.map((opt) => {
           const checked = opt.value === value;
           return (
             <button
               key={opt.value}
               type="button"
-              className={`pm-filter-option ${checked ? "is-checked" : ""}`}
+              className={`filter-option ${checked ? "is-checked" : ""}`}
               onClick={() => select(opt.value)}
               data-value={opt.value}
             >

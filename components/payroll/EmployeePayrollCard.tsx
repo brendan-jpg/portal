@@ -1,4 +1,6 @@
-import Link from "next/link";
+"use client";
+
+import * as React from "react";
 import type { TeamMember } from "@/lib/team/types";
 import PmIcon from "@/components/ui/icons";
 
@@ -21,75 +23,78 @@ export default function EmployeePayrollCard({
 }) {
   const total = salaryPay + revSharePay;
 
+  // Employees currently have no task rows to expand.
+  const hasTasks = false;
+  const isOpen = false;
+
   return (
     <div
-      className="pm-card pm-inline-editor pm-contractor-card"
+      className="card inline-editor payroll-card employee"
       data-user={member.auth_user_id ?? ""}
       data-salary={member.salary ?? ""}
       data-role={(member.role_name ?? "").toLowerCase()}
       data-rev-share={member.rev_share ?? ""}
+      data-has-tasks={hasTasks ? "1" : "0"}
+      data-open={isOpen ? "1" : "0"}
     >
-      {/* Card title */}
-      <div className="pm-card__row__1">
-        <div className="pm-card__col__1">
-          <div className="pm-card__title_icon_wrap">
-            <div className="pm-card__icon">
-              <PmIcon name="team" className="pm-icon" />
-
-              <div className="pm-card__title">
-                <span className="pm-card__title_kicker">Team</span>
-                <span className="pm-card__title_value">
-                  {member.display_name ?? "Team member"}
-                </span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-
-
-      {/* Employee band (matches screenshot layout intent) */}
-      <div className="pm-data-label-row-1">
-        <div />
-        <div />
-        <div />
-
-        <div className="pm-date-range-display" style={{ display: "flex" }}>
-          <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start" }}>
-            <div className="pm-label">Date range:</div>
-            <span className="pm-employee-range">{rangeLabel}</span>
-          </div>
-          <div className="pm-sign" style={{ display: "flex" }}>
-            <div style={{ fontWeight: 600, textAlign: "center" }}>X</div>
-          </div>
-        </div>
-
-        <div className="pm-salary">
-          <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start" }}>
-            <div className="pm-label">Salary</div>
-            <span className="pm-employee-salary-value">
-              {fmtMoney(Number(member.salary ?? 0))}/yr
+      {/* Top row: title + caret (now matches Revenue kicker/value structure) */}
+      <div className="card__row__1 card__row__1--toggle">
+        <div className="card__title_icon_wrap">
+          <PmIcon name="team" />
+          <div className="card__title">
+            <span className="card__title_kicker">Team</span>
+            <span className="card__title_value">
+              {member.display_name ?? "Team member"}
             </span>
           </div>
-          <div className="pm-sign">
-            <div style={{ fontWeight: 600, textAlign: "right" }}>+</div>
-          </div>
         </div>
 
-        <div className="pm-salary">
-          <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start" }}>
-            <div className="pm-label">Rev. share:</div>
-            <span className="pm-employee-revshare-value">{fmtMoney(revSharePay)}</span>
+        <button
+          type="button"
+          className="caret-btn is-disabled"
+          aria-expanded={false}
+          aria-disabled={true}
+          title="No tasks"
+        >
+          <PmIcon name="caret" />
+        </button>
+      </div>
+
+      {/* Bottom row: summary (always visible) */}
+      <div className="data-label-row-1">
+        <div />
+        <div />
+        <div />
+
+        <div className="sum">
+          <div className="sum__stack">
+            <div className="sum__label">Date range:</div>
+            <span className="sum__value">{rangeLabel}</span>
           </div>
-          <div className="pm-sign">
-            <div style={{ fontWeight: 600, textAlign: "right" }}>=</div>
-          </div>
+          <div className="sum__op"> </div>
         </div>
 
-        <div className="pm-contractor-pay-summary">
-          <div className="pm-label">Total pay:</div>
-          <span className="pm-contractor-pay-value">{fmtMoney(total)}</span>
+        <div className="sum">
+          <div className="sum__stack">
+            <div className="sum__label">Salary:</div>
+            <span className="sum__value">{fmtMoney(salaryPay)}</span>
+          </div>
+          <div className="sum__op">+</div>
+        </div>
+
+        <div className="sum">
+          <div className="sum__stack">
+            <div className="sum__label">Rev. share:</div>
+            <span className="sum__value">{fmtMoney(revSharePay)}</span>
+          </div>
+          <div className="sum__op">=</div>
+        </div>
+
+        <div className="sum sum--total">
+          <div className="sum__stack">
+            <div className="sum__label">Total pay:</div>
+            <span className="sum__value">{fmtMoney(total)}</span>
+          </div>
         </div>
       </div>
     </div>

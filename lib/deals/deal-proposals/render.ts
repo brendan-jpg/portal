@@ -57,31 +57,31 @@ export function renderProposalHtml(input: RenderInput) {
   <title>${escapeHtml(title)}</title>
   <style>
     :root {
-      --pm-text: #111;
-      --pm-text-muted: #555;
-      --pm-surface: #fff;
-      --pm-border: rgba(0,0,0,.12);
+      --text-light: #111;
+      --text-light: #555;
+      --surface: #fff;
+      --border: rgba(0,0,0,.12);
     }
     body {
       font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;
-      color: var(--pm-text);
-      background: var(--pm-surface);
+      color: var(--text-light);
+      background: var(--surface);
       margin: 0;
       padding: 32px;
     }
     .wrap { max-width: 800px; margin: 0 auto; }
-    .kicker { color: var(--pm-text-muted); font-size: 12px; margin-bottom: 6px; }
+    .kicker { color: var(--text-light); font-size: 12px; margin-bottom: 6px; }
     h1 { margin: 0 0 10px; font-size: 28px; }
     h2 { margin: 20px 0 8px; font-size: 18px; }
-    p, li { color: var(--pm-text); line-height: 1.5; }
-    .meta { margin-top: 8px; color: var(--pm-text-muted); font-size: 13px; }
+    p, li { color: var(--text-light); line-height: 1.5; }
+    .meta { margin-top: 8px; color: var(--text-light); font-size: 13px; }
     .sig {
       margin-top: 28px;
       padding-top: 14px;
-      border-top: 1px solid var(--pm-border);
+      border-top: 1px solid var(--border);
       font-size: 14px;
     }
-    .sig-img { margin-top: 8px; max-width: 260px; height: auto; border: 1px solid var(--pm-border); }
+    .sig-img { margin-top: 8px; max-width: 260px; height: auto; border: 1px solid var(--border); }
   </style>
 </head>
 <body>

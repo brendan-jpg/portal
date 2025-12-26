@@ -12,8 +12,10 @@ type LeadRow = {
   last_name: string | null;
   company_name: string | null;
   phone: string | null;
+  website: string | null;
   status: string;
   owner_user_id: string | null;
+  notes: string | null;
   last_contacted_at: string | null;
   last_inbound_at: string | null;
   created_at: string;
@@ -32,8 +34,10 @@ const LEADS_SELECT = `
   last_name,
   company_name,
   phone,
+  website,
   status,
   owner_user_id,
+  notes,
   last_contacted_at,
   last_inbound_at,
   created_at,
@@ -55,32 +59,17 @@ export default async function LeadsPage() {
 
   if (error) {
     return (
-      <div className="pm-page-grid" data-entity="lead">
-        <div className="pm-page-main">
-          <div className="pm-card">
-            <div className="pm-card__title">Leads</div>
-            <div className="pm-muted">Error: {error.message}</div>
-          </div>
-        </div>
-
-        <div className="pm-page-side">{/* optional modules */}</div>
+      <div className="card" data-entity="lead">
+        <div className="card__title">Leads</div>
+        <div className="muted">Error: {error.message}</div>
       </div>
     );
   }
 
   const leads = (data ?? []) as unknown as LeadRow[];
 
-  // If you already have team members somewhere, pass them in here.
-  // For now: empty list (Owner filter will still show "Unassigned" + "All")
+  // You can wire real owners later
   const ownerOptions: { id: string; label: string }[] = [];
 
-  return (
-    <div className="pm-page-grid" data-entity="lead">
-      <div className="pm-page-main">
-        <LeadsPageClient leads={leads} ownerOptions={ownerOptions} />
-      </div>
-
-      <div className="pm-page-side">{/* optional modules */}</div>
-    </div>
-  );
+  return <LeadsPageClient leads={leads} ownerOptions={ownerOptions} />;
 }

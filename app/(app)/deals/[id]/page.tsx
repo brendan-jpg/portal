@@ -20,15 +20,13 @@ export default async function DealSinglePage({ params }: Props) {
   if (!deal) notFound();
 
   return (
-    <section className="pm-section" data-entity="deal" data-id={id}>
-      <div className="pm-container">
+    <section data-entity="deal" data-id={id}>
         <DealProposalClient
           dealId={id}
           deal={deal}
           initialProposal={proposal}
           serviceOptions={serviceOptions}
         />
-      </div>
     </section>
   );
 }

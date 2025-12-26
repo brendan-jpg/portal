@@ -1,0 +1,274 @@
+
+.create-btn,
+.create-btn-2 {
+  min-width: 80px;
+  width: 100%;
+  padding: var(--pad-s);
+  border: 1px solid;
+  border-radius: var(--radius-s);
+  border-color: var(--accent);
+  font-weight: var(--fw-bold);
+  font-size: var(--fs-body);
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  transition: var(--transition);
+  margin-top: var(--gap-l);
+}
+
+.create-btn {
+  background: var(--bg-light);
+  color: var(--surface);
+}
+
+.create-btn-2 {
+  background: var(--bg-light-med);
+  color: var(--surface);
+}
+
+/* =========================
+   EMAIL BUTTON — match your button language
+========================= */
+
+.email-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  position: relative; /* required */
+  overflow: hidden;
+  line-height: .8;
+
+  padding: 3px 8px;
+  border-radius: var(--radius-s);
+
+  font-size: var(--fs-body-sm);
+  font-weight: 600;
+  letter-spacing: 0.2px;
+
+  color: var(--text-light);
+  background: var(--surface-elevated);
+  border: 1px solid var(--border);
+
+  cursor: pointer;
+  user-select: none;
+
+  box-shadow:
+    0 2px 6px rgba(0, 0, 0, 0.25),
+    inset 0 1px 0 rgba(255, 255, 255, 0.04);
+
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    transform 120ms ease;
+}
+
+.email-btn::after {
+  content: "";
+  position: absolute;
+  inset: auto -20% -20% auto; /* bottom-right bias */
+  width: 140%;
+  height: 140%;
+
+  background: radial-gradient(
+    circle at bottom right,
+    color-mix(in srgb, var(--accent) 35%, transparent) 0%,
+    transparent 55%
+  );
+
+  opacity: 0.85;
+  pointer-events: none;
+  transition: opacity 160ms ease, transform 160ms ease;
+}
+
+.email-btn:hover {
+  background: var(--surface-hover);
+  border-color: var(--accent);
+  box-shadow:
+    0 6px 16px rgba(0, 0, 0, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  transform: translateY(-1px);
+}
+
+.email-btn:hover::after {
+  opacity: 1;
+  transform: translate(4px, 4px);
+}
+
+.email-btn:active::after {
+  opacity: 0.7;
+  transform: translate(1px, 1px);
+}
+
+.close-btn {
+  height: 20px;
+  width: 20px;
+  background-color: var(--surface);
+  padding: 0px;
+  border: none;
+  cursor: pointer;
+  color: var(--bg-light);
+  transition: var(--transition);
+}
+
+.close-btn:hover {
+  color: var(--danger);
+}
+
+
+.action-cycle {
+  appearance: none;
+  background: transparent;
+  border: 1px solid var(--border-subtle, rgba(0,0,0,0.1));
+  border-radius: 999px;
+
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+
+  color: var(--text-light);
+  cursor: pointer;
+
+  transition:
+    color 0.15s ease,
+    background-color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+/* Hover (non-active, non-disabled) */
+.action-cycle:hover:not(.is-active):not(:disabled) {
+  color: var(--text-light);
+  border-color: var(--border, rgba(0,0,0,0.25));
+  background: var(--surface-elevated, rgba(0,0,0,0.03));
+}
+
+/* Active cycle */
+.action-cycle.is-active {
+  color: var(--accent, currentColor);
+  border-color: var(--accent, currentColor);
+  background: var(--accent-soft, rgba(0,0,0,0.06));
+  transform: scale(1.06);
+}
+
+/* Disabled (create mode) */
+.action-cycle:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Optional: make wide buttons match your style */
+.btn--wide {
+  width: 100%;
+}
+
+
+.caret-btn {
+  color: var(--text-light);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border, rgba(255,255,255,.15));
+  background: var(--surface-elevated);
+  border-radius: var(--radius-s);
+
+  width: 30px;
+  height: 30px;
+
+  cursor: pointer;
+  transition: transform var(--transition), filter var(--transition), box-shadow var(--transition);
+}
+
+.caret-btn svg {
+  display: flex;
+  width: 18px;
+  height: 18px;
+    align-items: center;
+  justify-content: center;
+}
+
+.caret-btn:hover {
+  filter: brightness(1.06);
+  box-shadow: var(--shadow-out-dark);
+}
+
+.caret-btn.is-open {
+  transform: rotate(180deg);
+}
+
+
+/* =========================
+   New / Create Toggle
+========================= */
+
+.new-toggle-btn {
+  --btn-accent-soft: color-mix(in srgb, var(--accent) 55%, transparent);
+
+  cursor: pointer;
+
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: none;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  background:
+    radial-gradient(
+      circle at 30% 25%,
+      rgba(255,255,255,0.25),
+      transparent 55%
+    ),
+    var(--accent);
+
+  color: var(--bg-light);
+
+  transition:
+    transform 0.18s ease,
+    box-shadow 0.25s ease,
+    filter 0.25s ease;
+}
+
+/* icon */
+.new-toggle-btn svg {
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
+  transition:
+    transform 0.25s ease,
+    filter 0.25s ease;
+}
+
+/* Hover */
+.new-toggle-btn:hover {
+  transform: scale(1.08);
+  box-shadow:
+    0 6px 10px color-mix(in srgb, var(--accent) 55%, transparent),
+    inset 0 1px 0 rgba(255,255,255,0.35);
+}
+
+/* Active / expanded */
+.new-toggle-btn[aria-expanded="true"],
+.new-toggle-btn.is-active {
+  transform: rotate(45deg) scale(1.1);
+
+  box-shadow:
+    0 0 0 2px var(--btn-accent-soft),
+    0 5px 8px color-mix(in srgb, var(--accent) 65%, transparent),
+    inset 0 2px 6px rgba(0,0,0,0.25);
+
+  filter: saturate(1.15);
+}
+
+/* Icon animation when active */
+.new-toggle-btn[aria-expanded="true"] svg,
+.new-toggle-btn.is-active svg {
+  transform: rotate(90deg) scale(0.95);
+}
+
+/* Press */
+.new-toggle-btn:active {
+  transform: scale(0.98);
+}

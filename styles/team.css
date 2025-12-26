@@ -1,17 +1,17 @@
 
-.pm-team-card .pm-card__row__1 {
+.team-card .card__row__1 {
     display: grid;
     grid-template-columns: 2fr 3fr;
-    gap: var(--pm-gap-l);
+    gap: var(--gap-l);
     width: 100%;
 }
 
-.pm-team-card .pm-card__col__1 {
+.team-card .card__col__1 {
     display: flex;
 }
 
-.pm-team-card .pm-card__col__2 {
+.team-card .card__col__2 {
     display: grid;
     grid-template-columns: 1fr 1fr 1fr;
-    gap: var(--pm-gap);
+    gap: var(--gap);
 }

@@ -32,20 +32,20 @@ export default function TasksSectionClient({
   return (
     <>
       {/* Header row: Tasks | divider | toggle */}
-      <div className="pm-section-label pm-tasks-header">
-        <span className="pm-related-section-label__text">Tasks</span>
-        <span className="pm-divider" />
+      <div className="tasks-header" data-entity="task">
+        <span className="related-section-label__text">Tasks</span>
+        <span className="divider" />
 
         <div
           className={
-            showClosed ? "pm-task-status-switch is-closed" : "pm-task-status-switch"
+            showClosed ? "task-status-switch is-closed" : "task-status-switch"
           }
           role="group"
           aria-label="Tasks filter"
         >
           <span
             className={
-              !showClosed ? "pm-switch-label is-checked" : "pm-switch-label"
+              !showClosed ? "switch-label is-checked" : "switch-label"
             }
           >
             Open
@@ -53,16 +53,16 @@ export default function TasksSectionClient({
 
           <button
             type="button"
-            className="pm-switch-toggle"
+            className="switch-toggle"
             aria-pressed={showClosed}
             onClick={() => setShowClosed((v) => !v)}
           >
-            <span className="pm-switch-knob" />
+            <span className="switch-knob" />
           </button>
 
           <span
             className={
-              showClosed ? "pm-switch-label is-checked" : "pm-switch-label"
+              showClosed ? "switch-label is-checked" : "switch-label"
             }
           >
             Closed
@@ -71,7 +71,7 @@ export default function TasksSectionClient({
       </div>
 
       {/* List */}
-      <div>
+      <div data-entity="task">
         {tasks.length ? (
           <TasksList
             tasks={tasks as any}
@@ -80,7 +80,7 @@ export default function TasksSectionClient({
             taskTypeOptions={taskTypeOptions}
           />
         ) : (
-          <div className="pm-muted">
+          <div className="muted">
             No {showClosed ? "closed" : "open"} tasks.
           </div>
         )}

@@ -1,15 +1,23 @@
 import { notFound } from "next/navigation";
-import SingleIntro from "@/components/single/SingleIntro";
 
-import InlineProjectCardClient from "./ui/InlineProjectCardClient";
+import ToolbarTitleInjector from "@/components/toolbar/left/ToolbarTitleInjector";
 
-import { getProjectById, getCompanyOptions, getServiceCategoryOptions } from "@/lib/projects/queries";
-import { getTasksByProjectId } from "@/lib/tasks/queries";
+import InlineProjectCardClient from "../../../../components/projects/InlineProjectCardClient";
 
-import { getProjectOptions, getOwnerOptions, getTaskTypeOptions } from "@/lib/tasks/queries";
-import TasksList from "@/components/tasks/TasksList";
-import TasksSectionClient from "./ui/TasksSectionClient";
+import {
+  getProjectById,
+  getCompanyOptions,
+  getServiceCategoryOptions,
+} from "@/lib/projects/queries";
 
+import {
+  getTasksByProjectId,
+  getProjectOptions,
+  getOwnerOptions,
+  getTaskTypeOptions,
+} from "@/lib/tasks/queries";
+
+import TasksSectionClient from "../../../../components/projects/TasksSectionClient";
 
 type Props = { params: Promise<{ id?: string }> };
 
@@ -42,33 +50,29 @@ export default async function ProjectPage({ params }: Props) {
 
   return (
     <>
-      {/* PROJECT */}
-      <section className="pm-section" data-entity="project" data-id={id}>
-        <div className="pm-container">
-          <SingleIntro entity="project" title={project.name} ="Project details" />
+      <ToolbarTitleInjector entity="project" title={project.name ?? "Project"} />
 
+      <div className="page-grid" data-entity="project" data-id={id}>
+        {/* LEFT (2/3): existing project page content */}
+        <div className="page-main">
           <InlineProjectCardClient
             project={project}
             companyOptions={companyOptions}
             serviceCategoryOptions={serviceCategoryOptions}
           />
+
+          <TasksSectionClient
+            openTasks={openTasks}
+            closedTasks={closedTasks}
+            projectOptions={projectOptions}
+            ownerOptions={ownerOptions}
+            taskTypeOptions={taskTypeOptions}
+          />
         </div>
-      </section>
 
-      {/* TASKS */}
-      {/* TASKS */}
-<section className="pm-section" data-entity="task" data-scope="project">
-  <div className="pm-container">
-    <TasksSectionClient
-      openTasks={openTasks}
-      closedTasks={closedTasks}
-      projectOptions={projectOptions}
-      ownerOptions={ownerOptions}
-      taskTypeOptions={taskTypeOptions}
-    />
-  </div>
-</section>
-
+        {/* RIGHT (1/3): module slot — you decide later */}
+        <aside className="page-side" id="project-rail"></aside>
+      </div>
     </>
   );
 }

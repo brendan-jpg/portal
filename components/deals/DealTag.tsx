@@ -17,7 +17,7 @@ type Props = {
 export default function DealTag({ deal, onClick }: Props) {
   return (
     <div
-      className="pm-deal-tag"
+      className="deal-tag"
       data-stage={deal.stage ?? ""}
       role={onClick ? "button" : undefined}
       tabIndex={onClick ? 0 : undefined}
@@ -34,11 +34,11 @@ export default function DealTag({ deal, onClick }: Props) {
           : undefined
       }
     >
-      <div className="pm-deal-tag__name">
+      <div className="deal-tag__name">
         {deal.company_name || "Untitled Deal"}
       </div>
 
-      <div className="pm-deal-tag__value">
+      <div className="deal-tag__value">
         {formatMoney(deal.budget ?? null)}
       </div>
     </div>

@@ -1,52 +1,139 @@
-.pm-revenue-card {
-    display: flex;
-    flex-direction: column;
-    gap: var(--pm-gap-l);
+/* Revenue Cards (FULL REPLACE) */
+
+.revenue-card {
+  display: flex;
+  flex-direction: column;
+  row-gap: var(--gap);
+  font-size: var(--fs-body);
 }
 
-
-
-.pm-revenue-card .pm-card__row__1 {
-    display: grid;
-    grid-template-columns: 6fr 1fr;
-    gap: var(--pm-gap-l);
-    width: 100%;
-}
-
-
-.pm-revenue-billing-cycle {
-      display: flex;
+/* Header row becomes "title left, caret right" */
+.revenue-card .card__row__1--toggle {
+  display: flex;
   align-items: center;
-  padding: 0.45rem 0.9rem;
-  border-radius: var(--pm-radius-m);
-  border: 1px solid var(--pm-bg-dark);
-  background: var(--pm-surface-elevated);
+  justify-content: space-between;
+  gap: var(--gap-l);
+}
 
-  font-weight: var(--pm-fw-semibold);
-  color: var(--pm-text);
+/* Title (mirror Payroll underline chip behavior) */
+.revenue-card .card__title_icon_wrap {
+  display: flex;
+  gap: var(--gap);
+  align-items: center;
+  width: fit-content;
   height: fit-content;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--accent);
+}
+
+.revenue-card .card__title {
+  font-size: var(--fs-h5);
+  font-weight: 600;
+}
+
+.revenue-card .card__title_icon_wrap svg {
+  height: 15px;
+  width: 15px;
 }
 
 
-.pm-label-row-2 {
-    display: grid;
-    gap: var(--pm-gap-l);
-    grid-template-columns: 1fr 2fr 1fr 1fr 1fr 2fr;
+.revenue-card .caret-btn.is-disabled {
+  opacity: 0.45;
+  cursor: default;
+  filter: none;
+  box-shadow: none;
 }
 
-.pm-margin-root {
-    display: flex;
-    gap: var(--pm-gap-l);
-    justify-content: flex-end;
-    width: 100%;
+/* Collapsible wrapper spacing */
+.revenue-card .collapse {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
 }
 
-.pm-total-field {
-    display: flex;
-    flex-direction: row;
+/* Grid rows (scoped so it won't leak) */
+.revenue-card .data-label-row-1,
+.revenue-card .data-row-1 {
+  display: grid;
+  grid-template-columns:
+    minmax(0, 0.5fr) /* Qty */
+    minmax(0, 2fr)   /* Task */
+    minmax(0, 1fr)   /* Completed */
+    minmax(0, 0.7fr) /* Hours */
+    minmax(0, 0.7fr) /* Minutes */
+    minmax(0, 1.5fr); /* Completed by */
+  column-gap: var(--gap-l);
+  width: 100%;
 }
 
-.pm-vertical {
-    display: flex;
-    flex-direction: column;
+.revenue-card .data-label-row-1 {
+  border: none;
+}
+
+.revenue-card .data-row-1 {
+  border-bottom: 1px solid var(--border, var(--text-light));
+}
+
+.revenue-card .bottom-white {
+  border-bottom: 1px solid var(--border, var(--text-light));
+}
+
+/* ===== Unified summary/value system (match Payroll) ===== */
+
+.revenue-card .sum {
+  border-top: 2px solid var(--accent);
+  padding-top: var(--gap-l);
+
+  display: flex;
+  align-items: flex-end;
+  gap: 0.75rem;
+
+  min-height: 56px;
+}
+
+.revenue-card .sum__stack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1.15;
+}
+
+.revenue-card .sum__label {
+  font-size: var(--fs-body);
+  opacity: 0.85;
+}
+
+.revenue-card .sum__value {
+  font-size: var(--fs-body);
+  font-weight: 600;
+  color: var(--text);
+}
+
+.revenue-card .sum__value--muted {
+  color: var(--text-light);
+  font-weight: 500;
+}
+
+.revenue-card .sum__op {
+  width: 25px;
+  display: flex;
+  justify-content: center;
+  align-self: flex-end;
+  font-weight: 700;
+}
+
+/* Emphasized total tile (Profit) */
+.revenue-card .sum--total {
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  background: var(--surface-elevated);
+}
+
+.revenue-card .sum--total .sum__stack {
+  align-items: center;
+}
+
+.revenue-card .sum--total .sum__value {
+  font-weight: 700;
 }

@@ -1,14 +1,14 @@
 
-.pm-proposal__group {
-  margin-top: var(--pm-gap-l);
-  margin-bottom: var(--pm-gap-l);
+.proposal__group {
+  margin-top: var(--gap-l);
+  margin-bottom: var(--gap-l);
 }
 
-.pm-proposal__top {
-  margin-top: var(--pm-gap-l);
+.proposal__top {
+  margin-top: var(--gap-l);
 }
 
-.pm-proposal__title {
+.proposal__title {
       display: flex;
   flex-direction: column;
   align-items: start;
@@ -16,19 +16,19 @@
   font-weight: 500;
 }
 
-.pm-proposal-row {
+.proposal-row {
       display: grid;
   grid-template-columns: 1fr 5fr 8fr 1fr;
-  gap: var(--pm-gap-l);
+  gap: var(--gap-l);
   padding: 8px 10px;
-  background: var(--pm-surface);
-  border-radius: var(--pm-radius-s);
+  background: var(--surface);
+  border-radius: var(--radius-s);
   align-items: center;
 }
 
-.pm-proposal_text {
-    font-size: var(--pm-fs-body);
-    color: var(--pm-text);
+.proposal_text {
+    font-size: var(--fs-body);
+    color: var(--text-light);
     text-overflow: ellipsis;
     white-space: nowrap;
     margin-left: 5px;
@@ -36,13 +36,13 @@
     overflow: hidden;
 }
 
-.pm-proposal-card .pm-section-label__text {
+.proposal-card .section-label__text {
   font-weight: 800;
 }
 
 
 /* One vertical stack, contained to viewport */
-.pm-proposalStack {
+.proposalStack {
   height: 100vh;
   max-height: 100vh;
   overflow: hidden;
@@ -51,34 +51,34 @@
   flex-direction: column;
   justify-content: center;
   align-content: center;
-  background: var(--pm-bg);
-  padding: var(--pm-pad-l);
+  background: var(--bg-light);
+  padding: var(--pad-l);
 
   /* so the PDF + sign panel have breathing room */
 
 }
 
 /* PDF gets the majority of the screen */
-.pm-proposalStack__pdf {
+.proposalStack__pdf {
   flex: 1 1 auto;
   min-height: 0; /* critical for iframe sizing in flex */
   overflow: hidden;
   max-width: 1100px;
   width: 100%;
-  background: var(--pm-surface);
-  border: 1px solid var(--pm-border, rgba(255, 255, 255, 0.12));
+  background: var(--surface);
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.12));
   align-self: center;
-  border-radius: var(--pm-radius-s) var(--pm-radius-s) 0 0;
+  border-radius: var(--radius-s) var(--radius-s) 0 0;
 }
 
 /* wrapper to allow padding around iframe if you want it later */
-.pm-proposalStack__pdfFrame {
+.proposalStack__pdfFrame {
   height: 100%;
   min-height: 0;
   overflow: hidden;
 }
 
-.pm-proposalStack__iframe {
+.proposalStack__iframe {
   width: 100%;
   height: 100%;
   border: 0;
@@ -86,29 +86,29 @@
 }
 
 /* Sign section below PDF */
-.pm-proposalStack__sign {
+.proposalStack__sign {
   flex: 0 0 auto;
   min-height: 0;
   max-height: 30vh; /* smaller than before */
   overflow: auto;
   max-width: 1100px;
   width: 100%;
-  background: var(--pm-surface);
-  border: 1px solid var(--pm-border, rgba(255, 255, 255, 0.12));
+  background: var(--surface);
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.12));
 align-self: center;
   padding: 14px;
-  border-radius: 0 0 var(--pm-radius-s) var(--pm-radius-s);
+  border-radius: 0 0 var(--radius-s) var(--radius-s);
 }
 
 
-.pm-proposal__final__ack {
+.proposal__final__ack {
   display: flex !important;
-  gap: var(--pm-gap);
+  gap: var(--gap);
   
 }
 
-.pm-terms {
-  font-size: var(--pm-fs-body-sm);
+.terms {
+  font-size: var(--fs-body-sm);
   width: 100%;
   white-space: pre-wrap;   /* keep line breaks + wrap */
   word-wrap: break-word;   /* legacy safety */

@@ -13,6 +13,9 @@ type Props = {
   ownerOptions: Option[];
   taskTypeOptions: Option[];
   roleSlug?: string | null;
+
+  // optional: click handler (no selection state)
+  onSelectTask?: (taskId: string) => void;
 };
 
 export default function TasksList({
@@ -21,6 +24,7 @@ export default function TasksList({
   ownerOptions,
   taskTypeOptions,
   roleSlug,
+  onSelectTask,
 }: Props) {
   const [tasks, setTasks] = React.useState<Task[]>(incomingTasks);
   const [isPending, startTransition] = React.useTransition();
@@ -32,7 +36,6 @@ export default function TasksList({
   function onPatchTask(taskId: string, patch: Partial<Task>) {
     let snapshot: Task | undefined;
 
-    // optimistic update + capture snapshot from the most current state
     setTasks((prev) => {
       snapshot = prev.find((t) => t.id === taskId);
       return prev.map((t) => (t.id === taskId ? { ...t, ...patch } : t));
@@ -45,7 +48,6 @@ export default function TasksList({
           prev.map((t) => (t.id === taskId ? { ...t, ...updated } : t))
         );
       } catch (err: any) {
-        // rollback on error
         if (snapshot) {
           setTasks((prev) =>
             prev.map((t) => (t.id === taskId ? snapshot! : t))
@@ -56,21 +58,36 @@ export default function TasksList({
     });
   }
 
-  if (!tasks.length) return <div className="pm-muted">No tasks yet.</div>;
+  if (!tasks.length) return <div className="muted">No tasks yet.</div>;
 
   return (
-    <div className={isPending ? "pm-is-saving" : undefined}>
-      <div className="pm-stack">
+    <div className={isPending ? "is-saving" : undefined}>
+      <div className="card-grid">
         {tasks.map((t) => (
-          <InlineTaskCard
+          <div
             key={t.id}
-            task={t}
-            projectOptions={projectOptions}
-            ownerOptions={ownerOptions}
-            taskTypeOptions={taskTypeOptions}
-            roleSlug={roleSlug}
-            onPatchTask={onPatchTask}
-          />
+            className="task-row"
+            onClick={() => onSelectTask?.(t.id)}
+            role={onSelectTask ? "button" : undefined}
+            tabIndex={onSelectTask ? 0 : undefined}
+            onKeyDown={
+              onSelectTask
+                ? (e) => {
+                    if (e.key === "Enter" || e.key === " ")
+                      onSelectTask(t.id);
+                  }
+                : undefined
+            }
+          >
+            <InlineTaskCard
+              task={t}
+              projectOptions={projectOptions}
+              ownerOptions={ownerOptions}
+              taskTypeOptions={taskTypeOptions}
+              roleSlug={roleSlug}
+              onPatchTask={onPatchTask}
+            />
+          </div>
         ))}
       </div>
     </div>

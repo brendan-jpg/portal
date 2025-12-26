@@ -97,20 +97,20 @@ export default function InlineTeamCard({
 
   return (
     <div
-      className="pm-card pm-inline-team-card pm-inline-editor"
+      className="card inline-team-card inline-editor"
       data-post={member.id}
       data-mode={mode}
     >
-      <div className="pm-section-label">
-        <span className="pm-section-label__text">Profile</span>
-        <span className="pm-divider" />
+      <div className="section-label">
+        <span className="section-label__text">Profile</span>
+        <span className="divider" />
       </div>
 
-      <div className="pm-card__row__1">
-        <div className="pm-field">
-          <div className="pm-label">Display name</div>
+      <div className="card__row__1">
+        <div className="field">
+          <div className="label">Display name</div>
           <input
-            className="pm-input"
+            className="input"
             type="text"
             value={isCreate ? (member.display_name ?? "") : displayNameDraft.draft}
             onChange={(e) => {
@@ -125,10 +125,10 @@ export default function InlineTeamCard({
           />
         </div>
 
-        <div className="pm-field">
-          <div className="pm-label">Department</div>
+        <div className="field">
+          <div className="label">Department</div>
           <select
-            className="pm-input"
+            className="input"
             value={member.department_id ?? ""}
             onChange={(e) => patch({ department_id: e.target.value || null })}
           >
@@ -141,10 +141,10 @@ export default function InlineTeamCard({
           </select>
         </div>
 
-        <div className="pm-field">
-          <div className="pm-label">Role</div>
+        <div className="field">
+          <div className="label">Role</div>
           <select
-            className="pm-input"
+            className="input"
             value={member.role_id ?? ""}
             onChange={(e) => patch({ role_id: e.target.value || null })}
           >
@@ -157,10 +157,10 @@ export default function InlineTeamCard({
           </select>
         </div>
 
-        <div className="pm-field">
-          <div className="pm-label">Wage</div>
+        <div className="field">
+          <div className="label">Wage</div>
           <input
-            className="pm-input"
+            className="input"
             type="number"
             value={isCreate ? (member.wage ?? "") : wageDraft.draft}
             onChange={(e) => {
@@ -174,10 +174,10 @@ export default function InlineTeamCard({
           />
         </div>
 
-        <div className="pm-field">
-          <div className="pm-label">Salary</div>
+        <div className="field">
+          <div className="label">Salary</div>
           <input
-            className="pm-input"
+            className="input"
             type="number"
             value={isCreate ? (member.salary ?? "") : salaryDraft.draft}
             onChange={(e) => {
@@ -191,10 +191,10 @@ export default function InlineTeamCard({
           />
         </div>
 
-        <div className="pm-field">
-          <div className="pm-label">Rev share</div>
+        <div className="field">
+          <div className="label">Rev share</div>
           <input
-            className="pm-input"
+            className="input"
             type="number"
             step="0.01"
             value={isCreate ? (member.rev_share ?? "") : revShareDraft.draft}
@@ -213,9 +213,9 @@ export default function InlineTeamCard({
 
       {/* Create-mode footer (Cancel removed) */}
       {isCreate ? (
-        <div className="pm-inline-editor__footer">
-          <div className="pm-inline-editor__footer__right">
-            <button type="button" className="pm-create-btn" onClick={onCreate}>
+        <div className="inline-editor__footer">
+          <div className="inline-editor__footer__right">
+            <button type="button" className="create-btn" onClick={onCreate}>
               Create
             </button>
           </div>

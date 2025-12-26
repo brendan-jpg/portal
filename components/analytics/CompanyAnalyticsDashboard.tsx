@@ -19,19 +19,19 @@ export default function CompanyAnalyticsDashboard({ companyId }: { companyId: st
   const [range, setRange] = React.useState<RangeKey>("last_30_days");
 
   return (
-    <div className="pm-ga4-panels">
+    <div className="ga4-panels">
       {/* Range toggle card */}
-      <div className="pm-ga4-panel">
-        <div className="pm-client-dash-data-card pm-card" style={{ minHeight: "unset" }}>
-          <div className="pm-ga4-card-header" style={{ marginBottom: 0 }}>
-            <div className="pm-ga4-card-title">Analytics</div>
+      <div className="ga4-panel">
+        <div className="client-dash-data-card card" style={{ minHeight: "unset" }}>
+          <div className="ga4-card-header" style={{ marginBottom: 0 }}>
+            <div className="ga4-card-title">Analytics</div>
 
-            <div style={{ display: "flex", gap: "var(--pm-gap-s)", flexWrap: "wrap" }}>
+            <div style={{ display: "flex", gap: "var(--gap-s)", flexWrap: "wrap" }}>
               {(Object.keys(RANGE_LABELS) as RangeKey[]).map((k) => (
                 <button
                   key={k}
                   type="button"
-                  className={k === range ? "pm-btn is-active" : "pm-btn"}
+                  className={k === range ? "btn is-active" : "btn"}
                   onClick={() => setRange(k)}
                 >
                   {RANGE_LABELS[k]}
@@ -43,7 +43,7 @@ export default function CompanyAnalyticsDashboard({ companyId }: { companyId: st
       </div>
 
       {/* ONE panel → THREE cards */}
-      <div className="pm-ga4-panel">
+      <div className="ga4-panel">
         <AnalyticsSummaryPanel companyId={companyId} range={range} />
         <AnalyticsTopPagesPanel companyId={companyId} range={range} />
         <AnalyticsChannelsPanel companyId={companyId} range={range} />

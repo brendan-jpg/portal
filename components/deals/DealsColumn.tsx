@@ -14,19 +14,19 @@ export default function DealsColumn({ stage, deals, onDealClick }: Props) {
   const title = getDealStageLabel(stage);
 
   return (
-    <div className="pm-deals-col" data-stage={stage}>
-      <div className="pm-deals-col__head">
-        <div className="pm-deals-col__title">{title}</div>
-        <div className="pm-deals-col__count">{deals.length}</div>
+    <div className="deals-col" data-stage={stage}>
+      <div className="deals-col__head">
+        <div className="deals-col__title">{title}</div>
+        <div className="deals-col__count">{deals.length}</div>
       </div>
 
-      <div className="pm-deals-col__list">
+      <div className="deals-col__list">
         {deals.map((deal) => (
           <DealTag key={deal.id} deal={deal} onClick={onDealClick} />
         ))}
       </div>
 
-      <div className="pm-deals-col__foot">
+      <div className="deals-col__foot">
         <h3>$2,000/MRR</h3>
       </div>
     </div>

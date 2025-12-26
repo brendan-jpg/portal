@@ -1,13 +1,12 @@
+import InlineContactCardClient from "@/components/contacts/InlineContactCardClient";
 import { notFound } from "next/navigation";
-import SingleIntro from "@/components/single/SingleIntro";
+import ToolbarTitleInjector from "@/components/toolbar/left/ToolbarTitleInjector";
 
-import InlineContactCardClient from "./ui/InlineContactCardClient";
 
-import { getContactById, getCompanyOptionsForContacts } from "@/lib/contacts/queries";
-import { contactFullName } from "@/lib/contacts/types";
-
-import { getCompaniesByContactId } from "@/lib/companies/queries";
-import CompanyCard from "@/components/companies/CompanyCard";
+import {
+  getContactByIdSafe,
+  getCompanyOptionsForContacts,
+} from "@/lib/contacts/queries";
 
 type Props = { params: Promise<{ id?: string }> };
 
@@ -16,44 +15,34 @@ export default async function ContactPage({ params }: Props) {
 
   if (!id || id === "undefined") notFound();
 
-  const [contact, companies, companyOptions] = await Promise.all([
-    getContactById(id),
-    getCompaniesByContactId(id),
+  const [contact, companyOptions] = await Promise.all([
+    getContactByIdSafe(id),
     getCompanyOptionsForContacts(),
   ]);
 
-  const title = contactFullName(contact) || "Contact";
+  if (!contact) notFound();
+
+  const title =
+    contact.first_name || contact.last_name
+      ? `${contact.first_name ?? ""} ${contact.last_name ?? ""}`.trim()
+      : contact.email ?? "Contact";
 
   return (
     <>
-      <section className="pm-section" data-entity="contact" data-id={id}>
-        <div className="pm-container">
-          <SingleIntro entity="contact" title={title} ="Contact details" />
+      <ToolbarTitleInjector entity="contact" title={title} />
 
-          <InlineContactCardClient contact={contact} companyOptions={companyOptions} />
+      <div className="page-grid" data-entity="contact" data-id={id}>
+
+        <div className="page-main">
+            <InlineContactCardClient
+              contact={contact}
+              companyOptions={companyOptions}
+            />
         </div>
-      </section>
+    
 
-      <section className="pm-section" data-entity="company">
-        <div className="pm-container">
-          <div className="pm-section-label">
-            <span className="pm-related-section-label__text">Companies</span>
-            <span className="pm-divider" />
-          </div>
-
-          {companies.length ? (
-            <div className="pm-card-grid">
-              {companies.map((company) => (
-                <div key={company.id} className="pm-card-wrap">
-                  <CompanyCard company={company} />
-                </div>
-              ))}
-            </div>
-          ) : (
-            <div className="pm-muted">No companies linked to this contact.</div>
-          )}
-        </div>
-      </section>
+        <aside className="page-side" id="contact-rail"></aside>
+    </div>
     </>
   );
 }

@@ -1,191 +1,191 @@
 /* =========================================================
-   LEFT SIDEBAR (Next + tokenized, bucket-safe)
+   LEFT SIDEBAR — unified nav + dropdown system
    ========================================================= */
 
+/* =========================
+   SIDEBAR SHELL
+========================= */
+
 .left-sidebar {
-      top: var(--pm-sec-pad);
-  height: calc(100dvh - (var(--pm-sec-pad) * 2));
   position: sticky;
-  border-radius: var(--pm-radius);
+  top: var(--sec-pad);
+  height: calc(100dvh - (var(--sec-pad) * 2));
+
   display: flex;
   flex-direction: column;
-  gap: var(--pm-sec-pad);
-  padding: var(--pm-pad-l);
-  position: sticky;
+  gap: var(--pad-m);
+  padding: var(--pad-l);
+
+  border-radius: var(--radius-s);
+  background-color: var(--bg-light);
   z-index: 0;
-  background-color: var(--pm-bg);
 }
 
+/* =========================
+   HEADER
+========================= */
 
-/* Header (logo row) */
-.pm-sidebar-head {
+.sidebar-head {
   display: flex;
   justify-content: space-between;
   align-items: flex-end;
 }
 
-.pm-sidebar-logo {
+.sidebar-logo {
   display: inline-flex;
   align-items: center;
 }
 
-/* Nav container */
-.pm-sidebar-nav {
+/* =========================
+   NAV CONTAINER
+========================= */
+
+.sidebar-nav {
   display: flex;
   flex-direction: column;
-  gap: var(--pm-pad-xl);
+  gap: var(--pad-m);
 }
 
-/* Divider */
-.pm-sidebar-divider {
-  border-top: 1px solid #3b82f6;
-  opacity: 0.7;
+.sidebar-divider {
+  border-top: 1px solid color-mix(in srgb, var(--accent) 70%, transparent);
+  opacity: 0.75;
 }
 
-/* =========================================================
-   LINKS
-   ========================================================= */
+/* =========================
+   BASE LINK STYLE
+   (anchors + dropdown headers)
+========================= */
 
 .sidebar-link {
   position: relative;
+
   display: flex;
   align-items: center;
   gap: 0.5rem;
 
   width: 100%;
   padding: 0.65rem 0.9rem;
-  border-radius: var(--pm-radius-m);
+  border-radius: var(--radius-s);
 
-  font-size: var(--pm-fs-h3);
+  /* TYPOGRAPHY — single source of truth */
+  font-size: var(--fs-h4);
   font-weight: 600;
+  line-height: var(--lh-heading);
+  letter-spacing: inherit;
 
-  background-color: var(--pm-surface);
-  color: var(--pm-text);
-
-  font-size: var(--pm-fs-h4);
-  font-weight: var(--pm-fw-semibold);
-  line-height: var(--pm-lh-heading);
-
-  box-shadow: var(--pm-sidebar-shadow);
+  color: var(--text-dark);
+  text-decoration: none;
 
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  text-decoration: none;
 
   transition:
-    background var(--pm-transition),
-    color var(--pm-transition),
-    box-shadow var(--pm-transition),
-    transform var(--pm-transition);
+    background var(--transition),
+    color var(--transition),
+    box-shadow var(--transition),
+    transform var(--transition);
 }
 
-.sidebar-link:hover,
-.sidebar-link:focus-visible {
-  color: var(--pm-accent);
-  box-shadow: var(--pm-sidebar-shadow-hover), var(--pm-focus-ring);
-}
-
-.sidebar-link.is-active,
-.sidebar-link[aria-current="page"] {
-  background: var(--pm-bg-med);
-  color: var(--pm-accent);
-  box-shadow: var(--pm-sidebar-shadow-active);
-}
-
+/* text wrapper */
 .sidebar-link-txt {
   display: inline-flex;
   align-items: center;
   min-width: 0;
 }
 
-/* =========================================================
-   DROPDOWN LINKS (inside panel)
-   ========================================================= */
-
-.sidebar-dropdown-link {
-  display: flex;
-  align-items: center;
-  gap: 0.25rem;
-
-  width: 100%;
-  padding: var(--pm-pad-l) var(--pm-sec-pad);
-
-  color: var(--pm-text);
-  font-size: var(--pm-fs-h5);
-  font-weight: 500;
-
-  overflow: hidden;
-  border-radius: var(--pm-radius-s);
-  text-decoration: none;
+/* icon alignment */
+.sidebar-link svg {
+  display: inline-flex;
+  flex: 0 0 auto;
 }
 
-.sidebar-dropdown-link:hover,
-.sidebar-dropdown-link:focus-visible {
-  background-color: var(--pm-surface-elevated);
+/* hover / focus */
+.sidebar-link:hover,
+.sidebar-link:focus-visible {
+  color: var(--accent);
 }
 
-/* =========================================================
-   DROPDOWN WRAP / BUTTON / PANEL
-   ========================================================= */
-
-.pm-sidebar-dropdown-wrap {
-  position: relative;
-  width: 100%;
+/* active route */
+.sidebar-link.is-active,
+.sidebar-link[aria-current="page"] {
+  color: var(--accent);
+  box-shadow: var(--sidebar-shadow-active);
 }
 
-.pm-sidebar-dropdown-btn {
-  width: 100%;
+/* =========================
+   DROPDOWN HEADER (BUTTON)
+========================= */
 
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--pm-gap);
-
-   padding: 0.65rem 0.9rem;
-  border-radius: var(--pm-radius-m);
-
-  background: var(--pm-surface);
-  color: var(--pm-text);
-
-  font-size: var(--pm-fs-h4);
-  font-weight: var(--pm-fw-semibold);
-  line-height: var(--pm-lh-heading);
-
-  box-shadow: var(--pm-shadow-out);
-  transition:
-    color var(--pm-transition),
-    box-shadow var(--pm-transition),
-    background var(--pm-transition);
+.sidebar-link--dropdown {
+  /* neutralize ALL button defaults */
+  appearance: none;
+  -webkit-appearance: none;
 
   border: 0;
-  cursor: pointer;
+  background: transparent;
+  text-align: left;
+
+  /* critical: match links exactly */
+  font-size: var(--fs-h4);
+  font-weight: 600;
+  line-height: var(--lh-heading);
 }
 
-.pm-sidebar-dropdown-btn:hover,
-.pm-sidebar-dropdown-btn:focus-visible {
-  color: var(--pm-accent);
-  box-shadow: var(--pm-sidebar-shadow-hover), var(--pm-focus-ring);
+/* ensure inner span never overrides typography */
+.sidebar-link--dropdown .sidebar-link-txt {
+  font: inherit;
+  color: inherit;
 }
 
-.pm-sidebar-caret {
+/* caret */
+.sidebar-caret {
+  margin-left: auto;
+
   display: inline-flex;
-  transition: transform var(--pm-transition);
+  align-items: center;
+  justify-content: center;
+
   opacity: 0.9;
+  transition:
+    transform var(--transition),
+    color var(--transition);
 }
 
-.pm-sidebar-dropdown-wrap.is-open .pm-sidebar-caret {
+.sidebar-caretIcon {
+  width: 18px;
+  height: 18px;
+}
+
+/* open state */
+.sidebar-dropdown-wrap.is-open .sidebar-caret {
   transform: rotate(180deg);
-  color: var(--pm-accent);
-  text-shadow: 0 4px 14px color-mix(in srgb, var(--pm-accent) 55%, transparent);
+  color: var(--accent);
 }
 
-/* In-flow panel (Next adaptation: no absolute + offset hacks) */
-.pm-sidebar-dropdown-panel {
-  width: 100%;
-  margin-top: var(--pm-gap);
+.sidebar-dropdown-wrap.is-open .sidebar-link--dropdown {
+  color: var(--accent);
+  box-shadow: var(--sidebar-shadow-active);
+}
 
-  background-color: var(--pm-surface-elevated);
-  border-radius: var(--pm-radius-s);
+/* =========================
+   DROPDOWN WRAP + PANEL
+========================= */
+
+.sidebar-section {
+  display: flex;
+  flex-direction: column;
+}
+
+.sidebar-dropdown-wrap {
+  width: 100%;
+}
+
+/* animated panel */
+.sidebar-dropdown-panel {
+  width: 100%;
+  margin-top: 5px;
+
+  border-radius: var(--radius-s);
 
   max-height: 0;
   overflow: hidden;
@@ -197,68 +197,142 @@
     max-height 0.25s ease,
     opacity 0.25s ease,
     transform 0.25s ease;
-
-  padding: 0;
 }
 
-.pm-sidebar-dropdown-wrap.is-open .pm-sidebar-dropdown-panel {
+/* inner padding separated for animation sanity */
+.sidebar-dropdown-inner {
+  padding: 5px;
+}
+
+/* open */
+.sidebar-dropdown-wrap.is-open .sidebar-dropdown-panel {
   max-height: 420px;
   opacity: 1;
   transform: translateY(0);
 }
 
-/* Optional: nicer panel container look */
-.pm-sidebar-dropdown-panel > * + * {
-  margin-top: var(--pm-gap);
+/* =========================
+   DROPDOWN LINKS
+========================= */
+
+.sidebar-dropdown-link {
+  display: flex;
+  align-items: center;
+
+  width: 100%;
+  padding: var(--pad-m);
+  border-radius: var(--radius-s);
+
+  font-size: var(--fs-h5);
+  font-weight: 500;
+
+  color: var(--text-dark);
+  text-decoration: none;
+
+  transition:
+    background var(--transition),
+    color var(--transition),
+    transform var(--transition);
 }
 
-/* =========================================================
-   FOOTER
-   ========================================================= */
+.sidebar-dropdown-link:hover,
+.sidebar-dropdown-link:focus-visible {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+}
 
-.pm-sidebar-footer {
+.sidebar-dropdown-link[aria-current="page"] {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+.sidebar-dropdown-link:active {
+  transform: translateY(1px);
+}
+
+/* =========================
+   FOOTER
+========================= */
+
+/* =========================
+   SIDEBAR FOOTER (Settings / Logout chips)
+========================= */
+
+.sidebar-footer {
   margin-top: auto;
   display: flex;
   align-items: center;
-  gap: var(--pm-pad-xl);
+  gap: var(--gap);
 }
 
-.pm-profile-chip {
+/* Shared chip base (works for <a> and <button>) */
+.footer-chip {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 0.5rem;
 
-  padding: 0.45rem 0.75rem;
-  border-radius: var(--pm-radius-m);
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--radius-s);
 
-  background: var(--pm-surface-elevated);
-  color: var(--pm-text);
-  border: 1px solid var(--pm-border);
+  /* Make it feel like a "soft action" inside the sidebar */
+  background: var(--surface-elevated);
+  border: 1px solid var(--border);
 
-  text-decoration: none;
+  color: var(--text-light);
+
+  /* Normalize button defaults */
+  appearance: none;
+  -webkit-appearance: none;
+
+
+  transition:
+    color var(--transition),
+    border-color var(--transition),
+    box-shadow var(--transition),
+    transform var(--transition),
+    background var(--transition);
 }
 
-.pm-logout-btn {
+.footer-chip i {
+  width: 18px;
+  height: 18px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-
-  font-weight: var(--pm-fw-semibold);
-  font-size: var(--pm-fs-body);
-  color: var(--pm-text);
-
-  cursor: pointer;
-  border: 2px solid var(--pm-border);
-  border-radius: var(--pm-radius);
-  background-color: var(--pm-surface);
-
-  padding: 0.35em 0.9em;
+  flex: 0 0 auto;
 }
 
-.pm-logout-btn:hover,
-.pm-logout-btn:focus-visible {
-  border-color: var(--pm-accent);
-  box-shadow: var(--pm-focus-ring);
-  color: var(--pm-danger);
-  transition: .2s ease-in-out;
+.footer-chip i svg {
+  width: 100% !important;
+  height: 100% !important;
+  display: block;
+}
+
+
+/* Hover / focus */
+.footer-chip:hover,
+.footer-chip:focus-visible {
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
+  box-shadow: var(--focus-ring);
+  color: var(--accent);
+}
+
+/* Pressed */
+.footer-chip:active {
+  transform: translateY(1px);
+}
+
+/* Logout: keep it restrained, only turns danger on hover/focus */
+.logout-btn:hover,
+.logout-btn:focus-visible {
+  color: var(--danger);
+  border-color: color-mix(in srgb, var(--danger) 55%, var(--border));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--danger) 24%, transparent);
+}
+
+/* Make the text consistent with your sidebar sizing */
+.footer-chip span {
+  font-size: var(--fs-body);
+  font-weight: var(--fw-semibold);
 }

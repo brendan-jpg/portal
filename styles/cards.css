@@ -1,18 +1,11 @@
-.pm-card-grid {
+.card-grid {
 display: grid;
-gap: var(--pm-gap-l)
+gap: var(--gap-l);
+padding-right: var(--gap-l);
 }
 
-.pm-card-wrap {
+.card-wrap {
   outline: none;
-}
-
-.pm-card-wrap.is-selected .pm-card {
-  box-shadow: var(--pm-shadow-dark), 0 0 0 1px var(--pm-accent);
-}
-
-.pm-card-wrap:focus-visible .pm-card {
-  box-shadow: var(--pm-shadow-dark), var(--pm-focus-ring);
 }
 
 
@@ -21,23 +14,25 @@ gap: var(--pm-gap-l)
    CARD BASE
    ========================================================= */
 
-.pm-card {
-  background: var(--pm-surface);
-  border: 1px solid var(--pm-bg-surface-elevated);
-  border-radius: var(--pm-radius);
-  padding: var(--pm-pad-l);
+.card {
+  background: var(--surface);
+  border: 1px solid var(--bg-light-surface-elevated);
+  border-radius: var(--radius-s);
+  padding: 12;
   position: relative;
   z-index: 5;
 
   box-shadow:
-    var(--pm-shadow-dark),
+    var(--shadow-dark),
     0 0 0 1px rgba(255, 255, 255, 0.03);
 }
 
 /* Card spacing when stacked */
-.pm-card + .pm-card {
-  margin-top: var(--pm-gap-l);
+.card + .card {
+  margin-top: var(--gap-l);
 }
+
+
 
 
 /* =========================================================
@@ -45,10 +40,11 @@ gap: var(--pm-gap-l)
    ========================================================= */
 
 
-.pm-card__title_icon_wrap {
+.card__title_icon_wrap {
   display: flex;
   align-items: center;
   width: 100%;
+  height: fit-content;
 }
 
 
@@ -56,45 +52,45 @@ gap: var(--pm-gap-l)
    TITLE BLOCK (ICON + LABEL + TITLE)
    ========================================================= */
 
-.pm-card__icon {
+.card__icon {
   display: flex;
   align-items: center;
-  gap: var(--pm-gap-l);
+  gap: var(--gap-l);
   min-width: 0;
   width: 100%;
   padding: 0.45rem 0.9rem;
   min-height: 56px;
-  border-radius: var(--pm-radius-m);
-  border: 1px solid var(--pm-bg-dark);
-  background: var(--pm-surface-elevated);
+  border-radius: var(--radius-s);
+  border: 1px solid var(--text-dark);
+  background: var(--surface-elevated);
 
-  box-shadow: var(--pm-shadow-out-dark);
+  box-shadow: var(--shadow-out-dark);
 
-  font-weight: var(--pm-fw-semibold);
-  color: var(--pm-surface-elevated);
+  font-weight: var(--fw-semibold);
+  color: var(--surface-elevated);
 
   -webkit-tap-highlight-color: transparent;
 
   transition:
-    background var(--pm-transition),
-    color var(--pm-transition),
-    box-shadow var(--pm-transition),
+    background var(--transition),
+    color var(--transition),
+    box-shadow var(--transition),
     transform 0.1s ease,
-    filter var(--pm-transition);
+    filter var(--transition);
 }
 
 /* click affordance */
-a.pm-card__icon { cursor: pointer; }
-div.pm-card__icon { cursor: default; }
+a.card__icon { cursor: pointer; }
+div.card__icon { cursor: default; }
 
-.pm-card__icon:hover,
-.pm-card__icon:focus-visible {
-  box-shadow: var(--pm-shadow-out-dark), var(--pm-focus-ring);
+.card__icon:hover,
+.card__icon:focus-visible {
+  box-shadow: var(--shadow-out-dark), var(--focus-ring);
   filter: brightness(1.05);
   text-decoration: none;
 }
 
-.pm-card__icon.is-active {
+.card__icon.is-active {
   box-shadow: none;
   filter: none;
 }
@@ -102,7 +98,7 @@ div.pm-card__icon { cursor: default; }
 
 /* The SVG inside your title chip */
 /* Inline SVG icon wrapper */
-.pm-card__icon svg {
+.card__icon svg {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -110,20 +106,20 @@ div.pm-card__icon { cursor: default; }
 }
 
 /* The SVG itself */
-.pm-card__icon svg {
+.card__icon svg {
   width: 24px;
   height: 24px;
   stroke: currentColor;
   fill: none;
 
-  background-color: var(--pm-bg);
-  border-radius: var(--pm-radius-s);
+  background-color: var(--bg-light);
+  border-radius: var(--radius-s);
 }
 
 /* Hover / focus states */
-.pm-card__icon:hover svg,
-.pm-card__icon:focus-visible svg {
-  stroke: var(--pm-accent);
+.card__icon:hover svg,
+.card__icon:focus-visible svg {
+  stroke: var(--accent);
 }
 
 
@@ -133,25 +129,25 @@ div.pm-card__icon { cursor: default; }
    CARD TITLE TEXT
    ========================================================= */
 
-.pm-card__title {
+.card__title {
   display: flex;
   flex-direction: column;
   gap: 0px;
   min-width: 0; /* allow ellipsis in flex/grid */
-  color: var(--pm-bg);
+  color: var(--bg-light);
 }
 
-.pm-card__title_kicker {
-  font-size: var(--pm-fs-body);
-  font-weight: var(--pm-fw-semibold);
+.card__title_kicker {
+  font-size: var(--fs-body);
+  font-weight: var(--fw-semibold);
   line-height: 1.15;
-  color: var(--pm-accent);
+  color: var(--accent);
   margin-bottom: -4px;
 }
 
-.pm-card__title_value {
-  font-size: var(--pm-fs-h4);
-  font-weight: var(--pm-fw-semibold);
+.card__title_value {
+  font-size: var(--fs-h4);
+  font-weight: var(--fw-semibold);
   line-height: 1.25;
   white-space: nowrap;
   overflow: hidden;
@@ -165,32 +161,32 @@ div.pm-card__icon { cursor: default; }
    ========================================================= */
 
 /* Selected card */
-.pm-card.is-selected {
+.card.is-selected {
   box-shadow:
-    var(--pm-shadow-dark),
-    0 0 0 1px var(--pm-accent);
+    var(--shadow-dark),
+    0 0 0 1px var(--accent);
 }
 
 /* Muted / inactive card */
-.pm-card.is-muted {
+.card.is-muted {
   opacity: 0.65;
   filter: grayscale(0.2);
 }
 
 
-.pm-section-label {
+.section-label {
   display: flex;
   align-items: center;
   gap: 12px;
 }
 
-.pm-section-label__text {
+.section-label__text {
   font-weight: 600;
   white-space: nowrap;
 }
 
-.pm-divider {
+.divider {
   flex: 1;
   height: 1px;
-  background: var(--pm-border, rgba(255,255,255,.15));
+  background: var(--border, rgba(255,255,255,.15));
 }

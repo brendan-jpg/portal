@@ -1,3 +1,6 @@
+"use client";
+
+import * as React from "react";
 import PmIcon from "@/components/ui/icons";
 import type { RevenueProjectRow, RevenueTaskRow } from "@/lib/revenue/types";
 
@@ -18,7 +21,11 @@ function parseBudgetText(budget: string | null) {
 }
 
 function fmtMoney(n: number) {
-  return n.toLocaleString("en-US", { style: "currency", currency: "USD", minimumFractionDigits: 2 });
+  return n.toLocaleString("en-US", {
+    style: "currency",
+    currency: "USD",
+    minimumFractionDigits: 2,
+  });
 }
 
 function fmtMD(dateStr: string | null) {
@@ -63,102 +70,133 @@ export default function RevenueCard({
   const profit = budget - totalCost;
   const marginPct = budget > 0 ? (profit / budget) * 100 : 0;
 
+  const hasTasks = tasksInRange.length > 0;
+  const [isOpen, setIsOpen] = React.useState(false);
+
+  function toggle() {
+    if (!hasTasks) return;
+    setIsOpen((v) => !v);
+  }
+
   return (
     <div
-      className="pm-card pm-inline-editor pm-revenue-card"
+      className="card inline-editor revenue-card"
       data-entity="project"
       data-post={project.id}
       data-service={project.service_categories?.id ?? ""}
       data-start-date={project.start_date ?? ""}
       data-budget={project.budget ?? ""}
+      data-has-tasks={hasTasks ? "1" : "0"}
+      data-open={isOpen ? "1" : "0"}
     >
-      {/* Card title */}
-      <div className="pm-card__row__1">
-        <div className="pm-card__col__1">
-          <div className="pm-card__title_icon_wrap">
-            <div className="pm-card__icon">
-              <PmIcon name="project" className="pm-icon" />
+      {/* Top row: title + caret (only row visible besides summary by default) */}
+      <div className="card__row__1 card__row__1--toggle">
+        <div className="card__title_icon_wrap">
+          <PmIcon name="project" />
+          <div className="card__title">
+            <span className="card__title_kicker">Project</span>
+            <span className="card__title_value">
+              {project.display_name ?? "Project"}
+            </span>
+          </div>
+        </div>
 
-              <div className="pm-card__title">
-                <span className="pm-card__title_kicker">Project</span>
-                <span className="pm-card__title_value">
-                  {project.display_name ?? "Project"}
-                </span>
+        <button
+          type="button"
+          className={`caret-btn ${hasTasks ? "" : "is-disabled"} ${
+            isOpen ? "is-open" : ""
+          }`}
+          onClick={toggle}
+          aria-expanded={hasTasks ? isOpen : false}
+          aria-disabled={!hasTasks}
+          title={hasTasks ? (isOpen ? "Hide tasks" : "Show tasks") : "No tasks"}
+        >
+          <PmIcon name="caret" />
+        </button>
+      </div>
+
+      {/* Tasks (collapsed by default) */}
+      {hasTasks && isOpen ? (
+        <div className="collapse">
+          <div className="data-label-row-1">
+            <div className="label bottom-white">Qty</div>
+            <div className="label bottom-white">Task</div>
+            <div className="label bottom-white">Completed</div>
+            <div className="label bottom-white">Hours</div>
+            <div className="label bottom-white">Minutes</div>
+            <div className="label bottom-white">Completed by</div>
+          </div>
+
+          <div>
+            {tasksInRange.map((t) => (
+              <div
+                key={t.id}
+                className="data-row-1"
+                data-qty={t.quantity ?? 1}
+                data-type={taskTypeLabel(t)}
+                data-hours={toInt(t.time_hour)}
+                data-minutes={toInt(t.time_minute)}
+                data-wage={toNum(t.completed_by_profile?.wage ?? 0)}
+                data-completed={t.date_completed ?? ""}
+                data-date={(t.date_completed ?? "").replaceAll("-", "")}
+              >
+                <div className="bottom-white">{t.quantity ?? ""}</div>
+                <div className="bottom-white">{taskTypeLabel(t)}</div>
+                <div className="bottom-white">{fmtMD(t.date_completed)}</div>
+                <div className="bottom-white">{toInt(t.time_hour)}</div>
+                <div className="bottom-white">{toInt(t.time_minute)}</div>
+                <div className="bottom-white">
+                  {t.completed_by_profile?.display_name ?? "—"}
+                </div>
               </div>
-            </div>
+            ))}
           </div>
         </div>
+      ) : null}
 
-        {/* Billing cycle pill (keep your existing class) */}
-        <div className="pm-revenue-billing-cycle">
-          <div style={{ display: "flex", flexDirection: "column" }}>
-            <div style={{ fontWeight: 700, textDecoration: "underline" }}>Billing cycle</div>
-            <div style={{ fontWeight: 600 }}>{billingLabel}</div>
+      {/* Bottom row: summary (always visible) */}
+      <div className="data-label-row-1" data-budget={String(budget)}>
+        <div />
+        <div />
+
+        <div className="sum">
+          <div className="sum__stack">
+            <div className="sum__label">Billing cycle:</div>
+            <span className="sum__value">{billingLabel}</span>
+            <span className="muted" style={{ marginTop: 2 }}>
+              {rangeLabel}
+            </span>
+          </div>
+          <div className="sum__op"> </div>
+        </div>
+
+        <div className="sum">
+          <div className="sum__stack">
+            <div className="sum__label">Budget:</div>
+            <span className="sum__value">{fmtMoney(budget)}</span>
+          </div>
+          <div className="sum__op">−</div>
+        </div>
+
+        <div className="sum">
+          <div className="sum__stack">
+            <div className="sum__label">Cost:</div>
+            <span className="sum__value sum__value--muted">
+              {fmtMoney(totalCost)}
+            </span>
+          </div>
+          <div className="sum__op">=</div>
+        </div>
+
+        <div className="sum sum--total">
+          <div className="sum__stack">
+            <div className="sum__label">Profit:</div>
+            <span className="sum__value">
+              {fmtMoney(profit)}{" "}
+              <span className="muted">({marginPct.toFixed(1)}%)</span>
+            </span>
           </div>
         </div>
-      </div>
-
-      <div className="pm-label-row-2">
-        <div className="pm-label">Qty</div>
-        <div className="pm-label">Task</div>
-        <div className="pm-label">Completed date</div>
-        <div className="pm-label">Hours</div>
-        <div className="pm-label">Minutes</div>
-        <div className="pm-label">Completed by</div>
-      </div>
-
-      <div style={{ width: "var(--pm-width-100)" }}>
-        {tasksInRange.length ? (
-          tasksInRange.map((t) => (
-            <div
-              key={t.id}
-              className="pm-task-card pm-label-row-2"
-              data-qty={t.quantity ?? 1}
-              data-type={taskTypeLabel(t)}
-              data-hours={toInt(t.time_hour)}
-              data-minutes={toInt(t.time_minute)}
-              data-wage={toNum(t.completed_by_profile?.wage ?? 0)}
-              data-completed={t.date_completed ?? ""}
-            >
-              <div>{t.quantity ?? ""}</div>
-              <div>{taskTypeLabel(t)}</div>
-              <div>{fmtMD(t.date_completed)}</div>
-              <div>{toInt(t.time_hour)}</div>
-              <div>{toInt(t.time_minute)}</div>
-              <div>{t.completed_by_profile?.display_name ?? "—"}</div>
-            </div>
-          ))
-        ) : (
-          <div className="pm-muted" style={{ paddingTop: "var(--pm-gap-l)" }}>
-            No completed tasks in this range.
-          </div>
-        )}
-      </div>
-
-      <div className="pm-margin-root" data-budget={String(budget)}>
-        <div className="pm-field pm-total-field pm-vertical">
-          <div className="pm-label">Budget</div>
-          <span className="pm-margin-budget">{fmtMoney(budget)}</span>
-        </div>
-
-        <div className="pm-field pm-total-field pm-vertical">
-          <div className="pm-label">Cost</div>
-          <span className="pm-margin-total-cost">{fmtMoney(totalCost)}</span>
-        </div>
-
-        <div className="pm-field pm-total-field pm-vertical pm-bg-surface-elevated">
-          <div className="pm-label">Margin</div>
-          <span className="pm-margin-percent">{marginPct.toFixed(1)}%</span>
-        </div>
-
-        <div className="pm-field pm-total-field pm-vertical">
-          <div className="pm-label">Profit</div>
-          <span className="pm-margin-profit">{fmtMoney(profit)}</span>
-        </div>
-      </div>
-
-      <div style={{ display: "none" }} className="pm-revenue-range-label">
-        {rangeLabel}
       </div>
     </div>
   );

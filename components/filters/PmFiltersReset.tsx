@@ -10,7 +10,7 @@ export default function PmFiltersReset({
   label?: string;
 }) {
   return (
-    <button type="button" className="pm-filters-reset" onClick={onReset}>
+    <button type="button" className="filters-reset" onClick={onReset}>
       {label} <span aria-hidden="true">×</span>
     </button>
   );

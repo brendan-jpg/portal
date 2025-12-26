@@ -18,21 +18,18 @@ const ENTITY_ICON: Record<Entity, React.ComponentProps<typeof Icon>["name"]> = {
 type Props = {
   entity: Entity;
   title: string;
-  ?: string;
 };
 
-export function ToolbarTitle({ entity, title,  }: Props) {
+export function ToolbarTitle({ entity, title }: Props) {
   return (
-<div data-entity={entity} className="pm-toolbar-title">
-  <span className="pm-toolbar-title__icon">
-    <Icon name={ENTITY_ICON[entity]} />
-  </span>
+    <div data-entity={entity} className="toolbar-title">
+      <span className="toolbar-title__icon" aria-hidden="true">
+        <Icon name={ENTITY_ICON[entity]} />
+      </span>
 
-  <div className="pm-toolbar-title__text">
-    { ? <div className="pm-toolbar-title__">{}</div> : null}
-    <div className="pm-toolbar-title__main">{title}</div>
-  </div>
-</div>
-
+      <div className="toolbar-title__text">
+        <div className="toolbar-title__main">{title}</div>
+      </div>
+    </div>
   );
 }

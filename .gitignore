@@ -25,10 +25,10 @@
 *.pem
 
 # debug
-npm-debug.log*
+ndebug.log*
 yarn-debug.log*
 yarn-error.log*
-.pnpm-debug.log*
+.pndebug.log*
 
 # env files (can opt-in for committing if needed)
 .env*

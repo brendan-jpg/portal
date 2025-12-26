@@ -35,7 +35,7 @@ export default function InlineTeamMemberCardClient({
   }
 
   return (
-    <div className={isPending ? "pm-is-saving" : undefined}>
+    <div className={isPending ? "is-saving" : undefined}>
       <InlineTeamMemberCard
         member={member}
         departmentOptions={departmentOptions}

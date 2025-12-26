@@ -177,7 +177,7 @@ function SignaturePad({
 
   return (
     <div>
-      <div className="pm-label" style={{ marginTop: 4, marginBottom: 1 }}>
+      <div className="label" style={{ marginTop: 4, marginBottom: 1 }}>
         Signature
       </div>
 
@@ -189,8 +189,8 @@ function SignaturePad({
           width: "100%",
           height: 80,
           borderRadius: 10,
-          border: "1px solid var(--pm-border, rgba(255,255,255,.12))",
-          background: "var(--pm-surface, rgba(255,255,255,.04))",
+          border: "1px solid var(--border, rgba(255,255,255,.12))",
+          background: "var(--surface, rgba(255,255,255,.04))",
           touchAction: "none",
           cursor: "crosshair",
         }}
@@ -201,7 +201,7 @@ function SignaturePad({
       />
 
       <div style={{ display: "flex", justifyContent: "flex-end", marginTop: 0 }}>
-        <button className="pm-btn" type="button" onClick={clear}>
+        <button className="btn" type="button" onClick={clear}>
           Clear
         </button>
       </div>
@@ -385,22 +385,22 @@ export default function DealProposalClient({
   const groupCount = editor.phases.reduce((acc, ph) => acc + (ph.groups?.length ?? 0), 0);
 
   return (
-    <div className={pending ? "pm-is-saving" : undefined}>
-      <div className="pm-card pm-proposal-card">
-        <div className="pm-section-label" style={{ marginBottom: 10 }}>
-          <span className="pm-section-label__text">Proposal builder</span>
-          <span className="pm-divider" />
-          <span className="pm-muted">
+    <div className={pending ? "is-saving" : undefined}>
+      <div className="card proposal-card">
+        <div className="section-label" style={{ marginBottom: 10 }}>
+          <span className="section-label__text">Proposal builder</span>
+          <span className="divider" />
+          <span className="muted">
             Status: <strong>{status}</strong>
           </span>
         </div>
 
         {/* Top controls */}
-        <div className="pm-grid-2">
-          <label className="pm-field">
-            <span className="pm-label">Service</span>
+        <div className="grid-2">
+          <label className="field">
+            <span className="label">Service</span>
             <select
-              className="pm-input"
+              className="input"
               value={editor.service_category_id ?? ""}
               onChange={(e) =>
                 setEditor((p) => ({
@@ -419,10 +419,10 @@ export default function DealProposalClient({
             </select>
           </label>
 
-          <label className="pm-field">
-            <span className="pm-label">Budget</span>
+          <label className="field">
+            <span className="label">Budget</span>
             <input
-              className="pm-input"
+              className="input"
               type="number"
               value={editor.budget ?? ""}
               placeholder="e.g. 1000"
@@ -437,64 +437,64 @@ export default function DealProposalClient({
         </div>
 
         {templateError ? (
-          <div className="pm-muted" style={{ marginTop: 10 }}>
+          <div className="muted" style={{ marginTop: 10 }}>
             {templateError}
           </div>
         ) : null}
 
         {signingUrl ? (
           <>
-            <div className="pm-divider-1" role="separator" style={{ margin: "14px 0" }} />
-            <div className="pm-field">
-              <div className="pm-label">Signing link</div>
-              <a className="pm-link" href={signingUrl} target="_blank" rel="noreferrer">
+            <div className="divider-1" role="separator" style={{ margin: "14px 0" }} />
+            <div className="field">
+              <div className="label">Signing link</div>
+              <a className="link" href={signingUrl} target="_blank" rel="noreferrer">
                 {signingUrl}
               </a>
-              <div className="pm-muted" style={{ marginTop: 6 }}>
+              <div className="muted" style={{ marginTop: 6 }}>
                 Open in an incognito window to test the prospect flow.
               </div>
             </div>
           </>
         ) : null}
 
-        <div className="pm-divider-1" role="separator" style={{ margin: "14px 0" }} />
+        <div className="divider-1" role="separator" style={{ margin: "14px 0" }} />
 
         {/* People */}
-        <div className="pm-grid-2">
-          <label className="pm-field">
-            <span className="pm-label">Prospect name</span>
+        <div className="grid-2">
+          <label className="field">
+            <span className="label">Prospect name</span>
             <input
-              className="pm-input"
+              className="input"
               value={prospectName}
               onChange={(e) => setProspectName(e.target.value)}
               placeholder="John Smith"
             />
           </label>
 
-          <label className="pm-field">
-            <span className="pm-label">Prospect email</span>
+          <label className="field">
+            <span className="label">Prospect email</span>
             <input
-              className="pm-input"
+              className="input"
               value={prospectEmail}
               onChange={(e) => setProspectEmail(e.target.value)}
               placeholder="john@company.com"
             />
           </label>
 
-          <label className="pm-field">
-            <span className="pm-label">Internal name</span>
+          <label className="field">
+            <span className="label">Internal name</span>
             <input
-              className="pm-input"
+              className="input"
               value={internalName}
               onChange={(e) => setInternalName(e.target.value)}
               placeholder="Brendan McNulty"
             />
           </label>
 
-          <label className="pm-field">
-            <span className="pm-label">Internal email</span>
+          <label className="field">
+            <span className="label">Internal email</span>
             <input
-              className="pm-input"
+              className="input"
               value={internalEmail}
               onChange={(e) => setInternalEmail(e.target.value)}
               placeholder="brendan@mcnultymarketing.com"
@@ -502,13 +502,13 @@ export default function DealProposalClient({
           </label>
         </div>
 
-        <div className="pm-divider-1" />
+        <div className="divider-1" />
 
         {/* Phases */}
-        <div className="pm-section-label">
-          <span className="pm-section-label__text">Task groups</span>
-          <span className="pm-divider" />
-          <span className="pm-muted">
+        <div className="section-label">
+          <span className="section-label__text">Task groups</span>
+          <span className="divider" />
+          <span className="muted">
             {phaseCount ? `${phaseCount} phases · ${groupCount} groups` : "No groups yet"}
             {templateLoading ? " · loading…" : ""}
           </span>
@@ -517,7 +517,7 @@ export default function DealProposalClient({
         {/* Apply budget */}
         <div style={{ display: "flex", gap: 10, marginTop: 10 }}>
           <button
-            className="pm-create-btn-2"
+            className="create-btn-2"
             type="button"
             onClick={() => handleGenerateTasks("applyBudget")}
             disabled={!editor.service_category_id || templateLoading || pending}
@@ -526,7 +526,7 @@ export default function DealProposalClient({
           </button>
 
           <button
-            className="pm-create-btn-2"
+            className="create-btn-2"
             type="button"
             onClick={() => handleGenerateTasks("fresh")}
             disabled={!editor.service_category_id || templateLoading || pending}
@@ -536,34 +536,34 @@ export default function DealProposalClient({
         </div>
 
         {editor.phases.length ? (
-          <div className="pm-proposalList">
+          <div className="proposalList">
             {editor.phases.map((ph) => (
-              <div className="pm-proposal__phase" key={ph.key}>
-                <div className="pm-section-label" style={{ marginTop: 14 }}>
-                  <span className="pm-section-label__text">{ph.title}</span>
-                  <span className="pm-divider" />
-                  <span className="pm-muted">
+              <div className="proposal__phase" key={ph.key}>
+                <div className="section-label" style={{ marginTop: 14 }}>
+                  <span className="section-label__text">{ph.title}</span>
+                  <span className="divider" />
+                  <span className="muted">
                     {ph.groups.length ? `${ph.groups.length} groups` : "No groups"}
                   </span>
                 </div>
 
                 {ph.groups.map((g) => (
-                  <div className="pm-proposal__group" key={`${ph.key}:${g.key}`}>
-                    <div className="pm-proposal__top">
-                      <div className="pm-proposal__title">{g.title}</div>
-                      <div className="pm-muted" style={{ marginLeft: "auto" }}>
+                  <div className="proposal__group" key={`${ph.key}:${g.key}`}>
+                    <div className="proposal__top">
+                      <div className="proposal__title">{g.title}</div>
+                      <div className="muted" style={{ marginLeft: "auto" }}>
                         {g.items.filter((i) => i.included).length}/{g.items.length} included
                       </div>
                     </div>
 
                     <div />
 
-                    <div className="pm-card-grid">
+                    <div className="card-grid">
                       {g.items.map((it) => (
-                        <div key={it.template_id} className="pm-proposal-row">
+                        <div key={it.template_id} className="proposal-row">
                           <div>
                             <input
-                              className="pm-input"
+                              className="input"
                               type="number"
                               value={it.qty == null ? "" : String(it.qty)}
                               placeholder={it.qty == null ? "—" : ""}
@@ -575,19 +575,19 @@ export default function DealProposalClient({
                               }
                             />
                             {it.unit ? (
-                              <div className="pm-muted" style={{ marginTop: 4 }}>
+                              <div className="muted" style={{ marginTop: 4 }}>
                                 {it.unit}
                               </div>
                             ) : null}
                           </div>
 
                           <div>
-                            <span className="pm-proposal__text">{it.label}</span>
+                            <span className="proposal__text">{it.label}</span>
                           </div>
 
                           <div>
                             <input
-                              className="pm-input"
+                              className="input"
                               value={it.notes ?? ""}
                               placeholder="Notes…"
                               onChange={(e) =>
@@ -618,17 +618,17 @@ export default function DealProposalClient({
             ))}
           </div>
         ) : (
-          <div className="pm-muted">Pick a service and task groups will generate automatically.</div>
+          <div className="muted">Pick a service and task groups will generate automatically.</div>
         )}
 
-        <div className="pm-divider-1" role="separator" style={{ margin: "14px 0" }} />
+        <div className="divider-1" role="separator" style={{ margin: "14px 0" }} />
 
         {/* Terms / Authorization */}
         <div>
-          <label className="pm-field">
-            <span className="pm-label">Terms</span>
+          <label className="field">
+            <span className="label">Terms</span>
             <textarea
-              className="pm-terms pm-desc"
+              className="terms desc"
               rows={10}
               value={editor.terms ?? ""}
               onChange={(e) => setEditor((p) => ({ ...p, terms: e.target.value }))}
@@ -636,7 +636,7 @@ export default function DealProposalClient({
             />
           </label>
 
-          <div className="pm-field">
+          <div className="field">
 
             <SignaturePad
               value={editor.authorization_sig ?? ""}
@@ -649,23 +649,23 @@ export default function DealProposalClient({
               }}
             />
 
-            <div className="pm-muted" style={{ marginTop: 6 }}>
+            <div className="muted" style={{ marginTop: 6 }}>
               This signature is saved with the draft and can be embedded in the PDF (separate from the prospect’s signature).
             </div>
           </div>
         </div>
 
         <div>
-          <button className="pm-create-btn-2" type="button" onClick={handleSaveDraft} disabled={pending}>
+          <button className="create-btn-2" type="button" onClick={handleSaveDraft} disabled={pending}>
             Save draft
           </button>
 
-          <button className="pm-create-btn" type="button" onClick={handleSubmit} disabled={!canSubmit || pending}>
+          <button className="create-btn" type="button" onClick={handleSubmit} disabled={!canSubmit || pending}>
             Build & Send
           </button>
         </div>
 
-        <div className="pm-muted" style={{ marginTop: 10 }}>
+        <div className="muted" style={{ marginTop: 10 }}>
           Tip: Save draft before submitting so your PDF matches what you see here.
         </div>
       </div>

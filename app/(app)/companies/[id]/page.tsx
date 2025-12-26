@@ -1,16 +1,15 @@
-import InlineCompanyCardClient from "./ui/InlineCompanyCardClient";
+import InlineCompanyCardClient from "../../../../components/companies/InlineCompanyCardClient";
 import { getCompanyById } from "@/lib/companies/queries";
 import { getContactOptions, getContactByIdSafe } from "@/lib/contacts/queries";
 import { getProjectsByCompanyId } from "@/lib/projects/queries";
 import { notFound } from "next/navigation";
-import SingleIntro from "@/components/single/SingleIntro";
+
+import ToolbarTitleInjector from "@/components/toolbar/left/ToolbarTitleInjector";
 
 import ContactCard from "@/components/contacts/ContactCard";
 import ProjectCard from "@/components/projects/ProjectCard";
 
 import CompanyAnalyticsSectionClient from "@/components/analytics/CompanyAnalyticsSectionClient";
-
-
 
 type Props = { params: Promise<{ id?: string }> };
 
@@ -31,65 +30,61 @@ export default async function CompanyPage({ params }: Props) {
 
   return (
     <>
-      {/* COMPANY */}
-      <section className="pm-section" data-entity="company" data-id={id}>
-        <div className="pm-container">
-          <SingleIntro
-            entity="company"
-            title={company.name}
-            ="Company details"
-          />
+      <ToolbarTitleInjector entity="company" title={company.name ?? "Company"} />
 
-          <InlineCompanyCardClient
-            company={company}
-            primaryContactOptions={primaryContactOptions}
-          />
-        </div>
-      </section>
+      <div className="page-grid" data-entity="company" data-id={id}>
+        {/* LEFT (2/3): everything your company page currently shows */}
+        <div className="page-main">            {/* COMPANY */}
+            <InlineCompanyCardClient
+              company={company}
+              primaryContactOptions={primaryContactOptions}
+            />
 
-      {/* PRIMARY CONTACT */}
-      <section className="pm-section" data-entity="contact">
-        <div className="pm-container">
-          <div className="pm-section-label">
-            <span className="pm-related-section-label__text">Primary contact</span>
-            <span className="pm-divider" />
-          </div>
+            {/* PRIMARY CONTACT */}
+            <section data-entity="contact">
+              <div className="section-label">
+                <span className="related-section-label__text">
+                  Primary contact
+                </span>
+                <span className="divider" />
+              </div>
 
-          {primaryContact ? (
-            <div className="pm-card-wrap">
-              <ContactCard contact={primaryContact} />
-            </div>
-          ) : (
-            <div className="pm-muted">No primary contact set.</div>
-          )}
-        </div>
-      </section>
-
-      {/* PROJECTS */}
-      <section className="pm-section" data-entity="project">
-        <div className="pm-container">
-          <div className="pm-section-label">
-            <span className="pm-related-section-label__text">Projects</span>
-            <span className="pm-divider" />
-          </div>
-
-          {projects.length ? (
-            <div className="pm-card-grid">
-              {projects.map((p) => (
-                <div key={p.id} className="pm-card-wrap">
-                  <ProjectCard project={p} />
+              {primaryContact ? (
+                <div className="card-wrap">
+                  <ContactCard contact={primaryContact} />
                 </div>
-              ))}
-            </div>
-          ) : (
-            <div className="pm-muted">No projects yet.</div>
-          )}
+              ) : (
+                <div className="muted">No primary contact set.</div>
+              )}
+            </section>
+
+            {/* PROJECTS */}
+            <section data-entity="project">
+              <div className="section-label">
+                <span className="related-section-label__text">Projects</span>
+                <span className="divider" />
+              </div>
+
+              {projects.length ? (
+                <div className="card-grid">
+                  {projects.map((p) => (
+                    <div key={p.id} className="card-wrap">
+                      <ProjectCard project={p} />
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="muted">No projects yet.</div>
+              )}
+            </section>
+
+            {/* ANALYTICS */}
+            <CompanyAnalyticsSectionClient companyId={id} />
         </div>
-      </section>
 
-
-{/* ANALYTICS */}
-        <CompanyAnalyticsSectionClient companyId={id} />
+        {/* RIGHT (1/3): module slot — you decide later */}
+        <aside className="page-side" id="company-rail"></aside>
+      </div>
     </>
   );
 }

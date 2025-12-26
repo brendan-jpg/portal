@@ -34,45 +34,42 @@ export default function TeamCard({ member, titleHref, icon }: Props) {
 
   const displayName = member.display_name?.trim() || member.id;
 
-  return (
-    <div className="pm-card pm-team-card pm-inline-editor" data-post={member.id}>
-      <div className="pm-card__row__1">
-        <div className="pm-card__col__1">
-          <div className="pm-card__title_icon_wrap">
-            {href ? (
-              <Link className="pm-card__icon" href={href}>
-                {icon ?? defaultIcon()}
-                <div className="pm-card__title">
-                  <span className="pm-card__title_kicker">Team member</span>
-                  <span className="pm-card__title_value">{displayName}</span>
-                </div>
-              </Link>
-            ) : (
-              <div className="pm-card__icon">
-                {icon ?? defaultIcon()}
-                <div className="pm-card__title">
-                  <span className="pm-card__title_kicker">Team member</span>
-                  <span className="pm-card__title_value">{displayName}</span>
-                </div>
-              </div>
-            )}
-          </div>
+return (
+  <div
+    className="card team-card"
+    data-post={member.id}
+  >
+    <div className="card__row__1">
+      <div className="card__col__1">
+        <div className="card__title_icon_wrap">
+          <Link
+            className="card__icon"
+            href={`/team/${member.id}`}
+          >
+            {icon ?? defaultIcon()}
+            <div className="card__title">
+              <span className="card__title_kicker">Team member</span>
+              <span className="card__title_value">{displayName}</span>
+            </div>
+          </Link>
         </div>
+      </div>
 
-        <div className="pm-card__col__2">
-          <div className="pm-field">
-            <div className="pm-label">Role</div>
-            <div className="pm-input">{member.role_name ?? ""}</div>
+
+        <div className="card__col__2">
+          <div className="field">
+            <div className="label">Role</div>
+            <div className="input">{member.role_name ?? ""}</div>
           </div>
 
-          <div className="pm-field">
-            <div className="pm-label">Department</div>
-            <div className="pm-input">{member.department_name ?? ""}</div>
+          <div className="field">
+            <div className="label">Department</div>
+            <div className="input">{member.department_name ?? ""}</div>
           </div>
 
-          <div className="pm-field">
-            <div className="pm-label">Rev share</div>
-            <div className="pm-input">
+          <div className="field">
+            <div className="label">Rev share</div>
+            <div className="input">
               {member.rev_share == null ? "" : `${member.rev_share}%`}
             </div>
           </div>

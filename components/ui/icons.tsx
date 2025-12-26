@@ -14,6 +14,8 @@ type IconName =
   | "department"
   | "status"
   | "close"
+  | "settings"
+  | "logout"
   | "caret";
 
 type Props = {
@@ -22,18 +24,20 @@ type Props = {
 };
 
 const ICON_PATHS: Record<IconName, string> = {
-  company: "/pm-icon-company.svg",
-  contact: "/pm-icon-contact.svg",
-  project: "/pm-icon-project.svg",
-  task: "/pm-icon-task.svg",
-  team: "/pm-icon-team-member.svg",
-  budget: "/pm-budget.svg",
-  date: "/pm-date-icon.svg",
-  plus: "/pm-plus-icon.svg",
-  department: "/pm-department.svg",
-  status: "/pm-status-icon.svg",
-  caret: "/pm-caret.svg",
-  close: "/pm-close.svg",
+  company: "/icon-company.svg",
+  contact: "/icon-contact.svg",
+  project: "/icon-project.svg",
+  task: "/icon-task.svg",
+  team: "/icon-team-member.svg",
+  budget: "/budget.svg",
+  date: "/date-icon.svg",
+  plus: "/plus-icon.svg",
+  department: "/department.svg",
+  status: "/status-icon.svg",
+  caret: "/caret.svg",
+  close: "/close.svg",
+  settings: "/settings.svg",
+  logout: "/logout.svg",
 };
 
 export default function PmIcon({ name, className = "" }: Props) {

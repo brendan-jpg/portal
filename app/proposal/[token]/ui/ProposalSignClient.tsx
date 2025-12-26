@@ -80,7 +80,7 @@ function SignaturePad({
 
   return (
     <div>
-      <div className="pm-label" style={{ marginTop: 4, marginBottom: 1 }}>
+      <div className="label" style={{ marginTop: 4, marginBottom: 1 }}>
         Signature
       </div>
 
@@ -92,8 +92,8 @@ function SignaturePad({
           width: "100%",
           height: 80,
           borderRadius: 10,
-          border: "1px solid var(--pm-border, rgba(255,255,255,.12))",
-          background: "var(--pm-surface, rgba(255,255,255,.04))",
+          border: "1px solid var(--border, rgba(255,255,255,.12))",
+          background: "var(--surface, rgba(255,255,255,.04))",
           touchAction: "none",
           cursor: "crosshair",
         }}
@@ -104,7 +104,7 @@ function SignaturePad({
       />
 
       <div style={{ display: "flex", justifyContent: "flex-end", marginTop: 0 }}>
-        <button className="pm-btn" type="button" onClick={clear}>
+        <button className="btn" type="button" onClick={clear}>
           Clear
         </button>
       </div>
@@ -204,39 +204,39 @@ export default function ProposalSignClient({ token, proposal }: Props) {
   return (
     <div
       className={
-        pending ? "pm-is-saving pm-proposal__final__wrap" : "pm-proposal__final__wrap"
+        pending ? "is-saving proposal__final__wrap" : "proposal__final__wrap"
       }
     >
       {/* Header */}
-      <div className="pm-proposal__final__head"></div>
+      <div className="proposal__final__head"></div>
 
       {alreadySigned || done ? (
-        <div className="pm-proposal__final__success pm-muted">
+        <div className="proposal__final__success muted">
           ✅ Thanks — your signature has been recorded.
         </div>
       ) : (
         <>
           {!nearBottom ? (
-            <div className="pm-proposal__final__hint pm-muted">
+            <div className="proposal__final__hint muted">
               Scroll to the bottom to enable signing.
             </div>
           ) : null}
 
-          <div className="pm-grid-2">
-            <label className="pm-field">
-              <span className="pm-label">Name</span>
+          <div className="grid-2">
+            <label className="field">
+              <span className="label">Name</span>
               <input
-                className="pm-input"
+                className="input"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Your name"
               />
             </label>
 
-            <label className="pm-field">
-              <span className="pm-label">Email (optional)</span>
+            <label className="field">
+              <span className="label">Email (optional)</span>
               <input
-                className="pm-input"
+                className="input"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@email.com"
@@ -244,7 +244,7 @@ export default function ProposalSignClient({ token, proposal }: Props) {
             </label>
           </div>
 
-          <div className="pm-proposal__final__sig">
+          <div className="proposal__final__sig">
             <SignaturePad
               onChange={(dataUrl, ink) => {
                 setSig(dataUrl);
@@ -253,21 +253,21 @@ export default function ProposalSignClient({ token, proposal }: Props) {
             />
           </div>
 
-          <label className="pm-proposal__final__ack pm-field">
+          <label className="proposal__final__ack field">
             <input
-              className="pm-proposal__final__ackCheck"
+              className="proposal__final__ackCheck"
               type="checkbox"
               checked={ack}
               onChange={(e) => setAck(e.target.checked)}
             />
-            <span className="pm-muted">
+            <span className="muted">
               I have reviewed the proposal above and agree to sign it.
             </span>
           </label>
 
-          <div className="pm-proposal__final__cta">
+          <div className="proposal__final__cta">
             <button
-              className="pm-create-btn"
+              className="create-btn"
               type="button"
               onClick={handleSign}
               disabled={!canSign}
@@ -289,7 +289,7 @@ export default function ProposalSignClient({ token, proposal }: Props) {
             </button>
           </div>
 
-          {msg ? <div className="pm-proposal__final__msg pm-muted">{msg}</div> : null}
+          {msg ? <div className="proposal__final__msg muted">{msg}</div> : null}
         </>
       )}
     </div>

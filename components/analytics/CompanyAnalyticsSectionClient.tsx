@@ -18,21 +18,20 @@ export default function CompanyAnalyticsSectionClient({ companyId }: { companyId
   const [range, setRange] = React.useState<RangeKey>("last_30_days");
 
   return (
-    <section className="pm-section" data-entity="company">
-      <div className="pm-container">
+    <section data-entity="company">
         {/* Header row with filters */}
-        <div className="pm-section-label" style={{ justifyContent: "space-between", gap: "var(--pm-gap-s)" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: "var(--pm-gap-s)" }}>
-            <span className="pm-related-section-label__text">Analytics</span>
-            <span className="pm-divider" />
+        <div className="section-label" style={{ justifyContent: "space-between", gap: "var(--gap-s)" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: "var(--gap-s)" }}>
+            <span className="related-section-label__text">Analytics</span>
+            <span className="divider" />
           </div>
 
-          <div style={{ display: "flex", gap: "var(--pm-gap-s)", flexWrap: "wrap" }}>
+          <div style={{ display: "flex", gap: "var(--gap-s)", flexWrap: "wrap" }}>
             {(Object.keys(RANGE_LABELS) as RangeKey[]).map((k) => (
               <button
                 key={k}
                 type="button"
-                className={k === range ? "pm-btn is-active" : "pm-btn"}
+                className={k === range ? "btn is-active" : "btn"}
                 aria-pressed={k === range}
                 onClick={() => setRange(k)}
               >
@@ -43,12 +42,11 @@ export default function CompanyAnalyticsSectionClient({ companyId }: { companyId
         </div>
 
         {/* ONE panel wrapper → THREE cards */}
-        <div className="pm-ga4-panel">
+        <div className="ga4-panel">
           <AnalyticsSummaryPanel companyId={companyId} range={range} />
           <AnalyticsTopPagesPanel companyId={companyId} range={range} />
           <AnalyticsChannelsPanel companyId={companyId} range={range} />
         </div>
-      </div>
     </section>
   );
 }

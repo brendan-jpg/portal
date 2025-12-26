@@ -51,23 +51,15 @@ export default async function DealsPage({
     : undefined;
 
   return (
-    <div className="pm-page-grid" data-entity="deal">
-      {/* LEFT COLUMN */}
-      <div className="pm-page-main">
-        <DealsClient
-          deals={deals}
-          actionsByDealId={actionsByDealId}
-          stageOptions={stageOptions}
-          serviceOptions={serviceOptions}
-          budgetOptions={budgetOptions}
-          onCreateDeal={createDeal}
-          onPatchDeal={patchDeal}
-          initialDeal={initialDealFromLead}
-        />
-      </div>
-
-      {/* RIGHT COLUMN (reserved for future modules) */}
-      <div className="pm-page-side">{/* optional modules */}</div>
-    </div>
+    <DealsClient
+      deals={deals}
+      actionsByDealId={actionsByDealId}
+      stageOptions={stageOptions}
+      serviceOptions={serviceOptions}
+      budgetOptions={budgetOptions}
+      onCreateDeal={createDeal}
+      onPatchDeal={patchDeal}
+      initialDeal={initialDealFromLead}
+    />
   );
 }

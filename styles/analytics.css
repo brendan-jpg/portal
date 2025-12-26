@@ -1,36 +1,36 @@
-.pm-ga4-panel {
+.ga4-panel {
   display: flex;
   flex-direction: column;
-  gap: var(--pm-gap-l);
+  gap: var(--gap-l);
 }
 
 
-.pm-ga4-panel .pm-ga4-summary-wrapper {
+.ga4-panel .ga4-summary-wrapper {
   display: flex;
   flex-direction: column;
 }
 
-.pm-ga4-panel .pm-ga4-card-header {
+.ga4-panel .ga4-card-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: var(--pm-pad-s);
+  margin-bottom: var(--pad-s);
 }
 
-.pm-ga4-panel .pm-ga4-card-title {
-  font-size: var(--pm-fs-h4);
+.ga4-panel .ga4-card-title {
+  font-size: var(--fs-h4);
   font-weight: 600;
-  color: var(--pm-accent);
-  border-bottom: 1px solid var(--pm-text);
+  color: var(--accent);
+  border-bottom: 1px solid var(--text-light);
 }
 
-.pm-ga4-panel .pm-ga4-date-value {
-  font-size: var(--pm-fs-h5);
+.ga4-panel .ga4-date-value {
+  font-size: var(--fs-h5);
   font-weight: 500;
-  border-bottom: 1px solid var(--pm-text);
+  border-bottom: 1px solid var(--text-light);
 }
 
-.pm-ga4-panel .pm-ga4-summary {
+.ga4-panel .ga4-summary {
   width: 45%;
   flex-wrap: wrap;
   display: flex;
@@ -38,44 +38,44 @@
   align-self: end;
   align-content: end;
   justify-content: end;
-  gap: var(--pm-gap-l);
+  gap: var(--gap-l);
 }
 
-.pm-ga4-panel .pm-ga4-label {
+.ga4-panel .ga4-label {
   font-weight: 500;
   text-decoration: underline;
 }
 
-.pm-ga4-panel .pm-ga4-value {
+.ga4-panel .ga4-value {
   font-weight: 600;
-  color: var(--pm-accent);
-  font-size: var(--pm-fs-h4);
+  color: var(--accent);
+  font-size: var(--fs-h4);
 }
 
-.pm-ga4-panel .pm-ga4-chart-wrapper {
+.ga4-panel .ga4-chart-wrapper {
   height: 400px;
 }
 
-.pm-ga4-panel .pm-ga4-summary-chart {
-  color: var(--pm-text);
+.ga4-panel .ga4-summary-chart {
+  color: var(--text-light);
 }
 
-.pm-ga4-panel .pm-ga4-table thead th {
-  border-bottom: 1px solid var(--pm-text);
+.ga4-panel .ga4-table thead th {
+  border-bottom: 1px solid var(--text-light);
 }
 
-.pm-ga4-panel .pm-ga4-table thead th:first-child {
+.ga4-panel .ga4-table thead th:first-child {
   text-align: left !important;
 }
 
-.pm-ga4-panel .pm-ga4-table tbody td {
-  border-bottom: 1px solid var(--pm-text-muted);
+.ga4-panel .ga4-table tbody td {
+  border-bottom: 1px solid var(--text-light);
 }
 
 
-.pm-client-dash-data-card {
+.client-dash-data-card {
   min-height: 150px;
-  width: var(--pm-width-100);
+  width: var(--width-100);
   display: flex;
   flex-direction: column;
 }

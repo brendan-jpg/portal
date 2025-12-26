@@ -83,9 +83,9 @@ export default function CreateProjectInline({
   }
 
   return (
-    <div className={isPending ? "pm-is-saving" : undefined}>
+    <div className={isPending ? "is-saving" : undefined}>
       {error ? (
-        <div className="pm-muted" style={{ marginBottom: 12 }}>
+        <div className="muted" style={{ marginBottom: 12 }}>
           {error}
         </div>
       ) : null}

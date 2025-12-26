@@ -72,20 +72,20 @@ export default function InlineProjectCard({
 
   return (
     <div
-      className="pm-card pm-inline-project-card pm-inline-editor"
+      className="card inline-project-card inline-editor"
       data-post={project.id}
       data-mode={mode}
     >
-      <div className="pm-section-label">
-        <span className="pm-section-label__text">Project Info</span>
-        <span className="pm-divider" />
+      <div className="section-label">
+        <span className="section-label__text">Project Info</span>
+        <span className="divider" />
       </div>
 
-      <div className="pm-card__row__1">
-        <div className="pm-field">
-          <div className="pm-label">Company</div>
+      <div className="card__row__1">
+        <div className="field">
+          <div className="label">Company</div>
           <select
-            className="pm-input"
+            className="input"
             value={project.company_id ?? ""}
             onChange={(e) => patch({ company_id: e.target.value || null })}
           >
@@ -98,10 +98,10 @@ export default function InlineProjectCard({
           </select>
         </div>
 
-        <div className="pm-field">
-          <div className="pm-label">Service</div>
+        <div className="field">
+          <div className="label">Service</div>
           <select
-            className="pm-input"
+            className="input"
             value={project.service_category_id ?? ""}
             onChange={(e) =>
               patch({ service_category_id: e.target.value || null })
@@ -116,10 +116,10 @@ export default function InlineProjectCard({
           </select>
         </div>
 
-        <div className="pm-field">
-          <div className="pm-label">Budget</div>
+        <div className="field">
+          <div className="label">Budget</div>
           <input
-            className="pm-input"
+            className="input"
             type="text"
             value={isCreate ? String(project.budget ?? "") : budgetDraft.draft}
             onChange={(e) => {
@@ -133,10 +133,10 @@ export default function InlineProjectCard({
           />
         </div>
 
-        <div className="pm-field">
-          <div className="pm-label">Start date</div>
+        <div className="field">
+          <div className="label">Start date</div>
           <input
-            className="pm-input"
+            className="input"
             type="date"
             value={toDateInputValue(project.start_date)}
             onChange={(e) => patch({ start_date: e.target.value || null })}
@@ -146,9 +146,9 @@ export default function InlineProjectCard({
 
       {/* Create-mode footer (Cancel removed) */}
       {isCreate ? (
-        <div className="pm-inline-editor__footer">
-          <div className="pm-inline-editor__footer__right">
-            <button type="button" className="pm-create-btn" onClick={onCreate}>
+        <div className="inline-editor__footer">
+          <div className="inline-editor__footer__right">
+            <button type="button" className="create-btn" onClick={onCreate}>
               Create
             </button>
           </div>

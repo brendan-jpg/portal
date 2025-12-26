@@ -34,7 +34,7 @@ export default function InlineProjectCardClient({
   }
 
   return (
-    <div className={isPending ? "pm-is-saving" : undefined}>
+    <div className={isPending ? "is-saving" : undefined}>
       <InlineProjectCard
         project={project}
         companyOptions={companyOptions}

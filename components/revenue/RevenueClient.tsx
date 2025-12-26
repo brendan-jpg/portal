@@ -167,8 +167,10 @@ export default function RevenueClient({ projects }: { projects: RevenueProjectRo
     setBudgetVal("all");
   }
 
-  return (
-    <>
+return (
+  <div className="page-grid" data-entity="revenue">
+    {/* MAIN */}
+    <div className="page-main">
       <PageIntro
         entity="project"
         showNewButton={false}
@@ -187,10 +189,10 @@ export default function RevenueClient({ projects }: { projects: RevenueProjectRo
         }
       />
 
-      <div className="pm-card-grid">
+      <div className="card-grid">
         {filteredProjects.length ? (
           filteredProjects.map((p) => (
-            <div key={p.id} className="pm-card-wrap">
+            <div key={p.id} className="card-wrap">
               <RevenueCard
                 project={p}
                 rangeLabel={currentRangeLabel}
@@ -200,9 +202,19 @@ export default function RevenueClient({ projects }: { projects: RevenueProjectRo
             </div>
           ))
         ) : (
-          <div className="pm-muted">No projects match the current filters.</div>
+          <div className="muted">
+            No projects match the current filters.
+          </div>
         )}
       </div>
-    </>
-  );
+    </div>
+
+    {/* SIDE (future revenue rail) */}
+    <aside className="page-side" id="revenue-rail">
+      <div className="muted">
+        Select a project to view revenue details.
+      </div>
+    </aside>
+  </div>
+);
 }

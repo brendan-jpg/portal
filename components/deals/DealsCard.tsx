@@ -202,16 +202,16 @@ function ActionItem({ a }: { a: DealAction }) {
   const notes = (a.notes ?? "").trim();
 
   return (
-    <div className="pm-deal-action">
-      <div className="pm-deal-action__title">
-        <span className={done ? "pm-badge is-done" : "pm-badge is-open"}>
+    <div className="deal-action">
+      <div className="deal-action__title">
+        <span className={done ? "badge is-done" : "badge is-open"}>
           {done ? "Closed" : "Open"}
         </span>
-        <span className="pm-deal-action__text">{title || "—"}</span>
+        <span className="deal-action__text">{title || "—"}</span>
       </div>
 
-      {notes ? <div className="pm-deal-action__notes">{notes}</div> : null}
-      {date ? <div className="pm-deal-action__date">{date}</div> : null}
+      {notes ? <div className="deal-action__notes">{notes}</div> : null}
+      {date ? <div className="deal-action__date">{date}</div> : null}
     </div>
   );
 }
@@ -376,46 +376,23 @@ export default function DealCard({
 
   return (
     <div
-      className="pm-card pm-deal-card pm-inline-editor"
+      className="card deal-card inline-editor"
       data-post={isCreate ? "draft" : deal.id}
       data-stage={draft.stage ?? ""}
       data-mode={isCreate ? "create" : "edit"}
     >
       {/* ROW 1: Header / Title + Stage */}
-      <div className="pm-card__row__1">
-        <div className="pm-card__title_icon_wrap">
-          <div className="pm-card__icon" aria-hidden="true">
-            <span className="pm-icon">
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="24"
-                height="24"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M15 9c0-1.7-1.7-3-3.5-3S8 7 8 8.5s1.5 2.5 3.5 3 3.5 1.3 3.5 3-1.7 3-3.5 3S8 16.3 8 14.5" />
-                <path d="M12 3v3" />
-                <path d="M12 18v3" />
-              </svg>
-            </span>
-
-            <div className="pm-card__title">
-              <span className="pm-card__title_kicker">{isCreate ? "New Deal" : "Deal"}</span>
-              <span className="pm-card__title_value">
+      <div className="card__row__1">
+            <div className="card__title">
+              <span className="card__title_kicker">{isCreate ? "New Deal" : "Deal"}</span>
+              <span className="card__title_value">
                 {titleLine || (isCreate ? "Fill out the fields below…" : "—")}
               </span>
             </div>
-          </div>
-        </div>
-
-        <div className="pm-field">
-          <div className="pm-label">Stage</div>
+                    <div className="field">
+          <div className="label">Stage</div>
           <select
-            className="pm-input pm-deal-stage"
+            className="input deal-stage"
             value={draft.stage ?? ""}
             onChange={(e) => patch({ stage: (e.target.value || null) as DealStage | null })}
           >
@@ -426,18 +403,21 @@ export default function DealCard({
               </option>
             ))}
           </select>
-        </div>
       </div>
+          </div>
+       
+
+
 
       {/* BODY ROW: 2-column layout */}
-      <div className="pm-card__row__2">
+      <div className="card__row__2">
         {/* LEFT COLUMN: Deal fields */}
-        <div className="pm-card__col__1">
-          <div className="pm-grid-2">
-            <label className="pm-field">
-              <span className="pm-label">First name</span>
+        <div className="card__col__1">
+          <div className="grid-2">
+            <label className="field">
+              <span className="label">First name</span>
               <input
-                className="pm-input"
+                className="input"
                 type="text"
                 placeholder="First name"
                 autoComplete="off"
@@ -452,10 +432,10 @@ export default function DealCard({
               />
             </label>
 
-            <label className="pm-field">
-              <span className="pm-label">Last name</span>
+            <label className="field">
+              <span className="label">Last name</span>
               <input
-                className="pm-input"
+                className="input"
                 type="text"
                 placeholder="Last name"
                 autoComplete="off"
@@ -470,10 +450,10 @@ export default function DealCard({
               />
             </label>
 
-            <label className="pm-field">
-              <span className="pm-label">Email</span>
+            <label className="field">
+              <span className="label">Email</span>
               <input
-                className="pm-input"
+                className="input"
                 type="email"
                 placeholder="name@example.com"
                 autoComplete="off"
@@ -488,10 +468,10 @@ export default function DealCard({
               />
             </label>
 
-            <label className="pm-field">
-              <span className="pm-label">Phone</span>
+            <label className="field">
+              <span className="label">Phone</span>
               <input
-                className="pm-input"
+                className="input"
                 type="text"
                 placeholder="(555) 555-5555"
                 autoComplete="off"
@@ -507,13 +487,13 @@ export default function DealCard({
             </label>
           </div>
 
-          <div className="pm-divider-1" role="separator" />
+          <div className="divider-1" role="separator" />
 
-          <div className="pm-grid-2">
-            <label className="pm-field">
-              <span className="pm-label">Company</span>
+          <div className="grid-2">
+            <label className="field">
+              <span className="label">Company</span>
               <input
-                className="pm-input"
+                className="input"
                 type="text"
                 placeholder="Company name"
                 autoComplete="off"
@@ -528,10 +508,10 @@ export default function DealCard({
               />
             </label>
 
-            <label className="pm-field">
-              <span className="pm-label">Website</span>
+            <label className="field">
+              <span className="label">Website</span>
               <input
-                className="pm-input"
+                className="input"
                 type="url"
                 placeholder="https://example.com"
                 autoComplete="off"
@@ -547,13 +527,13 @@ export default function DealCard({
             </label>
           </div>
 
-          <div className="pm-divider-1" role="separator" />
+          <div className="divider-1" role="separator" />
 
-          <div className="pm-grid-2">
-            <label className="pm-field">
-              <span className="pm-label">Service</span>
+          <div className="grid-2">
+            <label className="field">
+              <span className="label">Service</span>
               <select
-                className="pm-input"
+                className="input"
                 value={draft.service_category_id ?? ""}
                 onChange={(e) => patch({ service_category_id: e.target.value || null })}
               >
@@ -566,10 +546,10 @@ export default function DealCard({
               </select>
             </label>
 
-            <label className="pm-field">
-              <span className="pm-label">Budget</span>
+            <label className="field">
+              <span className="label">Budget</span>
               <select
-                className="pm-input"
+                className="input"
                 value={draft.budget == null ? "" : String(draft.budget)}
                 onChange={(e) =>
                   patch({
@@ -588,10 +568,10 @@ export default function DealCard({
           </div>
 
           {isCreate ? (
-            <div className="pm-inline-editor__footer" style={{ marginTop: 12 }}>
-              <div className="pm-inline-editor__footer__right">
+            <div className="inline-editor__footer" style={{ marginTop: 12 }}>
+              <div className="inline-editor__footer__right">
                 <button
-                  className="pm-create-btn"
+                  className="create-btn"
                   type="button"
                   onClick={handleCreateDeal}
                   disabled={!String(draft.company_name ?? "").trim()}
@@ -604,16 +584,16 @@ export default function DealCard({
         </div>
 
         {/* RIGHT COLUMN: Actions */}
-        <div className="pm-card__col__2">
-          <div className="pm-deal-card__actionsHead">
-            <div className="pm-section-label">
-              <span className="pm-section-label__text">Actions</span>
+        <div className="card__col__2">
+          <div className="deal-card__actionsHead">
+            <div className="section-label">
+              <span className="section-label__text">Actions</span>
             </div>
 
-            <div className="pm-deal-card__action_cycles">
+            <div className="deal-card__action_cycles">
               <button
                 type="button"
-                className={`pm-action-cycle ${isActive("all")}`}
+                className={`action-cycle ${isActive("all")}`}
                 onClick={() => setCycle("all")}
                 disabled={isCreate}
               >
@@ -621,7 +601,7 @@ export default function DealCard({
               </button>
               <button
                 type="button"
-                className={`pm-action-cycle ${isActive("last")}`}
+                className={`action-cycle ${isActive("last")}`}
                 onClick={() => setCycle("last")}
                 disabled={isCreate}
               >
@@ -629,7 +609,7 @@ export default function DealCard({
               </button>
               <button
                 type="button"
-                className={`pm-action-cycle ${isActive("next")}`}
+                className={`action-cycle ${isActive("next")}`}
                 onClick={() => setCycle("next")}
                 disabled={isCreate}
               >
@@ -637,9 +617,9 @@ export default function DealCard({
               </button>
             </div>
 
-            <div className="pm-field pm-proposal">
+            <div className="field proposal">
               {!isCreate ? (
-                <Link className="pm-link" href={`/deals/${deal.id}`}>
+                <Link className="link" href={`/deals/${deal.id}`}>
                   Build Proposal
                 </Link>
               ) : (
@@ -648,21 +628,21 @@ export default function DealCard({
             </div>
           </div>
 
-          <div className="pm-divider-1" role="separator" />
+          <div className="divider-1" role="separator" />
 
           {isCreate ? (
-            <div className="pm-muted">Create the deal first to add actions.</div>
+            <div className="muted">Create the deal first to add actions.</div>
           ) : (
             <>
               {/* List */}
               {visibleActions.length ? (
-                <div className="pm-deal-actionsList">
+                <div className="deal-actionsList">
                   {visibleActions.map((a) => (
                     <ActionItem key={a.id} a={a} />
                   ))}
                 </div>
               ) : (
-                <div className="pm-muted">
+                <div className="muted">
                   {cycle === "all"
                     ? "No actions yet."
                     : cycle === "last"
@@ -671,15 +651,15 @@ export default function DealCard({
                 </div>
               )}
 
-              <div className="pm-divider-1" role="separator" />
+              <div className="divider-1" role="separator" />
 
               {/* Create action form */}
-              <div className="pm-action-group-wrap">
-                <div className="pm-card__row__3">
-                  <label className="pm-field">
-                    <span className="pm-label">Action</span>
+              <div className="action-group-wrap">
+                <div className="card__row__3">
+                  <label className="field">
+                    <span className="label">Action</span>
                     <input
-                      className="pm-input"
+                      className="input"
                       type="text"
                       value={action.text}
                       placeholder="Action…"
@@ -688,20 +668,20 @@ export default function DealCard({
                     />
                   </label>
 
-                  <label className="pm-field">
-                    <span className="pm-label">Date</span>
+                  <label className="field">
+                    <span className="label">Date</span>
                     <input
-                      className="pm-input"
+                      className="input"
                       type="date"
                       value={action.date}
                       onChange={(e) => setAction((s) => ({ ...s, date: e.target.value }))}
                     />
                   </label>
 
-                  <label className="pm-field pm-action-status-wrap">
-                    <span className="pm-label">Status</span>
+                  <label className="field action-status-wrap">
+                    <span className="label">Status</span>
                     <input
-                      className="pm-input pm-action-status"
+                      className="input action-status"
                       type="checkbox"
                       checked={action.done}
                       onChange={(e) => setAction((s) => ({ ...s, done: e.target.checked }))}
@@ -709,11 +689,11 @@ export default function DealCard({
                   </label>
                 </div>
 
-                <div className="pm-card__row__4">
-                  <label className="pm-field">
-                    <span className="pm-label">Notes</span>
+                <div className="card__row__4">
+                  <label className="field">
+                    <span className="label">Notes</span>
                     <textarea
-                      className="pm-desc"
+                      className="desc"
                       value={action.notes}
                       placeholder="Notes…"
                       rows={3}
@@ -722,7 +702,7 @@ export default function DealCard({
                   </label>
                 </div>
 
-                <button className="pm-create-btn" type="button" onClick={createAction}>
+                <button className="create-btn" type="button" onClick={createAction}>
                   Create
                 </button>
               </div>

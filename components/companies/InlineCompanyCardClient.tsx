@@ -29,7 +29,7 @@ export default function InlineCompanyCardClient({
   }
 
   return (
-    <div className={isPending ? "pm-is-saving" : undefined}>
+    <div className={isPending ? "is-saving" : undefined}>
       <InlineCompanyCard
         company={company}
         primaryContactOptions={primaryContactOptions}

@@ -111,20 +111,20 @@ export default function InlineContactCard({
 
   return (
     <div
-      className="pm-card pm-inline-contact-card pm-inline-editor"
+      className="card inline-contact-card inline-editor"
       data-post={contact.id}
       data-mode={mode}
     >
-      <div className="pm-section-label">
-        <span className="pm-section-label__text">Basic Info</span>
-        <span className="pm-divider" />
+      <div className="section-label">
+        <span className="section-label__text">Basic Info</span>
+        <span className="divider" />
       </div>
 
-      <div className="pm-card__row__1">
-        <div className="pm-field">
-          <div className="pm-label">First name</div>
+      <div className="card__row__1">
+        <div className="field">
+          <div className="label">First name</div>
           <input
-            className="pm-input"
+            className="input"
             type="text"
             value={isCreate ? (contact.first_name ?? "") : firstName.draft}
             onChange={(e) => {
@@ -139,10 +139,10 @@ export default function InlineContactCard({
           />
         </div>
 
-        <div className="pm-field">
-          <div className="pm-label">Last name</div>
+        <div className="field">
+          <div className="label">Last name</div>
           <input
-            className="pm-input"
+            className="input"
             type="text"
             value={isCreate ? (contact.last_name ?? "") : lastName.draft}
             onChange={(e) => {
@@ -156,10 +156,10 @@ export default function InlineContactCard({
           />
         </div>
 
-        <div className="pm-field">
-          <div className="pm-label">Email</div>
+        <div className="field">
+          <div className="label">Email</div>
           <input
-            className="pm-input"
+            className="input"
             type="email"
             value={isCreate ? (contact.email ?? "") : email.draft}
             onChange={(e) => {
@@ -173,10 +173,10 @@ export default function InlineContactCard({
           />
         </div>
 
-        <div className="pm-field">
-          <div className="pm-label">Phone</div>
+        <div className="field">
+          <div className="label">Phone</div>
           <input
-            className="pm-input"
+            className="input"
             type="text"
             value={isCreate ? (contact.phone ?? "") : phone.draft}
             onChange={(e) => {
@@ -191,15 +191,15 @@ export default function InlineContactCard({
         </div>
       </div>
 
-      <div className="pm-section-label">
-        <span className="pm-section-label__text">Companies</span>
-        <span className="pm-divider" />
+      <div className="section-label">
+        <span className="section-label__text">Companies</span>
+        <span className="divider" />
       </div>
 
-      <div className="pm-card__row__1">
-        <div className="pm-field" style={{ width: "100%" }}>
+      <div className="card__row__1">
+        <div className="field" style={{ width: "100%" }}>
           <select
-            className="pm-desc"
+            className="desc"
             multiple
             value={selectedCompanyIds}
             onChange={(e) => {
@@ -217,7 +217,7 @@ export default function InlineContactCard({
             ))}
           </select>
 
-          <div className="pm-muted" style={{ marginTop: 6 }}>
+          <div className="muted" style={{ marginTop: 6 }}>
             Hold Ctrl (Windows) / Cmd (Mac) to select multiple.
           </div>
         </div>
@@ -225,11 +225,11 @@ export default function InlineContactCard({
 
       {/* Create-mode footer (Cancel removed) */}
       {isCreate ? (
-        <div className="pm-inline-editor__footer">
-          <div className="pm-inline-editor__footer__right">
+        <div className="inline-editor__footer">
+          <div className="inline-editor__footer__right">
             <button
               type="button"
-              className="pm-create-btn"
+              className="create-btn"
               onClick={onCreate}
               disabled={!canCreate}
             >

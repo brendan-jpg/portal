@@ -268,49 +268,49 @@ export default function InlineTaskCard({
 
   return (
     <div
-      className="pm-card pm-task-card pm-inline-editor"
+      className="card task-card inline-editor"
       data-post={isCreate ? "draft" : task.id}
       aria-expanded={expanded ? "true" : "false"}
       data-mode={mode}
     >
       <button
         type="button"
-        className="pm-task-card__bar"
+        className="task-card__bar"
         onClick={() => setExpanded((v) => !v)}
       >
-        <span className="pm-task-card__bar-left">
-          <span className="pm-task-card__icon pm-task-icon">
+        <span className="task-card__bar-left">
+          <span className="task-card__icon task-icon">
             <Icon name="task" />
           </span>
 
-          <span className="pm-task-card__bar-title">
-            <span className="pm-task-card__qty">({qty})</span>
-            <span className="pm-task-card__dash"> - </span>
+          <span className="task-card__bar-title">
+            <span className="task-card__qty">({qty})</span>
+            <span className="task-card__dash"> - </span>
 
-            <span className="pm-task-card__task pm-expander-text">
+            <span className="task-card__task expander-text">
               {taskInputDraft.draft || "—"}
             </span>
 
             {projectLabel ? (
               <>
-                <span className="pm-task-card__pipe"> | </span>
-                <span className="pm-task-card__project">{projectLabel}</span>
+                <span className="task-card__pipe"> | </span>
+                <span className="task-card__project">{projectLabel}</span>
               </>
             ) : null}
           </span>
         </span>
 
-        <span className="pm-task-card__bar-right">
+        <span className="task-card__bar-right">
           {/* Contractor-only time fields in the top bar */}
           {!isCreate && isContractor ? (
             <span
-              className="pm-task-card__time"
+              className="task-card__time"
               onClick={stopBarToggle}
               onMouseDown={stopBarToggle}
               style={{ display: "inline-flex", gap: 6, alignItems: "center" }}
             >
               <select
-                className="pm-input pm-task-time__hours"
+                className="input task-time__hours"
                 value={hour}
                 onChange={(e) =>
                   patch({
@@ -330,7 +330,7 @@ export default function InlineTaskCard({
               </select>
 
               <select
-                className="pm-input pm-task-time__minutes"
+                className="input task-time__minutes"
                 value={minute}
                 onChange={(e) =>
                   patch({
@@ -351,16 +351,16 @@ export default function InlineTaskCard({
             </span>
           ) : null}
 
-          <span className="pm-task-card__due">{dueShort}</span>
+          <span className="task-card__due">{dueShort}</span>
 
           {!isCreate ? (
             <span
-              className="pm-task-card__done"
+              className="task-card__done"
               onClick={stopBarToggle}
               onMouseDown={stopBarToggle}
             >
               <input
-                className="pm-completed"
+                className="completed"
                 type="checkbox"
                 checked={Boolean(task.completed)}
                 onChange={(e) => handleToggleComplete(e.target.checked)}
@@ -372,22 +372,22 @@ export default function InlineTaskCard({
       </button>
 
       {expanded ? (
-        <div className="pm-task-card__body">
+        <div className="task-card__body">
           {uiError ? (
             <div
-              className="pm-muted"
-              style={{ marginBottom: 10, color: "var(--pm-danger, #c33)" }}
+              className="muted"
+              style={{ marginBottom: 10, color: "var(--danger, #c33)" }}
               role="alert"
             >
               {uiError}
             </div>
           ) : null}
 
-          <div className="pm-card__row__1">
-            <div className="pm-field">
-              <div className="pm-label">Qty</div>
+          <div className="card__row__1">
+            <div className="field">
+              <div className="label">Qty</div>
               <input
-                className="pm-input"
+                className="input"
                 type="number"
                 value={isCreate ? String(task.quantity ?? "") : qtyDraft.draft}
                 onChange={(e) => {
@@ -401,11 +401,11 @@ export default function InlineTaskCard({
               />
             </div>
 
-            <div className="pm-field">
-              <div className="pm-label">Task</div>
+            <div className="field">
+              <div className="label">Task</div>
               <input
-                className="pm-input"
-                list={`pm-task-types-${isCreate ? "draft" : task.id}`}
+                className="input"
+                list={`task-types-${isCreate ? "draft" : task.id}`}
                 value={String(taskInputDraft.draft ?? "")}
                 onChange={(e) => {
                   const v = e.target.value;
@@ -440,17 +440,17 @@ export default function InlineTaskCard({
                 }}
                 placeholder="Pick or type…"
               />
-              <datalist id={`pm-task-types-${isCreate ? "draft" : task.id}`}>
+              <datalist id={`task-types-${isCreate ? "draft" : task.id}`}>
                 {taskTypeOptions.map((o) => (
                   <option key={o.id} value={o.label} />
                 ))}
               </datalist>
             </div>
 
-            <div className="pm-field">
-              <div className="pm-label">Project</div>
+            <div className="field">
+              <div className="label">Project</div>
               <select
-                className="pm-input"
+                className="input"
                 value={task.project_id ?? ""}
                 onChange={(e) => patch({ project_id: e.target.value || null })}
               >
@@ -463,20 +463,20 @@ export default function InlineTaskCard({
               </select>
             </div>
 
-            <div className="pm-field">
-              <div className="pm-label">Due</div>
+            <div className="field">
+              <div className="label">Due</div>
               <input
-                className="pm-input"
+                className="input"
                 type="date"
                 value={toDateInputValue(task.due_date)}
                 onChange={(e) => patch({ due_date: e.target.value || null })}
               />
             </div>
 
-            <div className="pm-field">
-              <div className="pm-label">Freq</div>
+            <div className="field">
+              <div className="label">Freq</div>
               <select
-                className="pm-input"
+                className="input"
                 value={freqValue}
                 onChange={(e) =>
                   patch({ frequency: normalizeFrequency(e.target.value) } as any)
@@ -490,10 +490,10 @@ export default function InlineTaskCard({
               </select>
             </div>
 
-            <div className="pm-field">
-              <div className="pm-label">Assignee</div>
+            <div className="field">
+              <div className="label">Assignee</div>
               <select
-                className="pm-input"
+                className="input"
                 value={task.owner_user_id ?? ""}
                 onChange={(e) => patch({ owner_user_id: e.target.value || null })}
               >
@@ -507,10 +507,10 @@ export default function InlineTaskCard({
             </div>
           </div>
 
-          <div className="pm-field" style={{ marginTop: 12 }}>
-            <div className="pm-label">Description</div>
+          <div className="field" style={{ marginTop: 12 }}>
+            <div className="label">Description</div>
             <textarea
-              className="pm-input"
+              className="input"
               rows={5}
               value={isCreate ? String(task.description ?? "") : descDraft.draft}
               onChange={(e) => {
@@ -524,10 +524,10 @@ export default function InlineTaskCard({
             />
           </div>
 
-          <div className="pm-field" style={{ marginTop: 12 }}>
-            <div className="pm-label">Work completed links</div>
+          <div className="field" style={{ marginTop: 12 }}>
+            <div className="label">Work completed links</div>
             <textarea
-              className="pm-input"
+              className="input"
               rows={5}
               value={isCreate ? String(task.work_completed_links ?? "") : linksDraft.draft}
               placeholder="One URL per line"
@@ -546,7 +546,7 @@ export default function InlineTaskCard({
             <div style={{ marginTop: 12, display: "flex", gap: 8 }}>
               <button
                 type="button"
-                className="pm-create-btn"
+                className="create-btn"
                 disabled={!canCreate}
                 onClick={() => onCreate?.()}
               >
@@ -555,9 +555,9 @@ export default function InlineTaskCard({
             </div>
           ) : (
             <>
-              <div className="pm-field" style={{ marginTop: 12 }}>
+              <div className="field" style={{ marginTop: 12 }}>
                 <textarea
-                  className="pm-input"
+                  className="input"
                   rows={2}
                   placeholder="Add a comment..."
                 />
@@ -565,7 +565,7 @@ export default function InlineTaskCard({
 
               <button
                 type="button"
-                className="pm-btn pm-btn--wide"
+                className="btn btn--wide"
                 style={{ marginTop: 10 }}
               >
                 Add comment

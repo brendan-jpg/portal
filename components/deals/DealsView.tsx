@@ -4,7 +4,7 @@ import * as React from "react";
 import { useMemo, useState, useTransition } from "react";
 import { DEAL_STAGE_KEYS } from "@/lib/deals/stages";
 import type { DealStage } from "@/lib/deals/stages";
-import type { Deal } from "@/lib/deals/types";
+import type { Deal, CreateDealInput } from "@/lib/deals/types";
 import type { DealAction } from "@/lib/deals/deal-actions/types";
 
 import DealsBoard from "@/components/deals/DealsBoard";
@@ -12,8 +12,11 @@ import DealCard, {
   type DealServiceOption,
   type DealBudgetOption,
 } from "@/components/deals/DealsCard";
+import CreateDealInline from "@/components/deals/CreateDealInline";
 
 type DealsByStage = Record<DealStage, Deal[]>;
+
+type RailMode = "view" | "create";
 
 type Props = {
   initialDeals: Deal[];
@@ -29,6 +32,12 @@ type Props = {
     dealId: string,
     action: { text: string; date: string; notes: string; done: boolean }
   ) => Promise<DealAction> | DealAction;
+
+  railMode: RailMode;
+  onEnterCreate: () => void;
+  onExitCreate: () => void;
+  onCreateDeal: (input: CreateDealInput) => Promise<Deal>;
+  initialDeal?: Partial<Omit<Deal, "id">>;
 };
 
 export default function DealsView({
@@ -39,6 +48,12 @@ export default function DealsView({
   budgetOptions,
   onPatchDeal,
   onCreateAction,
+
+  railMode,
+  onEnterCreate,
+  onExitCreate,
+  onCreateDeal,
+  initialDeal,
 }: Props) {
   const [deals, setDeals] = useState<Deal[]>(initialDeals);
   const [selectedId, setSelectedId] = useState<string | null>(
@@ -48,6 +63,13 @@ export default function DealsView({
 
   React.useEffect(() => {
     setDeals(initialDeals);
+
+    // keep selection valid if list changes
+    setSelectedId((prev) => {
+      if (!prev) return initialDeals[0]?.id ?? null;
+      const stillExists = initialDeals.some((d) => d.id === prev);
+      return stillExists ? prev : initialDeals[0]?.id ?? null;
+    });
   }, [initialDeals]);
 
   const dealsByStage: DealsByStage = useMemo(() => {
@@ -76,13 +98,16 @@ export default function DealsView({
   );
 
   function handleDealClick(d: Deal) {
+    // ✅ selecting a deal always exits create mode
+    if (railMode === "create") onExitCreate();
+
     setSelectedId(d.id);
-    const el = document.getElementById("pm-deal-details");
-    el?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
   function handlePatchDeal(dealId: string, patch: Partial<Deal>) {
-    setDeals((prev) => prev.map((d) => (d.id === dealId ? { ...d, ...patch } : d)));
+    setDeals((prev) =>
+      prev.map((d) => (d.id === dealId ? { ...d, ...patch } : d))
+    );
 
     startTransition(async () => {
       try {
@@ -95,23 +120,48 @@ export default function DealsView({
   }
 
   return (
-    <div className={pending ? "pm-is-saving" : undefined}>
-      <DealsBoard dealsByStage={dealsByStage} onDealClick={handleDealClick} />
+    <div className={pending ? "is-saving" : undefined}>
+      <div className="page-grid">
+        {/* LEFT / MAIN (2fr) */}
+        <div className="page-main">
+          <DealsBoard dealsByStage={dealsByStage} onDealClick={handleDealClick} />
+        </div>
 
-      <div id="pm-deal-details" style={{ marginTop: 24 }}>
-        {selectedDeal ? (
-          <DealCard
-            deal={selectedDeal}
-            stageOptions={stageOptions}
-            serviceOptions={serviceOptions}
-            budgetOptions={budgetOptions}
-            onPatchDeal={handlePatchDeal}
-            onCreateAction={onCreateAction}
-            actions={actionsByDealId[selectedDeal.id] ?? []}
-          />
-        ) : (
-          <div className="pm-muted">Click a deal tag to view details.</div>
-        )}
+        {/* RIGHT / SIDE (1fr) */}
+        <aside className="page-side" id="deals-rail">
+          {railMode === "create" ? (
+            <CreateDealInline
+              stageOptions={stageOptions as any}
+              serviceOptions={serviceOptions}
+              budgetOptions={budgetOptions}
+              onCreate={onCreateDeal}
+              onCreated={() => onExitCreate()}
+              onClose={onExitCreate}
+              initialDeal={initialDeal}
+            />
+          ) : selectedDeal ? (
+            <DealCard
+              deal={selectedDeal}
+              stageOptions={stageOptions as any}
+              serviceOptions={serviceOptions}
+              budgetOptions={budgetOptions}
+              onPatchDeal={handlePatchDeal}
+              onCreateAction={onCreateAction}
+              actions={actionsByDealId[selectedDeal.id] ?? []}
+            />
+          ) : (
+            <div className="muted">
+              <div style={{ marginBottom: 10 }}>Select a deal to view details.</div>
+              <button
+                type="button"
+                className="new-toggle-btn"
+                onClick={onEnterCreate}
+              >
+                Create a deal
+              </button>
+            </div>
+          )}
+        </aside>
       </div>
     </div>
   );

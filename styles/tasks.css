@@ -3,24 +3,24 @@
    ========================= */
 
 /* Card base */
-.pm-task-card {
+.task-card {
   cursor: pointer;
-  background: var(--pm-surface);
-  border-radius: var(--pm-radius);
+  background: var(--surface);
+  border-radius: var(--radius-s);
   z-index: 5;
 
   /* Match your WP padding tokens */
-  padding: var(--pm-gap);
+  padding: var(--gap);
 }
 
 /* Optional: if you wrap saving state */
-.pm-is-saving .pm-task-card {
+.is-saving .task-card {
   opacity: 0.92;
 }
 
 /* ---------- Collapsed bar ---------- */
 
-.pm-task-card__bar {
+.task-card__bar {
   width: 100%;
   display: flex;
   align-items: center;
@@ -35,89 +35,89 @@
   cursor: pointer;
 }
 
-.pm-task-card__bar-left,
-.pm-task-card__bar-right {
+.task-card__bar-left,
+.task-card__bar-right {
   display: flex;
   align-items: center;
 }
 
 /* left cluster spacing like WP */
-.pm-task-card__bar-left {
-  gap: var(--pm-gap-l);
+.task-card__bar-left {
+  gap: var(--gap-l);
   min-width: 0; /* enables ellipsis */
 }
 
 /* right cluster spacing like WP */
-.pm-task-card__bar-right {
-  gap: var(--pm-gap-l);
+.task-card__bar-right {
+  gap: var(--gap-l);
   flex-shrink: 0;
 }
 
-.pm-task-time__minutes {
+.task-time__minutes {
     max-width: 55px;
 }
 
 
-.pm-task-time__hours {
+.task-time__hours {
     max-width: 55px;
 }
 
 
 /* Icon behavior */
-.pm-task-icon {
+.task-icon {
   display: inline-flex;
   align-items: center;
   justify-content: center;
 
-  color: var(--pm-text);
-  stroke: var(--pm-text);
+  color: var(--text-light);
+  stroke: var(--text-light);
 
-  transition: transform 0.25s ease, color var(--pm-transition);
+  transition: transform 0.25s ease, color var(--transition);
   transform-origin: center;
 }
 
-.pm-task-card:hover .pm-task-icon,
-.pm-task-card:focus-visible .pm-task-icon {
-  color: var(--pm-accent);
-  stroke: var(--pm-accent);
+.task-card:hover .task-icon,
+.task-card:focus-visible .task-icon {
+  color: var(--accent);
+  stroke: var(--accent);
 }
 
 /* Expanded state rotates icon */
-.pm-task-card[aria-expanded="true"] .pm-task-icon {
+.task-card[aria-expanded="true"] .task-icon {
   transform: rotate(90deg);
-  color: var(--pm-text);
-  stroke: var(--pm-text);
+  color: var(--text-light);
+  stroke: var(--text-light);
 }
 
-.pm-task-card[aria-expanded="true"]:hover .pm-task-icon {
-  color: var(--pm-accent);
-  stroke: var(--pm-accent);
+.task-card[aria-expanded="true"]:hover .task-icon {
+  color: var(--accent);
+  stroke: var(--accent);
 }
 
 /* Title row text */
-.pm-task-card__bar-title {
+.task-card__bar-title {
   display: flex;
   align-items: center;
-  gap: var(--pm-gap);
+  gap: var(--gap);
   min-width: 0;
 }
 
 /* qty + task + project styling */
-.pm-task-card__qty {
+.task-card__qty {
   font-weight: 600;
-  font-size: var(--pm-fs-body);
-  color: var(--pm-text);
+  font-size: var(--fs-body);
+  color: var(--text-light);
 }
 
-.pm-task-card__dash,
-.pm-task-card__pipe {
+.task-card__dash,
+.task-card__pipe {
   opacity: 0.75;
 }
 
-.pm-task-card__task {
+.task-card__task {
   font-weight: 600;
-  font-size: var(--pm-fs-body);
-  color: var(--pm-text);
+  font-size: var(--fs-body);
+  color: var(--text-light);
   min-width: 0;
   white-space: nowrap;
   overflow: hidden;
@@ -125,24 +125,24 @@
 }
 
 /* optional: match your WP "expander text" behavior */
-.pm-expander-text {
+.expander-text {
   font-weight: 600;
-  font-size: var(--pm-fs-body);
-  color: var(--pm-text);
+  font-size: var(--fs-body);
+  color: var(--text-light);
 }
 
 /* Strike-through when completed (mirrors WP has() selector) */
-.pm-inline-editor:has(.pm-completed:checked) .pm-expander-text {
+.inline-editor:has(.completed:checked) .expander-text {
   text-decoration: line-through;
   text-decoration-thickness: 2px;
-  text-decoration-color: var(--pm-surface-elevated);
+  text-decoration-color: var(--surface-elevated);
 }
 
 /* project label */
-.pm-task-card__project {
+.task-card__project {
   font-weight: 600;
-  font-size: var(--pm-fs-body);
-  color: var(--pm-text);
+  font-size: var(--fs-body);
+  color: var(--text-light);
   opacity: 0.95;
   min-width: 0;
   white-space: nowrap;
@@ -151,16 +151,16 @@
 }
 
 /* due date */
-.pm-task-card__due {
+.task-card__due {
   display: inline-flex;
   font-weight: 500;
-  font-size: var(--pm-fs-h5);
-  color: var(--pm-text);
+  font-size: var(--fs-h5);
+  color: var(--text-light);
 }
 
 /* ---------- Completed checkbox (copied/ported from WP) ---------- */
 
-input.pm-completed[type="checkbox"] {
+input.completed[type="checkbox"] {
   appearance: none;
   -webkit-appearance: none;
   -moz-appearance: none;
@@ -169,34 +169,34 @@ input.pm-completed[type="checkbox"] {
   height: 20px;
 
   box-sizing: border-box;
-  border-radius: var(--pm-radius-s);
+  border-radius: var(--radius-s);
 
-  border: 1px solid var(--pm-bg-med);
-  background: var(--pm-bg);
+  border: 1px solid var(--bg-light-med);
+  background: var(--bg-light);
 
   cursor: pointer;
 
   transition:
-    border-color var(--pm-transition),
-    background var(--pm-transition),
-    box-shadow var(--pm-transition),
-    transform var(--pm-transition);
+    border-color var(--transition),
+    background var(--transition),
+    box-shadow var(--transition),
+    transform var(--transition);
 }
 
-input.pm-completed[type="checkbox"]:hover {
-  border-color: var(--pm-success);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--pm-success) 35%, transparent);
+input.completed[type="checkbox"]:hover {
+  border-color: var(--success);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--success) 35%, transparent);
 }
 
-input.pm-completed[type="checkbox"]:focus-visible {
+input.completed[type="checkbox"]:focus-visible {
   outline: none;
-  border-color: var(--pm-success);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--pm-success) 35%, transparent);
+  border-color: var(--success);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--success) 35%, transparent);
 }
 
-input.pm-completed[type="checkbox"]:checked {
-  background-color: color-mix(in srgb, var(--pm-success) 35%, var(--pm-surface));
-  border-color: var(--pm-success);
+input.completed[type="checkbox"]:checked {
+  background-color: color-mix(in srgb, var(--success) 35%, var(--surface));
+  border-color: var(--success);
 
   /* If you want the same checkmark image, replace URL with your local asset */
   background-image: url("/check.svg");
@@ -207,53 +207,55 @@ input.pm-completed[type="checkbox"]:checked {
   transform: scale(1.05);
 }
 
-input.pm-completed[type="checkbox"]:disabled {
+input.completed[type="checkbox"]:disabled {
   opacity: 0.45;
   cursor: not-allowed;
   box-shadow: none;
 }
 
 /* Card background changes when completed */
-.pm-task-card:has(.pm-completed:checked) {
-  background: color-mix(in srgb, var(--pm-success) 40%, var(--pm-surface)) !important;
+.task-card:has(.completed:checked) {
+  background: color-mix(in srgb, var(--success) 40%, var(--surface)) !important;
 }
 
 /* ---------- Expanded body ---------- */
 
-.pm-task-card__body {
+.task-card__body {
   width: 100%;
   margin-top: 10px;
 }
 
-/* Main row of fields (your Next uses .pm-card__row__1 already) */
-.pm-task-card .pm-card__row__1 {
+/* Main row of fields (your Next uses .card__row__1 already) */
+.task-card .card__row__1 {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
 }
 
 /* Helpful: allow fields to line up nicely */
-.pm-task-card .pm-field {
+.task-card .field {
   min-width: 180px;
   flex: 1 1 180px;
 }
 
 /* Description/links blocks should span */
-.pm-task-card .pm-field textarea.pm-input {
+.task-card .field textarea.input {
   width: 100%;
   resize: vertical;
 }
 
 /* Meta row (optional if you keep it) */
-.pm-task-card__meta {
+.task-card__meta {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--pm-sec-pad-s);
+  gap: var(--sec-pad-s);
   align-items: flex-end;
   justify-content: space-between;
 }
 
-/* Optional: make wide buttons match your style */
-.pm-btn--wide {
-  width: 100%;
+
+
+.task-row.is-selected .task-card {
+  outline: 2px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  box-shadow: var(--shadow-soft-accent);
 }

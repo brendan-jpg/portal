@@ -41,13 +41,13 @@ export default async function ProposalTokenPage({ params }: Props) {
     const pdfUrl = await getDraftPdfSignedUrl(proposal.id);
 
 return (
-  <main className="pm-proposalStack" data-entity="proposal" data-token={token}>
+  <main className="proposalStack" data-entity="proposal" data-token={token}>
     {/* PDF */}
-    <section className="pm-proposalStack__pdf">
+    <section className="proposalStack__pdf">
 
-      <div className="pm-proposalStack__pdfFrame">
+      <div className="proposalStack__pdfFrame">
         <iframe
-          className="pm-proposalStack__iframe"
+          className="proposalStack__iframe"
           src={pdfUrl}
           title="Proposal PDF"
         />
@@ -55,7 +55,7 @@ return (
     </section>
 
     {/* Sign */}
-    <section className="pm-proposalStack__sign">
+    <section className="proposalStack__sign">
       <ProposalSignClient token={token} proposal={proposal} />
     </section>
   </main>

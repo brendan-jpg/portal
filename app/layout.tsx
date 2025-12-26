@@ -2,8 +2,11 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 
 /* ===== Global CSS buckets ===== */
-import "../styles/tokens.css";
+
 import "../styles/globals.css";
+import "../styles/inputs.css";
+import "../styles/buttons.css";
+import "../styles/data.css";
 import "../styles/cards.css";
 import "../styles/icons.css";
 import "../styles/sidebar.css";
@@ -22,6 +25,7 @@ import "../styles/revenue.css";
 import "../styles/proposals.css";
 import "../styles/leads.css";
 import "../styles/toolbar.css";
+
 
 const geistSans = Geist({
   variable: "--font-geist-sans",

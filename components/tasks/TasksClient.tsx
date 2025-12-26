@@ -2,21 +2,23 @@
 
 import * as React from "react";
 import PageIntro from "@/components/page/PageIntro";
-import TaskFilters from "@/components/tasks/TaskFilters";
+import TaskFilters, {
+  type DateSortKey,
+  type StatusKey,
+} from "@/components/tasks/TaskFilters";
 import TasksList from "@/components/tasks/TasksList";
 import CreateTaskInline from "@/components/tasks/CreateTaskInline";
 import Icon from "@/components/ui/icons";
 
 import type { Task } from "@/lib/tasks/types";
 import type { Option } from "@/lib/tasks/queries";
-import type { DateSortKey, StatusKey } from "@/components/tasks/TaskFilters";
 import { createTask } from "@/lib/tasks/actions";
 
 type Props = {
   tasks: Task[];
   projectOptions: Option[];
   ownerOptions: Option[];
-  taskTypeOptions: Option[]; // TasksList still needs it
+  taskTypeOptions: Option[];
   roleSlug?: string | null;
 };
 
@@ -27,16 +29,13 @@ export default function TasksClient({
   taskTypeOptions,
   roleSlug,
 }: Props) {
-  // keep local list so we can prepend created tasks instantly
+  // local list for optimistic create
   const [tasks, setTasks] = React.useState<Task[]>(initialTasks ?? []);
+  React.useEffect(() => setTasks(initialTasks ?? []), [initialTasks]);
 
-  React.useEffect(() => {
-    setTasks(initialTasks ?? []);
-  }, [initialTasks]);
-
+  // filters
   const [dateSort, setDateSort] = React.useState<DateSortKey>("soonest");
   const [status, setStatus] = React.useState<StatusKey>("open");
-
   const [projectId, setProjectId] = React.useState("all");
   const [assigneeId, setAssigneeId] = React.useState("all");
 
@@ -48,24 +47,28 @@ export default function TasksClient({
   }
 
   const filteredTasks = React.useMemo(() => {
-    let list = [...(tasks ?? [])];
+    let list = [...tasks];
 
-    // Status (strict boolean)
+    // status
     list = list.filter((t) =>
       status === "open" ? t.completed === false : t.completed === true
     );
 
-    // Project
+    // project
     if (projectId !== "all") {
-      list = list.filter((t) => String(t.project_id ?? "") === String(projectId));
+      list = list.filter(
+        (t) => String(t.project_id ?? "") === String(projectId)
+      );
     }
 
-    // Assignee
+    // assignee
     if (assigneeId !== "all") {
-      list = list.filter((t) => String(t.owner_user_id ?? "") === String(assigneeId));
+      list = list.filter(
+        (t) => String(t.owner_user_id ?? "") === String(assigneeId)
+      );
     }
 
-    // Due-date sort (nulls last)
+    // due-date sort (nulls last)
     list.sort((a, b) => {
       const da = a.due_date ? new Date(a.due_date).getTime() : null;
       const db = b.due_date ? new Date(b.due_date).getTime() : null;
@@ -80,54 +83,64 @@ export default function TasksClient({
     return list;
   }, [tasks, status, projectId, assigneeId, dateSort]);
 
+  async function handleCreateTask(input: Parameters<typeof createTask>[0]) {
+    const created = await createTask(input);
+    setTasks((prev) => [created, ...prev]);
+    return created;
+  }
+
   return (
-    <>
-      <PageIntro
-        entity="task"
-        left={
-          <TaskFilters
-            dateSort={dateSort}
-            onDateSortChange={setDateSort}
-            status={status}
-            onStatusChange={setStatus}
-            projectId={projectId}
-            onProjectChange={setProjectId}
-            assigneeId={assigneeId}
-            onAssigneeChange={setAssigneeId}
-            projectOptions={projectOptions}
-            ownerOptions={ownerOptions}
-            onClear={clearFilters}
-          />
-        }
-        showNewButton={false}
-        create={{
-          label: "New task",
-          icon: <Icon name="plus" />,
-          ariaLabel: "Create new task",
-          panel: ({ close }) => (
-            <CreateTaskInline
+    <div className="page-grid" data-entity="task">
+      {/* MAIN */}
+      <div className="page-main">
+        <PageIntro
+          entity="task"
+          left={
+            <TaskFilters
+              dateSort={dateSort}
+              onDateSortChange={setDateSort}
+              status={status}
+              onStatusChange={setStatus}
+              projectId={projectId}
+              onProjectChange={setProjectId}
+              assigneeId={assigneeId}
+              onAssigneeChange={setAssigneeId}
               projectOptions={projectOptions}
               ownerOptions={ownerOptions}
-              taskTypeOptions={taskTypeOptions}
-              onCreate={createTask}
-              onCreated={(created) => {
-                // prepend newest task
-                setTasks((prev) => [created, ...prev]);
-                close();
-              }}
-              onCancel={close}
+              onClear={clearFilters}
             />
-          ),
-        }}
-      />
+          }
+          create={{
+            icon: <Icon name="plus" />,
+            ariaLabel: "New task",
+            panel: ({ close }) => (
+              <CreateTaskInline
+                projectOptions={projectOptions}
+                ownerOptions={ownerOptions}
+                taskTypeOptions={taskTypeOptions}
+                onCreate={async (input) => {
+                  const created = await handleCreateTask(input);
+                  close();
+                  return created;
+                }}
+                onCreated={() => {}}
+                onCancel={close}
+              />
+            ),
+          }}
+        />
 
-      <TasksList
-        tasks={filteredTasks}
-        projectOptions={projectOptions}
-        ownerOptions={ownerOptions}
-        taskTypeOptions={taskTypeOptions}
-        roleSlug={roleSlug}
-      />
-    </>
+        <TasksList
+          tasks={filteredTasks}
+          projectOptions={projectOptions}
+          ownerOptions={ownerOptions}
+          taskTypeOptions={taskTypeOptions}
+          roleSlug={roleSlug}
+        />
+      </div>
+
+      {/* SIDE (intentionally empty / data modules later) */}
+      <aside className="page-side" id="tasks-rail" />
+    </div>
   );
 }
