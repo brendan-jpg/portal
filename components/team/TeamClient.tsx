@@ -144,9 +144,6 @@ export default function TeamClient({
 
         <TeamList
           team={filtered}
-          onMemberSelect={onMemberSelect}
-          onPatchMember={onPatchMember}
-          selectedMemberId={selectedId}
         />
       </div>
 
