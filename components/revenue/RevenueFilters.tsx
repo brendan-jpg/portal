@@ -73,7 +73,7 @@ export default function RevenueFilters({
     <PmFilterBar>
       <PmFilter
         filterKey="date"
-        title="Date range"
+        title="Date"
         iconName="date"
         value={rangeKey}
         defaultValue="all"

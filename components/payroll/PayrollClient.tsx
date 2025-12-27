@@ -5,6 +5,7 @@ import PageIntro from "@/components/page/PageIntro";
 import type { TeamMember } from "@/lib/team/types";
 import ContractorPayrollCard from "@/components/payroll/ContractorPayrollCard";
 import EmployeePayrollCard from "@/components/payroll/EmployeePayrollCard";
+import PayrollTotalsModule from "@/components/payroll/PayrollTotalsModule";
 import type { PayrollTaskRow, RangeKey } from "@/lib/payroll/types";
 import PayrollFilters from "@/components/payroll/PayrollFilters";
 import type { PmFilterOption } from "@/components/filters/PmFilter";
@@ -160,6 +161,15 @@ function uniqRoleKeys(members: TeamMember[]) {
   return Array.from(set.values()).sort();
 }
 
+function toInt(val: string | null) {
+  const n = parseInt(String(val ?? "0"), 10);
+  return Number.isFinite(n) ? n : 0;
+}
+
+function minutesTotal(t: PayrollTaskRow) {
+  return toInt(t.time_hour) * 60 + toInt(t.time_minute);
+}
+
 type Props = {
   members: TeamMember[];
   tasks: PayrollTaskRow[];
@@ -238,8 +248,6 @@ export default function PayrollClient({ members, tasks }: Props) {
         ? contractorWeekBounds(rangeKey)
         : employeeSemiMonthlyBounds(rangeKey);
 
-    // Your tasks list is completed tasks grouped by completed_by_user_id in the contractor card
-    // so we filter by t.completed_by_user_id + date_completed.
     return tasks.filter((t) => {
       if (t.completed_by_user_id !== auth) return false;
 
@@ -271,6 +279,68 @@ export default function PayrollClient({ members, tasks }: Props) {
     // "All time" isn't meaningful for salary pay; return 0 so the card doesn't lie
     return 0;
   }
+
+  /* -----------------------------
+     Totals (right rail)
+  ----------------------------- */
+
+  const totals = React.useMemo(() => {
+    let contractorCount = 0;
+    let employeeCount = 0;
+
+    let totalMinutes = 0; // contractor minutes (based on tasks)
+    let contractorPay = 0;
+    let employeePay = 0;
+
+    for (const m of filteredMembers) {
+      const role = (m.role_name ?? "").toLowerCase();
+
+      if (role === "contractor") {
+        contractorCount += 1;
+
+        const memberTasks = filterTasksForMember(m);
+        const mins = memberTasks.reduce((sum, t) => sum + minutesTotal(t), 0);
+        totalMinutes += mins;
+
+        const wage = Number(m.wage ?? 0);
+        contractorPay += (mins / 60) * wage;
+      } else {
+        employeeCount += 1;
+
+        const annualSalary = Number(m.salary ?? 0);
+        const periodSalaryPay = employeePeriodSalaryPay(annualSalary);
+        const revSharePay = 0; // matches your current employee card logic
+        employeePay += periodSalaryPay + revSharePay;
+      }
+    }
+
+    // Pick a label that matches what your cards show for “the range”
+    // If the view is only contractors OR only employees, use that engine for the label.
+    // If it’s mixed, use a generic label from the selected rangeKey via contractor engine first.
+    let rangeLabel = "All time";
+    const hasContractors = contractorCount > 0;
+    const hasEmployees = employeeCount > 0;
+
+    if (rangeKey === "all") {
+      rangeLabel = "All time";
+    } else if (hasContractors && !hasEmployees) {
+      rangeLabel = boundsToLabel(contractorWeekBounds(rangeKey));
+    } else if (!hasContractors && hasEmployees) {
+      rangeLabel = boundsToLabel(employeeSemiMonthlyBounds(rangeKey));
+    } else {
+      // mixed
+      rangeLabel = boundsToLabel(contractorWeekBounds(rangeKey));
+    }
+
+    return {
+      rangeLabel,
+      contractorCount,
+      employeeCount,
+      totalMinutes,
+      contractorPay,
+      employeePay,
+    };
+  }, [filteredMembers, rangeKey, tasks]); // tasks included because we filter tasks inside
 
   return (
     <div className="page-grid" data-entity="payroll">
@@ -332,7 +402,14 @@ export default function PayrollClient({ members, tasks }: Props) {
       </div>
 
       <aside className="page-side" id="payroll-rail">
-        <div className="muted">Select a team member to view payroll details.</div>
+        <PayrollTotalsModule
+          rangeLabel={totals.rangeLabel}
+          contractorCount={totals.contractorCount}
+          employeeCount={totals.employeeCount}
+          totalMinutes={totals.totalMinutes}
+          contractorPay={totals.contractorPay}
+          employeePay={totals.employeePay}
+        />
       </aside>
     </div>
   );

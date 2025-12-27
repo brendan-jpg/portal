@@ -1,11 +1,11 @@
-// components/revenue/RevenueClient.tsx
 "use client";
 
 import * as React from "react";
 import PageIntro from "@/components/page/PageIntro";
 import RevenueFilters from "@/components/revenue/RevenueFilters";
 import RevenueCard from "@/components/revenue/RevenueCard";
-import type { RevenueProjectRow } from "@/lib/revenue/types";
+import RevenueTotalsModule from "@/components/revenue/RevenueTotalsModule";
+import type { RevenueProjectRow, RevenueTaskRow } from "@/lib/revenue/types";
 
 type RangeKey = "all" | "this_year" | "last_year" | "this_month" | "last_month";
 
@@ -25,7 +25,8 @@ function ymdInt(date: Date) {
 function parseYmdToInt(dateStr: string | null) {
   if (!dateStr) return null;
   if (/^\d{8}$/.test(dateStr)) return Number(dateStr);
-  if (/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return Number(dateStr.replace(/-/g, ""));
+  if (/^\d{4}-\d{2}-\d{2}$/.test(dateStr))
+    return Number(dateStr.replace(/-/g, ""));
   return null;
 }
 
@@ -95,6 +96,27 @@ function getMonthBillingCycleLabel() {
   return `${formatMD(start)} - ${formatMD(end)}`;
 }
 
+/* --- Match RevenueCard’s cost math exactly --- */
+function toInt(val: string | null) {
+  const n = parseInt(String(val ?? "0"), 10);
+  return Number.isFinite(n) ? n : 0;
+}
+function toNum(val: unknown) {
+  const n = Number(val);
+  return Number.isFinite(n) ? n : 0;
+}
+function laborHours(t: RevenueTaskRow) {
+  return toInt(t.time_hour) + toInt(t.time_minute) / 60;
+}
+function taskCost(t: RevenueTaskRow) {
+  const qty = toNum(t.quantity ?? 1) || 1;
+  const wage = toNum(t.completed_by_profile?.wage ?? 0);
+  const parts = toNum(t.task_types?.parts_cost ?? 0);
+
+  const labor = laborHours(t) * wage;
+  return (labor + parts) * qty;
+}
+
 export default function RevenueClient({ projects }: { projects: RevenueProjectRow[] }) {
   const [rangeKey, setRangeKey] = React.useState<RangeKey>("all");
   const [serviceId, setServiceId] = React.useState<string>("all");
@@ -127,12 +149,12 @@ export default function RevenueClient({ projects }: { projects: RevenueProjectRo
 
   const filteredProjects = React.useMemo(() => {
     return projects.filter((p) => {
-      // DATE filter (project start_date)
-      if (bounds) {
-        const ymd = parseYmdToInt(p.start_date);
-        if (!ymd) return false;
-        if (ymd < bounds.min || ymd > bounds.max) return false;
-      }
+// DATE filter (task date_completed)
+if (bounds) {
+  const tasksInRange = tasksInRangeForProject(p);
+  if (tasksInRange.length === 0) return false;
+}
+
 
       // SERVICE filter
       if (serviceId !== "all") {
@@ -167,54 +189,86 @@ export default function RevenueClient({ projects }: { projects: RevenueProjectRo
     setBudgetVal("all");
   }
 
-return (
-  <div className="page-grid" data-entity="revenue">
-    {/* MAIN */}
-    <div className="page-main">
-      <PageIntro
-        entity="project"
-        showNewButton={false}
-        left={
-          <RevenueFilters
-            rangeKey={rangeKey}
-            onRangeChange={setRangeKey}
-            serviceId={serviceId}
-            onServiceChange={setServiceId}
-            budgetVal={budgetVal}
-            onBudgetChange={setBudgetVal}
-            serviceOptions={serviceOptions}
-            budgetOptions={budgetOptions}
-            onClear={clearAll}
-          />
-        }
-      />
+  const totals = React.useMemo(() => {
+    let projectCount = filteredProjects.length;
+    let taskCount = 0;
 
-      <div className="card-grid">
-        {filteredProjects.length ? (
-          filteredProjects.map((p) => (
-            <div key={p.id} className="card-wrap">
-              <RevenueCard
-                project={p}
-                rangeLabel={currentRangeLabel}
-                billingLabel={billingLabel}
-                tasksInRange={tasksInRangeForProject(p)}
-              />
-            </div>
-          ))
-        ) : (
-          <div className="muted">
-            No projects match the current filters.
-          </div>
-        )}
+    let totalBudget = 0;
+    let totalCost = 0;
+
+    for (const p of filteredProjects) {
+      const budget = parseBudgetText(p.budget);
+      totalBudget += budget;
+
+      const tasks = tasksInRangeForProject(p);
+      taskCount += tasks.length;
+
+      totalCost += tasks.reduce((sum, t) => sum + taskCost(t), 0);
+    }
+
+    const totalProfit = totalBudget - totalCost;
+
+    return {
+      projectCount,
+      taskCount,
+      totalBudget,
+      totalCost,
+      totalProfit,
+    };
+  }, [filteredProjects, bounds]); // bounds changes tasksInRange behavior
+
+  return (
+    <div className="page-grid" data-entity="revenue">
+      {/* MAIN */}
+      <div className="page-main">
+        <PageIntro
+          entity="project"
+          showNewButton={false}
+          left={
+            <RevenueFilters
+              rangeKey={rangeKey}
+              onRangeChange={setRangeKey}
+              serviceId={serviceId}
+              onServiceChange={setServiceId}
+              budgetVal={budgetVal}
+              onBudgetChange={setBudgetVal}
+              serviceOptions={serviceOptions}
+              budgetOptions={budgetOptions}
+              onClear={clearAll}
+            />
+          }
+        />
+
+        <div className="card-grid">
+          {filteredProjects.length ? (
+            filteredProjects.map((p) => (
+              <div key={p.id} className="card-wrap">
+<RevenueCard
+  project={p}
+  rangeLabel={currentRangeLabel}
+  tasksInRange={tasksInRangeForProject(p)}
+/>
+
+              </div>
+            ))
+          ) : (
+            <div className="muted">No projects match the current filters.</div>
+          )}
+        </div>
       </div>
+
+{/* SIDE (revenue rail totals) */}
+<aside className="page-side" id="revenue-rail">
+  <RevenueTotalsModule
+    rangeLabel={currentRangeLabel}
+    projectCount={totals.projectCount}
+    taskCount={totals.taskCount}
+    totalBudget={totals.totalBudget}
+    totalCost={totals.totalCost}
+    totalProfit={totals.totalProfit}
+  />
+</aside>
+
     </div>
-
-    {/* SIDE (future revenue rail) */}
-    <aside className="page-side" id="revenue-rail">
-      <div className="muted">
-        Select a project to view revenue details.
-      </div>
-    </aside>
-  </div>
-);
+  );
 }

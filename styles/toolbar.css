@@ -144,6 +144,7 @@
 .toolbar-notifs__title {
   font-weight: var(--fw-bold);
   color: var(--text-light);
+  font-size: var(--fs-body-lg);
 }
 
 .toolbar-notifs__action {
@@ -167,6 +168,8 @@
 .toolbar-notifs__empty {
   padding: 1rem;
   color: var(--text-light);
+    font-size: var(--fs-body);
+
 }
 
 .toolbar-notifs__row {

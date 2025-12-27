@@ -1,4 +1,4 @@
-// app/api/resend/inbound/route.ts
+// app/api/webhooks/resend/inbound/route.ts
 import { NextResponse } from "next/server";
 import { Webhook } from "svix";
 import { adminUpsertInboundForLead } from "@/lib/leads/actions";
