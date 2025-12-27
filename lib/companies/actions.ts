@@ -72,11 +72,18 @@ export async function createCompany(input: CreateCompanyInput): Promise<Company>
     .from("companies")
     .insert(payload)
     .select(COMPANY_SELECT)
-    .single();
+    .maybeSingle();
 
   if (error) throw new Error(error.message);
+  if (!data) {
+    throw new Error(
+      "Company was created, but the row could not be returned (likely RLS/permissions)."
+    );
+  }
 
   revalidatePath("/companies");
+  revalidatePath(`/companies/${data.id}`);
+
   return data as Company;
 }
 
@@ -95,8 +102,12 @@ export async function patchCompany(companyId: string, patch: Partial<Company>) {
     "ga4_property_id",
     "ga4_property_start_date",
     "primary_contact_id",
-    // NOTE: intentionally NOT allowing drive_folder_* here.
-    // Those should be written by your Drive routes only.
+
+    // if you ever patch these from UI later, keep them here:
+    "drive_folder_id",
+    "drive_folder_url",
+    "drive_folder_name",
+    "drive_folder_created_at",
   ];
 
   const safePatch: Partial<Company> = {};
@@ -109,10 +120,17 @@ export async function patchCompany(companyId: string, patch: Partial<Company>) {
     .update(safePatch)
     .eq("id", companyId)
     .select(COMPANY_SELECT)
-    .single();
+    .maybeSingle();
 
   if (error) throw new Error(error.message);
+  if (!data) {
+    throw new Error(
+      "Update ran, but no row was returned. This usually means: company not found, or you do not have permission to read/update it (RLS)."
+    );
+  }
 
   revalidatePath("/companies");
+  revalidatePath(`/companies/${companyId}`);
+
   return data as Company;
 }

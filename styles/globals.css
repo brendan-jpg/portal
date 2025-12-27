@@ -197,4 +197,11 @@ a:hover { text-decoration: none; }
   }
 }
 
+.card__row__1 {
+  position: relative;
+}
 
+.card__col__2 {
+    position: relative;
+
+}

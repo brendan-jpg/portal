@@ -1,6 +1,8 @@
 import { supabaseServer } from "@/lib/supabase/server";
 import type { TeamMember } from "./types";
 
+const CLIENT_ROLE_NAME = "Client"; // <-- change if your role is named differently
+
 export async function getTeamMembers(): Promise<TeamMember[]> {
   const supabase = await supabaseServer();
 
@@ -17,9 +19,10 @@ export async function getTeamMembers(): Promise<TeamMember[]> {
       rev_share,
       created_at,
       updated_at,
-      roles:role_id ( id, name ),
+      roles:role_id!inner ( id, name ),
       departments:department_id ( id, name )
     `)
+    .neq("roles.name", CLIENT_ROLE_NAME) // ✅ exclude clients
     .order("created_at", { ascending: false });
 
   if (error) throw new Error(error.message);
@@ -48,13 +51,7 @@ export async function getTeamMembers(): Promise<TeamMember[]> {
 export async function getTeamPageData() {
   const supabase = await supabaseServer();
 
-  const [
-    teamRes,
-    deptRes,
-    roleRes,
-    projectRes,
-    linkRes,
-  ] = await Promise.all([
+  const [teamRes, deptRes, roleRes, projectRes, linkRes] = await Promise.all([
     supabase
       .from("user_profiles")
       .select(`
@@ -68,13 +65,21 @@ export async function getTeamPageData() {
         rev_share,
         created_at,
         updated_at,
-        roles:role_id ( name ),
+        roles:role_id!inner ( name ),
         departments:department_id ( name )
       `)
+      .neq("roles.name", CLIENT_ROLE_NAME) // ✅ exclude clients
       .order("created_at", { ascending: false }),
 
     supabase.from("departments").select(`id, name`).order("name"),
-    supabase.from("roles").select(`id, name`).order("name"),
+
+    // ✅ exclude client role from dropdown options too
+    supabase
+      .from("roles")
+      .select(`id, name`)
+      .neq("name", CLIENT_ROLE_NAME)
+      .order("name"),
+
     supabase.from("projects").select(`id, display_name`).order("created_at"),
     supabase.from("project_employees").select(`project_id, user_id`),
   ]);
@@ -114,7 +119,6 @@ export async function getTeamPageData() {
     created_at: row.created_at,
     updated_at: row.updated_at,
 
-    // ✅ filter helper
     project_ids: row.auth_user_id
       ? projectsByUser.get(String(row.auth_user_id)) ?? []
       : [],
@@ -137,12 +141,13 @@ export async function getTeamPageData() {
   };
 }
 
-
 export async function getTeamMemberById(profileId: string): Promise<TeamMember> {
   const supabase = await supabaseServer();
 
   if (!profileId || profileId === "undefined") {
-    throw new Error(`getTeamMemberById called with invalid id: ${String(profileId)}`);
+    throw new Error(
+      `getTeamMemberById called with invalid id: ${String(profileId)}`
+    );
   }
 
   const { data, error } = await supabase
@@ -158,10 +163,11 @@ export async function getTeamMemberById(profileId: string): Promise<TeamMember> 
       rev_share,
       created_at,
       updated_at,
-      roles:role_id ( id, name ),
+      roles:role_id!inner ( id, name ),
       departments:department_id ( id, name )
     `)
     .eq("profile_id", profileId)
+    .neq("roles.name", CLIENT_ROLE_NAME) // ✅ prevent fetching clients by id on team routes
     .maybeSingle();
 
   if (error) throw new Error(error.message);

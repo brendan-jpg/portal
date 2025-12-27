@@ -80,10 +80,7 @@
   opacity: 0.6;
 }
 
-.lead-card__preview {
-  margin-top: 8px;
-  opacity: 0.95;
-}
+
 
 .lead-card__foot {
   display: flex;
@@ -151,11 +148,6 @@
   border-top: 1px solid var(--border);
 }
 
-.lead-details__notesText {
-  opacity: 0.95;
-  white-space: pre-wrap;
-}
-
 /* =========================
    LEAD STATUS PILLS
 ========================= */
@@ -163,43 +155,32 @@
 /* New / untouched */
 .pill--new {
   color: var(--info);
-  border-color: var(--info-tran-50);
-  background-color: var(--info-tran-50);
-}
+  border-color: var(--text-light);}
 
 /* You contacted them */
-.pill--contacted {
+.pill--outbound {
   color: var(--warning);
   border-color: var(--warning-tran-50);
   background-color: var(--warning-tran-50);
 }
 
 /* They replied */
-.pill--replied {
-  color: var(--accent);
-  border-color: var(--accent-tran-50);
-  background-color: var(--accent-tran-50);
+.pill--inbound {
+
 }
 
 /* Sales-qualified */
-.pill--qualified {
+.pill--converted {
   color: var(--success);
   border-color: var(--success-tran-50);
   background-color: var(--success-tran-50);
 }
 
 /* Not a fit */
-.pill--disqualified {
+.pill--lost {
   color: var(--danger);
   border-color: var(--danger-tran-50);
   background-color: var(--danger-tran-50);
-}
-
-/* Ghosted / no response */
-.pill--unresponsive {
-  color: var(--text-light);
-  border-color: var(--border);
-  background-color: var(--surface);
 }
 
 /* =========================
@@ -307,6 +288,7 @@
 .lead-thread__header {
   display: flex;
   flex-direction: row;
+  margin-bottom: var(--gap);
 }
 
 .lead-thread__title {
@@ -321,7 +303,7 @@
 .lead-thread__list {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--gap);
 }
 
 .lead-msg {
@@ -329,25 +311,54 @@
   border-radius: var(--radius-s);
   border: 1px solid var(--border);
   background: var(--surface-elevated);
+  position: relative;
+  font-size: var(--fs-body);
+}
+
+.lead-msg__who {
+  color: var(--text-light);
+  font-weight: 600;
 }
 
 .lead-msg.is-inbound {
-  border-color: var(--success);
+  border-color: var(--success-tran-70);
 }
 
 .lead-msg.is-outbound {
+  border-color: var(--accent-tran-70);
+}
+
+.lead-msg.is-inbound .lead-msg__dir {
+  border-color: var(--success-tran-70);
+      color: var(--text-light);
+    background: var(--success-tran-70);
+}
+
+.lead-msg.is-outbound .lead-msg__dir {
   border-color: var(--accent);
+      color: var(--text-light);
+    background: var(--accent-tran-70);
+}
+
+.lead-msg__dir {
+    border-radius: 0 var(--radius-s) 0 var(--radius-s);
+    white-space: nowrap;
+    padding: 4px 8px;
+    font-size: var(--fs-body-sm);
+    font-weight: 500;
+    line-height: 1;
+    position: absolute;
+    top: 0;
+    right: 0;
 }
 
 .lead-msg__meta {
   display: flex;
   gap: 8px;
   align-items: center;
-  margin-bottom: 6px;
-}
-
-.lead-msg__preview {
-  opacity: 0.95;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--text-muted);
+  font-size: var(--fs-body-sm);
 }
 
 .thread-toggle__wrap {
@@ -361,4 +372,8 @@
   display: flex;
   flex-direction: row;
   justify-content: end;
+}
+
+.lead-reply {
+  margin-top: var(--gap-l);
 }

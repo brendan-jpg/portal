@@ -1,7 +1,8 @@
 /* =========================
    FORM / FIELD STYLES
 ========================= */
-.field { display: grid; gap: 0px; }
+.field { display: grid; gap: 0px;   position: relative;
+ }
 
 .field a {
   text-decoration: none;
@@ -21,18 +22,6 @@
   color: var(--text-light);
 }
 
-.input {
-  width: 100%;
-  border-radius: var(--radius-s);
-  padding: .4rem 1rem;
-  border: 1px solid var(--border, rgba(255,255,255,0.12));
-  background: var(--bg-light-soft, rgba(0,0,0,0.18));
-  color: var(--text-light, #fff);
-  outline: none;
-  min-height: 30px;
-  max-height: 35px;
-}
-
 .desc {
   width: 100%;
   min-height: 80px;
@@ -44,14 +33,13 @@
   font: inherit;
   font-size: var(--fs-body);
   font-weight: var(--fw-medium);
-  white-space: nowrap;
+  white-space: normal;
   transition: var(--transition), border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 /* Form fields (global) */
 input:not([type="checkbox"]):not([type="radio"]),
 textarea,
-select,
 .input {
   width: 100%;
   padding: .3rem .6rem;
@@ -64,8 +52,11 @@ select,
   font-size: var(--fs-body);
   font-weight: var(--fw-medium);
   white-space: nowrap;
+  min-height: 30px;     /* moved from the old .input */
+  outline: none;        /* moved from the old .input */
   transition: var(--transition), border-color 0.2s ease, box-shadow 0.2s ease;
 }
+
 
 input:not([type="checkbox"]):not([type="radio"])::placeholder,
 textarea::placeholder,
@@ -75,7 +66,6 @@ textarea::placeholder,
 
 input:not([type="checkbox"]):not([type="radio"]):hover,
 textarea:hover,
-select:hover,
 .input:hover {
   border-color: var(--accent);
   color: var(--text-light);
@@ -83,7 +73,6 @@ select:hover,
 
 input:not([type="checkbox"]):not([type="radio"]):focus,
 textarea:focus,
-select:focus,
 .input:focus {
   outline: none;
   border-color: var(--accent);
@@ -109,3 +98,132 @@ input[type="date"]::-webkit-calendar-picker-indicator {
   transition: opacity var(--transition);
 }
 input[type="date"]::-webkit-calendar-picker-indicator:hover { opacity: 1; }
+
+
+/* =========================
+   SELECT (Custom)
+========================= */
+
+/* =========================
+   SIMPLE SELECT (STABLE)
+========================= */
+
+.select {
+  position: relative;
+  width: 100%;
+  display: flex;
+}
+
+/* Trigger looks like .input */
+.select-trigger {
+  width: 100%;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  padding: 0.1rem 0.6rem;
+
+  background: var(--surface-elevated);
+  color: var(--text-light);
+
+  border: 1px solid rgb(from var(--accent) r g b / 50%);
+  border-radius: var(--radius-s);
+
+  font: inherit;
+  cursor: pointer;
+}
+
+.select-trigger svg {
+  height: 15px;
+  width: 15px;
+}
+
+.select-trigger:hover {
+  border-color: var(--accent);
+}
+
+.select.is-open .select-trigger {
+  border-color: var(--accent);
+  box-shadow: var(--focus-ring);
+}
+
+.select-text {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: var(--fs-body);
+  font-weight: 600;
+}
+
+/* Dropdown */
+.select-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+
+  background: var(--surface-elevated);
+  border: 1px solid rgb(from var(--accent) r g b / 50%);
+  border-radius: var(--radius-s);
+
+  box-shadow: var(--shadow-lg);
+  z-index: 500;
+
+  max-height: 260px;
+  overflow-y: auto;
+}
+
+/* Options */
+.select-option {
+  width: 100%;
+  padding: 0.3rem 0.6rem;
+
+  background: none;
+  border: none;
+
+  text-align: left;
+  font: inherit;
+  color: var(--text-light);
+    font-size: var(--fs-body);
+
+
+  cursor: pointer;
+}
+
+.select-option:hover {
+  background: var(--surface);
+  color: var(--accent);
+}
+
+.select-option.is-active {
+  color: var(--accent);
+}
+
+/* Disabled state */
+.select.is-disabled {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+/* Keyboard focus indicator for options */
+.select-option.is-focused {
+  background: var(--surface);
+  color: var(--accent);
+  outline: 2px solid rgb(from var(--accent) r g b / 30%);
+  outline-offset: -2px;
+}
+
+/* Active + Focused (current selection being hovered with keyboard) */
+.select-option.is-active.is-focused {
+  background: var(--surface);
+  color: var(--accent);
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+/* Focus visible for trigger button */
+.select-trigger:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}

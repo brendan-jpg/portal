@@ -2,11 +2,9 @@ import InlineContactCardClient from "@/components/contacts/InlineContactCardClie
 import { notFound } from "next/navigation";
 import ToolbarTitleInjector from "@/components/toolbar/left/ToolbarTitleInjector";
 
-
-import {
-  getContactByIdSafe,
-  getCompanyOptionsForContacts,
-} from "@/lib/contacts/queries";
+import { getContactByIdSafe, getCompanyOptionsForContacts } from "@/lib/contacts/queries";
+import { getCompaniesByContactId } from "@/lib/companies/queries";
+import CompaniesList from "@/components/companies/CompaniesList";
 
 type Props = { params: Promise<{ id?: string }> };
 
@@ -15,9 +13,10 @@ export default async function ContactPage({ params }: Props) {
 
   if (!id || id === "undefined") notFound();
 
-  const [contact, companyOptions] = await Promise.all([
+  const [contact, companyOptions, companies] = await Promise.all([
     getContactByIdSafe(id),
     getCompanyOptionsForContacts(),
+    getCompaniesByContactId(id),
   ]);
 
   if (!contact) notFound();
@@ -32,17 +31,27 @@ export default async function ContactPage({ params }: Props) {
       <ToolbarTitleInjector entity="contact" title={title} />
 
       <div className="page-grid" data-entity="contact" data-id={id}>
-
         <div className="page-main">
-            <InlineContactCardClient
-              contact={contact}
-              companyOptions={companyOptions}
-            />
+          {/* CONTACT */}
+          <InlineContactCardClient contact={contact} companyOptions={companyOptions} />
+
+          {/* COMPANIES */}
+          <section data-entity="company">
+            <div className="section-label">
+              <span className="related-section-label__text">Companies</span>
+              <span className="divider" />
+            </div>
+
+            {companies?.length ? (
+              <CompaniesList companies={companies} />
+            ) : (
+              <div className="muted">No companies linked to this contact.</div>
+            )}
+          </section>
         </div>
-    
 
         <aside className="page-side" id="contact-rail"></aside>
-    </div>
+      </div>
     </>
   );
 }

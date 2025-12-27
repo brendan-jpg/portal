@@ -3,6 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import Icon from "@/components/ui/icons";
+import Select from "@/components/ui/Select";
 
 export type CompanyContactOption = { id: string; label: string };
 
@@ -119,21 +120,17 @@ export default function CompanyCard({
             {!canEdit ? (
               <div className="input">{primaryContactLabel}</div>
             ) : canSelectContact ? (
-              <select
-                className="input"
-                value={company.primary_contact_id ?? ""}
-                onChange={(e) => patch({ primary_contact_id: e.target.value || null })}
-              >
-                <option value="">—</option>
-                {primaryContactOptions!.map((o) => (
-                  <option key={o.id} value={o.id}>
-                    {o.label}
-                  </option>
-                ))}
-              </select>
+              <Select
+                ariaLabel="Primary contact"
+                value={company.primary_contact_id ?? null}
+                placeholder="—"
+                options={(primaryContactOptions ?? []).map((o) => ({
+                  value: String(o.id),
+                  label: o.label,
+                }))}
+                onChange={(next) => patch({ primary_contact_id: next })}
+              />
             ) : (
-              // If you want to allow "free text" here, you should store it on CONTACT, not COMPANY.
-              // So for now, just show the label as read-only even on inline pages without options.
               <div className="input">{primaryContactLabel}</div>
             )}
           </div>
@@ -143,7 +140,12 @@ export default function CompanyCard({
             <div className="label">Website</div>
 
             {company.website ? (
-              <a className="input" href={websiteHref} target="_blank" rel="noreferrer">
+              <a
+                className="input"
+                href={websiteHref}
+                target="_blank"
+                rel="noreferrer"
+              >
                 {company.website}
               </a>
             ) : canEdit ? (

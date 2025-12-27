@@ -5,10 +5,12 @@ import * as React from "react";
 import Link from "next/link";
 import LeadEmailModal from "@/components/leads/LeadEmailModal";
 import Icon from "@/components/ui/icons";
+import Select, { type SelectOption } from "@/components/ui/Select";
 import {
   getLeadMessages,
   type LeadMessageRow,
   sendLeadEmail,
+  updateLeadOwner,
 } from "@/lib/leads/actions";
 import { useOutsideClick } from "@/components/shared/useOutsideClick";
 
@@ -26,7 +28,6 @@ type LeadRow = {
   last_contacted_at: string | null;
   last_inbound_at: string | null;
   created_at: string;
-  updated_at: string;
   convo?: {
     id: string;
     last_message_at: string | null;
@@ -34,8 +35,11 @@ type LeadRow = {
   } | null;
 };
 
+type Option = { id: string; label: string };
+
 type Props = {
   leads: LeadRow[];
+  ownerOptions: Option[];
   onEmailLead?: (lead: LeadRow) => void;
 };
 
@@ -65,8 +69,8 @@ function safeReSubject(raw: string | null | undefined) {
 
 function directionLabel(d: string | null | undefined) {
   const v = String(d ?? "").toLowerCase();
-  if (v === "outbound") return "Sent";
-  if (v === "inbound") return "Received";
+  if (v === "outbound") return "Outbound";
+  if (v === "inbound") return "Inbound";
   return "Message";
 }
 
@@ -75,7 +79,7 @@ function cleanText(v: string | null | undefined) {
   return s.length ? s : "";
 }
 
-export default function LeadsListClient({ leads, onEmailLead }: Props) {
+export default function LeadsListClient({ leads, ownerOptions, onEmailLead }: Props) {
   const [emailLead, setEmailLead] = React.useState<LeadRow | null>(null);
 
   const [openLeadId, setOpenLeadId] = React.useState<string | null>(null);
@@ -90,6 +94,14 @@ export default function LeadsListClient({ leads, onEmailLead }: Props) {
   const [replyText, setReplyText] = React.useState("");
   const [replyError, setReplyError] = React.useState<string | null>(null);
   const [replyPending, startReply] = React.useTransition();
+
+  // owner update state
+  const [ownerSavingByLead, setOwnerSavingByLead] = React.useState<Record<string, boolean>>(
+    {}
+  );
+  const [ownerErrByLead, setOwnerErrByLead] = React.useState<Record<string, string>>(
+    {}
+  );
 
   const openCardRef = React.useRef<HTMLDivElement | null>(null);
 
@@ -181,6 +193,29 @@ export default function LeadsListClient({ leads, onEmailLead }: Props) {
     else setEmailLead(l);
   }
 
+  const ownerSelectOptions: SelectOption[] = React.useMemo(() => {
+    // Don't include "Unassigned" - Select's allowNull handles null/placeholder
+    return ownerOptions
+      .filter((o) => o?.id)
+      .map((o) => ({ value: o.id, label: o.label }));
+  }, [ownerOptions]);
+
+  async function onOwnerChange(leadId: string, next: string | null) {
+    setOwnerErrByLead((m) => ({ ...m, [leadId]: "" }));
+    setOwnerSavingByLead((m) => ({ ...m, [leadId]: true }));
+    try {
+      // next is already null when "Unassigned" is selected from placeholder
+      await updateLeadOwner({ lead_id: leadId, owner_user_id: next });
+    } catch (e: any) {
+      setOwnerErrByLead((m) => ({
+        ...m,
+        [leadId]: e?.message ?? "Failed to update owner.",
+      }));
+    } finally {
+      setOwnerSavingByLead((m) => ({ ...m, [leadId]: false }));
+    }
+  }
+
   return (
     <>
       <div className="card-grid">
@@ -196,14 +231,13 @@ export default function LeadsListClient({ leads, onEmailLead }: Props) {
             const msgs = messagesByLead[l.id];
             const err = errorByLead[l.id];
 
-            const newest = newestMessageRow(msgs);
-            const newestLabel = newest
-              ? `${directionLabel(newest.direction)} • ${fmtDate(
-                  newest.occurred_at ?? null
-                )}`
-              : "—";
-
             const companyLine = cleanText(l.company_name);
+
+            const ownerValue =
+              l.owner_user_id == null ? "unassigned" : l.owner_user_id;
+
+            const ownerSaving = !!ownerSavingByLead[l.id];
+            const ownerErr = ownerErrByLead[l.id];
 
             return (
               <div
@@ -222,14 +256,10 @@ export default function LeadsListClient({ leads, onEmailLead }: Props) {
                         {String(l.status)}
                       </span>
 
-                      <span className="lead-card__name">
-                        {leadDisplayName(l)}
-                      </span>
+                      <span className="lead-card__name">{leadDisplayName(l)}</span>
 
                       {companyLine ? (
-                        <span className="lead-card__company">
-                          {companyLine}
-                        </span>
+                        <span className="lead-card__company">{companyLine}</span>
                       ) : null}
                     </div>
 
@@ -253,7 +283,7 @@ export default function LeadsListClient({ leads, onEmailLead }: Props) {
                         Email
                       </button>
 
-                      {/* (don’t restyle — you already have it) */}
+                      {/* (don't restyle — you already have it) */}
                       <button
                         type="button"
                         className={`caret-btn ${isOpen ? "is-open" : ""}`}
@@ -273,12 +303,33 @@ export default function LeadsListClient({ leads, onEmailLead }: Props) {
                   {/* DROPDOWN (DETAILS + THREAD) */}
                   {isOpen ? (
                     <div className="lead-thread">
-                      {/* DETAILS (moved from top/footer) */}
+                      {/* DETAILS */}
                       <div className="lead-details">
                         <div className="lead-details__grid">
                           <div className="lead-details__item">
                             <div className="muted">Email</div>
                             <div>{l.email}</div>
+                          </div>
+
+                          {/* ✅ Owner select */}
+                          <div className="lead-details__item">
+                            <div className="muted">Owner</div>
+                            <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                              <Select
+                                value={ownerValue}
+                                options={ownerSelectOptions}
+                                placeholder="Unassigned"
+                                onChange={(next) => onOwnerChange(l.id, next)}
+                                className={ownerSaving ? "is-loading" : undefined}
+                                ariaLabel="Lead owner"
+                              />
+                              {ownerSaving ? <span className="muted">Saving…</span> : null}
+                            </div>
+                            {ownerErr ? (
+                              <div className="error" style={{ marginTop: 8 }}>
+                                {ownerErr}
+                              </div>
+                            ) : null}
                           </div>
 
                           {cleanText(l.phone) ? (
@@ -296,17 +347,7 @@ export default function LeadsListClient({ leads, onEmailLead }: Props) {
                           ) : null}
 
                           <div className="lead-details__item">
-                            <div className="muted">Thread updated</div>
-                            <div>{fmtDate(l.convo?.last_message_at ?? null) || "—"}</div>
-                          </div>
-
-                          <div className="lead-details__item">
-                            <div className="muted">Latest message</div>
-                            <div>{newestLabel}</div>
-                          </div>
-
-                          <div className="lead-details__item">
-                            <div className="muted">Last contacted</div>
+                            <div className="muted">Last outbound</div>
                             <div>{fmtDate(l.last_contacted_at) || "—"}</div>
                           </div>
 
@@ -318,11 +359,6 @@ export default function LeadsListClient({ leads, onEmailLead }: Props) {
                           <div className="lead-details__item">
                             <div className="muted">Created</div>
                             <div>{fmtDate(l.created_at) || "—"}</div>
-                          </div>
-
-                          <div className="lead-details__item">
-                            <div className="muted">Updated</div>
-                            <div>{fmtDate(l.updated_at) || "—"}</div>
                           </div>
                         </div>
 
@@ -339,7 +375,6 @@ export default function LeadsListClient({ leads, onEmailLead }: Props) {
                       {/* THREAD HEADER */}
                       <div className="lead-thread__header">
                         <div>
-                          <div className="lead-thread__title">Thread</div>
                           <div className="muted">
                             {msgs?.length ? `${msgs.length} messages` : "—"}
                           </div>
@@ -368,11 +403,10 @@ export default function LeadsListClient({ leads, onEmailLead }: Props) {
 
                             return (
                               <div key={m.id} className={`lead-msg ${dir}`}>
-                                <div className="lead-msg__meta muted">
+                                <div className="lead-msg__meta">
                                   <span className="lead-msg__dir">
                                     {directionLabel(m.direction)}
                                   </span>
-                                  <span className="dot">•</span>
                                   <span className="lead-msg__who">{title}</span>
                                   <span className="dot">•</span>
                                   <span className="lead-msg__time">
@@ -395,7 +429,6 @@ export default function LeadsListClient({ leads, onEmailLead }: Props) {
 
                       {/* QUICK REPLY */}
                       <div className="lead-reply">
-                        <label className="label">Quick reply</label>
                         <textarea
                           className="text-lightarea"
                           value={replyText}

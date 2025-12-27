@@ -98,4 +98,9 @@
   --success-tran-50: color-mix(in srgb, var(--success) 12%, transparent);
   --warning-tran-50: color-mix(in srgb, var(--warning) 12%, transparent);
   --danger-tran-50:  color-mix(in srgb, var(--danger) 12%, transparent);
+  --accent-tran-70:  color-mix(in srgb, var(--accent) 70%, transparent);
+--success-tran-70: color-mix(in srgb, var(--success) 70%, transparent);
+--warning-tran-70: color-mix(in srgb, var(--warning) 70%, transparent);
+--danger-tran-70:  color-mix(in srgb, var(--danger) 70%, transparent);
+
 }

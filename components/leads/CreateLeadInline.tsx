@@ -1,228 +1,216 @@
 "use client";
 
 import * as React from "react";
+import type { Lead } from "@/lib/leads/types";
 
-type LeadRow = {
-  id: string;
-  email: string;
-  first_name: string | null;
-  last_name: string | null;
-  company_name: string | null;
-  phone: string | null;
-  status: string;
-  owner_user_id: string | null;
-  last_contacted_at: string | null;
-  last_inbound_at: string | null;
-  created_at: string;
-  updated_at: string;
-  convo?: {
-    id: string;
-    last_message_at: string | null;
-    last_message_preview: string | null;
-  } | null;
+type Props = {
+  onCreate: (input: CreateLeadInput) => Promise<Lead>;
+  onCreated: () => void;
+  onClose: () => void;
 };
 
-export type CreateLeadInput = {
+type CreateLeadInput = {
   email: string;
   first_name?: string | null;
   last_name?: string | null;
   company_name?: string | null;
   phone?: string | null;
-  status?: string | null;
+  website?: string | null;
+  notes?: string | null;
+  status?: string;
   owner_user_id?: string | null;
 };
 
-type Props = {
-  onCreate: (input: CreateLeadInput) => Promise<LeadRow>;
-  onCreated?: (created: LeadRow) => void;
-  onClose: () => void;
-  initialLead?: Partial<CreateLeadInput>;
+const EMPTY_DRAFT = {
+  email: "",
+  first_name: "",
+  last_name: "",
+  company_name: "",
+  phone: "",
+  website: "",
+  notes: "",
 };
 
-function clean(v: unknown) {
-  const s = String(v ?? "").trim();
-  return s.length ? s : "";
+function emptyToNull(v: unknown) {
+  if (v == null) return null;
+  if (typeof v === "string") {
+    const t = v.trim();
+    return t ? t : null;
+  }
+  return v as any;
 }
 
 export default function CreateLeadInline({
   onCreate,
   onCreated,
   onClose,
-  initialLead,
 }: Props) {
-  const [pending, startTransition] = React.useTransition();
-  const [error, setError] = React.useState<string | null>(null);
+  const [draft, setDraft] = React.useState(EMPTY_DRAFT);
+  const [error, setError] = React.useState<string>("");
+  const [isPending, startTransition] = React.useTransition();
 
-  const [email, setEmail] = React.useState(clean(initialLead?.email));
-  const [firstName, setFirstName] = React.useState(clean(initialLead?.first_name));
-  const [lastName, setLastName] = React.useState(clean(initialLead?.last_name));
-  const [companyName, setCompanyName] = React.useState(clean(initialLead?.company_name));
-  const [phone, setPhone] = React.useState(clean(initialLead?.phone));
-  const [status, setStatus] = React.useState(clean(initialLead?.status ?? "new"));
-
-  // If the panel is re-used for lead conversion etc.
-  React.useEffect(() => {
-    if (!initialLead) return;
-    setEmail(clean(initialLead.email));
-    setFirstName(clean(initialLead.first_name));
-    setLastName(clean(initialLead.last_name));
-    setCompanyName(clean(initialLead.company_name));
-    setPhone(clean(initialLead.phone));
-    setStatus(clean(initialLead.status ?? "new"));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [JSON.stringify(initialLead ?? {})]);
-
-  function validate(): string | null {
-    if (!email) return "Email is required.";
-    // lightweight email check (avoid over-validating)
-    if (!email.includes("@")) return "Please enter a valid email address.";
-    return null;
+  function onDraftChange(patch: Partial<typeof EMPTY_DRAFT>) {
+    setDraft((d) => ({ ...d, ...patch }));
   }
 
-  function resetForm() {
-    setEmail("");
-    setFirstName("");
-    setLastName("");
-    setCompanyName("");
-    setPhone("");
-    setStatus("new");
+  function resetDraft() {
+    setDraft(EMPTY_DRAFT);
+    setError("");
   }
 
-  async function submit() {
-    setError(null);
-    const v = validate();
-    if (v) {
-      setError(v);
+  function handleCreate() {
+    const payload: CreateLeadInput = {
+      email: String(draft.email ?? "").trim(),
+      first_name: emptyToNull(draft.first_name),
+      last_name: emptyToNull(draft.last_name),
+      company_name: emptyToNull(draft.company_name),
+      phone: emptyToNull(draft.phone),
+      website: emptyToNull(draft.website),
+      notes: emptyToNull(draft.notes),
+      status: "new",
+    };
+
+    if (!payload.email) {
+      setError("Email is required.");
       return;
     }
 
-    const payload: CreateLeadInput = {
-      email: clean(email),
-      first_name: clean(firstName) || null,
-      last_name: clean(lastName) || null,
-      company_name: clean(companyName) || null,
-      phone: clean(phone) || null,
-      status: clean(status) || null,
-    };
+    // Basic email validation
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(payload.email)) {
+      setError("Please enter a valid email address.");
+      return;
+    }
+
+    setError("");
 
     startTransition(async () => {
       try {
-        const created = await onCreate(payload);
-        onCreated?.(created);
-        resetForm();
+        await onCreate(payload);
+        onCreated();
+        resetDraft();
         onClose();
       } catch (e: any) {
-        console.error(e);
-        setError(e?.message ? String(e.message) : "Failed to create lead.");
+        setError(e?.message ?? "Failed to create lead.");
       }
     });
   }
 
   return (
-    <div className={`card inline-editor${pending ? " is-saving" : ""}`}>
-      <div className="section-label" style={{ marginBottom: 10 }}>
-        <span className="section-label__text">New Lead</span>
-      </div>
+    <div className={isPending ? "is-saving" : undefined}>
+      <div className="card inline-company-card inline-editor">
+        <div className="inline-form__header">
+          <h3>New Lead</h3>
+        </div>
 
-      <div className="grid-2" style={{ gap: 10 }}>
-        <label className="field">
-          <span className="label">Email</span>
-          <input
-            className="input"
-            type="email"
-            placeholder="name@example.com"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            autoComplete="off"
-          />
-        </label>
-
-        <label className="field">
-          <span className="label">Status</span>
-          <input
-            className="input"
-            type="text"
-            placeholder="new"
-            value={status}
-            onChange={(e) => setStatus(e.target.value)}
-            autoComplete="off"
-          />
-        </label>
-
-        <label className="field">
-          <span className="label">First name</span>
-          <input
-            className="input"
-            type="text"
-            placeholder="First name"
-            value={firstName}
-            onChange={(e) => setFirstName(e.target.value)}
-            autoComplete="off"
-          />
-        </label>
-
-        <label className="field">
-          <span className="label">Last name</span>
-          <input
-            className="input"
-            type="text"
-            placeholder="Last name"
-            value={lastName}
-            onChange={(e) => setLastName(e.target.value)}
-            autoComplete="off"
-          />
-        </label>
-
-        <label className="field">
-          <span className="label">Company</span>
-          <input
-            className="input"
-            type="text"
-            placeholder="Company name"
-            value={companyName}
-            onChange={(e) => setCompanyName(e.target.value)}
-            autoComplete="off"
-          />
-        </label>
-
-        <label className="field">
-          <span className="label">Phone</span>
-          <input
-            className="input"
-            type="text"
-            placeholder="(555) 555-5555"
-            value={phone}
-            onChange={(e) => setPhone(e.target.value)}
-            autoComplete="off"
-          />
-        </label>
-      </div>
-
-      {error ? (
-        <>
-          <div className="divider-1" role="separator" />
-          <div className="muted" style={{ opacity: 0.9 }}>
+        {error ? (
+          <div className="error" style={{ marginBottom: 12 }}>
             {error}
           </div>
-        </>
-      ) : null}
+        ) : null}
 
-      <div className="divider-1" role="separator" />
+        <div className="inline-form__body">
+          <div className="field">
+            <label className="label">Email *</label>
+            <input
+              className="input"
+              type="email"
+              value={draft.email}
+              onChange={(e) => onDraftChange({ email: e.target.value })}
+              placeholder="email@example.com"
+              autoFocus
+            />
+          </div>
 
-      <div style={{ display: "flex", gap: 10, justifyContent: "flex-end" }}>
-        <button type="button" className="btn btn--ghost" onClick={onClose} disabled={pending}>
-          Cancel
-        </button>
+          <div className="field-row">
+            <div className="field">
+              <label className="label">First name</label>
+              <input
+                className="input"
+                type="text"
+                value={draft.first_name}
+                onChange={(e) => onDraftChange({ first_name: e.target.value })}
+                placeholder="John"
+              />
+            </div>
 
-        <button
-          type="button"
-          className="create-btn"
-          onClick={submit}
-          disabled={pending}
-          style={{ marginTop: 0, width: "auto", minWidth: 120 }}
-        >
-          {pending ? "Creating…" : "Create"}
-        </button>
+            <div className="field">
+              <label className="label">Last name</label>
+              <input
+                className="input"
+                type="text"
+                value={draft.last_name}
+                onChange={(e) => onDraftChange({ last_name: e.target.value })}
+                placeholder="Doe"
+              />
+            </div>
+          </div>
+
+          <div className="field">
+            <label className="label">Company name</label>
+            <input
+              className="input"
+              type="text"
+              value={draft.company_name}
+              onChange={(e) => onDraftChange({ company_name: e.target.value })}
+              placeholder="Acme Inc."
+            />
+          </div>
+
+          <div className="field-row">
+            <div className="field">
+              <label className="label">Phone</label>
+              <input
+                className="input"
+                type="tel"
+                value={draft.phone}
+                onChange={(e) => onDraftChange({ phone: e.target.value })}
+                placeholder="+1 (555) 123-4567"
+              />
+            </div>
+
+            <div className="field">
+              <label className="label">Website</label>
+              <input
+                className="input"
+                type="url"
+                value={draft.website}
+                onChange={(e) => onDraftChange({ website: e.target.value })}
+                placeholder="https://example.com"
+              />
+            </div>
+          </div>
+
+          <div className="field">
+            <label className="label">Notes</label>
+            <textarea
+              className="text-lightarea"
+              value={draft.notes}
+              onChange={(e) => onDraftChange({ notes: e.target.value })}
+              placeholder="Add any additional notes..."
+              rows={3}
+            />
+          </div>
+        </div>
+
+        <div className="inline-form__footer">
+          <button
+            type="button"
+            className="btn btn--secondary"
+            onClick={onClose}
+            disabled={isPending}
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            className="btn btn--primary"
+            onClick={handleCreate}
+            disabled={isPending || !draft.email.trim()}
+          >
+            {isPending ? "Creating..." : "Create Lead"}
+          </button>
+        </div>
       </div>
     </div>
   );

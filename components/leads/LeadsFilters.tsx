@@ -5,28 +5,24 @@ import PmFilterBar from "@/components/filters/PmFilterBar";
 import PmFilter, { type PmFilterOption } from "@/components/filters/PmFilter";
 import PmFiltersReset from "@/components/filters/PmFiltersReset";
 
-export type LeadUpdatedKey =
+export type LeadCreatedKey =
   | "all"
-  | "this_year"
   | "this_month"
   | "last_month"
-  | "updated_asc"
-  | "updated_desc";
+  | "this_year"
+  | "created_asc"
+  | "created_desc";
 
-const UPDATED_OPTIONS: PmFilterOption<LeadUpdatedKey>[] = [
-  { value: "all", label: "All" },
+type Option = { id: string; label: string };
 
-  // Range
+const CREATED_OPTIONS: PmFilterOption<LeadCreatedKey>[] = [
+  { value: "all", label: "All time" },
   { value: "this_month", label: "This month" },
   { value: "last_month", label: "Last month" },
   { value: "this_year", label: "This year" },
-
-  // Sort
-  { value: "updated_desc", label: "Latest" },
-  { value: "updated_asc", label: "Oldest" },
+  { value: "created_asc", label: "Oldest first" },
+  { value: "created_desc", label: "Newest first" },
 ];
-
-type Option = { id: string; label: string };
 
 export default function LeadsFilters({
   statusVal,
@@ -37,8 +33,8 @@ export default function LeadsFilters({
   onOwnerChange,
   ownerOptions,
 
-  updatedKey,
-  onUpdatedChange,
+  createdKey,
+  onCreatedChange,
 
   onClear,
 }: {
@@ -50,8 +46,8 @@ export default function LeadsFilters({
   onOwnerChange: (next: string) => void;
   ownerOptions: Option[];
 
-  updatedKey: LeadUpdatedKey;
-  onUpdatedChange: (next: LeadUpdatedKey) => void;
+  createdKey: LeadCreatedKey;
+  onCreatedChange: (next: LeadCreatedKey) => void;
 
   onClear: () => void;
 }) {
@@ -96,13 +92,13 @@ export default function LeadsFilters({
       />
 
       <PmFilter
-        filterKey="updated"
-        title="Updated"
+        filterKey="created"
+        title="Created"
         iconName="date"
-        value={updatedKey}
+        value={createdKey}
         defaultValue="all"
-        options={UPDATED_OPTIONS}
-        onChange={onUpdatedChange}
+        options={CREATED_OPTIONS}
+        onChange={onCreatedChange}
       />
 
       <PmFiltersReset onReset={onClear} />

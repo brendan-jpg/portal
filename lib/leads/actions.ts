@@ -62,7 +62,7 @@ async function fetchInboundBody(emailId: string) {
       const hasHtml = !!(data as any)?.html;
       const hasText = !!(data as any)?.text;
 
-      // optional debug (leave on while you’re fixing it)
+      // optional debug (leave on while you're fixing it)
       console.log("[resend.receiving.get]", {
         emailId,
         delay,
@@ -95,7 +95,7 @@ async function fetchInboundBody(emailId: string) {
 const LEAD_SELECT = `
   id, email, first_name, last_name, company_name, phone, website,
   status, owner_user_id, notes, last_contacted_at, last_inbound_at,
-  created_at, updated_at
+  created_at
 `;
 
 const CONVO_SELECT = `
@@ -113,6 +113,34 @@ const MESSAGE_SELECT = `
   provider, provider_message_id, provider_error,
   created_at, updated_at
 `;
+
+/* ======================
+   lead owner
+====================== */
+
+export async function updateLeadOwner(input: {
+  lead_id: string;
+  owner_user_id: string | null;
+}): Promise<void> {
+  const supabase = await supabaseServer();
+
+  const lead_id = String(input.lead_id ?? "").trim();
+  if (isBlank(lead_id)) throw new Error("Missing lead_id");
+
+  const owner_user_id = isBlank(input.owner_user_id)
+    ? null
+    : String(input.owner_user_id).trim();
+
+  const { error } = await supabase
+    .from("leads")
+    .update({ owner_user_id })
+    .eq("id", lead_id);
+
+  if (error) throw new Error(error.message);
+
+  revalidatePath("/leads");
+  revalidatePath(`/leads/${lead_id}`);
+}
 
 /* ======================
    lead helpers
@@ -208,8 +236,8 @@ export type LeadRow = Lead & {
 };
 
 const LEAD_WITH_CONVO_SELECT = `
-  ${LEAD_SELECT},
-  convo:lead_conversations!lead_conversations_lead_id_fkey (
+  ${LEAD_SELECT}
+  ,convo:lead_conversations!lead_conversations_lead_id_fkey (
     id,
     last_message_at,
     last_message_preview
@@ -218,6 +246,13 @@ const LEAD_WITH_CONVO_SELECT = `
 
 export async function createLead(input: CreateLeadInput): Promise<LeadRow> {
   const supabase = await supabaseServer();
+
+  // Default owner to the currently logged-in user (UI-created leads)
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  const defaultOwnerId = user?.id ?? null;
 
   const email = normEmail(input.email);
   if (isBlank(email)) throw new Error("Email is required.");
@@ -251,7 +286,9 @@ export async function createLead(input: CreateLeadInput): Promise<LeadRow> {
       phone: isBlank(input.phone) ? null : input.phone,
       website: isBlank(input.website) ? null : input.website,
       status,
-      owner_user_id: isBlank(input.owner_user_id) ? null : input.owner_user_id,
+      owner_user_id: isBlank(input.owner_user_id)
+        ? defaultOwnerId
+        : input.owner_user_id,
       notes: isBlank(input.notes) ? null : input.notes,
     })
     .select(LEAD_SELECT)
@@ -291,92 +328,93 @@ export async function createLead(input: CreateLeadInput): Promise<LeadRow> {
 export type SendLeadEmailInput = {
   lead_id: string;
   subject: string;
-  text?: string | null;
+  text: string;
   html?: string | null;
-
-  // ✅ UI uses this
   reply_to_message_id?: string | null;
 };
 
 export async function sendLeadEmail(
   input: SendLeadEmailInput
 ): Promise<LeadMessage> {
-  if (isBlank(process.env.RESEND_FROM_EMAIL)) throw new Error("Missing RESEND_FROM_EMAIL");
-  if (isBlank(input.subject)) throw new Error("Subject is required.");
-  if (isBlank(input.text) && isBlank(input.html)) {
-    throw new Error("Email must include text or html.");
-  }
-
   const supabase = await supabaseServer();
 
+  const leadId = input.lead_id;
+  const subject = String(input.subject ?? "").trim();
+  const text = String(input.text ?? "").trim();
+
+  if (isBlank(leadId)) throw new Error("Missing lead_id");
+  if (isBlank(subject)) throw new Error("Subject is required.");
+  if (isBlank(text)) throw new Error("Message is required.");
+
+  // 1) lead
   const { data: lead, error: leadErr } = await supabase
     .from("leads")
     .select(LEAD_SELECT)
-    .eq("id", input.lead_id)
+    .eq("id", leadId)
     .maybeSingle();
 
   if (leadErr) throw new Error(leadErr.message);
-  if (!lead) throw new Error("Lead not found");
-  if (isBlank((lead as any).email)) throw new Error("Lead email missing");
+  if (!lead) throw new Error("Lead not found.");
 
+  // 2) convo
   const convo = await getOrCreateLeadConversation((lead as any).id);
 
-  // Threading from an existing message (optional)
+  // 3) build references
   let in_reply_to: string | null = null;
   let reference_ids: string[] | null = null;
 
   if (!isBlank(input.reply_to_message_id)) {
-    const { data: m, error: mErr } = await supabase
+    const { data: replyMsg, error: repErr } = await supabase
       .from("lead_messages")
-      .select("message_id, reference_ids")
-      .eq("id", String(input.reply_to_message_id))
-      .eq("conversation_id", convo.id)
+      .select("message_id, in_reply_to, reference_ids")
+      .eq("id", input.reply_to_message_id!)
       .maybeSingle();
 
-    if (mErr) throw new Error(mErr.message);
-
-    in_reply_to = cleanMessageId((m as any)?.message_id ?? null);
-    const refs = (m as any)?.reference_ids;
-    reference_ids = Array.isArray(refs) ? (refs as string[]) : null;
+    if (repErr) throw new Error(repErr.message);
+    if (replyMsg?.message_id) {
+      in_reply_to = replyMsg.message_id;
+      const baseRefs = replyMsg.reference_ids ?? [];
+      reference_ids = dedupe([...baseRefs, replyMsg.message_id]);
+    }
   }
 
-  const emailPayload: any = {
-    from: process.env.RESEND_FROM_EMAIL!,
+  // 4) send via Resend
+  const fromAddress = process.env.RESEND_FROM_ADDRESS!;
+  if (isBlank(fromAddress)) {
+    throw new Error("Missing RESEND_FROM_ADDRESS env");
+  }
+
+  const { data: resendData, error: resendErr } = await resend.emails.send({
+    from: fromAddress,
     to: (lead as any).email,
-    subject: input.subject,
-  };
+    subject,
+    text,
+    html: input.html ?? undefined,
+    headers: in_reply_to
+      ? {
+          "In-Reply-To": in_reply_to,
+          References: reference_ids?.join(" ") ?? in_reply_to,
+        }
+      : undefined,
+  });
 
-  if (!isBlank(input.text)) emailPayload.text = input.text;
-  if (!isBlank(input.html)) emailPayload.html = input.html;
+  if (resendErr) throw new Error(resendErr.message);
 
-  if (in_reply_to || (reference_ids && reference_ids.length)) {
-    emailPayload.headers = {
-      ...(in_reply_to ? { "In-Reply-To": in_reply_to } : {}),
-      ...(reference_ids?.length ? { References: reference_ids.join(" ") } : {}),
-    };
-  }
-
-  // ✅ cast avoids Resend TS union issues
-  const res = await resend.emails.send(emailPayload as any);
-
+  const provider_message_id = resendData?.id ?? null;
   const occurred_at = new Date().toISOString();
 
-  const provider_message_id =
-    (res as any)?.data?.id ?? (res as any)?.id ?? null;
-  const provider_error =
-    (res as any)?.error?.message ?? null;
-
+  // 5) insert message
   const { data: msg, error } = await supabase
     .from("lead_messages")
     .insert({
       conversation_id: convo.id,
       lead_id: (lead as any).id,
       direction: "outbound",
-      status: provider_error ? "failed" : "sent",
-      from_email: process.env.RESEND_FROM_EMAIL!,
+      status: "sent",
+      from_email: fromAddress,
       to_email: (lead as any).email,
-      subject: input.subject,
-      text_body: input.text ?? null,
+      subject,
+      text_body: text,
       html_body: input.html ?? null,
       occurred_at,
       message_id: null,
@@ -384,21 +422,23 @@ export async function sendLeadEmail(
       reference_ids,
       provider: "resend",
       provider_message_id,
-      provider_error,
+      provider_error: null,
     })
     .select(MESSAGE_SELECT)
     .single();
 
   if (error) throw new Error(error.message);
 
+  // 6) update lead status to "outbound" and set last_contacted_at
   await supabase
     .from("leads")
     .update({
-      status: "contacted",
+      status: "outbound",
       last_contacted_at: occurred_at,
     })
     .eq("id", (lead as any).id);
 
+  // 7) update conversation
   await supabase
     .from("lead_conversations")
     .update({
@@ -475,7 +515,7 @@ export async function adminUpsertInboundForLead(params: {
   in_reply_to?: string | null;
   reference_ids?: string[] | null;
 
-  // 🔥 REQUIRED: Resend "email_id" used for receiving.get
+  // REQUIRED: Resend "email_id" used for receiving.get
   provider_message_id: string;
 }): Promise<void> {
   const admin = supabaseAdmin();
@@ -529,11 +569,15 @@ export async function adminUpsertInboundForLead(params: {
     convoId = (created as any).id;
   }
 
-  // 3) dedupe by message_id (you have unique index)
+  // 3) dedupe by message_id
   const message_id = cleanMessageId(params.message_id ?? null);
   const in_reply_to = cleanMessageId(params.in_reply_to ?? null);
   const reference_ids = params.reference_ids?.length
-    ? dedupe(params.reference_ids.map((x) => cleanMessageId(x)).filter(Boolean) as string[])
+    ? dedupe(
+        params.reference_ids
+          .map((x) => cleanMessageId(x))
+          .filter(Boolean) as string[]
+      )
     : null;
 
   if (message_id) {
@@ -545,11 +589,13 @@ export async function adminUpsertInboundForLead(params: {
 
     if (dupErr) throw new Error(dupErr.message);
 
-    // already inserted -> but we can still try to backfill body if missing
+    // already inserted -> try backfill body if missing
     if ((dup as any)?.id) {
       const existingId = (dup as any).id as string;
 
-      const hasBody = !isBlank((dup as any)?.text_body) || !isBlank((dup as any)?.html_body);
+      const hasBody =
+        !isBlank((dup as any)?.text_body) || !isBlank((dup as any)?.html_body);
+
       if (!hasBody) {
         const body = await fetchInboundBody(params.provider_message_id);
         await admin
@@ -566,18 +612,20 @@ export async function adminUpsertInboundForLead(params: {
       await admin
         .from("leads")
         .update({
-          status: "replied",
+          status: "inbound",
           last_inbound_at: occurred_at,
         })
         .eq("id", leadId);
+
+      const previewText = !hasBody
+        ? (await fetchInboundBody(params.provider_message_id)).text
+        : ((dup as any)?.text_body ?? null);
 
       await admin
         .from("lead_conversations")
         .update({
           last_message_at: occurred_at,
-          last_message_preview: previewFromText(
-            !hasBody ? (await fetchInboundBody(params.provider_message_id)).text : ((dup as any)?.text_body ?? null)
-          ),
+          last_message_preview: previewFromText(previewText),
           subject_canonical: params.subject ?? null,
         })
         .eq("id", convoId);
@@ -645,7 +693,6 @@ export async function adminUpsertInboundForLead(params: {
       })
       .eq("id", inserted.id);
 
-    // still update conversation timestamps, just preview null
     await admin
       .from("lead_conversations")
       .update({
@@ -656,11 +703,11 @@ export async function adminUpsertInboundForLead(params: {
       .eq("id", convoId);
   }
 
-  // 6) update lead
+  // 6) update lead status to "inbound"
   await admin
     .from("leads")
     .update({
-      status: "replied",
+      status: "inbound",
       last_inbound_at: occurred_at,
     })
     .eq("id", leadId);

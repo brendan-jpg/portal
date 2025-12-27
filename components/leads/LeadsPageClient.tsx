@@ -1,10 +1,9 @@
+// components/leads/LeadsPageClient.tsx
 "use client";
 
 import * as React from "react";
-import PageIntro from "../page/PageIntro";
-import LeadsFilters, {
-  type LeadUpdatedKey,
-} from "@/components/leads/LeadsFilters";
+import PageIntro from "@/components/page/PageIntro";
+import LeadsFilters from "@/components/leads/LeadsFilters";
 import LeadsListClient from "@/components/leads/LeadsListClient";
 import LeadEmailModal from "@/components/leads/LeadEmailModal";
 import CreateLeadInline from "@/components/leads/CreateLeadInline";
@@ -25,7 +24,6 @@ type LeadRow = {
   last_contacted_at: string | null;
   last_inbound_at: string | null;
   created_at: string;
-  updated_at: string;
   convo?: {
     id: string;
     last_message_at: string | null;
@@ -34,6 +32,14 @@ type LeadRow = {
 };
 
 type Option = { id: string; label: string };
+
+export type LeadCreatedKey =
+  | "all"
+  | "this_month"
+  | "last_month"
+  | "this_year"
+  | "created_asc"
+  | "created_desc";
 
 function safeDate(v: string | null | undefined) {
   if (!v) return null;
@@ -63,39 +69,45 @@ export default function LeadsPageClient({
   const [q, setQ] = React.useState("");
   const [statusVal, setStatusVal] = React.useState("all");
   const [ownerId, setOwnerId] = React.useState("all");
-  const [updatedKey, setUpdatedKey] = React.useState<LeadUpdatedKey>("all");
+  const [createdKey, setCreatedKey] = React.useState<LeadCreatedKey>("all");
 
   // email modal
   const [emailLead, setEmailLead] = React.useState<LeadRow | null>(null);
 
-  // derive filter options
   const statusOptions = React.useMemo(() => {
     const set = new Set<string>();
-    leads.forEach((l) => set.add(String(l.status ?? "")));
-    return Array.from(set).filter(Boolean);
+    for (const l of leads) {
+      const s = String(l.status ?? "").trim();
+      if (s) set.add(s);
+    }
+    return Array.from(set);
   }, [leads]);
 
   function onClear() {
     setQ("");
     setStatusVal("all");
     setOwnerId("all");
-    setUpdatedKey("all");
+    setCreatedKey("all");
   }
+
+  const ownerFilterOptions = React.useMemo<Option[]>(() => {
+    return [{ id: "unassigned", label: "Unassigned" }, ...ownerOptions];
+  }, [ownerOptions]);
 
   const filtered = React.useMemo(() => {
     const now = new Date();
     const qq = q.trim().toLowerCase();
 
-    let minUpdated: Date | null = null;
-    let maxUpdated: Date | null = null;
+    let minCreated: Date | null = null;
+    let maxCreated: Date | null = null;
 
-    if (updatedKey === "this_month") {
-      minUpdated = startOfThisMonth(now);
-    } else if (updatedKey === "last_month") {
-      minUpdated = startOfLastMonth(now);
-      maxUpdated = startOfThisMonth(now);
-    } else if (updatedKey === "this_year") {
-      minUpdated = startOfThisYear(now);
+    if (createdKey === "this_month") {
+      minCreated = startOfThisMonth(now);
+    } else if (createdKey === "last_month") {
+      minCreated = startOfLastMonth(now);
+      maxCreated = startOfThisMonth(now);
+    } else if (createdKey === "this_year") {
+      minCreated = startOfThisYear(now);
     }
 
     let rows = leads.filter((l) => {
@@ -111,12 +123,12 @@ export default function LeadsPageClient({
         }
       }
 
-      // updated range
-      if (minUpdated || maxUpdated) {
-        const upd = safeDate(l.updated_at);
-        if (!upd) return false;
-        if (minUpdated && upd < minUpdated) return false;
-        if (maxUpdated && upd >= maxUpdated) return false;
+      // created range
+      if (minCreated || maxCreated) {
+        const created = safeDate(l.created_at);
+        if (!created) return false;
+        if (minCreated && created < minCreated) return false;
+        if (maxCreated && created >= maxCreated) return false;
       }
 
       // search
@@ -128,6 +140,7 @@ export default function LeadsPageClient({
         l.last_name ?? "",
         l.company_name ?? "",
         l.phone ?? "",
+        l.website ?? "",
         l.convo?.last_message_preview ?? "",
       ]
         .join(" ")
@@ -136,64 +149,54 @@ export default function LeadsPageClient({
       return hay.includes(qq);
     });
 
-    // sort overrides
-    if (updatedKey === "updated_asc" || updatedKey === "updated_desc") {
+    // sort overrides (created)
+    if (createdKey === "created_asc" || createdKey === "created_desc") {
       rows = [...rows].sort((a, b) => {
-        const ad = safeDate(a.updated_at)?.getTime() ?? 0;
-        const bd = safeDate(b.updated_at)?.getTime() ?? 0;
-        return updatedKey === "updated_asc" ? ad - bd : bd - ad;
+        const ad = safeDate(a.created_at)?.getTime() ?? 0;
+        const bd = safeDate(b.created_at)?.getTime() ?? 0;
+        return createdKey === "created_asc" ? ad - bd : bd - ad;
       });
     }
 
     return rows;
-  }, [leads, q, statusVal, ownerId, updatedKey]);
-
-  const ownerFilterOptions = React.useMemo<Option[]>(() => {
-    return [{ id: "unassigned", label: "Unassigned" }, ...ownerOptions];
-  }, [ownerOptions]);
+  }, [leads, q, statusVal, ownerId, createdKey]);
 
   return (
     <>
-      <div className="page-grid" data-entity="lead">
-        {/* MAIN */}
-        <div className="page-main">
-          <PageIntro
-            entity="lead"
-            left={
-              <LeadsFilters
-                statusVal={statusVal}
-                onStatusChange={setStatusVal}
-                statusOptions={statusOptions}
-                ownerId={ownerId}
-                onOwnerChange={setOwnerId}
-                ownerOptions={ownerFilterOptions}
-                updatedKey={updatedKey}
-                onUpdatedChange={setUpdatedKey}
-                onClear={onClear}
-              />
-            }
-            right={<div className="muted">{filtered.length} leads</div>}
-            create={{
-              icon: <Icon name="plus" />,
-              ariaLabel: "New lead",
-              panel: ({ close }) => (
-                <CreateLeadInline
-                  onCreate={createLead}
-                  onCreated={() => close()}
-                  onClose={close}
-                />
-              ),
-            }}
+      <PageIntro
+        entity="lead"
+        left={
+          <LeadsFilters
+            statusVal={statusVal}
+            onStatusChange={setStatusVal}
+            statusOptions={statusOptions}
+            ownerId={ownerId}
+            onOwnerChange={setOwnerId}
+            ownerOptions={ownerFilterOptions}
+            createdKey={createdKey}
+            onCreatedChange={setCreatedKey}
+            onClear={onClear}
           />
+        }
+        right={<div className="muted">{filtered.length} leads</div>}
+        create={{
+          icon: <Icon name="plus" />,
+          ariaLabel: "New lead",
+          panel: ({ close }) => (
+            <CreateLeadInline
+              onCreate={createLead}
+              onCreated={() => close()}
+              onClose={close}
+            />
+          ),
+        }}
+      />
 
-          <LeadsListClient leads={filtered} onEmailLead={(l) => setEmailLead(l)} />
-        </div>
-
-        {/* SIDE (no per-lead details anymore) */}
-        <aside className="page-side" id="leads-rail">
-          {/* data modules later */}
-        </aside>
-      </div>
+      <LeadsListClient
+        leads={filtered}
+        ownerOptions={ownerOptions}
+        onEmailLead={(l) => setEmailLead(l)}
+      />
 
       <LeadEmailModal
         open={!!emailLead}

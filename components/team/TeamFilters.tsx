@@ -64,7 +64,7 @@ export default function TeamFilters({
     <PmFilterBar>
       <PmFilter
         filterKey="department"
-        title="Department"
+        title="Dept."
         iconName="department"
         value={departmentId}
         defaultValue="all"

@@ -1,10 +1,9 @@
 export type LeadStatus =
   | "new"
-  | "contacted"
-  | "replied"
-  | "qualified"
-  | "unqualified"
-  | "converted";
+  | "outbound"
+  | "inbound"
+  | "converted"
+  | "lost";
 
 export type ConversationStatus = "open" | "closed";
 
@@ -22,11 +21,11 @@ export type Lead = {
   owner_user_id: string | null;
   notes: string | null;
 
-  last_contacted_at: string | null;
+  last_contacted_at: string | null; // renamed to last_outbound_at in DB
   last_inbound_at: string | null;
 
   created_at: string;
-  updated_at: string;
+  // ✅ updated_at removed
 };
 
 export type LeadConversation = {
@@ -43,7 +42,12 @@ export type LeadConversation = {
 };
 
 export type LeadMessageDirection = "inbound" | "outbound";
-export type LeadMessageStatus = "queued" | "sent" | "delivered" | "failed" | "received";
+export type LeadMessageStatus =
+  | "queued"
+  | "sent"
+  | "delivered"
+  | "failed"
+  | "received";
 
 export type LeadMessage = {
   id: string;

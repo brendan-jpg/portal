@@ -13,6 +13,8 @@ type LeadRow = Lead & {
   } | null;
 };
 
+type Option = { id: string; label: string };
+
 const LEADS_SELECT = `
   id,
   email,
@@ -27,7 +29,6 @@ const LEADS_SELECT = `
   last_contacted_at,
   last_inbound_at,
   created_at,
-  updated_at,
   convo:lead_conversations!lead_conversations_lead_id_fkey (
     id,
     last_message_at,
@@ -38,24 +39,70 @@ const LEADS_SELECT = `
 export default async function LeadsPage() {
   const supabase = await supabaseServer();
 
-  const { data, error } = await supabase
-    .from("leads")
-    .select(LEADS_SELECT)
-    .order("updated_at", { ascending: false });
+  const [{ data, error }, ownersRes] = await Promise.all([
+    supabase.from("leads").select(LEADS_SELECT).order("created_at", { ascending: false }),
+    supabase
+      .from("user_profiles")
+      .select("auth_user_id, display_name")
+      .not("auth_user_id", "is", null)
+      .order("display_name", { ascending: true }),
+  ]);
 
   if (error) {
     return (
-      <div className="card" data-entity="lead">
-        <div className="card__title">Leads</div>
-        <div className="muted">Error: {error.message}</div>
+      <div className="page-grid" data-entity="lead">
+        <div className="page-main">
+          <div className="card">
+            <div className="card__title">Leads</div>
+            <div className="muted">Error: {error.message}</div>
+          </div>
+        </div>
       </div>
     );
   }
 
   const leads = (data ?? []) as unknown as LeadRow[];
 
-  // TODO: wire real owners later (e.g. from profiles/users table)
-  const ownerOptions: { id: string; label: string }[] = [];
+  const ownerOptions: Option[] = (ownersRes.data ?? [])
+    .filter((r: any) => r?.auth_user_id)
+    .map((r: any) => ({
+      id: r.auth_user_id as string,
+      label: (r.display_name ?? "User") as string,
+    }));
 
-  return <LeadsPageClient leads={leads} ownerOptions={ownerOptions} />;
+  return (
+    <div className="page-grid" data-entity="lead">
+      {/* LEFT COLUMN - Main content */}
+      <div className="page-main">
+        <LeadsPageClient leads={leads} ownerOptions={ownerOptions} />
+      </div>
+
+      {/* RIGHT COLUMN - Sidebar */}
+      <div className="page-side">
+        <div className="side-stack">
+          <div className="card side-card">
+            <div className="card-header">
+              <span className="card-title">Lead Insights</span>
+            </div>
+            <div className="card-body">
+              <p className="muted">
+                Analytics, conversion rates, and lead scoring will live here.
+              </p>
+            </div>
+          </div>
+
+          <div className="card side-card">
+            <div className="card-header">
+              <span className="card-title">Recent Activity</span>
+            </div>
+            <div className="card-body">
+              <p className="muted">
+                Timeline of lead interactions and status changes.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
 }
