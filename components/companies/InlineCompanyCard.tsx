@@ -188,6 +188,115 @@ export default function InlineCompanyCard({
 
   const cardIcon = icon ?? defaultIcon();
 
+  function loadScriptOnce(src: string) {
+  return new Promise<void>((resolve, reject) => {
+    const existing = document.querySelector(`script[src="${src}"]`);
+    if (existing) return resolve();
+
+    const s = document.createElement("script");
+    s.src = src;
+    s.async = true;
+    s.defer = true;
+    s.onload = () => resolve();
+    s.onerror = () => reject(new Error(`Failed to load ${src}`));
+    document.head.appendChild(s);
+  });
+}
+
+function normEmail(v: any): string {
+  return String(v ?? "").trim().toLowerCase();
+}
+
+function splitEmails(raw: string): string[] {
+  return (raw ?? "")
+    .split(/[,;\n]/g)
+    .map((s) => normEmail(s))
+    .filter(Boolean);
+}
+
+async function getGoogleAccessToken(scope: string) {
+  await loadScriptOnce("https://accounts.google.com/gsi/client");
+
+  // @ts-ignore
+  const google = window.google;
+  const CLIENT_ID = process.env.NEXT_PUBLIC_GOOGLE_OAUTH_CLIENT_ID;
+
+  if (!CLIENT_ID) throw new Error("Missing NEXT_PUBLIC_GOOGLE_OAUTH_CLIENT_ID");
+  if (!google?.accounts?.oauth2) throw new Error("Google Identity Services not available");
+
+  return new Promise<string>((resolve, reject) => {
+    const tokenClient = google.accounts.oauth2.initTokenClient({
+      client_id: CLIENT_ID,
+      scope,
+      callback: (resp: any) => {
+        if (resp?.access_token) resolve(resp.access_token);
+        else reject(new Error("No access_token returned"));
+      },
+      error_callback: (e: any) =>
+        reject(new Error(e?.message ?? JSON.stringify(e))),
+    });
+
+    tokenClient.requestAccessToken({ prompt: "consent" });
+  });
+}
+
+  // ===== Drive Folder (edit mode only) =====
+  const [driveBusy, setDriveBusy] = React.useState(false);
+  const [driveErr, setDriveErr] = React.useState<string>("");
+
+  async function createDriveFolder() {
+    try {
+      setDriveErr("");
+      setDriveBusy(true);
+
+      // Collect client emails quickly (you can replace with a nicer UI later)
+      const raw = window.prompt(
+        "Client email(s) to share this folder with (comma-separated):",
+        ""
+      );
+      const client_emails = splitEmails(raw ?? "");
+
+      // Minimal scope to create folder + set permissions (start broad; tighten later)
+      const accessToken = await getGoogleAccessToken(
+        "https://www.googleapis.com/auth/drive"
+      );
+
+      const res = await fetch("/api/google/drive/company-folder/create", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${accessToken}`,
+        },
+        body: JSON.stringify({
+          company_id: company.id,
+          company_name: company.name,
+          client_emails,
+          client_role: "writer",
+          peak_role: "writer",
+        }),
+      });
+
+      const json = await res.json();
+      if (!res.ok || !json?.ok) {
+        throw new Error(json?.error ?? `Request failed (${res.status})`);
+      }
+
+      // Optimistically patch the company in the UI (no reload needed)
+      patch({
+        drive_folder_id: json.drive_folder_id,
+        drive_folder_url: json.drive_folder_url,
+        drive_folder_name: company.name,
+        drive_folder_created_at: new Date().toISOString(),
+      } as any);
+    } catch (e: any) {
+      setDriveErr(e?.message ?? String(e));
+    } finally {
+      setDriveBusy(false);
+    }
+  }
+
+
+
   return (
     <div
       className="card inline-company-card inline-editor"
@@ -407,6 +516,60 @@ export default function InlineCompanyCard({
             </div>
           ) : null}
         </div>
+              {/* DRIVE (edit mode only) */}
+      {!isCreate ? (
+        <>
+          <div className="section-label">
+            <span className="section-label__text">Drive</span>
+            <span className="divider"></span>
+          </div>
+
+          <div className="card__row__1">
+            <div className="field" style={{ width: "100%" }}>
+              <div className="label">Company folder</div>
+
+              <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
+                {company.drive_folder_id ? (
+                  <>
+                    <a
+                      className="input"
+                      href={
+                        (company as any).drive_folder_url ??
+                        `https://drive.google.com/drive/folders/${(company as any).drive_folder_id}`
+                      }
+                      target="_blank"
+                      rel="noreferrer"
+                      style={{ width: "auto", padding: "10px 12px", textDecoration: "none" }}
+                    >
+                      Open Drive Folder
+                    </a>
+
+                    <div className="muted" style={{ fontSize: 12 }}>
+                      {(company as any).drive_folder_id}
+                    </div>
+                  </>
+                ) : (
+                  <button
+                    type="button"
+                    className="create-btn"
+                    onClick={createDriveFolder}
+                    disabled={driveBusy || !String(company.name ?? "").trim()}
+                  >
+                    {driveBusy ? "Creating…" : "Create Drive Folder"}
+                  </button>
+                )}
+              </div>
+
+              {driveErr ? (
+                <div className="muted" style={{ marginTop: 8 }}>
+                  <strong>Drive:</strong> {driveErr}
+                </div>
+              ) : null}
+            </div>
+          </div>
+        </>
+      ) : null}
+
       </div>
 
       {/* Create-mode footer (Cancel removed) */}

@@ -23,6 +23,12 @@ export type Company = {
 
   primary_contact_id?: string | null;
 
+  // ===== Drive (company folder) =====
+  drive_folder_id?: string | null;
+  drive_folder_url?: string | null;
+  drive_folder_name?: string | null;
+  drive_folder_created_at?: string | null;
+
   created_at?: string;
   updated_at?: string;
 };

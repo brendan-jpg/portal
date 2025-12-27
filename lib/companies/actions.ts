@@ -22,6 +22,29 @@ export type CreateCompanyInput = {
   primary_contact_id?: string | null;
 };
 
+const COMPANY_SELECT = `
+  id,
+  name,
+  business_phone,
+  street_address,
+  website,
+  website_cms,
+  website_email,
+  website_password,
+  looker_studio_link,
+  ga4_property_id,
+  ga4_property_start_date,
+  primary_contact_id,
+
+  drive_folder_id,
+  drive_folder_url,
+  drive_folder_name,
+  drive_folder_created_at,
+
+  created_at,
+  updated_at
+`;
+
 export async function createCompany(input: CreateCompanyInput): Promise<Company> {
   const supabase = await supabaseServer();
 
@@ -48,24 +71,7 @@ export async function createCompany(input: CreateCompanyInput): Promise<Company>
   const { data, error } = await supabase
     .from("companies")
     .insert(payload)
-    .select(
-      `
-      id,
-      name,
-      business_phone,
-      street_address,
-      website,
-      website_cms,
-      website_email,
-      website_password,
-      looker_studio_link,
-      ga4_property_id,
-      ga4_property_start_date,
-      primary_contact_id,
-      created_at,
-      updated_at
-      `
-    )
+    .select(COMPANY_SELECT)
     .single();
 
   if (error) throw new Error(error.message);
@@ -89,6 +95,8 @@ export async function patchCompany(companyId: string, patch: Partial<Company>) {
     "ga4_property_id",
     "ga4_property_start_date",
     "primary_contact_id",
+    // NOTE: intentionally NOT allowing drive_folder_* here.
+    // Those should be written by your Drive routes only.
   ];
 
   const safePatch: Partial<Company> = {};
@@ -100,24 +108,7 @@ export async function patchCompany(companyId: string, patch: Partial<Company>) {
     .from("companies")
     .update(safePatch)
     .eq("id", companyId)
-    .select(
-      `
-      id,
-      name,
-      business_phone,
-      street_address,
-      website,
-      website_cms,
-      website_email,
-      website_password,
-      looker_studio_link,
-      ga4_property_id,
-      ga4_property_start_date,
-      primary_contact_id,
-      created_at,
-      updated_at
-      `
-    )
+    .select(COMPANY_SELECT)
     .single();
 
   if (error) throw new Error(error.message);

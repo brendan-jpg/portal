@@ -22,6 +22,12 @@ export async function getCompanies(): Promise<Company[]> {
       ga4_property_id,
       ga4_property_start_date,
       primary_contact_id,
+
+      drive_folder_id,
+      drive_folder_url,
+      drive_folder_name,
+      drive_folder_created_at,
+
       created_at,
       updated_at
     `)
@@ -35,8 +41,9 @@ export async function getCompanies(): Promise<Company[]> {
   return (data ?? []) as Company[];
 }
 
-
-export async function getCompaniesByContactId(contactId: string): Promise<Company[]> {
+export async function getCompaniesByContactId(
+  contactId: string
+): Promise<Company[]> {
   const supabase = await supabaseServer();
 
   if (!contactId || contactId === "undefined") return [];
@@ -58,6 +65,12 @@ export async function getCompaniesByContactId(contactId: string): Promise<Compan
         ga4_property_id,
         ga4_property_start_date,
         primary_contact_id,
+
+        drive_folder_id,
+        drive_folder_url,
+        drive_folder_name,
+        drive_folder_created_at,
+
         created_at,
         updated_at
       )
@@ -99,6 +112,12 @@ export async function getCompanyById(id: string): Promise<Company> {
       ga4_property_id,
       ga4_property_start_date,
       primary_contact_id,
+
+      drive_folder_id,
+      drive_folder_url,
+      drive_folder_name,
+      drive_folder_created_at,
+
       created_at,
       updated_at
     `)
