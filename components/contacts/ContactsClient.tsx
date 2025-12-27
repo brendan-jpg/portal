@@ -192,8 +192,6 @@ export default function ContactsClient({
 
         <ContactsList
           contacts={filteredContacts}
-          onContactSelect={onContactSelect}
-          selectedContactId={selectedId}
           onPatchContact={onPatchContact}
         />
       </div>
