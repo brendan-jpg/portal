@@ -241,41 +241,42 @@ export async function POST(req: Request) {
       );
     }
 
-    // Members (Option A: requires email_norm column + unique constraint on (company_id, email_norm))
-    const memberRows = [
-      ...peak_emails.map((email) => ({
-        company_id,
-        email,
-        email_norm: email, // already lowercased
-        role: peak_role,
-        member_type: "peak",
-      })),
-      ...client_emails.map((email) => ({
-        company_id,
-        email,
-        email_norm: email, // already lowercased
-        role: client_role,
-        member_type: "client",
-      })),
-    ];
+// Members (email_norm is GENERATED; do NOT send it)
+const memberRows = [
+  ...peak_emails.map((email) => ({
+    company_id,
+    email, // already lowercased
+    role: peak_role,
+    member_type: "peak",
+  })),
+  ...client_emails.map((email) => ({
+    company_id,
+    email, // already lowercased
+    role: client_role,
+    member_type: "client",
+  })),
+];
 
-    if (memberRows.length) {
-      const { error: membersError } = await supabase
-        .from("company_drive_folder_members")
-        .upsert(memberRows, { onConflict: "company_id,email_norm" });
+if (memberRows.length) {
+  const { error: membersError } = await supabase
+    .from("company_drive_folder_members")
+    .upsert(memberRows, {
+      onConflict: "company_id,email_norm",
+    });
 
-      if (membersError) {
-        return NextResponse.json(
-          {
-            ok: false,
-            error: `Folder created, but member DB upsert failed: ${membersError.message}`,
-            drive_folder_id: folderId,
-            drive_folder_url,
-          },
-          { status: 500 }
-        );
-      }
-    }
+  if (membersError) {
+    return NextResponse.json(
+      {
+        ok: false,
+        error: `Folder created, but member DB upsert failed: ${membersError.message}`,
+        drive_folder_id: folderId,
+        drive_folder_url,
+      },
+      { status: 500 }
+    );
+  }
+}
+
 
     return NextResponse.json({
       ok: true,
