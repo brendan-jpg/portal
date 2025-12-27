@@ -2,10 +2,13 @@
 
 import * as React from "react";
 import PageIntro from "../page/PageIntro";
-import LeadsFilters, { type LeadUpdatedKey } from "@/components/leads/LeadsFilters";
+import LeadsFilters, {
+  type LeadUpdatedKey,
+} from "@/components/leads/LeadsFilters";
 import LeadsListClient from "@/components/leads/LeadsListClient";
 import LeadEmailModal from "@/components/leads/LeadEmailModal";
 import CreateLeadInline from "@/components/leads/CreateLeadInline";
+import { createLead } from "@/lib/leads/actions";
 import Icon from "@/components/ui/icons";
 
 type LeadRow = {
@@ -29,7 +32,6 @@ type LeadRow = {
     last_message_preview: string | null;
   } | null;
 };
-
 
 type Option = { id: string; label: string };
 
@@ -176,20 +178,15 @@ export default function LeadsPageClient({
               ariaLabel: "New lead",
               panel: ({ close }) => (
                 <CreateLeadInline
-                  onCreated={() => {
-                    // When create-lead is wired, prepend created lead to local state here.
-                    close();
-                  }}
+                  onCreate={createLead}
+                  onCreated={() => close()}
                   onClose={close}
                 />
               ),
             }}
           />
 
-          <LeadsListClient
-            leads={filtered}
-            onEmailLead={(l) => setEmailLead(l)}
-          />
+          <LeadsListClient leads={filtered} onEmailLead={(l) => setEmailLead(l)} />
         </div>
 
         {/* SIDE (no per-lead details anymore) */}

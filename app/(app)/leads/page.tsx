@@ -1,25 +1,11 @@
 // app/(app)/leads/page.tsx
-import * as React from "react";
 import { supabaseServer } from "@/lib/supabase/server";
 import LeadsPageClient from "@/components/leads/LeadsPageClient";
+import type { Lead } from "@/lib/leads/types";
 
 export const dynamic = "force-dynamic";
 
-type LeadRow = {
-  id: string;
-  email: string;
-  first_name: string | null;
-  last_name: string | null;
-  company_name: string | null;
-  phone: string | null;
-  website: string | null;
-  status: string;
-  owner_user_id: string | null;
-  notes: string | null;
-  last_contacted_at: string | null;
-  last_inbound_at: string | null;
-  created_at: string;
-  updated_at: string;
+type LeadRow = Lead & {
   convo?: {
     id: string;
     last_message_at: string | null;
@@ -68,7 +54,7 @@ export default async function LeadsPage() {
 
   const leads = (data ?? []) as unknown as LeadRow[];
 
-  // You can wire real owners later
+  // TODO: wire real owners later (e.g. from profiles/users table)
   const ownerOptions: { id: string; label: string }[] = [];
 
   return <LeadsPageClient leads={leads} ownerOptions={ownerOptions} />;

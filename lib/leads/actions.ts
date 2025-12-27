@@ -184,6 +184,107 @@ export async function getOrCreateLeadConversation(
 }
 
 /* ======================
+   create lead (UI)
+====================== */
+
+export type CreateLeadInput = {
+  email: string;
+  first_name?: string | null;
+  last_name?: string | null;
+  company_name?: string | null;
+  phone?: string | null;
+  website?: string | null;
+  status?: string | null;
+  owner_user_id?: string | null;
+  notes?: string | null;
+};
+
+export type LeadRow = Lead & {
+  convo?: {
+    id: string;
+    last_message_at: string | null;
+    last_message_preview: string | null;
+  } | null;
+};
+
+const LEAD_WITH_CONVO_SELECT = `
+  ${LEAD_SELECT},
+  convo:lead_conversations!lead_conversations_lead_id_fkey (
+    id,
+    last_message_at,
+    last_message_preview
+  )
+`;
+
+export async function createLead(input: CreateLeadInput): Promise<LeadRow> {
+  const supabase = await supabaseServer();
+
+  const email = normEmail(input.email);
+  if (isBlank(email)) throw new Error("Email is required.");
+  if (!email.includes("@") || email.startsWith("@")) {
+    throw new Error("Please enter a valid email address.");
+  }
+
+  // If it already exists, return it (nice UX)
+  const { data: existing, error: exErr } = await supabase
+    .from("leads")
+    .select(LEAD_WITH_CONVO_SELECT)
+    .eq("email", email)
+    .maybeSingle();
+
+  if (exErr) throw new Error(exErr.message);
+  if (existing) {
+    revalidatePath("/leads");
+    return existing as unknown as LeadRow;
+  }
+
+  const status = isBlank(input.status) ? "new" : String(input.status).trim();
+
+  // 1) insert lead
+  const { data: lead, error: leadErr } = await supabase
+    .from("leads")
+    .insert({
+      email,
+      first_name: isBlank(input.first_name) ? null : input.first_name,
+      last_name: isBlank(input.last_name) ? null : input.last_name,
+      company_name: isBlank(input.company_name) ? null : input.company_name,
+      phone: isBlank(input.phone) ? null : input.phone,
+      website: isBlank(input.website) ? null : input.website,
+      status,
+      owner_user_id: isBlank(input.owner_user_id) ? null : input.owner_user_id,
+      notes: isBlank(input.notes) ? null : input.notes,
+    })
+    .select(LEAD_SELECT)
+    .single();
+
+  if (leadErr) {
+    if ((leadErr as any)?.code === "23505") {
+      throw new Error("A lead with this email already exists.");
+    }
+    throw new Error(leadErr.message);
+  }
+
+  // 2) insert conversation (one per lead)
+  const { data: convo, error: convoErr } = await supabase
+    .from("lead_conversations")
+    .insert({ lead_id: (lead as any).id, status: "open" })
+    .select("id, last_message_at, last_message_preview")
+    .single();
+
+  if (convoErr) throw new Error(convoErr.message);
+
+  const row: LeadRow = {
+    ...(lead as any),
+    convo: convo as any,
+  };
+
+  revalidatePath("/leads");
+  revalidatePath(`/leads/${row.id}`);
+
+  return row;
+}
+
+/* ======================
    outbound email
 ====================== */
 
