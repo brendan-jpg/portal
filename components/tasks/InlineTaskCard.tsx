@@ -4,6 +4,7 @@ import * as React from "react";
 import Icon from "@/components/ui/icons";
 import { useInlineDraft } from "@/components/shared/useInlineDraft";
 import type { Task } from "@/lib/tasks/types";
+import Select from "@/components/ui/Select";
 
 type Option = { id: string; label: string };
 
@@ -449,18 +450,12 @@ export default function InlineTaskCard({
 
             <div className="field">
               <div className="label">Project</div>
-              <select
-                className="input"
-                value={task.project_id ?? ""}
-                onChange={(e) => patch({ project_id: e.target.value || null })}
-              >
-                <option value="">—</option>
-                {projectOptions.map((o) => (
-                  <option key={o.id} value={o.id}>
-                    {o.label}
-                  </option>
-                ))}
-              </select>
+              <Select
+                value={task.project_id ?? null}
+                options={projectOptions.map((o) => ({ value: o.id, label: o.label }))}
+                placeholder="—"
+                onChange={(next) => patch({ project_id: next })}
+              />
             </div>
 
             <div className="field">
@@ -475,35 +470,25 @@ export default function InlineTaskCard({
 
             <div className="field">
               <div className="label">Freq</div>
-              <select
-                className="input"
-                value={freqValue}
-                onChange={(e) =>
-                  patch({ frequency: normalizeFrequency(e.target.value) } as any)
+              <Select
+                value={freqValue ?? null}
+                options={FREQ_OPTIONS.map((o) => ({ value: o.value, label: o.label }))}
+                placeholder="None"
+                allowNull={false}
+                onChange={(next) =>
+                  patch({ frequency: normalizeFrequency(next) } as any)
                 }
-              >
-                {FREQ_OPTIONS.map((o) => (
-                  <option key={o.value} value={o.value}>
-                    {o.label}
-                  </option>
-                ))}
-              </select>
+              />
             </div>
 
             <div className="field">
               <div className="label">Assignee</div>
-              <select
-                className="input"
-                value={task.owner_user_id ?? ""}
-                onChange={(e) => patch({ owner_user_id: e.target.value || null })}
-              >
-                <option value="">—</option>
-                {ownerOptions.map((o) => (
-                  <option key={o.id} value={o.id}>
-                    {o.label}
-                  </option>
-                ))}
-              </select>
+              <Select
+                value={task.owner_user_id ?? null}
+                options={ownerOptions.map((o) => ({ value: o.id, label: o.label }))}
+                placeholder="—"
+                onChange={(next) => patch({ owner_user_id: next })}
+              />
             </div>
           </div>
 
@@ -556,18 +541,10 @@ export default function InlineTaskCard({
           ) : (
             <>
               <div className="field" style={{ marginTop: 12 }}>
-                <textarea
-                  className="input"
-                  rows={2}
-                  placeholder="Add a comment..."
-                />
+                <textarea className="input" rows={2} placeholder="Add a comment..." />
               </div>
 
-              <button
-                type="button"
-                className="btn btn--wide"
-                style={{ marginTop: 10 }}
-              >
+              <button type="button" className="btn btn--wide" style={{ marginTop: 10 }}>
                 Add comment
               </button>
             </>

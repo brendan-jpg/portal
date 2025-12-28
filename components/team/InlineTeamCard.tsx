@@ -3,6 +3,7 @@
 import * as React from "react";
 import { useInlineDraft } from "@/components/shared/useInlineDraft";
 import type { TeamMember } from "@/lib/team/types";
+import Select from "@/components/ui/Select";
 
 export type DepartmentOption = { id: string; label: string };
 export type RoleOption = { id: string; label: string };
@@ -127,34 +128,22 @@ export default function InlineTeamCard({
 
         <div className="field">
           <div className="label">Department</div>
-          <select
-            className="input"
-            value={member.department_id ?? ""}
-            onChange={(e) => patch({ department_id: e.target.value || null })}
-          >
-            <option value="">—</option>
-            {departmentOptions.map((o) => (
-              <option key={o.id} value={o.id}>
-                {o.label}
-              </option>
-            ))}
-          </select>
+          <Select
+            value={member.department_id ?? null}
+            options={departmentOptions.map((o) => ({ value: o.id, label: o.label }))}
+            placeholder="—"
+            onChange={(next) => patch({ department_id: next })}
+          />
         </div>
 
         <div className="field">
           <div className="label">Role</div>
-          <select
-            className="input"
-            value={member.role_id ?? ""}
-            onChange={(e) => patch({ role_id: e.target.value || null })}
-          >
-            <option value="">—</option>
-            {roleOptions.map((o) => (
-              <option key={o.id} value={o.id}>
-                {o.label}
-              </option>
-            ))}
-          </select>
+          <Select
+            value={member.role_id ?? null}
+            options={roleOptions.map((o) => ({ value: o.id, label: o.label }))}
+            placeholder="—"
+            onChange={(next) => patch({ role_id: next })}
+          />
         </div>
 
         <div className="field">

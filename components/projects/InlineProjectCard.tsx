@@ -3,6 +3,7 @@
 import * as React from "react";
 import { useInlineDraft } from "@/components/shared/useInlineDraft";
 import type { Project } from "@/lib/projects/types";
+import Select from "../ui/Select";
 
 type Option = { id: string; label: string };
 type Mode = "edit" | "create";
@@ -84,36 +85,32 @@ export default function InlineProjectCard({
       <div className="card__row__1">
         <div className="field">
           <div className="label">Company</div>
-          <select
-            className="input"
-            value={project.company_id ?? ""}
-            onChange={(e) => patch({ company_id: e.target.value || null })}
-          >
-            <option value="">—</option>
-            {companyOptions.map((o) => (
-              <option key={o.id} value={o.id}>
-                {o.label}
-              </option>
-            ))}
-          </select>
+<Select
+  value={project.company_id ?? null}
+  options={companyOptions.map((o) => ({
+    value: o.id,
+    label: o.label,
+  }))}
+  placeholder="—"
+  onChange={(next) => patch({ company_id: next })}
+ />
+
         </div>
 
         <div className="field">
           <div className="label">Service</div>
-          <select
-            className="input"
-            value={project.service_category_id ?? ""}
-            onChange={(e) =>
-              patch({ service_category_id: e.target.value || null })
-            }
-          >
-            <option value="">—</option>
-            {serviceCategoryOptions.map((o) => (
-              <option key={o.id} value={o.id}>
-                {o.label}
-              </option>
-            ))}
-          </select>
+<Select
+  value={project.service_category_id ?? null}
+  options={serviceCategoryOptions.map((o) => ({
+    value: o.id,
+    label: o.label,
+  }))}
+  placeholder="—"
+  onChange={(next) =>
+    patch({ service_category_id: next })
+  }
+/>
+
         </div>
 
         <div className="field">
@@ -144,7 +141,6 @@ export default function InlineProjectCard({
         </div>
       </div>
 
-      {/* Create-mode footer (Cancel removed) */}
       {isCreate ? (
         <div className="inline-editor__footer">
           <div className="inline-editor__footer__right">

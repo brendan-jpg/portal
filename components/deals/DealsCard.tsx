@@ -3,6 +3,7 @@
 import * as React from "react";
 import { useInlineDraft } from "@/components/shared/useInlineDraft";
 import Link from "next/link";
+import Select from "@/components/ui/Select";
 
 export type DealStage =
   | "discovery"
@@ -370,7 +371,15 @@ export default function DealCard({
   const next = React.useMemo(() => pickNext(allSorted, today), [allSorted, today]);
 
   const visibleActions =
-    cycle === "all" ? allSorted : cycle === "last" ? (last ? [last] : []) : next ? [next] : [];
+    cycle === "all"
+      ? allSorted
+      : cycle === "last"
+      ? last
+        ? [last]
+        : []
+      : next
+      ? [next]
+      : [];
 
   const isActive = (k: ActionCycle) => (cycle === k ? "is-active" : "");
 
@@ -383,31 +392,25 @@ export default function DealCard({
     >
       {/* ROW 1: Header / Title + Stage */}
       <div className="card__row__1">
-            <div className="card__title">
-              <span className="card__title_kicker">{isCreate ? "New Deal" : "Deal"}</span>
-              <span className="card__title_value">
-                {titleLine || (isCreate ? "Fill out the fields below…" : "—")}
-              </span>
-            </div>
-                    <div className="field">
+        <div className="card__title">
+          <span className="card__title_kicker">{isCreate ? "New Deal" : "Deal"}</span>
+          <span className="card__title_value">
+            {titleLine || (isCreate ? "Fill out the fields below…" : "—")}
+          </span>
+        </div>
+
+        <div className="field">
           <div className="label">Stage</div>
-          <select
-            className="input deal-stage"
-            value={draft.stage ?? ""}
-            onChange={(e) => patch({ stage: (e.target.value || null) as DealStage | null })}
-          >
-            <option value="">—</option>
-            {stageOptions.map((opt) => (
-              <option key={opt.value} value={opt.value}>
-                {opt.label}
-              </option>
-            ))}
-          </select>
+          <Select
+            value={(draft.stage ?? null) as string | null}
+            options={stageOptions.map((opt) => ({ value: opt.value, label: opt.label }))}
+            placeholder="—"
+            onChange={(next) =>
+              patch({ stage: (next || null) as DealStage | null })
+            }
+          />
+        </div>
       </div>
-          </div>
-       
-
-
 
       {/* BODY ROW: 2-column layout */}
       <div className="card__row__2">
@@ -532,38 +535,27 @@ export default function DealCard({
           <div className="grid-2">
             <label className="field">
               <span className="label">Service</span>
-              <select
-                className="input"
-                value={draft.service_category_id ?? ""}
-                onChange={(e) => patch({ service_category_id: e.target.value || null })}
-              >
-                <option value="">—</option>
-                {serviceOptions.map((opt) => (
-                  <option key={opt.id} value={opt.id}>
-                    {opt.label}
-                  </option>
-                ))}
-              </select>
+              <Select
+                value={draft.service_category_id ?? null}
+                options={serviceOptions.map((opt) => ({ value: opt.id, label: opt.label }))}
+                placeholder="—"
+                onChange={(next) => patch({ service_category_id: next })}
+              />
             </label>
 
             <label className="field">
               <span className="label">Budget</span>
-              <select
-                className="input"
-                value={draft.budget == null ? "" : String(draft.budget)}
-                onChange={(e) =>
-                  patch({
-                    budget: e.target.value ? Number(e.target.value) : null,
-                  })
+              <Select
+                value={draft.budget == null ? null : String(draft.budget)}
+                options={budgetOptions.map((opt) => ({
+                  value: String(opt.value),
+                  label: opt.label ?? String(opt.value),
+                }))}
+                placeholder="Select budget…"
+                onChange={(next) =>
+                  patch({ budget: next ? Number(next) : null })
                 }
-              >
-                <option value="">Select budget…</option>
-                {budgetOptions.map((opt) => (
-                  <option key={opt.value} value={opt.value}>
-                    {opt.label ?? opt.value}
-                  </option>
-                ))}
-              </select>
+              />
             </label>
           </div>
 

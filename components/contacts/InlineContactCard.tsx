@@ -4,6 +4,7 @@ import * as React from "react";
 import Icon from "@/components/ui/icons";
 import { useInlineDraft } from "@/components/shared/useInlineDraft";
 import type { Contact } from "@/lib/contacts/types";
+import MultiSelect from "@/components/ui/MultiSelect";
 
 type Mode = "edit" | "create";
 type Option = { id: string; label: string };
@@ -198,32 +199,19 @@ export default function InlineContactCard({
 
       <div className="card__row__1">
         <div className="field" style={{ width: "100%" }}>
-          <select
-            className="desc"
-            multiple
+          <MultiSelect
             value={selectedCompanyIds}
-            onChange={(e) => {
-              const ids = Array.from(e.target.selectedOptions).map((o) =>
-                String(o.value)
-              );
-              setCompanies(ids);
-            }}
-            size={Math.min(8, Math.max(3, companyOptions.length || 3))}
-          >
-            {companyOptions.map((o) => (
-              <option key={o.id} value={o.id}>
-                {o.label}
-              </option>
-            ))}
-          </select>
+            options={companyOptions.map((o) => ({ value: o.id, label: o.label }))}
+            placeholder="—"
+            onChange={(ids) => setCompanies(ids)}
+          />
 
           <div className="muted" style={{ marginTop: 6 }}>
-            Hold Ctrl (Windows) / Cmd (Mac) to select multiple.
+            Click to toggle multiple selections.
           </div>
         </div>
       </div>
 
-      {/* Create-mode footer (Cancel removed) */}
       {isCreate ? (
         <div className="inline-editor__footer">
           <div className="inline-editor__footer__right">
