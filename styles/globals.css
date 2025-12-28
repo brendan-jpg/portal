@@ -147,7 +147,7 @@ a:hover { text-decoration: none; }
 .page-side {
   display: flex;
   flex-direction: column;
-  gap: var(--gap);
+  gap: var(--gap-l);
   height: 100%;
   overflow: hidden;
   align-self: stretch;

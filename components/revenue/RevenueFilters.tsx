@@ -6,14 +6,12 @@ import PmFilterBar from "@/components/filters/PmFilterBar";
 import PmFilter, { type PmFilterOption } from "@/components/filters/PmFilter";
 import PmFiltersReset from "@/components/filters/PmFiltersReset";
 
-export type RangeKey = "all" | "this_year" | "last_year" | "this_month" | "last_month";
+export type RangeKey = "all" | "last_30" | "last_90";
 
 const RANGE_OPTIONS: PmFilterOption<RangeKey>[] = [
   { value: "all", label: "All time" },
-  { value: "this_year", label: "This year" },
-  { value: "this_month", label: "This month" },
-  { value: "last_month", label: "Last month" },
-  { value: "last_year", label: "Last year" },
+  { value: "last_30", label: "Last 30 days" },
+  { value: "last_90", label: "Last 90 days" },
 ];
 
 function fmtBudgetLabel(n: number) {

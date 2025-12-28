@@ -1,13 +1,12 @@
+// components/revenue/RevenueClient.tsx
 "use client";
 
 import * as React from "react";
 import PageIntro from "@/components/page/PageIntro";
-import RevenueFilters from "@/components/revenue/RevenueFilters";
+import RevenueFilters, { type RangeKey } from "@/components/revenue/RevenueFilters";
 import RevenueCard from "@/components/revenue/RevenueCard";
 import RevenueTotalsModule from "@/components/revenue/RevenueTotalsModule";
 import type { RevenueProjectRow, RevenueTaskRow } from "@/lib/revenue/types";
-
-type RangeKey = "all" | "this_year" | "last_year" | "this_month" | "last_month";
 
 function today0() {
   const d = new Date();
@@ -22,11 +21,16 @@ function ymdInt(date: Date) {
   return Number(`${y}${m}${d}`);
 }
 
-function parseYmdToInt(dateStr: string | null) {
+// Accept YYYY-MM-DD (date) and ISO timestamps that begin with YYYY-MM-DD, plus YYYYMMDD
+function parseToYmdInt(dateStr: string | null) {
   if (!dateStr) return null;
+
+  if (dateStr.length >= 10 && /^\d{4}-\d{2}-\d{2}/.test(dateStr)) {
+    return Number(dateStr.slice(0, 10).replace(/-/g, ""));
+  }
+
   if (/^\d{8}$/.test(dateStr)) return Number(dateStr);
-  if (/^\d{4}-\d{2}-\d{2}$/.test(dateStr))
-    return Number(dateStr.replace(/-/g, ""));
+
   return null;
 }
 
@@ -36,32 +40,20 @@ function formatMD(date: Date) {
   return `${mm}/${dd}`;
 }
 
+// Rolling windows: last N days including today
 function rangeBounds(key: RangeKey) {
-  const now = today0();
+  const end = today0(); // today @ midnight
   let start: Date | null = null;
-  let end: Date | null = null;
 
   switch (key) {
-    case "this_year":
-      start = new Date(now.getFullYear(), 0, 1);
-      end = new Date(now.getFullYear(), 11, 31);
+    case "last_30":
+      start = new Date(end);
+      start.setDate(start.getDate() - 29);
       break;
 
-    case "last_year": {
-      const y = now.getFullYear() - 1;
-      start = new Date(y, 0, 1);
-      end = new Date(y, 11, 31);
-      break;
-    }
-
-    case "this_month":
-      start = new Date(now.getFullYear(), now.getMonth(), 1);
-      end = new Date(now.getFullYear(), now.getMonth() + 1, 0);
-      break;
-
-    case "last_month":
-      start = new Date(now.getFullYear(), now.getMonth() - 1, 1);
-      end = new Date(now.getFullYear(), now.getMonth(), 0);
+    case "last_90":
+      start = new Date(end);
+      start.setDate(start.getDate() - 89);
       break;
 
     case "all":
@@ -87,13 +79,6 @@ function parseBudgetText(budget: string | null) {
   if (!budget) return 0;
   const n = parseFloat(String(budget).replace(/[^\d.-]/g, ""));
   return Number.isFinite(n) ? n : 0;
-}
-
-function getMonthBillingCycleLabel() {
-  const now = today0();
-  const start = new Date(now.getFullYear(), now.getMonth(), 1);
-  const end = new Date(now.getFullYear(), now.getMonth() + 1, 0);
-  return `${formatMD(start)} - ${formatMD(end)}`;
 }
 
 /* --- Match RevenueCard’s cost math exactly --- */
@@ -124,7 +109,6 @@ export default function RevenueClient({ projects }: { projects: RevenueProjectRo
 
   const bounds = React.useMemo(() => rangeBounds(rangeKey), [rangeKey]);
   const currentRangeLabel = React.useMemo(() => rangeLabel(rangeKey), [rangeKey]);
-  const billingLabel = React.useMemo(() => getMonthBillingCycleLabel(), []);
 
   const serviceOptions = React.useMemo(() => {
     const map = new Map<string, string>();
@@ -147,14 +131,15 @@ export default function RevenueClient({ projects }: { projects: RevenueProjectRo
     return Array.from(set).sort((a, b) => a - b);
   }, [projects]);
 
+  // PRIMARY: filter projects by project.start_date (revenue window)
   const filteredProjects = React.useMemo(() => {
     return projects.filter((p) => {
-// DATE filter (task date_completed)
-if (bounds) {
-  const tasksInRange = tasksInRangeForProject(p);
-  if (tasksInRange.length === 0) return false;
-}
-
+      // DATE filter — project.start_date
+      if (bounds) {
+        const ymd = parseToYmdInt(p.start_date);
+        if (!ymd) return false; // require start_date if filtering by date
+        if (ymd < bounds.min || ymd > bounds.max) return false;
+      }
 
       // SERVICE filter
       if (serviceId !== "all") {
@@ -172,12 +157,14 @@ if (bounds) {
     });
   }, [projects, bounds, serviceId, budgetVal]);
 
-  function tasksInRangeForProject(p: RevenueProjectRow) {
+  // SECONDARY: tasks completed in the same window (cost window),
+  // scoped to the filtered (revenue) projects.
+  function tasksCompletedInRangeForProject(p: RevenueProjectRow) {
     const tasks = Array.isArray(p.tasks) ? p.tasks : [];
     if (!bounds) return tasks;
 
     return tasks.filter((t) => {
-      const ymd = parseYmdToInt(t.date_completed);
+      const ymd = parseToYmdInt(t.date_completed);
       if (!ymd) return false;
       return ymd >= bounds.min && ymd <= bounds.max;
     });
@@ -190,17 +177,16 @@ if (bounds) {
   }
 
   const totals = React.useMemo(() => {
-    let projectCount = filteredProjects.length;
+    const projectCount = filteredProjects.length;
     let taskCount = 0;
 
     let totalBudget = 0;
     let totalCost = 0;
 
     for (const p of filteredProjects) {
-      const budget = parseBudgetText(p.budget);
-      totalBudget += budget;
+      totalBudget += parseBudgetText(p.budget);
 
-      const tasks = tasksInRangeForProject(p);
+      const tasks = tasksCompletedInRangeForProject(p);
       taskCount += tasks.length;
 
       totalCost += tasks.reduce((sum, t) => sum + taskCost(t), 0);
@@ -215,7 +201,7 @@ if (bounds) {
       totalCost,
       totalProfit,
     };
-  }, [filteredProjects, bounds]); // bounds changes tasksInRange behavior
+  }, [filteredProjects, bounds]);
 
   return (
     <div className="page-grid" data-entity="revenue">
@@ -243,12 +229,11 @@ if (bounds) {
           {filteredProjects.length ? (
             filteredProjects.map((p) => (
               <div key={p.id} className="card-wrap">
-<RevenueCard
-  project={p}
-  rangeLabel={currentRangeLabel}
-  tasksInRange={tasksInRangeForProject(p)}
-/>
-
+                <RevenueCard
+                  project={p}
+                  rangeLabel={currentRangeLabel}
+                  tasksInRange={tasksCompletedInRangeForProject(p)}
+                />
               </div>
             ))
           ) : (
@@ -257,18 +242,17 @@ if (bounds) {
         </div>
       </div>
 
-{/* SIDE (revenue rail totals) */}
-<aside className="page-side" id="revenue-rail">
-  <RevenueTotalsModule
-    rangeLabel={currentRangeLabel}
-    projectCount={totals.projectCount}
-    taskCount={totals.taskCount}
-    totalBudget={totals.totalBudget}
-    totalCost={totals.totalCost}
-    totalProfit={totals.totalProfit}
-  />
-</aside>
-
+      {/* SIDE (revenue rail totals) */}
+      <aside className="page-side" id="revenue-rail">
+        <RevenueTotalsModule
+          rangeLabel={currentRangeLabel}
+          projectCount={totals.projectCount}
+          taskCount={totals.taskCount}
+          totalBudget={totals.totalBudget}
+          totalCost={totals.totalCost}
+          totalProfit={totals.totalProfit}
+        />
+      </aside>
     </div>
   );
 }

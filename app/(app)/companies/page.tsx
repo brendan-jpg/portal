@@ -21,7 +21,6 @@ export default async function CompaniesPage() {
 
       {/* RIGHT COLUMN */}
       <div className="page-side">
-        <div className="side-stack">
           <div className="card side-card">
             <div className="card-header">
               <span className="card-title">Company Insights</span>
@@ -44,7 +43,6 @@ export default async function CompaniesPage() {
             </div>
           </div>
         </div>
-      </div>
     </div>
   );
 }

@@ -11,7 +11,6 @@ import { SidebarDropdownLink } from "./SidebarDropdownLink";
 import { useOutsideClick } from "@/components/shared/useOutsideClick";
 import Icon from "@/components/ui/icons";
 
-
 type DropdownKey = "accounting" | "sales" | null;
 
 function normalizePath(p: string) {
@@ -20,6 +19,9 @@ function normalizePath(p: string) {
 
 function getRouteDropdown(pathname: string): DropdownKey {
   const p = normalizePath(pathname);
+
+  // Dashboard at root
+  if (p === "/") return null;
 
   // Accounting
   if (p === "/payroll" || p.startsWith("/payroll/")) return "accounting";
@@ -42,6 +44,7 @@ export function LeftSidebar() {
   // Auto-open the group that matches the current route on navigation
   React.useEffect(() => {
     if (routeKey !== null) setOpenKey(routeKey);
+    else setOpenKey(null); // close groups on dashboard/root
   }, [routeKey]);
 
   // Close dropdown when clicking outside the entire sidebar
@@ -73,6 +76,7 @@ export function LeftSidebar() {
 
       {/* Primary links */}
       <nav className="sidebar-nav" aria-label="Main">
+        {/* Dashboard is now root */}
         <SidebarLink href="/" label="Dashboard" entity="base" icon="none" />
 
         <div className="sidebar-divider" />
@@ -122,20 +126,20 @@ export function LeftSidebar() {
         </SidebarDropdown>
       </div>
 
-{/* Footer */}
-<div className="sidebar-footer">
-  <Link className="footer-chip settings" href="/settings">
-    <Icon name="settings" className="footer-icon" />
-    <span>Settings</span>
-  </Link>
+      {/* Footer */}
+      <div className="sidebar-footer">
+        <Link className="footer-chip settings" href="/settings">
+          <Icon name="settings" className="footer-icon" />
+          <span>Settings</span>
+        </Link>
 
-  <form action="/auth/logout" method="post">
-    <button type="submit" className="footer-chip logout-btn" aria-label="Logout">
-      <Icon name="logout" className="footer-icon" />
-      <span>Logout</span>
-    </button>
-  </form>
-</div>
-</aside>
+        <form action="/auth/logout" method="post">
+          <button type="submit" className="footer-chip logout-btn" aria-label="Logout">
+            <Icon name="logout" className="footer-icon" />
+            <span>Logout</span>
+          </button>
+        </form>
+      </div>
+    </aside>
   );
 }
