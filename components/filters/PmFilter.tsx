@@ -115,7 +115,7 @@ export default function PmFilter<T extends string>({
       }
     >
       {/* Left icon */}
-      <PmIcon name={iconName} className="mini-icon" />
+      <PmIcon name={iconName}/>
 
       {/* Toggle */}
       <button

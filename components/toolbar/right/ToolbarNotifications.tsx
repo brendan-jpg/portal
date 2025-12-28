@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 
 export type ToolbarNotification = {
   id: string;
@@ -14,8 +15,8 @@ export type ToolbarNotification = {
 
 type Props = {
   items: ToolbarNotification[];
-  unreadCount?: number; // optional override; otherwise computed from items
-  onMarkAllRead?: () => void;
+  unreadCount?: number;
+  onMarkAllRead?: () => void | Promise<void>;
 };
 
 function useOnClickOutside<T extends HTMLElement>(
@@ -49,7 +50,10 @@ function useOnClickOutside<T extends HTMLElement>(
 }
 
 export function ToolbarNotifications({ items, unreadCount, onMarkAllRead }: Props) {
+  const router = useRouter();
   const [open, setOpen] = React.useState(false);
+  const [optimisticCleared, setOptimisticCleared] = React.useState(false);
+
   const wrapRef = React.useRef<HTMLDivElement>(null);
   const btnRef = React.useRef<HTMLButtonElement>(null);
 
@@ -57,7 +61,33 @@ export function ToolbarNotifications({ items, unreadCount, onMarkAllRead }: Prop
     () => items.reduce((acc, n) => acc + (n.unread ? 1 : 0), 0),
     [items]
   );
-  const badge = unreadCount ?? computedUnread;
+
+  const badgeRaw = unreadCount ?? computedUnread;
+  const badge = optimisticCleared ? 0 : badgeRaw;
+
+  // Mark read automatically when opening the panel
+  React.useEffect(() => {
+    if (!open) return;
+    if (!onMarkAllRead) return;
+    if (badgeRaw <= 0) return;
+
+    let cancelled = false;
+
+    (async () => {
+      // optimistic UI: badge + unread styles clear instantly
+      setOptimisticCleared(true);
+
+      try {
+        await onMarkAllRead();
+      } finally {
+        if (!cancelled) router.refresh(); // re-pull from server
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [open, onMarkAllRead, badgeRaw, router]);
 
   useOnClickOutside([wrapRef], () => setOpen(false), open);
 
@@ -82,7 +112,10 @@ export function ToolbarNotifications({ items, unreadCount, onMarkAllRead }: Prop
         aria-label="Notifications"
         aria-haspopup="menu"
         aria-expanded={open}
-        onClick={() => setOpen((v) => !v)}
+        onClick={() => {
+          setOptimisticCleared(false); // reset between opens; server refresh handles truth
+          setOpen((v) => !v);
+        }}
       >
         <BellIcon />
         {badge > 0 ? <span className="toolbar-notifs__badge">{badge}</span> : null}
@@ -92,19 +125,9 @@ export function ToolbarNotifications({ items, unreadCount, onMarkAllRead }: Prop
         <div className="toolbar-notifs__head">
           <span className="toolbar-notifs__title">Notifications</span>
 
-          {onMarkAllRead ? (
-            <button
-              type="button"
-              className="toolbar-notifs__action"
-              onClick={() => onMarkAllRead()}
-            >
-              Mark all read
-            </button>
-          ) : (
-            <span className="toolbar-notifs__muted">
-              {items.length ? `${items.length} total` : "None"}
-            </span>
-          )}
+          <span className="toolbar-notifs__muted">
+            {items.length ? `${items.length} total` : "None"}
+          </span>
         </div>
 
         <div className="toolbar-notifs__list">
@@ -112,7 +135,14 @@ export function ToolbarNotifications({ items, unreadCount, onMarkAllRead }: Prop
             <div className="toolbar-notifs__empty">You’re all caught up.</div>
           ) : (
             items.slice(0, 12).map((n) => (
-              <NotificationRow key={n.id} n={n} onPick={() => setOpen(false)} />
+              <NotificationRow
+                key={n.id}
+                n={{
+                  ...n,
+                  unread: optimisticCleared ? false : n.unread,
+                }}
+                onPick={() => setOpen(false)}
+              />
             ))
           )}
         </div>
@@ -160,13 +190,7 @@ function NotificationRow({ n, onPick }: { n: ToolbarNotification; onPick: () => 
 
 function BellIcon() {
   return (
-    <svg
-      className="toolbar-notifs__icon"
-      viewBox="0 0 24 24"
-      width="18"
-      height="18"
-      aria-hidden="true"
-    >
+    <svg className="toolbar-notifs__icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
       <path
         fill="currentColor"
         d="M12 22a2.2 2.2 0 0 0 2.2-2.2h-4.4A2.2 2.2 0 0 0 12 22Zm7-6V11a7 7 0 1 0-14 0v5l-2 2v1h18v-1l-2-2Zm-2 .2H7V11a5 5 0 1 1 10 0v5.2Z"

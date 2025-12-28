@@ -1,7 +1,5 @@
 import { notFound } from "next/navigation";
 
-import ToolbarTitleInjector from "@/components/toolbar/left/ToolbarTitleInjector";
-
 import InlineProjectCardClient from "../../../../components/projects/InlineProjectCardClient";
 
 import {
@@ -50,8 +48,6 @@ export default async function ProjectPage({ params }: Props) {
 
   return (
     <>
-      <ToolbarTitleInjector entity="project" title={project.name ?? "Project"} />
-
       <div className="page-grid" data-entity="project" data-id={id}>
         {/* LEFT (2/3): existing project page content */}
         <div className="page-main">

@@ -1,7 +1,5 @@
 import { notFound } from "next/navigation";
 
-import ToolbarTitleInjector from "@/components/toolbar/left/ToolbarTitleInjector";
-
 import InlineTeamMemberCardClient from "../../../../components/team/InlineTeamCardClient";
 import { getTeamMemberById } from "@/lib/team/queries";
 import { supabaseServer } from "@/lib/supabase/server";
@@ -36,10 +34,6 @@ export default async function TeamMemberPage({ params }: Props) {
 
   return (
     <>
-      <ToolbarTitleInjector
-        entity="team"
-        title={member.display_name ?? "Team member"}
-      />
 
       <div className="page-grid" data-entity="team" data-id={id}>
         <div className="page-main">

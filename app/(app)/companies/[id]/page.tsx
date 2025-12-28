@@ -4,8 +4,6 @@ import { getContactOptions, getContactByIdSafe } from "@/lib/contacts/queries";
 import { getProjectsByCompanyId } from "@/lib/projects/queries";
 import { notFound } from "next/navigation";
 
-import ToolbarTitleInjector from "@/components/toolbar/left/ToolbarTitleInjector";
-
 import ContactCard from "@/components/contacts/ContactCard";
 import ProjectCard from "@/components/projects/ProjectCard";
 
@@ -30,8 +28,6 @@ export default async function CompanyPage({ params }: Props) {
 
   return (
     <>
-      <ToolbarTitleInjector entity="company" title={company.name ?? "Company"} />
-
       <div className="page-grid" data-entity="company" data-id={id}>
         {/* LEFT (2/3): everything your company page currently shows */}
         <div className="page-main">            {/* COMPANY */}

@@ -32,9 +32,6 @@ type CreateConfig = {
 type Props = {
   entity: Entity;
 
-  /** Optional title (display name) for ID pages */
-  title?: React.ReactNode;
-
   /** LEFT area (filters/controls) */
   left?: React.ReactNode;
 
@@ -61,7 +58,6 @@ type Props = {
 
 export default function PageIntro({
   entity,
-  title,
   left,
   right,
 
@@ -103,24 +99,10 @@ export default function PageIntro({
 
   const shouldShowDefaultNew = showNewButton && Boolean(onNew) && !create;
 
-  const hasHeader = Boolean(title);
-
   return (
     <div data-entity={entity} className="page-introWrap">
       <div className={`page-intro ${isCompact ? "is-compact" : ""}`}>
-        <div className="page-intro__left">
-          {hasHeader ? (
-            <div>
-              <div className="kicker">{ENTITY_LABEL[entity]}</div>
-              <div className="h1">{title}</div>
-
-              {/* If you also passed filters/controls, render them under the title */}
-              {left ? <div style={{ marginTop: 10 }}>{left}</div> : null}
-            </div>
-          ) : (
-            left ?? null
-          )}
-        </div>
+        <div className="page-intro__left">{left ?? null}</div>
 
         <div className="page-intro__right">
           {right ?? null}
