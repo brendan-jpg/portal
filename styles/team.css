@@ -1,17 +1,18 @@
-
 .team-card .card__row__1 {
-    display: grid;
-    grid-template-columns: 2fr 3fr;
-    gap: var(--gap-l);
-    width: 100%;
+  display: grid;
+  grid-template-columns: 2fr 3fr;
+  gap: var(--gap-l);
+  width: 100%;
 }
 
 .team-card .card__col__1 {
-    display: flex;
+  display: flex;
+  min-width: 0; /* prevent flex overflow */
 }
 
 .team-card .card__col__2 {
-    display: grid;
-    grid-template-columns: 1fr 1fr 1fr;
-    gap: var(--gap);
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: var(--gap);
+  min-width: 0; /* keep selects/text truncating correctly */
 }

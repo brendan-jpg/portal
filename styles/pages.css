@@ -5,12 +5,14 @@
 .page-introWrap {
   width: 100%;
   margin-top: var(--gap);
-    position: sticky;
+  position: sticky;
   top: 0;
   z-index: 20;
-  background-color: var(--bg-light);
-  padding-bottom: 10px;
-  
+  border-radius: var(--radius-s);
+  /* was: bg-light (too bright vs shell/content) */
+  background-color: var(--surface);
+
+  padding: 10px;
 }
 
 .page-intro {
@@ -51,11 +53,10 @@
   margin-top: var(--gap-l);
 }
 
-
-.page-introWrap
-.new-toggle-btn[aria-expanded="true"] svg {
+/* Fix selector + keep effect minimal */
+.page-introWrap .new-toggle-btn[aria-expanded="true"] svg {
   transform: rotate(45deg);
-  text-shadow: (
+  filter: drop-shadow(
     0 4px 14px
     color-mix(in srgb, var(--accent) 95%, transparent)
   );

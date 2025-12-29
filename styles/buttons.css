@@ -1,4 +1,3 @@
-
 .create-btn,
 .create-btn-2 {
   min-width: 80px;
@@ -18,13 +17,15 @@
 }
 
 .create-btn {
-  background: var(--bg-light);
-  color: var(--surface);
+  /* was: bg-light + surface (inverted for old palette) */
+  background: var(--surface);
+  color: var(--text-light);
 }
 
 .create-btn-2 {
-  background: var(--bg-light-med);
-  color: var(--surface);
+  /* was: --bg-light-med (missing token) */
+  background: var(--surface-elevated);
+  color: var(--text-light);
 }
 
 /* =========================
@@ -37,7 +38,7 @@
   justify-content: center;
   position: relative; /* required */
   overflow: hidden;
-  line-height: .8;
+  line-height: 0.8;
 
   padding: 8px 8px;
   border-radius: var(--radius-s);
@@ -83,7 +84,8 @@
 }
 
 .email-btn:hover {
-  background: var(--surface-hover);
+  /* was: --surface-hover (missing token) */
+  background: var(--surface);
   border-color: var(--accent);
   box-shadow:
     0 6px 16px rgba(0, 0, 0, 0.35),
@@ -104,11 +106,15 @@
 .close-btn {
   height: 20px;
   width: 20px;
-  background-color: var(--surface);
+
+  background-color: transparent;
   padding: 0px;
   border: none;
   cursor: pointer;
-  color: var(--bg-light);
+
+  /* was: var(--bg-light) */
+  color: var(--text-muted);
+
   transition: var(--transition);
 }
 
@@ -116,11 +122,12 @@
   color: var(--danger);
 }
 
-
 .action-cycle {
   appearance: none;
   background: transparent;
-  border: 1px solid var(--border-subtle, rgba(0,0,0,0.1));
+
+  /* keep fallback, but align to your border token */
+  border: 1px solid var(--border);
   border-radius: 999px;
 
   padding: 4px 10px;
@@ -134,21 +141,25 @@
   transition:
     color 0.15s ease,
     background-color 0.15s ease,
-    border-color 0.15s ease;
+    border-color 0.15s ease,
+    transform 0.15s ease;
 }
 
 /* Hover (non-active, non-disabled) */
 .action-cycle:hover:not(.is-active):not(:disabled) {
   color: var(--text-light);
-  border-color: var(--border, rgba(0,0,0,0.25));
-  background: var(--surface-elevated, rgba(0,0,0,0.03));
+  border-color: color-mix(in srgb, var(--accent) 35%, var(--border));
+  background: var(--surface-elevated);
 }
 
 /* Active cycle */
 .action-cycle.is-active {
-  color: var(--accent, currentColor);
-  border-color: var(--accent, currentColor);
-  background: var(--accent-soft, rgba(0,0,0,0.06));
+  color: var(--accent);
+  border-color: var(--accent);
+
+  /* was: --accent-soft (missing token) */
+  background: var(--accent-tran-50);
+
   transform: scale(1.06);
 }
 
@@ -163,13 +174,13 @@
   width: 100%;
 }
 
-
 .caret-btn {
   color: var(--text-light);
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid var(--border, rgba(255,255,255,.15));
+
+  border: 1px solid var(--border);
   background: var(--surface-elevated);
   border-radius: var(--radius-s);
 
@@ -184,7 +195,7 @@
   display: flex;
   width: 18px;
   height: 18px;
-    align-items: center;
+  align-items: center;
   justify-content: center;
 }
 
@@ -196,7 +207,6 @@
 .caret-btn.is-open {
   transform: rotate(180deg);
 }
-
 
 /* =========================
    New / Create Toggle
@@ -224,7 +234,8 @@
     ),
     var(--accent);
 
-  color: var(--bg-light);
+  /* was: var(--bg-light) */
+  color: var(--text-dark);
 
   transition:
     transform 0.18s ease,

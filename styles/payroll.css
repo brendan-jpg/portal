@@ -32,7 +32,6 @@
   width: 15px;
 }
 
-
 .payroll-card .caret-btn.is-disabled {
   opacity: 0.45;
   cursor: default;
@@ -53,9 +52,9 @@
   display: grid;
   grid-template-columns:
     minmax(0, 0.5fr) /* Qty */
-    minmax(0, 2fr) /* Task */
-    minmax(0, 2fr) /* Project */
-    minmax(0, 1fr) /* Completed */
+    minmax(0, 2fr)   /* Task */
+    minmax(0, 2fr)   /* Project */
+    minmax(0, 1fr)   /* Completed */
     minmax(0, 0.7fr) /* Time */
     minmax(0, 0.5fr)
     minmax(0, 0.5fr);
@@ -68,11 +67,11 @@
 }
 
 .payroll-card .data-row-1 {
-  border-bottom: 1px solid var(--border, var(--text-light));
+  border-bottom: 1px solid var(--border);
 }
 
 .payroll-card .bottom-white {
-  border-bottom: 1px solid var(--border, var(--text-light));
+  border-bottom: 1px solid var(--border);
 }
 
 /* Time cell */
@@ -109,11 +108,14 @@
 .payroll-card .sum__value {
   font-size: var(--fs-body);
   font-weight: 600;
-  color: var(--text);
+
+  /* was: var(--text) (not in your tokens) */
+  color: var(--text-light);
 }
 
 .payroll-card .sum__value--muted {
-  color: var(--text-light);
+  /* was: text-light (not muted) */
+  color: var(--text-muted);
   font-weight: 500;
 }
 
@@ -140,7 +142,6 @@
 .payroll-card .sum--total .sum__value {
   font-weight: 700;
 }
-
 
 /* Employee summary needs 8 grid cells (3 spacers + 5 sums) */
 .payroll-card.employee .data-label-row-1 {

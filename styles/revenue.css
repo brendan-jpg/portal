@@ -48,11 +48,11 @@
 }
 
 .revenue-card .revenue-task-grid--row {
-  border-bottom: 1px solid var(--border, var(--text-light));
+  border-bottom: 1px solid var(--border);
 }
 
 .revenue-card .bottom-white {
-  border-bottom: 1px solid var(--border, var(--text-light));
+  border-bottom: 1px solid var(--border);
 }
 
 /* =========================
@@ -96,11 +96,13 @@
 .revenue-card .sum__value {
   font-size: var(--fs-body);
   font-weight: 600;
-  color: var(--text);
+
+  /* was: var(--text) (not in your tokens) */
+  color: var(--text-light);
 }
 
 .revenue-card .sum__value--muted {
-  color: var(--text-light);
+  color: var(--text-muted);
   font-weight: 500;
 }
 

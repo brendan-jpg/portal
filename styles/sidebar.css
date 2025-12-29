@@ -17,7 +17,10 @@
   padding: var(--pad-l);
 
   border-radius: var(--radius-s);
+
+  /* was: bg-light (now used as panel) */
   background-color: var(--bg-light);
+
   z-index: 0;
 }
 
@@ -73,7 +76,9 @@
   line-height: var(--lh-heading);
   letter-spacing: inherit;
 
-  color: var(--text-dark);
+  /* was: text-dark (light theme token) */
+  color: var(--text-light);
+
   text-decoration: none;
 
   cursor: pointer;
@@ -109,7 +114,9 @@
 .sidebar-link.is-active,
 .sidebar-link[aria-current="page"] {
   color: var(--accent);
-  box-shadow: var(--sidebar-shadow-active);
+
+  /* was: --sidebar-shadow-active (missing token) */
+  box-shadow: var(--focus-ring);
 }
 
 /* =========================
@@ -164,7 +171,7 @@
 
 .sidebar-dropdown-wrap.is-open .sidebar-link--dropdown {
   color: var(--accent);
-  box-shadow: var(--sidebar-shadow-active);
+  box-shadow: var(--focus-ring); /* replace missing active shadow */
 }
 
 /* =========================
@@ -223,10 +230,13 @@
   padding: var(--pad-m);
   border-radius: var(--radius-s);
 
-  font-size: var(--fs-h5);
+  /* was: fs-h5 (missing token) */
+  font-size: var(--fs-body);
   font-weight: 500;
 
-  color: var(--text-dark);
+  /* was: text-dark */
+  color: var(--text-light);
+
   text-decoration: none;
 
   transition:
@@ -249,10 +259,6 @@
 .sidebar-dropdown-link:active {
   transform: translateY(1px);
 }
-
-/* =========================
-   FOOTER
-========================= */
 
 /* =========================
    SIDEBAR FOOTER (Settings / Logout chips)
@@ -285,7 +291,6 @@
   appearance: none;
   -webkit-appearance: none;
 
-
   transition:
     color var(--transition),
     border-color var(--transition),
@@ -308,7 +313,6 @@
   height: 100% !important;
   display: block;
 }
-
 
 /* Hover / focus */
 .footer-chip:hover,

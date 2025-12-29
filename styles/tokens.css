@@ -1,77 +1,64 @@
 :root {
-  /* Base palette */
-  --app-bg: #f6f5f3;
-  --bg-light: #e3e1de;
-  --bg-med: #181818;
-  --bg-dark: #161616;
-  --bg-blue: #1b2a38;
+  /* =========================================================
+     LIGHT THEME FOUNDATION (matches your Theme #1 file)
+     ========================================================= */
 
-  --surface: #1f1f1f;
-  --surface-elevated: #262626;
-  --border: #2a2a2a;
+  /* App background + surfaces */
+  --app-bg: #f6f7fb;
+  --bg-light: #ffffff;           /* used widely in your CSS as a surface */
+  --bg-blue: #f6f7fb;            /* keep name, make it light-friendly */
+  --surface: #ffffff;
+  --surface-elevated: #f6f7fb;
 
-  --text-light: #f3f3f3;
-  --text-dark: #111827;
-  --text-muted: #b3b3b3;
-  --text-subtle: #6e6e6e;
+  /* Borders */
+  --border: #e5e7eb;
+  --border-subtle: rgba(15, 23, 42, 0.10);
+
+  /* Text */
+  --text-dark: #0f172a;
+  --text-light: #0f172a;         /* keep name (your CSS expects it), but make it light theme text */
+  --text-muted: #64748b;
+  --text-subtle: #94a3b8;
 
   /* Functional */
-  --accent:  #047bf8;
-  --success: #22c55e;
-  --danger:  #ef4444;
-  --warning: #f59e0b;
+  --accent:  #2563eb;
+  --success: #16a34a;
+  --danger:  #dc2626;
+  --warning: #d97706;
+  --info:    #2563eb;
 
-  /* CPT-like accents (keep — they’re useful in Next too) */
-  --accent-task:    #22c55e;
-  --accent-company: #ec4899;
-  --accent-project: #7b5cff;
-  --accent-contact: #f59e0b;
-  --accent-base:    #047bf8;
+  /* CPT-like accents (keep) */
+  --accent-task:    #16a34a;
+  --accent-company: #db2777;
+  --accent-project: #7c3aed;
+  --accent-contact: #d97706;
+  --accent-base:    #2563eb;
 
-  /* Shadows */
-  --shadow-dark:        0 4px 12px rgba(0,0,0,.55);
-  --shadow-light:       0 0 0 rgba(0,0,0,0);
-  --shadow-out-dark:    0 2px 6px rgba(0,0,0,.55);
-  --shadow-out-light:   0 0 0 rgba(0,0,0,0);
-  --shadow-in-dark:     inset 0 2px 6px rgba(0,0,0,.6);
-  --shadow-in-light:    inset 0 0 0 rgba(0,0,0,0);
-
-  --shadow-out:         var(--shadow-out-dark), var(--shadow-out-light);
-  --shadow-in:          var(--shadow-in-dark), var(--shadow-in-light);
-  --shadow-soft:        var(--shadow-dark), var(--shadow-light);
-
-  /* Accent shadows */
-  --shadow-accent:      0 4px 14px color-mix(in srgb, var(--accent) 55%, transparent);
-  --shadow-accent-in:   inset 0 2px 8px color-mix(in srgb, var(--accent) 50%, transparent);
-  --shadow-soft-accent: var(--shadow-accent), var(--shadow-light);
-
-  --shadow-lg:          var(--shadow-soft);
-
-  /* Focus */
-  --focus-ring: 0 0 0 2px color-mix(in srgb, var(--accent) 35%, transparent);
-
-  /* Border */
-  --radius-s: 5px;
+  /* Radius */
+  --radius-s: 12px;
 
   /* Typography */
---fs-h1: clamp(1.45rem, 2.2vw, 1.75rem);  /* ~23–28px */
---fs-h2: clamp(1.25rem, 1.9vw, 1.5rem);   /* ~20–24px */
---fs-h3: 1.125rem;                        /* 18px */
---fs-h4: 1rem;                            /* 16px */
+  --fs-h1: clamp(1.35rem, 2.1vw, 1.75rem);
+  --fs-h2: clamp(1.15rem, 1.8vw, 1.45rem);
+  --fs-h3: 1.125rem;
+  --fs-h4: 1rem;
+  --fs-h5: 0.9rem;               /* YOU use this in multiple places */
 
---fs-body: 0.8rem;                        /* unchanged */
---fs-body-sm: 0.7rem;
+  --fs-body: 0.85rem;
+  --fs-body-sm: 0.75rem;
+  --fs-body-lg: 0.95rem;
 
---lh-heading: 1.2;                        /* slightly tighter */
---lh-body: 1.6;
+  --lh-heading: 1.2;
+  --lh-body: 1.6;
 
   --fw-regular:  400;
   --fw-medium:   500;
   --fw-semibold: 600;
-  --fw-bold:     700;
+  --fw-bold:     800;
 
-  /* Pads & Spacing */
+  /* Spacing */
   --gap:   0.5rem;
+  --gap-s: 0.35rem;
   --gap-l: 0.75rem;
 
   --pad-xs: 0.25rem;
@@ -80,9 +67,9 @@
   --pad-l:  1rem;
   --pad-xl: 1.25rem;
 
-  --sec-pad-s: 1.5rem;
-  --sec-pad:   2rem;
-  --sec-pad-l: 3rem;
+  --sec-pad-s: 1.25rem;
+  --sec-pad:   1.5rem;
+  --sec-pad-l: 2.25rem;
 
   --gutter: 2rem;
 
@@ -93,14 +80,55 @@
   /* Motion */
   --transition: 0.15s ease;
 
-  /* Stage translucency tokens (MISSING in your snippet but USED later) */
+  /* =========================================================
+     SHADOWS (light + soft like the sample)
+     ========================================================= */
+  --shadow-dark:      0 10px 30px rgba(15, 23, 42, 0.06);
+  --shadow-out-dark:  0 10px 30px rgba(15, 23, 42, 0.06);
+  --shadow-in-dark:   inset 0 1px 0 rgba(255,255,255,0.70);
+
+  /* compatibility (your CSS expects these vars) */
+  --shadow-light:     0 0 0 rgba(0,0,0,0);
+  --shadow-out-light: 0 0 0 rgba(0,0,0,0);
+  --shadow-in-light:  inset 0 0 0 rgba(0,0,0,0);
+
+  --shadow-out:       var(--shadow-out-dark), var(--shadow-out-light);
+  --shadow-in:        var(--shadow-in-dark), var(--shadow-in-light);
+  --shadow-soft:      var(--shadow-dark), var(--shadow-light);
+  --shadow-lg:        var(--shadow-soft);
+
+  /* Accent shadows */
+  --shadow-accent:      0 10px 30px color-mix(in srgb, var(--accent) 16%, transparent);
+  --shadow-accent-in:   inset 0 1px 0 color-mix(in srgb, var(--accent) 12%, transparent);
+  --shadow-soft-accent: var(--shadow-accent), var(--shadow-light);
+
+  /* Focus */
+  --focus-ring: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
+
+  /* =========================================================
+     SOFT/ALIAS TOKENS YOU USE IN CSS
+     (so you can search/replace at your own pace)
+     ========================================================= */
+  --surface-hover: color-mix(in srgb, var(--accent) 6%, var(--surface));
+  --accent-soft:   color-mix(in srgb, var(--accent) 10%, transparent);
+  --bg-light-soft: color-mix(in srgb, var(--accent) 4%, var(--surface));
+  --bg-light-med:  color-mix(in srgb, var(--accent) 8%, var(--surface));
+
+  --shadow-100: rgba(15, 23, 42, 0.10);
+  --shadow-300: rgba(15, 23, 42, 0.18);
+
+  --width-100: 100%;
+
+  /* =========================================================
+     STAGE TRANSLUCENCY (your deals/leads use these)
+     ========================================================= */
   --accent-tran-50:  color-mix(in srgb, var(--accent) 12%, transparent);
   --success-tran-50: color-mix(in srgb, var(--success) 12%, transparent);
   --warning-tran-50: color-mix(in srgb, var(--warning) 12%, transparent);
   --danger-tran-50:  color-mix(in srgb, var(--danger) 12%, transparent);
-  --accent-tran-70:  color-mix(in srgb, var(--accent) 70%, transparent);
---success-tran-70: color-mix(in srgb, var(--success) 70%, transparent);
---warning-tran-70: color-mix(in srgb, var(--warning) 70%, transparent);
---danger-tran-70:  color-mix(in srgb, var(--danger) 70%, transparent);
 
+  --accent-tran-70:  color-mix(in srgb, var(--accent) 18%, transparent);
+  --success-tran-70: color-mix(in srgb, var(--success) 18%, transparent);
+  --warning-tran-70: color-mix(in srgb, var(--warning) 18%, transparent);
+  --danger-tran-70:  color-mix(in srgb, var(--danger) 18%, transparent);
 }

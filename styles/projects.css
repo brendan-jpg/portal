@@ -1,39 +1,48 @@
-
 .project-card .card__row__1 {
-    display: grid;
-    grid-template-columns: 2fr 3fr;
-    gap: var(--gap-l);
-    width: 100%;
+  display: grid;
+  grid-template-columns: 2fr 3fr;
+  gap: var(--gap-l);
+  width: 100%;
 }
 
 .project-card .card__col__1 {
-    display: flex;
+  display: flex;
+  min-width: 0; /* prevent overflow in grids */
 }
 
 .project-card .card__col__2 {
-    display: grid;
-    grid-template-columns: 1fr 1fr 1fr;
-    gap: var(--gap);
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: var(--gap);
+  min-width: 0;
 }
 
 .inline-project-card {
-    display: flex;
-    flex-direction: column;
-    gap: var(--gap-l);
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-l);
 }
 
 .inline-project-card .card__row__1 {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: var(--gap);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--gap);
+  width: 100%;
 }
 
+/* =========================
+   Tasks Header
+========================= */
 
 .tasks-header {
   display: flex;
   align-items: center;
   gap: var(--gap);
 }
+
+/* =========================
+   Task Status Switch
+========================= */
 
 /* Root container */
 .task-status-switch {
@@ -44,6 +53,7 @@
   user-select: none;
   padding-inline: 0.5rem;
   border: none;
+  background: transparent;
 }
 
 /* Labels */
@@ -51,12 +61,16 @@
   font-size: var(--fs-body);
   font-weight: 500;
   opacity: 0.5;
-  color: var(--surface-elevated);
+
+  /* was: surface-elevated */
+  color: var(--text-muted);
+
   transition: opacity 0.2s ease, color 0.2s ease;
 }
 
 .task-status-switch .switch-label.is-checked {
   opacity: 1;
+  color: var(--text-light);
 }
 
 /* Pill track */
@@ -66,13 +80,18 @@
   height: 24px;
   padding: 0;
   border-radius: 999px;
+
   border: 1px solid var(--accent);
-  background: var(--bg-light);
+
+  /* was: bg-light */
+  background: var(--surface);
+
   display: flex;
   align-items: center;
   justify-content: center;
   outline: none;
   cursor: pointer;
+
   transition:
     background 0.2s ease,
     border-color 0.2s ease,
@@ -81,9 +100,10 @@
 
 /* Closed state track */
 .task-status-switch.is-closed .switch-toggle {
-  background: var(--accent-soft);
+  /* was: accent-soft (missing token) */
+  background: var(--accent-tran-50);
   border-color: var(--accent);
-  box-shadow: 0 0 0 1px var(--shadow-accent);
+  box-shadow: var(--shadow-accent);
 }
 
 /* Knob */
@@ -93,10 +113,12 @@
   height: 18px;
   border-radius: 50%;
   left: 3px;
+
   background: var(--surface-elevated);
-  box-shadow:
-    0 0 0 1px var(--shadow-100),
-    0 2px 4px var(--shadow-300);
+
+  /* was: shadow-100 / shadow-300 (missing tokens) */
+  box-shadow: var(--shadow-out);
+
   transition:
     left 0.2s ease,
     background 0.2s ease,
@@ -107,8 +129,5 @@
 .task-status-switch.is-closed .switch-knob {
   left: calc(100% - 3px - 18px);
   background: var(--accent);
-  box-shadow:
-    0 0 0 1px var(--shadow-100),
-    0 2px 6px var(--shadow-accent);
+  box-shadow: var(--shadow-accent);
 }
-

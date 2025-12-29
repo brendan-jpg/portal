@@ -9,7 +9,8 @@
   background: var(--surface);
   border: 1px solid var(--border);
 
-  box-shadow: var(--shadow-light);
+  /* was: shadow-light (now basically none) */
+  box-shadow: var(--shadow-out);
 }
 
 .toolbar-profile__avatar {
@@ -22,7 +23,9 @@
   align-items: center;
   justify-content: center;
 
-  background: var(--bg-light-soft);
+  /* was: --bg-light-soft (missing token) */
+  background: var(--surface-elevated);
+
   border: 1px solid var(--border);
 }
 
@@ -46,9 +49,8 @@
 
 .toolbar-profile__email {
   font-size: var(--fs-body-sm);
-  color: var(--text-light);
+  color: var(--text-muted);
 }
-
 
 .toolbar-notifs {
   position: relative;
@@ -67,10 +69,12 @@
 
   border-radius: var(--radius-s);
   background: var(--surface);
-  border: 1px solid var(--border, rgba(0,0,0,0.08));
+  border: 1px solid var(--border);
   color: var(--text-light);
 
-  box-shadow: var(--shadow-light);
+  /* was: shadow-light */
+  box-shadow: var(--shadow-out);
+
   cursor: pointer;
   transition: var(--transition);
 }
@@ -112,7 +116,7 @@
   max-height: 520px;
 
   background: var(--surface);
-  border: 1px solid var(--border, rgba(0,0,0,0.08));
+  border: 1px solid var(--border);
   border-radius: var(--radius-s);
   box-shadow: var(--shadow-out);
 
@@ -138,13 +142,15 @@
   gap: var(--gap);
 
   padding: 0.75rem 0.9rem;
-  border-bottom: 1px solid var(--border, rgba(0,0,0,0.08));
+  border-bottom: 1px solid var(--border);
 }
 
 .toolbar-notifs__title {
   font-weight: var(--fw-bold);
   color: var(--text-light);
-  font-size: var(--fs-body-lg);
+
+  /* was: --fs-body-lg (missing token) */
+  font-size: var(--fs-body);
 }
 
 .toolbar-notifs__action {
@@ -156,7 +162,7 @@
 }
 
 .toolbar-notifs__muted {
-  color: var(--text-light);
+  color: var(--text-muted);
   font-size: var(--fs-body-sm);
 }
 
@@ -167,9 +173,8 @@
 
 .toolbar-notifs__empty {
   padding: 1rem;
-  color: var(--text-light);
-    font-size: var(--fs-body);
-
+  color: var(--text-muted);
+  font-size: var(--fs-body);
 }
 
 .toolbar-notifs__row {
@@ -190,7 +195,8 @@
 
 .toolbar-notifs__row:hover,
 .toolbar-notifs__row:focus-visible {
-  background: var(--bg-light-soft);
+  /* was: --bg-light-soft (missing token) */
+  background: var(--surface-elevated);
 }
 
 .toolbar-notifs__row.is-unread {
@@ -210,19 +216,19 @@
 
 .toolbar-notifs__rowTime {
   font-size: var(--fs-body-sm);
-  color: var(--text-light);
+  color: var(--text-muted);
   white-space: nowrap;
 }
 
 .toolbar-notifs__rowBody {
   margin-top: 0.25rem;
   font-size: var(--fs-body-sm);
-  color: var(--text-light);
+  color: var(--text-muted);
 }
 
 .toolbar-notifs__foot {
   padding: 0.65rem 0.9rem;
-  border-top: 1px solid var(--border, rgba(0,0,0,0.08));
+  border-top: 1px solid var(--border);
 }
 
 .toolbar-notifs__viewall {
@@ -231,7 +237,6 @@
   font-weight: var(--fw-semibold);
   text-decoration: none;
 }
-
 
 .toolbar__extras {
   display: inline-flex;

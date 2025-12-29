@@ -1,6 +1,6 @@
 /* =========================
    PM — Task Card (InlineTaskCard)
-   ========================= */
+========================= */
 
 /* Card base */
 .task-card {
@@ -11,6 +11,9 @@
 
   /* Match your WP padding tokens */
   padding: var(--gap);
+
+  /* keep cards consistent with others */
+  border: 1px solid var(--border);
 }
 
 /* Optional: if you wrap saving state */
@@ -53,15 +56,10 @@
   flex-shrink: 0;
 }
 
-.task-time__minutes {
-    max-width: 55px;
-}
-
-
+.task-time__minutes,
 .task-time__hours {
-    max-width: 55px;
+  max-width: 55px;
 }
-
 
 /* Icon behavior */
 .task-icon {
@@ -131,7 +129,7 @@
   color: var(--text-light);
 }
 
-/* Strike-through when completed (mirrors WP has() selector) */
+/* Strike-through when completed */
 .inline-editor:has(.completed:checked) .expander-text {
   text-decoration: line-through;
   text-decoration-thickness: 2px;
@@ -154,11 +152,14 @@
 .task-card__due {
   display: inline-flex;
   font-weight: 500;
-  font-size: var(--fs-h5);
+
+  /* was: fs-h5 (missing token) */
+  font-size: var(--fs-body);
+
   color: var(--text-light);
 }
 
-/* ---------- Completed checkbox (copied/ported from WP) ---------- */
+/* ---------- Completed checkbox ---------- */
 
 input.completed[type="checkbox"] {
   appearance: none;
@@ -171,8 +172,8 @@ input.completed[type="checkbox"] {
   box-sizing: border-box;
   border-radius: var(--radius-s);
 
-  border: 1px solid var(--bg-light-med);
-  background: var(--bg-light);
+  border: 1px solid var(--border);
+  background: var(--surface-elevated);
 
   cursor: pointer;
 
@@ -198,7 +199,6 @@ input.completed[type="checkbox"]:checked {
   background-color: color-mix(in srgb, var(--success) 35%, var(--surface));
   border-color: var(--success);
 
-  /* If you want the same checkmark image, replace URL with your local asset */
   background-image: url("/check.svg");
   background-size: 60%;
   background-position: center;
@@ -225,7 +225,7 @@ input.completed[type="checkbox"]:disabled {
   margin-top: 10px;
 }
 
-/* Main row of fields (your Next uses .card__row__1 already) */
+/* Main row of fields */
 .task-card .card__row__1 {
   display: flex;
   flex-wrap: wrap;
@@ -252,8 +252,6 @@ input.completed[type="checkbox"]:disabled {
   align-items: flex-end;
   justify-content: space-between;
 }
-
-
 
 .task-row.is-selected .task-card {
   outline: 2px solid color-mix(in srgb, var(--accent) 55%, transparent);

@@ -1,14 +1,12 @@
 .card-grid {
-display: grid;
-gap: var(--gap-l);
-padding-right: var(--gap-l);
+  display: grid;
+  gap: var(--gap-l);
+  padding-right: var(--gap-l);
 }
 
 .card-wrap {
   outline: none;
 }
-
-
 
 /* =========================================================
    CARD BASE
@@ -16,9 +14,15 @@ padding-right: var(--gap-l);
 
 .card {
   background: var(--surface);
-  border: 1px solid var(--bg-light-surface-elevated);
+
+  /* was: --bg-light-surface-elevated (missing token) */
+  border: 1px solid var(--border);
+
   border-radius: var(--radius-s);
-  padding: 12;
+
+  /* was: 12 (missing unit) */
+  padding: 12px;
+
   position: relative;
   z-index: 5;
 
@@ -31,11 +35,9 @@ padding-right: var(--gap-l);
   z-index: 50;
 }
 
-
 /* =========================================================
    CARD TOP ROW (TITLE + FIELDS)
    ========================================================= */
-
 
 .card__title_icon_wrap {
   display: flex;
@@ -43,7 +45,6 @@ padding-right: var(--gap-l);
   width: 100%;
   height: fit-content;
 }
-
 
 /* =========================================================
    TITLE BLOCK (ICON + LABEL + TITLE)
@@ -57,14 +58,19 @@ padding-right: var(--gap-l);
   width: 100%;
   padding: 0.45rem 0.9rem;
   min-height: 56px;
-  border-radius: var(--radius-s);
-  border: 1px solid var(--text-dark);
-  background: var(--surface-elevated);
 
+  border-radius: var(--radius-s);
+
+  /* was using text token as border */
+  border: 1px solid var(--border);
+
+  background: var(--surface-elevated);
   box-shadow: var(--shadow-out-dark);
 
   font-weight: var(--fw-semibold);
-  color: var(--surface-elevated);
+
+  /* was: color = surface-elevated (same as bg) */
+  color: var(--text-light);
 
   -webkit-tap-highlight-color: transparent;
 
@@ -92,8 +98,6 @@ div.card__icon { cursor: default; }
   filter: none;
 }
 
-
-/* The SVG inside your title chip */
 /* Inline SVG icon wrapper */
 .card__icon svg {
   display: inline-flex;
@@ -109,7 +113,9 @@ div.card__icon { cursor: default; }
   stroke: currentColor;
   fill: none;
 
+  /* was: bg-light (too bright in dark theme) */
   background-color: var(--bg-light);
+
   border-radius: var(--radius-s);
 }
 
@@ -118,9 +124,6 @@ div.card__icon { cursor: default; }
 .card__icon:focus-visible svg {
   stroke: var(--accent);
 }
-
-
-
 
 /* =========================================================
    CARD TITLE TEXT
@@ -131,7 +134,9 @@ div.card__icon { cursor: default; }
   flex-direction: column;
   gap: 0px;
   min-width: 0; /* allow ellipsis in flex/grid */
-  color: var(--bg-light);
+
+  /* was: var(--bg-light) */
+  color: var(--text-light);
 }
 
 .card__title_kicker {
@@ -152,7 +157,6 @@ div.card__icon { cursor: default; }
   justify-self: center;
 }
 
-
 /* =========================================================
    CARD STATES (OPTIONAL BUT USED)
    ========================================================= */
@@ -169,7 +173,6 @@ div.card__icon { cursor: default; }
   opacity: 0.65;
   filter: grayscale(0.2);
 }
-
 
 .section-label {
   display: flex;
