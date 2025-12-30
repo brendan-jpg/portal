@@ -1,5 +1,8 @@
 "use server";
 
+export const runtime = "nodejs";
+
+
 import { revalidatePath } from "next/cache";
 import { supabaseServer } from "@/lib/supabase/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
@@ -237,9 +240,10 @@ async function sendResendEmail(input: {
     return;
   }
 
-  const from =
-    (process.env.EMAIL_FROM ?? "").trim() ||
-    "Peak Portal <onboarding@resend.dev>";
+const from =
+  (process.env.PROPOSALS_FROM_ADDRESS ?? "").trim() ||
+  "Portal <brendan@mail.stratalogik.io>";
+
 
   try {
     const { Resend } = await import("resend");

@@ -128,7 +128,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Missing event data" }, { status: 400 });
   }
 
-  // 🔥 Resend receiving API key is event.data.email_id
+
   const email_id = String(data.email_id ?? "");
   if (isBlank(email_id)) {
     return NextResponse.json(

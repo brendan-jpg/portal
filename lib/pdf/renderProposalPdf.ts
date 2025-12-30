@@ -1,19 +1,17 @@
 "use server";
 
+import puppeteerCore from "puppeteer-core";
+import chromium from "@sparticuz/chromium-min";
+
 export async function renderHtmlToPdfBuffer(html: string): Promise<Buffer> {
   const isVercel = Boolean(process.env.VERCEL || process.env.AWS_REGION);
   const isProd = process.env.NODE_ENV === "production";
 
-  // In production/serverless, use puppeteer-core + sparticuz chromium.
+  // Prod serverless (Vercel): puppeteer-core + chromium-min
   if (isProd && isVercel) {
-    const chromium = (await import("@sparticuz/chromium")).default;
-    const puppeteer = await import("puppeteer-core");
-
-    const executablePath = await chromium.executablePath();
-
-    const browser = await puppeteer.launch({
+    const browser = await puppeteerCore.launch({
       args: chromium.args,
-      executablePath,
+      executablePath: await chromium.executablePath(),
       headless: true,
     });
 
@@ -33,13 +31,9 @@ export async function renderHtmlToPdfBuffer(html: string): Promise<Buffer> {
     }
   }
 
-  // Local dev (Windows/Mac/Linux) OR non-serverless production:
-  // Use full puppeteer which bundles Chromium and "just works".
+  // Local dev: use full puppeteer (bundled Chromium)
   const puppeteer = await import("puppeteer");
-
-  const browser = await puppeteer.launch({
-    headless: true,
-  });
+  const browser = await puppeteer.launch({ headless: true });
 
   try {
     const page = await browser.newPage();
