@@ -104,12 +104,12 @@ export default function TeamClient({
   return (
     <div
       className={`page-grid${isPending ? " is-saving" : ""}`}
-      data-entity="team"
+      data-entity="base"
     >
       {/* MAIN */}
       <div className="page-main">
         <PageIntro
-          entity="team"
+          entity="base"
           left={
             <TeamFilters
               departmentId={departmentId}
