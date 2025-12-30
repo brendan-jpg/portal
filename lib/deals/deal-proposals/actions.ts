@@ -744,7 +744,7 @@ export async function submitProposal(
 
   // ---- EMAILS (non-blocking) ----
   const internalTo =
-    (process.env.PROPOSALS_INBOX_EMAIL ?? "").trim() ||
+    (process.env.RESEND_REPLY_TO_EMAIL ?? "").trim() ||
     "brendan@mail.stratalogik.io";
 
   const internalSubject = `Proposal submitted: ${deal.company_name ?? "Deal"}`;
