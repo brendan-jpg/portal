@@ -295,7 +295,7 @@ export default function InlineTaskCard({
             {projectLabel ? (
               <>
                 <span className="task-card__pipe"> | </span>
-                <span className="task-card__project">{projectLabel}</span>
+                <span data-entity="project" className="task-card__project">{projectLabel}</span>
               </>
             ) : null}
           </span>

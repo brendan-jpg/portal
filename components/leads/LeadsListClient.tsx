@@ -430,7 +430,7 @@ export default function LeadsListClient({ leads, ownerOptions, onEmailLead }: Pr
                       {/* QUICK REPLY */}
                       <div className="lead-reply">
                         <textarea
-                          className="text-lightarea"
+                          className="text-darkarea"
                           value={replyText}
                           onChange={(e) => setReplyText(e.target.value)}
                           placeholder="Write a quick reply…"

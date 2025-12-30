@@ -184,7 +184,7 @@ export default function CreateLeadInline({
           <div className="field">
             <label className="label">Notes</label>
             <textarea
-              className="text-lightarea"
+              className="text-darkarea"
               value={draft.notes}
               onChange={(e) => onDraftChange({ notes: e.target.value })}
               placeholder="Add any additional notes..."

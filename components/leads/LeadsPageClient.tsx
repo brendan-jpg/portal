@@ -164,7 +164,7 @@ export default function LeadsPageClient({
   return (
     <>
       <PageIntro
-        entity="lead"
+        entity="base"
         left={
           <LeadsFilters
             statusVal={statusVal}

@@ -10,16 +10,16 @@ export default async function FounderHRModule() {
   const employees = n(s?.employee_count);
 
   return (
-    <section className="card" data-entity="team">
-      <div className="card__top">
-        <div className="card__title">HR</div>
-        <div className="card__kicker">Founder</div>
+    <section className="module-card" data-entity="team">
+      <div className="module-card__top">
+        <div className="module-card__title">HR</div>
+        <div className="module-card__kicker">Founder</div>
       </div>
 
-      <div className="card__body">
-        <div className="metric-row">
-          <div className="metric-label">Team size</div>
-          <div className="metric-value">{employees}</div>
+      <div className="module-card__body">
+        <div className="module-metric-row">
+          <div className="module-metric-label">Team size</div>
+          <div className="module-metric-value">{employees}</div>
         </div>
       </div>
     </section>

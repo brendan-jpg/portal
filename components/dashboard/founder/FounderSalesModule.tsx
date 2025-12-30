@@ -14,44 +14,48 @@ export default async function FounderSalesModule() {
   const perStage = s?.deals_per_stage ?? {};
 
   return (
-    <div className="card">
-      <div className="card-header">
-        <span className="card-title">Sales</span>
+    <div className="module-card">
+      <div className="module-card-header">
+        <span className="module-card-title">Sales</span>
       </div>
 
-      <div className="card-body">
-        <div className="metric-row">
-          <div className="metric-label">Total leads</div>
-          <div className="metric-value">{totalLeads}</div>
+      <div className="module-card-body">
+        <div className="module-metric-row">
+          <div className="module-metric-label">Total leads</div>
+          <div className="module-metric-value">{totalLeads}</div>
         </div>
 
-        <div className="metric-row">
-          <div className="metric-label">Pipeline value</div>
-          <div className="metric-value">${pipeline.toLocaleString()}</div>
+        <div className="module-metric-row">
+          <div className="module-metric-label">Pipeline value</div>
+          <div className="module-metric-value">
+            ${pipeline.toLocaleString()}
+          </div>
         </div>
 
-        <div className="metric-row">
-          <div className="metric-label">Closed-won value</div>
-          <div className="metric-value">${totalWon.toLocaleString()}</div>
+        <div className="module-metric-row">
+          <div className="module-metric-label">Closed-won value</div>
+          <div className="module-metric-value">
+            ${totalWon.toLocaleString()}
+          </div>
         </div>
 
-        <div className="divider" />
+        <div className="module-divider" />
 
-        <div className="muted" style={{ marginBottom: 8 }}>
+        <div className="module-muted" style={{ marginBottom: 8 }}>
           Deals by stage
         </div>
 
         {Object.entries(perStage).length ? (
-          <div className="mini-list">
+          <div className="module-mini-list">
             {Object.entries(perStage).map(([stage, count]) => (
-              <div key={stage} className="mini-row">
-                <div className="mini-label">{stage}</div>
-                <div className="mini-value">{count}</div>
+              <div key={stage} className="module-mini-row">
+                <div className="module-mini-label">{stage}</div>
+                <div className="module-mini-value">{count}</div>
               </div>
             ))}
           </div>
         ) : (
-          <p className="muted">No deals yet.</p>
+          <p className="module-muted">No deals yet.</p>
         )}
       </div>
     </div>

@@ -120,6 +120,10 @@ export function LeftSidebar() {
             <span className="sidebar-link-txt">Leads</span>
           </SidebarDropdownLink>
 
+                    <SidebarDropdownLink href="/leads/import">
+            <span className="sidebar-link-txt">Import</span>
+          </SidebarDropdownLink>
+
           <SidebarDropdownLink href="/deals">
             <span className="sidebar-link-txt">Deals</span>
           </SidebarDropdownLink>

@@ -3,13 +3,30 @@
 import { supabaseServer } from "@/lib/supabase/server";
 import type { Project } from "@/lib/projects/types";
 import { revalidatePath } from "next/cache";
-import { PROJECT_SELECT, mapProjectRow } from "@/lib/projects/queries"; // <-- export these
+import { PROJECT_SELECT, mapProjectRow } from "@/lib/projects/queries";
+
+function toBudgetNumber(v: unknown): number | null {
+  if (v == null) return null;
+  if (typeof v === "number") return Number.isFinite(v) ? v : null;
+
+  const s = String(v).trim();
+  if (!s) return null;
+
+  // Supabase numeric often arrives as string; tolerate "$2,500" too.
+  const cleaned = s.replace(/[^0-9.-]/g, "");
+  if (!cleaned) return null;
+
+  const n = Number(cleaned);
+  return Number.isFinite(n) ? n : null;
+}
 
 export type CreateProjectInput = {
   company_id?: string | null;
   service_category_id?: string | null;
   start_date?: string | null; // YYYY-MM-DD
-  budget?: string | null;
+
+  // budget is numeric in DB now
+  budget?: number | string | null;
 };
 
 export async function createProject(input: CreateProjectInput): Promise<Project> {
@@ -19,7 +36,7 @@ export async function createProject(input: CreateProjectInput): Promise<Project>
     company_id: input.company_id ?? null,
     service_category_id: input.service_category_id ?? null,
     start_date: input.start_date ?? null,
-    budget: input.budget ?? null,
+    budget: toBudgetNumber(input.budget),
   };
 
   const { data, error } = await supabase
@@ -50,7 +67,14 @@ export async function patchProject(
 
   const safePatch: Record<string, any> = {};
   for (const k of allowed) {
-    if (k in patch) safePatch[k] = (patch as any)[k];
+    if (!(k in patch)) continue;
+
+    if (k === "budget") {
+      safePatch.budget = toBudgetNumber((patch as any).budget);
+      continue;
+    }
+
+    safePatch[k] = (patch as any)[k];
   }
 
   const { data, error } = await supabase

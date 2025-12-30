@@ -24,9 +24,20 @@ function fmtDateMDY(dateStr: string | null) {
   return d.toLocaleDateString("en-US");
 }
 
-function parseBudgetText(budget: string | null) {
-  if (!budget) return 0;
-  const n = parseFloat(String(budget).replace(/[^\d.-]/g, ""));
+/**
+ * Project budget is now numeric in DB.
+ * Keep this tolerant because Supabase "numeric" often arrives as string in JS.
+ */
+function toBudgetNumber(v: unknown): number {
+  if (v == null) return 0;
+  if (typeof v === "number") return Number.isFinite(v) ? v : 0;
+  if (typeof v === "string") {
+    const s = v.trim();
+    if (!s) return 0;
+    const n = Number(s);
+    return Number.isFinite(n) ? n : 0;
+  }
+  const n = Number(v as any);
   return Number.isFinite(n) ? n : 0;
 }
 
@@ -77,7 +88,7 @@ export default function RevenueCard({
   rangeLabel: string;
   tasksInRange: RevenueTaskRow[];
 }) {
-  const budget = parseBudgetText(project.budget);
+  const budget = toBudgetNumber((project as any).budget);
 
   const cost = tasksInRange.reduce((sum, t) => sum + taskCost(t), 0);
   const profit = budget - cost;
@@ -128,7 +139,7 @@ export default function RevenueCard({
       {/* Tasks (collapsed by default) */}
       {hasTasks && isOpen ? (
         <div className="collapse">
-<div className="revenue-task-grid revenue-task-grid--head">
+          <div className="revenue-task-grid revenue-task-grid--head">
             <div className="label bottom-white">Qty</div>
             <div className="label bottom-white">Task</div>
             <div className="label bottom-white">Type</div>
@@ -153,7 +164,9 @@ export default function RevenueCard({
                   <div className="bottom-white">{qty}</div>
                   <div className="bottom-white">{taskDisplayLabel(t)}</div>
                   <div className="bottom-white">{taskTypeLabel(t) || "--"}</div>
-                  <div className="bottom-white">{fmtDateMDY(t.date_completed)}</div>
+                  <div className="bottom-white">
+                    {fmtDateMDY(t.date_completed)}
+                  </div>
                   <div className="bottom-white">
                     {t.completed_by_profile?.display_name ?? "--"}
                   </div>
@@ -198,7 +211,9 @@ export default function RevenueCard({
         <div className="sum">
           <div className="sum__stack">
             <div className="sum__label">Cost:</div>
-            <span className="sum__value sum__value--muted">{fmtMoney(cost)}</span>
+            <span className="sum__value sum__value--muted">
+              {fmtMoney(cost)}
+            </span>
           </div>
           <div className="sum__op">=</div>
         </div>

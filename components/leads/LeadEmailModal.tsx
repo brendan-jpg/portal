@@ -106,7 +106,7 @@ export default function LeadEmailModal({ open, lead, onClose }: Props) {
 
           <label className="label">Message</label>
           <textarea
-            className="text-lightarea"
+            className="text-darkarea"
             value={text}
             onChange={(e) => setText(e.target.value)}
             placeholder="Write your email…"

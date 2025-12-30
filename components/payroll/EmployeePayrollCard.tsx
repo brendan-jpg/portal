@@ -41,8 +41,9 @@ export default function EmployeePayrollCard({
       data-has-tasks={hasTasks ? "1" : "0"}
       data-open={isOpen ? "1" : "0"}
     >
-      {/* Top row */}
-      <div className="card__row__1 card__row__1--toggle">
+      {/* Single row with all data */}
+      <div className="employee-card-row">
+
         <div className="card__title_icon_wrap">
           <PmIcon name="team" />
           <div className="card__title">
@@ -51,23 +52,9 @@ export default function EmployeePayrollCard({
           </div>
         </div>
 
-        <button
-          type="button"
-          className="caret-btn is-disabled"
-          aria-expanded={false}
-          aria-disabled={true}
-          title="No tasks"
-        >
-          <PmIcon name="caret" />
-        </button>
-      </div>
 
-      {/* Bottom row: summary */}
-      <div className="data-label-row-1">
-        <div />
-        <div />
-        <div />
 
+      <div className="data-label-row-9">
         <div className="sum">
           <div className="sum__stack">
             <div className="sum__label">Date range:</div>
@@ -107,6 +94,7 @@ export default function EmployeePayrollCard({
           </div>
         </div>
       </div>
-    </div>
+      </div>
+      </div>
   );
 }

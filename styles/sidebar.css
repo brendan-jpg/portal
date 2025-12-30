@@ -1,32 +1,15 @@
-/* =========================================================
-   LEFT SIDEBAR — unified nav + dropdown system
-   ========================================================= */
-
-/* =========================
-   SIDEBAR SHELL
-========================= */
-
 .left-sidebar {
   position: sticky;
   top: var(--sec-pad);
   height: calc(100dvh - (var(--sec-pad) * 2));
-
   display: flex;
   flex-direction: column;
   gap: var(--pad-m);
   padding: var(--pad-l);
-
   border-radius: var(--radius-s);
-
-  /* was: bg-light (now used as panel) */
-  background-color: var(--bg-light);
-
+  background-color: var(--surface);
   z-index: 0;
 }
-
-/* =========================
-   HEADER
-========================= */
 
 .sidebar-head {
   display: flex;
@@ -39,10 +22,6 @@
   align-items: center;
 }
 
-/* =========================
-   NAV CONTAINER
-========================= */
-
 .sidebar-nav {
   display: flex;
   flex-direction: column;
@@ -54,108 +33,58 @@
   opacity: 0.75;
 }
 
-/* =========================
-   BASE LINK STYLE
-   (anchors + dropdown headers)
-========================= */
-
 .sidebar-link {
   position: relative;
-
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-
+  gap: 0.1rem;
   width: 100%;
   padding: 0.65rem 0.9rem;
   border-radius: var(--radius-s);
-
-  /* TYPOGRAPHY — single source of truth */
   font-size: var(--fs-h4);
   font-weight: 600;
-  line-height: var(--lh-heading);
-  letter-spacing: inherit;
-
-  /* was: text-dark (light theme token) */
-  color: var(--text-light);
-
-  text-decoration: none;
-
+  color: var(--text-dark);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-
-  transition:
-    background var(--transition),
-    color var(--transition),
-    box-shadow var(--transition),
-    transform var(--transition);
+  transition: background var(--transition), color var(--transition), box-shadow var(--transition), transform var(--transition);
 }
 
-/* text wrapper */
-.sidebar-link-txt {
-  display: inline-flex;
-  align-items: center;
-  min-width: 0;
-}
 
-/* icon alignment */
+
 .sidebar-link svg {
-  display: inline-flex;
+  display: flex;
   flex: 0 0 auto;
+  height: 19px;
+  width: 19px;
 }
 
-/* hover / focus */
 .sidebar-link:hover,
-.sidebar-link:focus-visible {
-  color: var(--accent);
-}
+.sidebar-link:focus-visible { color: var(--accent); }
 
-/* active route */
 .sidebar-link.is-active,
 .sidebar-link[aria-current="page"] {
   color: var(--accent);
-
-  /* was: --sidebar-shadow-active (missing token) */
   box-shadow: var(--focus-ring);
+  background-color: var(--surface-elevated);
 }
 
-/* =========================
-   DROPDOWN HEADER (BUTTON)
-========================= */
-
 .sidebar-link--dropdown {
-  /* neutralize ALL button defaults */
   appearance: none;
   -webkit-appearance: none;
-
   border: 0;
   background: transparent;
   text-align: left;
 
-  /* critical: match links exactly */
-  font-size: var(--fs-h4);
-  font-weight: 600;
-  line-height: var(--lh-heading);
 }
 
-/* ensure inner span never overrides typography */
-.sidebar-link--dropdown .sidebar-link-txt {
-  font: inherit;
-  color: inherit;
-}
 
-/* caret */
 .sidebar-caret {
   margin-left: auto;
-
   display: inline-flex;
   align-items: center;
   justify-content: center;
-
   opacity: 0.9;
-  transition:
-    transform var(--transition),
-    color var(--transition);
+  transition: transform var(--transition), color var(--transition);
 }
 
 .sidebar-caretIcon {
@@ -163,7 +92,6 @@
   height: 18px;
 }
 
-/* open state */
 .sidebar-dropdown-wrap.is-open .sidebar-caret {
   transform: rotate(180deg);
   color: var(--accent);
@@ -171,78 +99,46 @@
 
 .sidebar-dropdown-wrap.is-open .sidebar-link--dropdown {
   color: var(--accent);
-  box-shadow: var(--focus-ring); /* replace missing active shadow */
+  box-shadow: var(--focus-ring);
 }
-
-/* =========================
-   DROPDOWN WRAP + PANEL
-========================= */
 
 .sidebar-section {
   display: flex;
   flex-direction: column;
 }
 
-.sidebar-dropdown-wrap {
-  width: 100%;
-}
+.sidebar-dropdown-wrap { width: 100%; }
 
-/* animated panel */
 .sidebar-dropdown-panel {
   width: 100%;
   margin-top: 5px;
-
   border-radius: var(--radius-s);
-
   max-height: 0;
   overflow: hidden;
-
   opacity: 0;
   transform: translateY(4px);
-
-  transition:
-    max-height 0.25s ease,
-    opacity 0.25s ease,
-    transform 0.25s ease;
+  transition: max-height 0.25s ease, opacity 0.25s ease, transform 0.25s ease;
 }
 
-/* inner padding separated for animation sanity */
-.sidebar-dropdown-inner {
-  padding: 5px;
-}
+.sidebar-dropdown-inner { padding: 5px; }
 
-/* open */
 .sidebar-dropdown-wrap.is-open .sidebar-dropdown-panel {
   max-height: 420px;
   opacity: 1;
   transform: translateY(0);
 }
 
-/* =========================
-   DROPDOWN LINKS
-========================= */
-
 .sidebar-dropdown-link {
   display: flex;
   align-items: center;
-
   width: 100%;
   padding: var(--pad-m);
   border-radius: var(--radius-s);
-
-  /* was: fs-h5 (missing token) */
   font-size: var(--fs-body);
   font-weight: 500;
-
-  /* was: text-dark */
-  color: var(--text-light);
-
+  color: var(--text-dark);
   text-decoration: none;
-
-  transition:
-    background var(--transition),
-    color var(--transition),
-    transform var(--transition);
+  transition: background var(--transition), color var(--transition), transform var(--transition);
 }
 
 .sidebar-dropdown-link:hover,
@@ -256,13 +152,7 @@
   background: color-mix(in srgb, var(--accent) 12%, transparent);
 }
 
-.sidebar-dropdown-link:active {
-  transform: translateY(1px);
-}
-
-/* =========================
-   SIDEBAR FOOTER (Settings / Logout chips)
-========================= */
+.sidebar-dropdown-link:active { transform: translateY(1px); }
 
 .sidebar-footer {
   margin-top: auto;
@@ -271,32 +161,19 @@
   gap: var(--gap);
 }
 
-/* Shared chip base (works for <a> and <button>) */
 .footer-chip {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-
   padding: 0.5rem 0.75rem;
   border-radius: var(--radius-s);
-
-  /* Make it feel like a "soft action" inside the sidebar */
   background: var(--surface-elevated);
   border: 1px solid var(--border);
-
-  color: var(--text-light);
-
-  /* Normalize button defaults */
+  color: var(--text-dark);
   appearance: none;
   -webkit-appearance: none;
-
-  transition:
-    color var(--transition),
-    border-color var(--transition),
-    box-shadow var(--transition),
-    transform var(--transition),
-    background var(--transition);
+  transition: color var(--transition), border-color var(--transition), box-shadow var(--transition), transform var(--transition), background var(--transition);
 }
 
 .footer-chip i {
@@ -314,7 +191,6 @@
   display: block;
 }
 
-/* Hover / focus */
 .footer-chip:hover,
 .footer-chip:focus-visible {
   border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
@@ -322,12 +198,8 @@
   color: var(--accent);
 }
 
-/* Pressed */
-.footer-chip:active {
-  transform: translateY(1px);
-}
+.footer-chip:active { transform: translateY(1px); }
 
-/* Logout: keep it restrained, only turns danger on hover/focus */
 .logout-btn:hover,
 .logout-btn:focus-visible {
   color: var(--danger);
@@ -335,7 +207,6 @@
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--danger) 24%, transparent);
 }
 
-/* Make the text consistent with your sidebar sizing */
 .footer-chip span {
   font-size: var(--fs-body);
   font-weight: var(--fw-semibold);

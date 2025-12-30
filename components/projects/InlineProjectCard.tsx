@@ -6,7 +6,7 @@ import type { Project } from "@/lib/projects/types";
 import Select from "../ui/Select";
 
 type Option = { id: string; label: string };
-type Mode = "edit" | "create";
+type Mode = "view" | "edit" | "create";
 
 type Props = {
   project: Project;
@@ -36,9 +36,34 @@ function toDateInputValue(d: unknown): string {
   return "";
 }
 
-function normOptionalText(v: string): string | null {
-  const t = (v ?? "").trim();
-  return t ? t : null;
+function fmtDateLabel(d: unknown): string {
+  const s = toDateInputValue(d);
+  return s || "—";
+}
+
+function labelFor(options: Option[], id: string | null | undefined) {
+  if (!id) return "—";
+  return options.find((o) => String(o.id) === String(id))?.label ?? "—";
+}
+
+function parseMoneyToNumber(input: unknown): number | null {
+  const raw = String(input ?? "").trim();
+  if (!raw) return null;
+
+  // strip everything except digits, dot, minus
+  const cleaned = raw.replace(/[^0-9.-]/g, "");
+  if (!cleaned) return null;
+
+  const n = Number(cleaned);
+  return Number.isFinite(n) ? n : null;
+}
+
+function fmtMoney(n: unknown): string {
+  const v =
+    typeof n === "number" ? n : typeof n === "string" ? Number(n) : NaN;
+
+  if (!Number.isFinite(v)) return "—";
+  return v.toLocaleString("en-US", { style: "currency", currency: "USD" });
 }
 
 export default function InlineProjectCard({
@@ -53,8 +78,11 @@ export default function InlineProjectCard({
   onCancel,
 }: Props) {
   const isCreate = mode === "create";
+  const isView = mode === "view";
+  const canEdit = !isView && (isCreate || typeof onPatchProject === "function");
 
   function patch(p: Partial<Project>) {
+    if (!canEdit) return;
     if (isCreate) return onDraftChange?.(p);
     return onPatchProject?.(project.id, p);
   }
@@ -66,8 +94,10 @@ export default function InlineProjectCard({
   const budgetDraft = useInlineDraft<string>({
     value: String(project.budget ?? ""),
     onCommit: async (next) => {
+      if (!canEdit) return;
       if (isCreate) return;
-      patch({ budget: normOptionalText(next) } as any);
+      const parsed = parseMoneyToNumber(next);
+      patch({ budget: parsed } as any);
     },
   });
 
@@ -76,6 +106,7 @@ export default function InlineProjectCard({
       className="card inline-project-card inline-editor"
       data-post={project.id}
       data-mode={mode}
+      aria-readonly={isView ? true : undefined}
     >
       <div className="section-label">
         <span className="section-label__text">Project Info</span>
@@ -83,61 +114,96 @@ export default function InlineProjectCard({
       </div>
 
       <div className="card__row__1">
+        {/* Company */}
         <div className="field">
           <div className="label">Company</div>
-<Select
-  value={project.company_id ?? null}
-  options={companyOptions.map((o) => ({
-    value: o.id,
-    label: o.label,
-  }))}
-  placeholder="—"
-  onChange={(next) => patch({ company_id: next })}
- />
 
+          {isView ? (
+            <div className="input input--static">
+              {labelFor(companyOptions, project.company_id ?? null)}
+            </div>
+          ) : (
+            <Select
+              value={project.company_id ?? null}
+              options={companyOptions.map((o) => ({
+                value: o.id,
+                label: o.label,
+              }))}
+              placeholder="—"
+              onChange={(next) => patch({ company_id: next })}
+            />
+          )}
         </div>
 
+        {/* Service */}
         <div className="field">
           <div className="label">Service</div>
-<Select
-  value={project.service_category_id ?? null}
-  options={serviceCategoryOptions.map((o) => ({
-    value: o.id,
-    label: o.label,
-  }))}
-  placeholder="—"
-  onChange={(next) =>
-    patch({ service_category_id: next })
-  }
-/>
 
+          {isView ? (
+            <div className="input input--static">
+              {labelFor(
+                serviceCategoryOptions,
+                project.service_category_id ?? null
+              )}
+            </div>
+          ) : (
+            <Select
+              value={project.service_category_id ?? null}
+              options={serviceCategoryOptions.map((o) => ({
+                value: o.id,
+                label: o.label,
+              }))}
+              placeholder="—"
+              onChange={(next) => patch({ service_category_id: next })}
+            />
+          )}
         </div>
 
+        {/* Budget */}
         <div className="field">
           <div className="label">Budget</div>
-          <input
-            className="input"
-            type="text"
-            value={isCreate ? String(project.budget ?? "") : budgetDraft.draft}
-            onChange={(e) => {
-              const v = e.target.value;
-              if (isCreate) patch({ budget: v || null } as any);
-              else budgetDraft.setDraft(v);
-            }}
-            onFocus={isCreate ? undefined : budgetDraft.bind.onFocus}
-            onBlur={isCreate ? undefined : budgetDraft.bind.onBlur}
-            onKeyDown={isCreate ? undefined : budgetDraft.bind.onKeyDown}
-          />
+
+          {isView ? (
+            <div className="input input--static">{fmtMoney(project.budget)}</div>
+          ) : (
+            <input
+              className="input"
+              type="text"
+              inputMode="decimal"
+              placeholder="e.g. 2500"
+              value={isCreate ? String(project.budget ?? "") : budgetDraft.draft}
+              onChange={(e) => {
+                const v = e.target.value;
+                if (isCreate) {
+                  const parsed = parseMoneyToNumber(v);
+                  patch({ budget: parsed } as any);
+                } else {
+                  budgetDraft.setDraft(v);
+                }
+              }}
+              onFocus={isCreate ? undefined : budgetDraft.bind.onFocus}
+              onBlur={isCreate ? undefined : budgetDraft.bind.onBlur}
+              onKeyDown={isCreate ? undefined : budgetDraft.bind.onKeyDown}
+            />
+          )}
         </div>
 
+        {/* Start date */}
         <div className="field">
           <div className="label">Start date</div>
-          <input
-            className="input"
-            type="date"
-            value={toDateInputValue(project.start_date)}
-            onChange={(e) => patch({ start_date: e.target.value || null })}
-          />
+
+          {isView ? (
+            <div className="input input--static">
+              {fmtDateLabel(project.start_date)}
+            </div>
+          ) : (
+            <input
+              className="input"
+              type="date"
+              value={toDateInputValue(project.start_date)}
+              onChange={(e) => patch({ start_date: e.target.value || null })}
+            />
+          )}
         </div>
       </div>
 

@@ -7,14 +7,14 @@
 
 .company-card .card__col__1 {
   display: flex;
-  min-width: 0; /* allow content to shrink */
+  min-width: 0;
 }
 
 .company-card .card__col__2 {
   display: grid;
   grid-template-columns: 1fr 1fr 1fr;
   gap: var(--gap);
-  min-width: 0; /* critical for selects / ellipsis */
+  min-width: 0;
 }
 
 .inline-company-card {
@@ -35,5 +35,5 @@
   flex-direction: row;
   width: 100%;
   justify-content: space-between;
-  min-width: 0; /* same reason */
+  min-width: 0;
 }

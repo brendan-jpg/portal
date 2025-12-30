@@ -1,0 +1,146 @@
+/* Parent container that holds multiple .module-card */
+.modules-grid {
+  display: grid;
+  gap: var(--gap-l);
+
+  /* Responsive columns without breakpoints */
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+
+  /* Keep cards aligned nicely even if heights differ */
+  align-items: start;
+}
+
+
+
+/* =========================================================
+   MODULE CARD BASE
+   ========================================================= */
+
+.module-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-s);
+  padding: var(--pad-s);
+  min-height: 220px;
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+
+  box-shadow: var(--shadow-out);
+}
+
+/* =========================================================
+   MODULE CARD HEADER
+   ========================================================= */
+
+.module-card__top,
+.module-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--gap);
+  background-color: var(--surface-elevated);
+  color: var(--accent);
+  padding: var(--pad-s);
+  border-radius: var(--radius-s);
+}
+
+.module-card__title,
+.module-card-title {
+  font-size: var(--fs-h3);
+  font-weight: 700;
+}
+
+.module-card__kicker {
+  font-size: var(--fs-body-lg);
+  font-weight: 600;
+  opacity: 0.6;
+  white-space: nowrap;
+}
+
+/* =========================================================
+   MODULE CARD BODY
+   ========================================================= */
+
+.module-card__body,
+.module-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+  padding: var(--pad-s);
+}
+
+/* =========================================================
+   METRIC ROWS
+   ========================================================= */
+
+.module-metric-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: var(--gap-s);
+  border-bottom: 2px dotted var(--surface-elevated);
+  padding-bottom: 3px;
+}
+
+.module-metric-label {
+    font-size: var(--fs-body-lg);
+  font-weight: 400;
+  opacity: 0.7;
+}
+
+.module-metric-value {
+  font-size: var(--fs-h4);
+  color: var(--accent);
+  font-weight: 600;
+  white-space: nowrap;
+  padding: var(--pad-s);
+  border-radius: var(--radius-s);
+  background-color: var(--surface-elevated);
+  height: fit-content;
+}
+
+/* =========================================================
+   DIVIDER
+   ========================================================= */
+
+.module-divider {
+  height: 1px;
+  background: var(--border);
+  margin: var(--gap-s) 0;
+}
+
+/* =========================================================
+   MUTED TEXT
+   ========================================================= */
+
+.module-muted {
+  font-size: var(--fs-body-sm);
+  opacity: 0.6;
+}
+
+/* =========================================================
+   MINI LIST (SALES: DEALS BY STAGE)
+   ========================================================= */
+
+.module-mini-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-xs);
+}
+
+.module-mini-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  font-size: var(--fs-body-sm);
+}
+
+.module-mini-label {
+  opacity: 0.7;
+}
+
+.module-mini-value {
+  font-weight: 600;
+}

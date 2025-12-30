@@ -2,117 +2,116 @@
   display: flex;
   flex-direction: row;
   gap: var(--gap-l);
+  align-items: center;
 }
 
 .filter {
   position: relative;
-  display: flex;
-  flex-direction: row;
+  display: inline-flex;
+  align-items: stretch;
   width: 140px;
-  padding-left: 4px;
-
-  /* was using text tokens as surfaces */
-  background-color: var(--surface);
-  border: 1px solid rgb(from var(--accent) r g b / 50%);
   border-radius: var(--radius-s);
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-out);
+  transition: border-color var(--transition), box-shadow var(--transition), transform var(--transition);
 }
 
 .filter:hover {
-  border-color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 35%, var(--border));
+  box-shadow: var(--shadow-soft);
+  transform: translateY(-0.5px);
 }
 
 .filter.is-open {
-  border-color: var(--accent);
-
-  /* keep same behavior, but tie to your focus token */
-  box-shadow: var(--focus-ring);
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
+  box-shadow: var(--shadow-soft);
+  transform: translateY(-0.5px);
 }
 
 .filter i {
-  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  flex: 0 0 34px;
+  border-right: 1px solid var(--border);
+  border-top-left-radius: var(--radius-s);
+  border-bottom-left-radius: var(--radius-s);
+  background: var(--surface-elevated);
 }
 
 .filter i svg {
-  background-color: var(--surface-elevated);
-  align-self: center;
-  align-items: center;
-  justify-content: center;
-  justify-self: center;
-  justify-items: center;
   width: 15px;
   height: 15px;
+  display: block;
 }
 
 .filter-toggle {
   display: flex;
   align-items: center;
   gap: 0.4rem;
-  border: none;
-  cursor: pointer;
-
-  /* text should use text token, not bg token */
-  color: var(--text-light);
-  font-size: var(--fs-body);
-
-  /* button surface */
-  background-color: transparent;
-
+  border: 0;
+  background: transparent;
   width: 100%;
-  overflow: hidden;
-  padding: 5px;
+  min-width: 0;
+  padding: 6px 8px;
+  cursor: pointer;
+  user-select: none;
+  color: var(--text-dark);
+  font-size: var(--fs-body);
+  font-weight: var(--fw-semibold);
 }
 
 .filter-title {
   flex: 0 0 auto;
-  font-size: var(--fs-body);
-  color: var(--text-light);
+  color: var(--text-dark);
+  font-weight: var(--fw-bold);
+  font-size: var(--fs-body-sm);
+  opacity: 0.9;
 }
 
-/* This is the bit that must not push layout around */
 .filter-value {
   flex: 1 1 auto;
-  min-width: 0; /* REQUIRED so ellipsis works in flex */
+  min-width: 0;
   text-align: right;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  font-size: var(--fs-body);
+  font-size: var(--fs-body-sm);
+  font-weight: var(--fw-semibold);
   color: var(--text-muted);
 }
 
 .filter-toggle svg {
-  flex: 0 0 auto; /* don't let icon shrink */
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  display: block;
   transition: transform var(--transition);
 }
 
-.filter.is-open .filter-toggle svg {
-  transform: rotate(180deg);
-}
+.filter.is-open .filter-toggle svg { transform: rotate(180deg); }
 
 .filter-menu {
   position: absolute;
   inset-inline: 0;
-  top: calc(100% + 0.4rem);
-  border-radius: var(--radius-s);
-  border: 1px solid rgb(from var(--accent) r g b / 50%);
-  box-shadow: var(--shadow-lg);
-  padding: 0.4rem 0;
+  top: calc(100% + 0.5rem);
   max-height: 280px;
   overflow: hidden auto;
   min-width: 100%;
   width: fit-content;
-
+  border-radius: var(--radius-s);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  box-shadow: var(--shadow-lg);
+  padding: 0.35rem 0;
+  height: fit-content;
   opacity: 0;
-  transform: translateY(4px);
+  transform: translateY(6px);
   pointer-events: none;
   transition: opacity 0.16s ease, transform 0.16s ease;
-  z-index: 10;
-
-  background-color: var(--surface-elevated);
+  z-index: 60;
 }
 
 .filter.is-open .filter-menu {
@@ -127,119 +126,71 @@
   display: flex;
   align-items: center;
   gap: 0.55rem;
-  padding: 0.32rem 0.75rem;
-  font-size: var(--fs-body);
+  padding: 0.45rem 0.85rem;
   cursor: pointer;
-
-  /* was bg token; should be text token */
-  color: var(--text-light);
-
-  border: 0px;
   text-wrap: nowrap;
+  font-size: var(--fs-body);
+  font-weight: var(--fw-semibold);
+  color: var(--text-dark);
+  transition: background var(--transition), color var(--transition);
 }
 
 .filter-option:hover {
-  background: var(--surface);
-  color: var(--accent);
-  border: 0px;
-}
-
-/* Selected state (keep this so the active option is styled) */
-.filter-option.is-checked {
   background: var(--surface-elevated);
+  color: var(--accent);
 }
 
-/* Label */
+.filter-option.is-checked {
+  background: color-mix(in srgb, var(--accent) 10%, var(--surface));
+  color: var(--accent);
+}
+
 .option-label {
   flex: 1 1 auto;
-  text-align: right; /* or left, whatever you’re using now */
+  text-align: right;
 }
 
-.is-checked {
-  color: var(--accent);
-}
-
-/* =========================
-   Clear All (Filters Reset)
-========================= */
+.is-checked { color: var(--accent); }
 
 .filters-reset {
-  --reset-accent: color-mix(in srgb, var(--accent) 70%, transparent);
-
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
-
-  padding: 0.35rem 0.6rem;
-
+  padding: 0.4rem 0.65rem;
   font-size: var(--fs-body-sm);
-  font-weight: var(--fw-medium);
-
-  /* was text-dark; on your default (dark) theme this should be light text */
-  color: var(--text-light);
-
-  /* remove missing token: --bg-light-med */
-  background: linear-gradient(
-    to bottom,
-    color-mix(in srgb, var(--bg-light) 85%, transparent),
-    color-mix(in srgb, var(--bg-med) 85%, transparent)
-  );
-
-  border: 1px solid rgb(from var(--accent) r g b / 35%);
-  border-radius: calc(var(--radius-s) + 2px);
-
-  box-shadow:
-    inset 0 1px 0 rgba(255,255,255,0.05),
-    0 0 0 rgba(0,0,0,0);
-
+  font-weight: var(--fw-bold);
+  color: var(--text-dark);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius-s) - 2px);
+  box-shadow: var(--shadow-out);
   cursor: pointer;
   user-select: none;
-
-  transition:
-    color 0.2s ease,
-    background 0.2s ease,
-    border-color 0.2s ease,
-    box-shadow 0.25s ease,
-    transform 0.15s ease;
+  transition: color var(--transition), border-color var(--transition), box-shadow var(--transition), transform var(--transition), background var(--transition);
 }
 
-/* icon / X */
 .filters-reset i {
   font-size: 0.85em;
-  opacity: 0.5;
-  transform: translateY(0.5px);
-  transition: opacity 0.2s ease, transform 0.2s ease;
+  opacity: 0.65;
+  transition: opacity var(--transition), transform var(--transition);
 }
 
-/* Hover */
 .filters-reset:hover {
   color: var(--accent);
-  border-color: var(--accent);
-
-  background: linear-gradient(
-    to bottom,
-    color-mix(in srgb, var(--bg-light) 95%, transparent),
-    color-mix(in srgb, var(--bg-med) 95%, transparent)
-  );
-
-  box-shadow:
-    0 0 0 1px var(--reset-accent),
-    0 6px 18px color-mix(in srgb, var(--accent) 20%, transparent);
+  border-color: color-mix(in srgb, var(--accent) 35%, var(--border));
+  box-shadow: var(--shadow-soft);
+  transform: translateY(-0.5px);
 }
 
 .filters-reset:hover i {
-  opacity: 0.85;
+  opacity: 0.9;
   transform: rotate(90deg);
 }
 
-/* Active (press) */
-.filters-reset:active {
-  transform: translateY(1px);
-  box-shadow: inset 0 2px 6px rgba(0,0,0,0.35);
-}
+.filters-reset:active { transform: translateY(0); }
 
-/* Optional: when filters are actually active */
 .filters-reset.is-active {
   color: var(--accent);
-  border-color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
+  box-shadow: var(--shadow-soft);
 }

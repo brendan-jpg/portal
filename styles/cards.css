@@ -1,54 +1,28 @@
 .card-grid {
   display: grid;
   gap: var(--gap-l);
-  padding-right: var(--gap-l);
 }
 
-.card-wrap {
-  outline: none;
-}
-
-/* =========================================================
-   CARD BASE
-   ========================================================= */
+.card-wrap { outline: none; }
 
 .card {
   background: var(--surface);
-
-  /* was: --bg-light-surface-elevated (missing token) */
   border: 1px solid var(--border);
-
   border-radius: var(--radius-s);
-
-  /* was: 12 (missing unit) */
-  padding: 12px;
-
+  padding: var(--pad-l);
   position: relative;
   z-index: 5;
-
-  box-shadow:
-    var(--shadow-dark),
-    0 0 0 1px rgba(255, 255, 255, 0.03);
+  box-shadow: var(--shadow-out);
 }
 
-.card:has(.select.is-open) {
-  z-index: 50;
-}
-
-/* =========================================================
-   CARD TOP ROW (TITLE + FIELDS)
-   ========================================================= */
+.card:has(.select.is-open) { z-index: 50; }
 
 .card__title_icon_wrap {
   display: flex;
   align-items: center;
   width: 100%;
-  height: fit-content;
+  min-width: 0;
 }
-
-/* =========================================================
-   TITLE BLOCK (ICON + LABEL + TITLE)
-   ========================================================= */
 
 .card__icon {
   display: flex;
@@ -56,122 +30,76 @@
   gap: var(--gap-l);
   min-width: 0;
   width: 100%;
-  padding: 0.45rem 0.9rem;
+  padding: 0.55rem 0.9rem;
   min-height: 56px;
-
   border-radius: var(--radius-s);
-
-  /* was using text token as border */
   border: 1px solid var(--border);
-
   background: var(--surface-elevated);
-  box-shadow: var(--shadow-out-dark);
-
+  box-shadow: none;
   font-weight: var(--fw-semibold);
-
-  /* was: color = surface-elevated (same as bg) */
-  color: var(--text-light);
-
+  color: var(--text-dark);
   -webkit-tap-highlight-color: transparent;
-
-  transition:
-    background var(--transition),
-    color var(--transition),
-    box-shadow var(--transition),
-    transform 0.1s ease,
-    filter var(--transition);
+  transition: background var(--transition), border-color var(--transition), box-shadow var(--transition), transform 0.1s ease, filter var(--transition);
 }
 
-/* click affordance */
 a.card__icon { cursor: pointer; }
 div.card__icon { cursor: default; }
 
 .card__icon:hover,
 .card__icon:focus-visible {
-  box-shadow: var(--shadow-out-dark), var(--focus-ring);
-  filter: brightness(1.05);
+  border-color: var(--accent);
+  box-shadow: var(--shadow-soft);
   text-decoration: none;
 }
 
-.card__icon.is-active {
-  box-shadow: none;
-  filter: none;
-}
+.card__icon.is-active { box-shadow: none; }
 
-/* Inline SVG icon wrapper */
 .card__icon svg {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex: 0 0 auto;
-}
-
-/* The SVG itself */
-.card__icon svg {
   width: 24px;
   height: 24px;
   stroke: currentColor;
   fill: none;
-
-  /* was: bg-light (too bright in dark theme) */
-  background-color: var(--bg-light);
-
-  border-radius: var(--radius-s);
+  background: color-mix(in srgb, var(--accent) 7%, var(--surface));
+  border-radius: calc(var(--radius-s) - 2px);
+  padding: 4px;
+  transition: background var(--transition), color var(--transition), stroke var(--transition);
 }
 
-/* Hover / focus states */
 .card__icon:hover svg,
-.card__icon:focus-visible svg {
-  stroke: var(--accent);
-}
-
-/* =========================================================
-   CARD TITLE TEXT
-   ========================================================= */
+.card__icon:focus-visible svg { stroke: var(--accent); }
 
 .card__title {
   display: flex;
   flex-direction: column;
-  gap: 0px;
-  min-width: 0; /* allow ellipsis in flex/grid */
-
-  /* was: var(--bg-light) */
-  color: var(--text-light);
+  gap: 0;
+  min-width: 0;
+  color: var(--text-dark);
 }
 
 .card__title_kicker {
-  font-size: var(--fs-body);
-  font-weight: var(--fw-semibold);
+  font-size: var(--fs-body-sm);
+  font-weight: 700;
   line-height: 1.15;
   color: var(--accent);
-  margin-bottom: -4px;
+  margin-bottom: 0;
 }
 
 .card__title_value {
   font-size: var(--fs-h4);
-  font-weight: var(--fw-semibold);
+  font-weight: var(--fw-bold);
   line-height: 1.25;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  justify-self: center;
 }
 
-/* =========================================================
-   CARD STATES (OPTIONAL BUT USED)
-   ========================================================= */
-
-/* Selected card */
-.card.is-selected {
-  box-shadow:
-    var(--shadow-dark),
-    0 0 0 1px var(--accent);
-}
-
-/* Muted / inactive card */
 .card.is-muted {
-  opacity: 0.65;
-  filter: grayscale(0.2);
+  opacity: 0.72;
+  filter: grayscale(0.12);
 }
 
 .section-label {
@@ -181,12 +109,13 @@ div.card__icon { cursor: default; }
 }
 
 .section-label__text {
-  font-weight: 600;
+  font-weight: var(--fw-bold);
   white-space: nowrap;
+  color: var(--text-dark);
 }
 
 .divider {
   flex: 1;
   height: 1px;
-  background: var(--border, rgba(255,255,255,.15));
+  background: var(--border);
 }

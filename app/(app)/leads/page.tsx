@@ -79,7 +79,7 @@ export default async function LeadsPage() {
 
       {/* RIGHT COLUMN - Sidebar */}
       <div className="page-side">
-        <div className="side-stack">
+       
           <div className="card side-card">
             <div className="card-header">
               <span className="card-title">Lead Insights</span>
@@ -101,7 +101,7 @@ export default async function LeadsPage() {
               </p>
             </div>
           </div>
-        </div>
+
       </div>
     </div>
   );

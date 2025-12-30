@@ -8,7 +8,6 @@
   min-height: 93%;
 }
 
-/* Column */
 .deals-col {
   border: 1px solid var(--border);
   padding: 4px;
@@ -29,21 +28,14 @@
 
 .deals-col__title {
   font-weight: var(--fw-semibold);
-
-  /* was: surface-elevated (not a text token) */
-  color: var(--text-light);
-
-  /* was: fs-h5 (missing token) */
+  color: var(--text-dark);
   font-size: var(--fs-body);
-
   text-align: center;
 }
 
 .deals-col__count {
   opacity: 0.7;
   font-size: var(--fs-body-sm);
-
-  /* was: surface-elevated (not a text token) */
   color: var(--text-muted);
 }
 
@@ -52,26 +44,19 @@
   flex-direction: column;
   align-items: center;
   border-radius: var(--pad-s);
-
-  /* was: bg-light (too bright + inconsistent) */
   background-color: var(--surface);
-
   gap: var(--gap);
   padding: var(--gap);
   height: 85%;
 }
 
-.deals-col__foot {
-  height: 1%;
-}
+.deals-col__foot { height: 1%; }
 
 .deals-col__foot h3 {
   display: flex;
   justify-content: center;
   font-size: var(--fs-body);
   font-weight: var(--fw-bold);
-
-  /* was: surface-elevated */
   color: var(--text-muted);
 }
 
@@ -88,19 +73,12 @@
   justify-content: start;
 }
 
-/* =========================
-   DEAL TAG
-========================= */
-
 .deal-tag {
   position: relative;
   padding: 6px 8px;
   border-radius: var(--radius-s);
   background: var(--surface-elevated);
-
-  /* was: text-dark (wrong token for border) */
   border: 1px solid var(--border);
-
   cursor: pointer;
   transition: filter 0.15s, transform 0.1s;
   width: 99%;
@@ -108,7 +86,7 @@
 
 .deal-tag:hover {
   filter: brightness(1.05);
-  transform: translateY(-1px);
+  transform: translateY(-0.5px);
 }
 
 .deal-tag__name {
@@ -119,11 +97,10 @@
 
 .deal-tag__value {
   font-size: 0.75rem;
-  color: var(--text-light) !important;
+  color: var(--text-dark) !important;
   font-weight: var(--fw-semibold);
 }
 
-/* Stage coloring — TAG ONLY (no background fill) */
 .deal-tag[data-stage="discovery"],
 .deal-tag[data-stage="demo"],
 .deal-tag[data-stage="negotiation"] {
@@ -146,22 +123,37 @@
   border-color: var(--danger-tran-50);
 }
 
-/* =========================
-   DEAL CARD
-========================= */
-
 .deal-card {
   border-radius: var(--radius-s);
   padding: var(--pad-s);
-
   border: 1px solid var(--border);
   gap: var(--gap-l);
-
   display: flex;
   flex-direction: column;
+  background-color: var(--surface-elevated);
+}
 
-  /* was: bg-blue (hard-coded-ish) */
-  background-color: var(--bg-med);
+/* Deal card stage-based backgrounds */
+.deal-card[data-stage="discovery"],
+.deal-card[data-stage="demo"],
+.deal-card[data-stage="negotiation"] {
+  background-color: var(--accent-tran-50);
+  border-color: var(--accent-tran-50);
+}
+
+.deal-card[data-stage="awaiting"] {
+  background-color: var(--warning-tran-50);
+  border-color: var(--warning-tran-50);
+}
+
+.deal-card[data-stage="won"] {
+  background-color: var(--success-tran-50);
+  border-color: var(--success-tran-50);
+}
+
+.deal-card[data-stage="lost"] {
+  background-color: var(--danger-tran-50);
+  border-color: var(--danger-tran-50);
 }
 
 .deal-card .card__row__1 {
@@ -181,10 +173,8 @@
   font-weight: 500;
   padding: 5px 8px;
   border-radius: var(--pad-s);
-
-  /* was: bg-light + text-dark (light-theme tokens) */
   background-color: var(--surface);
-  color: var(--text-light);
+  color: var(--text-dark);
 }
 
 .deal-card .card__row__3 {
@@ -193,9 +183,7 @@
   gap: var(--gap-l);
 }
 
-.deal-card .card__row__4 {
-  display: block;
-}
+.deal-card .card__row__4 { display: block; }
 
 .icon-budget {
   background-color: var(--surface);
@@ -205,10 +193,6 @@
   align-self: center;
 }
 
-/* =========================
-   GRID / UTILITIES
-========================= */
-
 .grid-2 {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -216,23 +200,14 @@
 }
 
 @media (max-width: 600px) {
-  .grid-2 {
-    grid-template-columns: 1fr;
-  }
+  .grid-2 { grid-template-columns: 1fr; }
 }
 
 .divider-1 {
   height: 1px;
-
-  /* was: bg-light */
   background: var(--border);
-
   margin: 14px 0;
 }
-
-/* =========================
-   ACTIONS
-========================= */
 
 .deal-card__actionsHead {
   display: grid;
@@ -248,44 +223,31 @@
   align-items: center;
 }
 
-/* Container spacing (optional but recommended) */
-.deal-card__action_cycles {
-  display: flex;
-  gap: 6px;
-}
-
-/* List wrapper */
 .deal-actionsList {
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
 
-/* Individual action card */
 .deal-action {
   display: grid;
   grid-template-columns: 1fr 4fr 1fr;
   padding: 4px 4px;
   background: var(--surface);
   border-radius: var(--radius-s);
-
-  /* was: shadow-soft (can be heavy). keep, but consistent */
   box-shadow: var(--shadow-soft);
-
   position: relative;
   height: 40px;
 }
 
-/* Left side: badge + action text */
 .deal-action__title {
   display: flex;
   flex-direction: column;
   align-items: start;
   justify-content: end;
-  min-width: 0; /* allow text truncation */
+  min-width: 0;
 }
 
-/* Status badge */
 .badge {
   font-size: 11px;
   font-weight: 600;
@@ -298,7 +260,6 @@
   left: 0;
 }
 
-/* leave these as-is; they’re explicit colors */
 .badge.is-done {
   background: rgba(0, 200, 120, 0.15);
   color: rgb(0, 160, 100);
@@ -312,11 +273,8 @@
 .proposal .link {
   appearance: none;
   text-decoration: none;
-
-  /* was: --border-subtle (missing token) */
   border: 1px solid var(--border);
-
-  color: var(--text-light);
+  color: var(--text-dark);
   background: none;
   border-radius: 999px;
   padding: 4px 10px;
@@ -333,18 +291,16 @@
   text-decoration: none;
 }
 
-/* Action text */
 .deal-action__text {
   font-size: var(--fs-body);
   font-weight: 500;
-  color: var(--text-light);
+  color: var(--text-dark);
   margin-left: 5px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-/* Date (right side) */
 .deal-action__date {
   display: flex;
   justify-content: end;
@@ -355,10 +311,9 @@
   padding-right: 8px;
 }
 
-/* Notes (second row) */
 .deal-action__notes {
   font-size: var(--fs-body);
-  color: var(--text-light);
+  color: var(--text-dark);
   line-height: 1.4;
 }
 
@@ -370,7 +325,6 @@
 .action-group-wrap {
   display: grid;
   gap: 12px;
-  
 }
 
 .action-status {
@@ -378,15 +332,11 @@
   height: 20px;
 }
 
-
 .deal-card .card__col__2 {
-  background-color: var(--surface-elevated);
+  background-color: var(--surface);
   padding: var(--pad-m);
   border-radius: var(--radius-s);
 }
-/* =========================
-   ACCESSIBILITY
-========================= */
 
 .sr-only {
   position: absolute;
@@ -398,11 +348,6 @@
   white-space: nowrap;
   border: 0;
 }
-
-/* =========================
-   GLOBAL STAGE BACKGROUNDS
-   (EXCLUDES DEAL TAGS)
-========================= */
 
 [data-stage="discovery"]:not(.deal-tag):not(.deal-card),
 [data-stage="demo"]:not(.deal-tag):not(.deal-card),

@@ -11,7 +11,7 @@ export type Project = {
   service_category_name?: string | null;
 
   start_date?: string | null; // YYYY-MM-DD
-  budget?: string | null;
+  budget?: number | null;
 
   created_at?: string;
   updated_at?: string;

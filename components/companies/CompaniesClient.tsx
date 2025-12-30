@@ -2,7 +2,6 @@
 
 import * as React from "react";
 import type { Company } from "@/lib/companies/types";
-import { patchCompany } from "@/lib/companies/actions";
 
 import CompaniesList from "@/components/companies/CompaniesList";
 import PageIntro from "@/components/page/PageIntro";
@@ -21,8 +20,6 @@ type Option = { id: string; label: string };
 type Props = {
   initialCompanies: Company[];
   primaryContactOptions: CompanyContactOption[];
-
-  // filter dropdown options (optional for now)
   ownerOptions?: Option[];
   tagOptions?: Option[];
 };
@@ -34,7 +31,6 @@ export default function CompaniesClient({
   tagOptions = [],
 }: Props) {
   const [companies, setCompanies] = React.useState<Company[]>(initialCompanies);
-  const [isPending, startTransition] = React.useTransition();
 
   // Placeholder filter state
   const [sortKey, setSortKey] = React.useState<CompanySortKey>("name_asc");
@@ -53,59 +49,50 @@ export default function CompaniesClient({
     setTagId("all");
   }
 
-  function onPatchCompany(companyId: string, patch: Partial<Company>) {
-    setCompanies((prev) =>
-      prev.map((c) => (c.id === companyId ? { ...c, ...patch } : c))
-    );
-
-    startTransition(async () => {
-      const updated = await patchCompany(companyId, patch);
-      setCompanies((prev) =>
-        prev.map((c) => (c.id === companyId ? updated : c))
-      );
-    });
-  }
-
   return (
-    <div className={isPending ? "is-saving" : undefined}>
-      {/* Header row */}
-      <div>
-        <PageIntro
-          entity="company"
-          left={
-            <CompanyFilters
-              sortKey={sortKey}
-              onSortChange={setSortKey}
-              status={status}
-              onStatusChange={setStatus}
-              ownerId={ownerId}
-              onOwnerChange={setOwnerId}
-              ownerOptions={ownerOptions}
-              tagId={tagId}
-              onTagChange={setTagId}
-              tagOptions={tagOptions}
-              onClear={clearFilters}
+    <div className="page-grid" data-entity="company">
+      {/* MAIN */}
+      <div className="page-main">
+      <PageIntro
+        entity="company"
+        left={
+          <CompanyFilters
+            sortKey={sortKey}
+            onSortChange={setSortKey}
+            status={status}
+            onStatusChange={setStatus}
+            ownerId={ownerId}
+            onOwnerChange={setOwnerId}
+            ownerOptions={ownerOptions}
+            tagId={tagId}
+            onTagChange={setTagId}
+            tagOptions={tagOptions}
+            onClear={clearFilters}
+          />
+        }
+        create={{
+          icon: <Icon name="plus" />,
+          ariaLabel: "New company",
+          panel: ({ close }) => (
+            <CreateCompanyInline
+              primaryContactOptions={primaryContactOptions}
+              onCreated={(created) => setCompanies((prev) => [created, ...prev])}
+              onClose={close}
             />
-          }
-          create={{
-            icon: <Icon name="plus" />,
-            ariaLabel: "New company",
-            panel: ({ close }) => (
-              <CreateCompanyInline
-                primaryContactOptions={primaryContactOptions}
-                onCreated={(created) => setCompanies((prev) => [created, ...prev])}
-                onClose={close}
-              />
-            ),
-          }}
-        />
-      </div>
+          ),
+        }}
+      />
 
       <CompaniesList
         companies={companies}
-        onPatchCompany={onPatchCompany}
+        // READ-ONLY archive: no onPatchCompany
         primaryContactOptions={primaryContactOptions}
       />
+    </div>
+      {/* SIDE (read-only details) */}
+      <aside className="page-side" id="companies-rail">
+          <div className="muted">Select a company to view details.</div>
+      </aside>
     </div>
   );
 }

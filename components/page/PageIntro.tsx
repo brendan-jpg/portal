@@ -3,16 +3,14 @@
 import * as React from "react";
 import Icon from "@/components/ui/icons";
 
-type Entity = "company" | "contact" | "project" | "task" | "team" | "lead" | "base";
+type Entity = "company" | "contact" | "project" | "task" |  "base";
 
 const ENTITY_LABEL: Record<Entity, string> = {
   company: "Company",
   contact: "Contact",
   project: "Project",
   task: "Task",
-  team: "Team member",
-  lead: "Lead",
-  base: "Item",
+  base: "base",
 };
 
 type CreateConfig = {

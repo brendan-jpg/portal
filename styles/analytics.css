@@ -21,18 +21,12 @@
   font-size: var(--fs-h4);
   font-weight: 600;
   color: var(--accent);
-
-  /* was: text-light (too bright / not a border token) */
   border-bottom: 1px solid var(--border);
 }
 
 .ga4-panel .ga4-date-value {
-  /* was: fs-h5 (missing token) */
   font-size: var(--fs-body);
-
   font-weight: 500;
-
-  /* was: text-light */
   border-bottom: 1px solid var(--border);
 }
 
@@ -58,32 +52,19 @@
   font-size: var(--fs-h4);
 }
 
-.ga4-panel .ga4-chart-wrapper {
-  height: 400px;
-}
+.ga4-panel .ga4-chart-wrapper { height: 400px; }
 
-.ga4-panel .ga4-summary-chart {
-  color: var(--text-light);
-}
+.ga4-panel .ga4-summary-chart { color: var(--text-dark); }
 
-.ga4-panel .ga4-table thead th {
-  border-bottom: 1px solid var(--border);
-}
+.ga4-panel .ga4-table thead th { border-bottom: 1px solid var(--border); }
 
-.ga4-panel .ga4-table thead th:first-child {
-  text-align: left !important;
-}
+.ga4-panel .ga4-table thead th:first-child { text-align: left !important; }
 
-.ga4-panel .ga4-table tbody td {
-  border-bottom: 1px solid var(--border);
-}
+.ga4-panel .ga4-table tbody td { border-bottom: 1px solid var(--border); }
 
 .client-dash-data-card {
   min-height: 150px;
-
-  /* was: var(--width-100) (missing token) */
   width: 100%;
-
   display: flex;
   flex-direction: column;
 }

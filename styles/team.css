@@ -7,12 +7,12 @@
 
 .team-card .card__col__1 {
   display: flex;
-  min-width: 0; /* prevent flex overflow */
+  min-width: 0;
 }
 
 .team-card .card__col__2 {
   display: grid;
   grid-template-columns: 1fr 1fr 1fr;
   gap: var(--gap);
-  min-width: 0; /* keep selects/text truncating correctly */
+  min-width: 0;
 }

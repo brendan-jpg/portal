@@ -1,21 +1,13 @@
-/* =========================
-   LEADS — Card
-========================= */
-
 .lead-card {
   flex: 1 1 auto;
   min-width: 0;
   background: var(--surface);
-
-  /* was: --bg-light-surface-elevated (missing token) */
   border: 1px solid var(--border);
-
   border-radius: var(--radius-s);
   padding: var(--pad-l);
   padding-bottom: 6px;
   z-index: 5;
-
-  box-shadow: var(--shadow-dark), 0 0 0 1px #ffffff08;
+  box-shadow: var(--shadow-soft);
   position: relative;
 }
 
@@ -32,7 +24,6 @@
   align-items: flex-start;
 }
 
-/* Top row (Name + Company only, plus actions on right) */
 .lead-card__top {
   display: flex;
   align-items: center;
@@ -44,7 +35,6 @@
   display: flex;
   flex-direction: row;
   align-items: center;
-
   gap: var(--pad-l);
   min-width: 0;
 }
@@ -54,10 +44,7 @@
   flex-direction: row;
   align-content: flex-start;
   justify-content: flex-start;
-
-  /* was: fs-h5 (missing token) */
   font-size: var(--fs-h4);
-
   font-weight: var(--fw-semibold);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -73,12 +60,9 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   line-height: 1;
-
-  /* ensure it can shrink */
   min-width: 0;
 }
 
-/* (Legacy / still ok if used elsewhere) */
 .lead-card__meta {
   display: flex;
   gap: 8px;
@@ -86,18 +70,13 @@
   font-size: var(--fs-body);
 }
 
-.dot {
-  opacity: 0.6;
-}
+.dot { opacity: 0.6; }
 
 .lead-card__foot {
   display: flex;
   justify-content: space-between;
   gap: var(--gap);
-
-  /* was: text-light (too bright / not a border token) */
   border-top: 1px solid var(--border);
-
   padding-top: var(--gap);
 }
 
@@ -111,14 +90,8 @@
   position: absolute;
   top: 0;
   left: 0;
-
-  /* base border so variants only override color */
   border: 1px solid var(--border);
 }
-
-/* =========================
-   LEAD DETAILS (inside dropdown, above thread)
-========================= */
 
 .lead-details {
   border-top: 1px solid var(--border);
@@ -134,15 +107,11 @@
 }
 
 @media (max-width: 900px) {
-  .lead-details__grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+  .lead-details__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @media (max-width: 600px) {
-  .lead-details__grid {
-    grid-template-columns: 1fr;
-  }
+  .lead-details__grid { grid-template-columns: 1fr; }
 }
 
 .lead-details__item {
@@ -162,44 +131,35 @@
   border-top: 1px solid var(--border);
 }
 
-/* =========================
-   LEAD STATUS PILLS
-========================= */
-
-/* New / untouched */
 .pill--new {
-  /* was: --info (missing token) */
-  color: var(--accent);
-
+  color: var(--text-dark);
   border-color: var(--accent-tran-50);
-  background-color: transparent;
+  background-color: var(--surface);
 }
 
-/* You contacted them */
 .pill--outbound {
-  color: var(--warning);
-  border-color: var(--warning-tran-50);
-  background-color: var(--warning-tran-50);
+  color: var(--accent);
+  border-color: var(--accent-tran-50);
+  background-color: var(--accent-tran-50);
 }
 
+.pill--inbound {
+  color: var(--success);
+  border-color: var(--success-tran-50);
+  background-color: var(--success-tran-50);
+}
 
-/* Sales-qualified */
 .pill--converted {
   color: var(--success);
   border-color: var(--success-tran-50);
   background-color: var(--success-tran-50);
 }
 
-/* Not a fit */
 .pill--lost {
   color: var(--danger);
   border-color: var(--danger-tran-50);
   background-color: var(--danger-tran-50);
 }
-
-/* =========================
-   LEADS — Email
-========================= */
 
 .modal {
   position: fixed;
@@ -219,18 +179,13 @@
   left: 50%;
   width: min(760px, calc(100vw - 24px));
   transform: translate(-50%, -50%);
-
   border-radius: var(--radius-s);
-
-  /* remove fallback, keep token */
   border: 1px solid var(--border);
-
   background: var(--surface);
   box-shadow: 0 30px 90px rgba(0, 0, 0, 0.55);
   overflow: hidden;
 }
 
-/* Keep header/footer consistent with your surfaces */
 .modal__header,
 .modal__footer {
   padding: var(--pad-s);
@@ -238,8 +193,6 @@
   justify-content: space-between;
   gap: var(--gap);
   align-items: center;
-
-  /* remove fallback, keep token */
   border-bottom: 1px solid var(--border);
 }
 
@@ -249,16 +202,13 @@
   justify-content: end;
 }
 
-.modal__body {
-  padding: var(--pad-s);
-}
+.modal__body { padding: var(--pad-s); }
 
 .modal__title {
   font-weight: var(--fw-bold);
   font-size: var(--fs-body);
 }
 
-/* Error matches your system a bit more */
 .error {
   padding: 10px 12px;
   border-radius: var(--radius-s);
@@ -272,34 +222,18 @@
   justify-content: center;
   position: relative;
   overflow: hidden;
-
   padding: 0px 0px;
   border-radius: var(--radius-s);
-
   font-size: var(--fs-body);
   font-weight: 600;
   letter-spacing: 0.2px;
-
-  color: var(--text-light);
-
+  color: var(--text-dark);
   cursor: pointer;
   user-select: none;
-
-  transition:
-    background-color 160ms ease,
-    border-color 160ms ease,
-    box-shadow 160ms ease,
-    transform 120ms ease;
+  transition: background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease, transform 120ms ease;
 }
 
-/* Don’t style caret button; only keep spacing */
-.lead-card .caret-btn {
-  margin-left: 8px;
-}
-
-/* =========================
-   INLINE LEAD THREAD
-========================= */
+.lead-card .caret-btn { margin-left: 8px; }
 
 .lead-thread__header {
   display: flex;
@@ -307,9 +241,7 @@
   margin-bottom: var(--gap);
 }
 
-.lead-thread__title {
-  display: flex;
-}
+.lead-thread__title { display: flex; }
 
 .lead-thread {
   margin-top: 12px;
@@ -323,45 +255,43 @@
 }
 
 .lead-msg {
-  padding: 10px;
+
   border-radius: var(--radius-s);
   border: 1px solid var(--border);
-  background: var(--surface-elevated);
+
   position: relative;
-  font-size: var(--fs-body);
+    font-size: 9px;
+  font-weight: 600;
+  padding: 5px 10px;
 }
 
 .lead-msg__who {
-  color: var(--text-light);
+  color: var(--text-dark);
   font-weight: 600;
 }
 
-.lead-msg.is-inbound {
-  border-color: var(--success-tran-70);
-}
+.lead-msg.is-inbound { border-color: var(--success-tran-50); }
 
-.lead-msg.is-outbound {
-  border-color: var(--accent-tran-70);
-}
+.lead-msg.is-outbound { border-color: var(--accent-tran-50); }
 
 .lead-msg.is-inbound .lead-msg__dir {
-  border-color: var(--success-tran-70);
-  color: var(--text-light);
-  background: var(--success-tran-70);
+  border-color: var(--success-tran-50);
+  background: var(--success-tran-50);
+  color: var(--success-tran-50);
 }
 
 .lead-msg.is-outbound .lead-msg__dir {
   border-color: var(--accent);
-  color: var(--text-light);
-  background: var(--accent-tran-70);
+  color: var(--accent-tran-50);
+  background: var(--accent-tran-50);
 }
 
 .lead-msg__dir {
   border-radius: 0 var(--radius-s) 0 var(--radius-s);
   white-space: nowrap;
   padding: 4px 8px;
-  font-size: var(--fs-body-sm);
-  font-weight: 500;
+  font-size: 9px;
+  font-weight: 600;
   line-height: 1;
   position: absolute;
   top: 0;
@@ -390,6 +320,81 @@
   justify-content: end;
 }
 
-.lead-reply {
-  margin-top: var(--gap-l);
+.lead-reply { margin-top: var(--gap-l); }
+
+
+/*---------------------------------LEAD IMPORT---------------------------------*/
+
+.leads-card-header {
+  display: grid;
+  grid-template-columns: 1fr 5fr 1fr;
+  gap: var(--gap-l);
+  align-items: center;
+  justify-content: space-between;
+  background-color: var(--surface);
+  padding: var(--pad-m);
+  border-radius: var(--radius-s);
+}
+
+.leads-card-title {
+  text-wrap: nowrap;
+}
+
+
+.leads-import-grid {
+  display: flex;
+flex-direction: column;  gap: var(--gap);
+width: 100%;
+max-width: 100%;
+  background-color: var(--surface);
+  padding: var(--pad-m);
+  border-radius: var(--radius-s);
+  gap: var(--pad-xl);
+}
+
+.leads-import-controls {
+  display: grid;
+  gap: var(--gap);
+  width: 100%;
+max-width: 100%;
+}
+
+.leads-import-mapping {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr 1fr 1fr;
+  gap: var(--gap);
+}
+
+.leads-import-map-row {
+  display: grid;
+  gap: 6px;
+}
+
+.leads-import-block-grid {
+  display: grid;
+  gap: var(--gap);
+  grid-template-columns: 1fr 1fr 1fr;
+  margin-top: 20px;
+  margin-bottom: 20px;
+}
+
+.leads-import-block {
+  display: grid;
+}
+
+.leads-import-preview {
+  min-width: 100%;
+  font-size: var(--fs-body);
+}
+
+.leads-import-result {
+  display: grid;
+  gap: var(--gap);
+}
+
+@media (min-width: 900px) {
+  .leads-import-grid {
+    grid-template-columns: 420px 1fr;
+    align-items: start;
+  }
 }

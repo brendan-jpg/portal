@@ -1,8 +1,5 @@
 @import "./tokens.css";
 
-/* =========================
-   RESET + BASE
-========================= */
 *, *::before, *::after { box-sizing: border-box; }
 
 html, body {
@@ -12,26 +9,19 @@ html, body {
 }
 
 body {
-  /* was: var(--bg-light) — now match shell’s app canvas */
   background: var(--app-bg);
-  color: var(--text-light);
+  color: var(--text-dark);
   font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
-
-  /* Prevent page-level scrolling; app shell handles scroll */
   overflow: hidden;
 }
 
-/* Typography helpers */
 h1, .h1 { font-size: var(--fs-h1); line-height: var(--lh-heading); font-weight: var(--fw-bold); }
 h2, .h2 { font-size: var(--fs-h2); line-height: var(--lh-heading); font-weight: var(--fw-bold); }
-/* was: --fw-bld (typo) */
 h3, .h3 { font-size: var(--fs-h3); line-height: var(--lh-heading); font-weight: var(--fw-bold); }
 h4, .h4 { font-size: var(--fs-h4); line-height: var(--lh-heading); font-weight: var(--fw-medium); }
-/* h5 uses tokens you don’t have in the new sheet; keep existing behavior but avoid missing vars */
 h5, .h5 { font-size: var(--fs-body); line-height: var(--lh-heading); font-weight: var(--fw-medium); }
 
 a { color: var(--accent); text-decoration: none; }
-a:hover { text-decoration: none; }
 
 .section-label {
   margin-top: var(--pad-s);
@@ -42,12 +32,7 @@ a:hover { text-decoration: none; }
 
 .muted { opacity: 0.55; font-size: var(--fs-body-sm); }
 
-
-/* =========================
-   APP SHELL — LEFT SIDEBAR + MAIN (toolbar + content)
-========================= */
-
-/* 2-column app shell */
+/* App shell */
 .shell {
   display: grid;
   grid-template-columns: var(--left-sidebar-w) minmax(0, 1fr);
@@ -58,7 +43,6 @@ a:hover { text-decoration: none; }
   padding: var(--sec-pad);
 }
 
-/* Main column becomes: toolbar row + content row */
 .shell-main {
   min-width: 0;
   height: calc(100dvh - (var(--sec-pad) * 2));
@@ -69,14 +53,12 @@ a:hover { text-decoration: none; }
   border-radius: var(--radius-s);
 }
 
-/* Top toolbar (search left, profile/notifications right) */
 .toolbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--sec-pad);
   padding: var(--pad-l);
-  /* was: var(--bg-light) — toolbar should sit on panel/surface in dark theme */
   background: var(--bg-light);
   border-radius: var(--radius-s);
 }
@@ -92,16 +74,11 @@ a:hover { text-decoration: none; }
 .toolbar__left { flex: 1 1 auto; }
 .toolbar__right { flex: 0 0 auto; }
 
-/* Main content area scrolls (bar hidden, scroll works) */
 .shell-content {
   min-height: 0;
   overflow: auto;
-  padding: var(--pad-l);
   border-radius: var(--radius-s);
-  /* was: var(--bg-light) — content area should be surface/card */
-  background: var(--bg-med);
-
-  /* hide bars but keep scroll */
+  background: var(--app-bg);
   scrollbar-width: none;
   -ms-overflow-style: none;
 }
@@ -112,9 +89,7 @@ a:hover { text-decoration: none; }
   display: none;
 }
 
-/* =========================
-   PAGE GRID (global pattern)
-========================= */
+/* Page grid */
 .page-grid {
   display: grid;
   grid-template-columns: 2fr 1fr;
@@ -126,7 +101,6 @@ a:hover { text-decoration: none; }
 
 .page-grid > * { min-width: 0; }
 
-/* Left/main column (can scroll; bar hidden) */
 .page-main {
   display: flex;
   flex-direction: column;
@@ -135,7 +109,7 @@ a:hover { text-decoration: none; }
   min-height: 0;
   height: 100%;
   overflow: auto;
-  padding-right: var(--gap-l);
+
   scrollbar-width: none;
   -ms-overflow-style: none;
 }
@@ -146,7 +120,6 @@ a:hover { text-decoration: none; }
   display: none;
 }
 
-/* Right/side column (no scroll needed; clips overflow) */
 .page-side {
   display: flex;
   flex-direction: column;
@@ -160,9 +133,7 @@ a:hover { text-decoration: none; }
   padding: var(--pad-l);
 }
 
-/* =========================
-   MOBILE — STACK
-========================= */
+/* Mobile */
 @media (max-width: 1024px) {
   .page-grid { grid-template-columns: 1fr; }
 }
@@ -190,9 +161,7 @@ a:hover { text-decoration: none; }
     border-radius: 0;
   }
 
-  .page-main {
-    overflow: visible;
-  }
+  .page-main { overflow: visible; }
 
   .page-side {
     overflow: visible;
@@ -200,10 +169,5 @@ a:hover { text-decoration: none; }
   }
 }
 
-.card__row__1 {
-  position: relative;
-}
-
-.card__col__2 {
-  position: relative;
-}
+.card__row__1 { position: relative; }
+.card__col__2 { position: relative; }

@@ -57,24 +57,24 @@ export function renderProposalHtml(input: RenderInput) {
   <title>${escapeHtml(title)}</title>
   <style>
     :root {
-      --text-light: #111;
-      --text-light: #555;
+      --text-dark: #111;
+      --text-dark: #555;
       --surface: #fff;
       --border: rgba(0,0,0,.12);
     }
     body {
       font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;
-      color: var(--text-light);
+      color: var(--text-dark);
       background: var(--surface);
       margin: 0;
       padding: 32px;
     }
     .wrap { max-width: 800px; margin: 0 auto; }
-    .kicker { color: var(--text-light); font-size: 12px; margin-bottom: 6px; }
+    .kicker { color: var(--text-dark); font-size: 12px; margin-bottom: 6px; }
     h1 { margin: 0 0 10px; font-size: 28px; }
     h2 { margin: 20px 0 8px; font-size: 18px; }
-    p, li { color: var(--text-light); line-height: 1.5; }
-    .meta { margin-top: 8px; color: var(--text-light); font-size: 13px; }
+    p, li { color: var(--text-dark); line-height: 1.5; }
+    .meta { margin-top: 8px; color: var(--text-dark); font-size: 13px; }
     .sig {
       margin-top: 28px;
       padding-top: 14px;

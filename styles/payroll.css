@@ -1,5 +1,3 @@
-/* Payroll Cards (FULL REPLACE) */
-
 .payroll-card {
   display: flex;
   flex-direction: column;
@@ -7,7 +5,6 @@
   font-size: var(--fs-body);
 }
 
-/* Header row becomes "title left, caret right" */
 .payroll-card .card__row__1--toggle {
   display: flex;
   align-items: center;
@@ -15,7 +12,6 @@
   gap: var(--gap-l);
 }
 
-/* Title underline (match Revenue) */
 .payroll-card .card__title_icon_wrap {
   display: flex;
   gap: var(--gap);
@@ -26,7 +22,6 @@
   border-bottom: 1px solid var(--accent);
 }
 
-/* Keep icon size consistent with Revenue/Payroll */
 .payroll-card .card__title_icon_wrap svg {
   height: 15px;
   width: 15px;
@@ -39,57 +34,37 @@
   box-shadow: none;
 }
 
-/* Collapsible wrapper spacing */
 .payroll-card .collapse {
   display: flex;
   flex-direction: column;
   gap: var(--gap);
 }
 
-/* Grid rows (scoped so it won't leak) */
 .payroll-card .data-label-row-1,
 .payroll-card .data-row-1 {
   display: grid;
-  grid-template-columns:
-    minmax(0, 0.5fr) /* Qty */
-    minmax(0, 2fr)   /* Task */
-    minmax(0, 2fr)   /* Project */
-    minmax(0, 1fr)   /* Completed */
-    minmax(0, 0.7fr) /* Time */
-    minmax(0, 0.5fr)
-    minmax(0, 0.5fr);
+  grid-template-columns: minmax(0, 0.5fr) minmax(0, 2fr) minmax(0, 2fr) minmax(0, 1fr) minmax(0, 0.7fr) minmax(0, 0.5fr) minmax(0, 0.5fr);
   column-gap: var(--gap-l);
   width: 100%;
 }
 
-.payroll-card .data-label-row-1 {
-  border: none;
-}
+.payroll-card .data-label-row-1 { border: none; }
 
-.payroll-card .data-row-1 {
-  border-bottom: 1px solid var(--border);
-}
+.payroll-card .data-row-1 { border-bottom: 1px solid var(--border); }
 
-.payroll-card .bottom-white {
-  border-bottom: 1px solid var(--border);
-}
+.payroll-card .bottom-white { border-bottom: 1px solid var(--border); }
 
-/* Time cell */
 .payroll-card .time-total {
   display: flex;
   align-items: center;
 }
 
-/* ===== Unified summary/value system ===== */
-
 .payroll-card .sum {
   border-top: 2px solid var(--accent);
   padding-top: var(--gap-l);
-
   display: flex;
   align-items: flex-end;
   gap: 0.75rem;
-
   min-height: 56px;
 }
 
@@ -108,13 +83,10 @@
 .payroll-card .sum__value {
   font-size: var(--fs-body);
   font-weight: 600;
-
-  /* was: var(--text) (not in your tokens) */
-  color: var(--text-light);
+  color: var(--text-dark);
 }
 
 .payroll-card .sum__value--muted {
-  /* was: text-light (not muted) */
   color: var(--text-muted);
   font-weight: 500;
 }
@@ -127,7 +99,6 @@
   font-weight: 700;
 }
 
-/* Emphasized total pay tile */
 .payroll-card .sum--total {
   justify-content: center;
   align-items: center;
@@ -135,28 +106,28 @@
   background: var(--surface-elevated);
 }
 
-.payroll-card .sum--total .sum__stack {
-  align-items: center;
-}
+.payroll-card .sum--total .sum__stack { align-items: center; }
 
-.payroll-card .sum--total .sum__value {
-  font-weight: 700;
-}
+.payroll-card .sum--total .sum__value { font-weight: 700; }
 
-/* Employee summary needs 8 grid cells (3 spacers + 5 sums) */
 .payroll-card.employee .data-label-row-1 {
-  grid-template-columns:
-    minmax(0, 0.5fr) /* Qty spacer */
-    minmax(0, 2fr)   /* Task spacer */
-    minmax(0, 2fr)   /* Project spacer */
-    minmax(0, 1fr)   /* Date range */
-    minmax(0, 0.7fr) /* Salary */
-    minmax(0, 0.5fr) /* Pay */
-    minmax(0, 0.5fr) /* Rev share */
-    minmax(0, 0.9fr);/* Total pay */
+  grid-template-columns: minmax(0, 0.5fr) minmax(0, 2fr) minmax(0, 2fr) minmax(0, 1fr) minmax(0, 0.7fr) minmax(0, 0.5fr) minmax(0, 0.5fr) minmax(0, 0.9fr);
 }
 
-/* Prevent currency from breaking */
-.payroll-card.employee .sum__value {
-  white-space: nowrap;
+.payroll-card.employee .sum__value { white-space: nowrap; }
+
+
+.employee-card-row {
+  display: flex;
+  flex-direction: row;
+    justify-content: space-between;
+}
+
+
+
+.data-label-row-9 {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr 1fr 1fr;
+  column-gap: var(--gap-l);
+  width: 60%;
 }

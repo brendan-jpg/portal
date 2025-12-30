@@ -1,35 +1,19 @@
-/* =========================
-   PM — Task Card (InlineTaskCard)
-========================= */
-
-/* Card base */
 .task-card {
   cursor: pointer;
   background: var(--surface);
   border-radius: var(--radius-s);
   z-index: 5;
-
-  /* Match your WP padding tokens */
   padding: var(--gap);
-
-  /* keep cards consistent with others */
   border: 1px solid var(--border);
 }
 
-/* Optional: if you wrap saving state */
-.is-saving .task-card {
-  opacity: 0.92;
-}
-
-/* ---------- Collapsed bar ---------- */
+.is-saving .task-card { opacity: 0.92; }
 
 .task-card__bar {
   width: 100%;
   display: flex;
   align-items: center;
   justify-content: space-between;
-
-  /* reset button styles */
   background: transparent;
   border: 0;
   padding: 0;
@@ -44,32 +28,25 @@
   align-items: center;
 }
 
-/* left cluster spacing like WP */
 .task-card__bar-left {
   gap: var(--gap-l);
-  min-width: 0; /* enables ellipsis */
+  min-width: 0;
 }
 
-/* right cluster spacing like WP */
 .task-card__bar-right {
   gap: var(--gap-l);
   flex-shrink: 0;
 }
 
 .task-time__minutes,
-.task-time__hours {
-  max-width: 55px;
-}
+.task-time__hours { max-width: 55px; }
 
-/* Icon behavior */
 .task-icon {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-
-  color: var(--text-light);
-  stroke: var(--text-light);
-
+  color: var(--text-dark);
+  stroke: var(--text-dark);
   transition: transform 0.25s ease, color var(--transition);
   transform-origin: center;
 }
@@ -80,11 +57,10 @@
   stroke: var(--accent);
 }
 
-/* Expanded state rotates icon */
 .task-card[aria-expanded="true"] .task-icon {
   transform: rotate(90deg);
-  color: var(--text-light);
-  stroke: var(--text-light);
+  color: var(--text-dark);
+  stroke: var(--text-dark);
 }
 
 .task-card[aria-expanded="true"]:hover .task-icon {
@@ -92,7 +68,6 @@
   stroke: var(--accent);
 }
 
-/* Title row text */
 .task-card__bar-title {
   display: flex;
   align-items: center;
@@ -100,47 +75,41 @@
   min-width: 0;
 }
 
-/* qty + task + project styling */
 .task-card__qty {
   font-weight: 600;
   font-size: var(--fs-body);
-  color: var(--text-light);
+  color: var(--text-dark);
 }
 
 .task-card__dash,
-.task-card__pipe {
-  opacity: 0.75;
-}
+.task-card__pipe { opacity: 0.75; }
 
 .task-card__task {
   font-weight: 600;
   font-size: var(--fs-body);
-  color: var(--text-light);
+  color: var(--text-dark);
   min-width: 0;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-/* optional: match your WP "expander text" behavior */
 .expander-text {
   font-weight: 600;
   font-size: var(--fs-body);
-  color: var(--text-light);
+  color: var(--text-dark);
 }
 
-/* Strike-through when completed */
 .inline-editor:has(.completed:checked) .expander-text {
   text-decoration: line-through;
   text-decoration-thickness: 2px;
   text-decoration-color: var(--surface-elevated);
 }
 
-/* project label */
 .task-card__project {
   font-weight: 600;
   font-size: var(--fs-body);
-  color: var(--text-light);
+  color: var(--accent);
   opacity: 0.95;
   min-width: 0;
   white-space: nowrap;
@@ -148,40 +117,25 @@
   text-overflow: ellipsis;
 }
 
-/* due date */
 .task-card__due {
   display: inline-flex;
   font-weight: 500;
-
-  /* was: fs-h5 (missing token) */
   font-size: var(--fs-body);
-
-  color: var(--text-light);
+  color: var(--text-dark);
 }
-
-/* ---------- Completed checkbox ---------- */
 
 input.completed[type="checkbox"] {
   appearance: none;
   -webkit-appearance: none;
   -moz-appearance: none;
-
   width: 20px;
   height: 20px;
-
   box-sizing: border-box;
   border-radius: var(--radius-s);
-
   border: 1px solid var(--border);
   background: var(--surface-elevated);
-
   cursor: pointer;
-
-  transition:
-    border-color var(--transition),
-    background var(--transition),
-    box-shadow var(--transition),
-    transform var(--transition);
+  transition: border-color var(--transition), background var(--transition), box-shadow var(--transition), transform var(--transition);
 }
 
 input.completed[type="checkbox"]:hover {
@@ -198,12 +152,10 @@ input.completed[type="checkbox"]:focus-visible {
 input.completed[type="checkbox"]:checked {
   background-color: color-mix(in srgb, var(--success) 35%, var(--surface));
   border-color: var(--success);
-
   background-image: url("/check.svg");
   background-size: 60%;
   background-position: center;
   background-repeat: no-repeat;
-
   transform: scale(1.05);
 }
 
@@ -213,38 +165,29 @@ input.completed[type="checkbox"]:disabled {
   box-shadow: none;
 }
 
-/* Card background changes when completed */
-.task-card:has(.completed:checked) {
-  background: color-mix(in srgb, var(--success) 40%, var(--surface)) !important;
-}
-
-/* ---------- Expanded body ---------- */
+.task-card:has(.completed:checked) { background: color-mix(in srgb, var(--success) 40%, var(--surface)) !important; }
 
 .task-card__body {
   width: 100%;
   margin-top: 10px;
 }
 
-/* Main row of fields */
 .task-card .card__row__1 {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
 }
 
-/* Helpful: allow fields to line up nicely */
 .task-card .field {
   min-width: 180px;
   flex: 1 1 180px;
 }
 
-/* Description/links blocks should span */
 .task-card .field textarea.input {
   width: 100%;
   resize: vertical;
 }
 
-/* Meta row (optional if you keep it) */
 .task-card__meta {
   display: flex;
   flex-wrap: wrap;
@@ -255,5 +198,5 @@ input.completed[type="checkbox"]:disabled {
 
 .task-row.is-selected .task-card {
   outline: 2px solid color-mix(in srgb, var(--accent) 55%, transparent);
-  box-shadow: var(--shadow-soft-accent);
+  box-shadow: var(--shadow-soft);
 }

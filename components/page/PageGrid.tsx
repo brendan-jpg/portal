@@ -1,16 +1,16 @@
 import * as React from "react";
 
 export function PageGrid({
-  entity,
+
   children,
   className,
 }: {
-  entity?: string;
+
   className?: string;
   children: React.ReactNode;
 }) {
   return (
-    <div className={`page-grid${className ? ` ${className}` : ""}`} data-entity={entity}>
+    <div className={`page-grid${className ? ` ${className}` : ""}`}>
       {children}
     </div>
   );

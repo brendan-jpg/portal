@@ -20,6 +20,13 @@ function normEmail(v: any): string {
   return String(v ?? "").trim().toLowerCase();
 }
 
+function normPhone(v: any): string | null {
+  const s = String(v ?? "").trim();
+  if (!s) return null;
+  const cleaned = s.replace(/[^\d+]/g, "");
+  return cleaned || null;
+}
+
 function previewFromText(text: string | null, max = 160) {
   const s = String(text ?? "").trim().replace(/\s+/g, " ");
   if (!s) return null;
@@ -155,9 +162,11 @@ export async function upsertLeadByEmail(input: {
   website?: string | null;
 }): Promise<Lead> {
   const supabase = await supabaseServer();
+
   const email = normEmail(input.email);
   if (isBlank(email)) throw new Error("Email is required.");
 
+  // If it already exists, return it (avoids overwriting status/owner/etc.)
   const { data: existing, error: exErr } = await supabase
     .from("leads")
     .select(LEAD_SELECT)
@@ -167,15 +176,16 @@ export async function upsertLeadByEmail(input: {
   if (exErr) throw new Error(exErr.message);
   if (existing) return existing as Lead;
 
+  // Insert with DB default status ('new') unless you explicitly want to set it
   const { data, error } = await supabase
     .from("leads")
     .insert({
       email,
-      first_name: input.first_name ?? null,
-      last_name: input.last_name ?? null,
-      company_name: input.company_name ?? null,
-      phone: input.phone ?? null,
-      website: input.website ?? null,
+      first_name: isBlank(input.first_name) ? null : input.first_name,
+      last_name: isBlank(input.last_name) ? null : input.last_name,
+      company_name: isBlank(input.company_name) ? null : input.company_name,
+      phone: normPhone(input.phone),
+      website: isBlank(input.website) ? null : input.website,
       status: "new",
     })
     .select(LEAD_SELECT)
@@ -228,11 +238,13 @@ export type CreateLeadInput = {
 };
 
 export type LeadRow = Lead & {
-  convo?: {
-    id: string;
-    last_message_at: string | null;
-    last_message_preview: string | null;
-  } | null;
+  convo?:
+    | {
+        id: string;
+        last_message_at: string | null;
+        last_message_preview: string | null;
+      }
+    | null;
 };
 
 const LEAD_WITH_CONVO_SELECT = `
@@ -273,7 +285,10 @@ export async function createLead(input: CreateLeadInput): Promise<LeadRow> {
     return existing as unknown as LeadRow;
   }
 
-  const status = isBlank(input.status) ? "new" : String(input.status).trim();
+  // lead_status is an enum in DB; normalize to lowercase to avoid "New" / "NEW"
+  const status = isBlank(input.status)
+    ? "new"
+    : String(input.status).trim().toLowerCase();
 
   // 1) insert lead
   const { data: lead, error: leadErr } = await supabase
@@ -283,21 +298,36 @@ export async function createLead(input: CreateLeadInput): Promise<LeadRow> {
       first_name: isBlank(input.first_name) ? null : input.first_name,
       last_name: isBlank(input.last_name) ? null : input.last_name,
       company_name: isBlank(input.company_name) ? null : input.company_name,
-      phone: isBlank(input.phone) ? null : input.phone,
+      phone: normPhone(input.phone),
       website: isBlank(input.website) ? null : input.website,
       status,
       owner_user_id: isBlank(input.owner_user_id)
         ? defaultOwnerId
-        : input.owner_user_id,
+        : String(input.owner_user_id).trim(),
       notes: isBlank(input.notes) ? null : input.notes,
+      source: "manual",
     })
     .select(LEAD_SELECT)
     .single();
 
   if (leadErr) {
+    // If a duplicate slipped through (race condition), fetch + return existing for UX
     if ((leadErr as any)?.code === "23505") {
+      const { data: existing2, error: ex2Err } = await supabase
+        .from("leads")
+        .select(LEAD_WITH_CONVO_SELECT)
+        .eq("email", email)
+        .maybeSingle();
+
+      if (ex2Err) throw new Error(ex2Err.message);
+      if (existing2) {
+        revalidatePath("/leads");
+        return existing2 as unknown as LeadRow;
+      }
+
       throw new Error("A lead with this email already exists.");
     }
+
     throw new Error(leadErr.message);
   }
 
@@ -539,7 +569,7 @@ export async function adminUpsertInboundForLead(params: {
   if (!leadId) {
     const { data: created, error: cErr } = await admin
       .from("leads")
-      .insert({ email: from_email, status: "new" })
+      .insert({ email: from_email, status: "new", source: "inbound" })
       .select("id")
       .single();
 
@@ -614,6 +644,7 @@ export async function adminUpsertInboundForLead(params: {
         .update({
           status: "inbound",
           last_inbound_at: occurred_at,
+          source: "inbound",
         })
         .eq("id", leadId);
 
@@ -709,6 +740,7 @@ export async function adminUpsertInboundForLead(params: {
     .update({
       status: "inbound",
       last_inbound_at: occurred_at,
+      source: "inbound",
     })
     .eq("id", leadId);
 

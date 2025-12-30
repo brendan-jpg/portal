@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import PmIcon from "@/components/ui/icons";
 
 function fmtMoney(n: number) {
   return n.toLocaleString("en-US", { style: "currency", currency: "USD" });
@@ -31,67 +30,48 @@ export default function PayrollTotalsModule({
   const grandTotal = contractorPay + employeePay;
 
   return (
-    <div className="card payroll-totals">
-      <div className="card__row__1">
-        <div className="card__title_icon_wrap">
-          <PmIcon name="status" />
-          <div className="card__title">
-            <span className="card__title_kicker">Payroll</span>
-            <span className="card__title_value">Totals</span>
-          </div>
-        </div>
+    <section className="module-card" data-entity="payroll">
+      <div className="module-card__top">
+        <div className="module-card__title">Payroll</div>
+        <div className="module-card__kicker">Totals</div>
       </div>
 
-      <div className="data-label-row-1">
-        <div className="sum">
-          <div className="sum__stack">
-            <div className="sum__label">Date range:</div>
-            <span className="sum__value">{rangeLabel}</span>
-          </div>
+      <div className="module-card__body">
+        <div className="module-metric-row">
+          <div className="module-metric-label">Date range</div>
+          <div className="module-metric-value">{rangeLabel}</div>
         </div>
 
-        <div className="sum">
-          <div className="sum__stack">
-            <div className="sum__label">Contractors:</div>
-            <span className="sum__value">{contractorCount}</span>
-          </div>
+        <div className="module-metric-row">
+          <div className="module-metric-label">Contractors</div>
+          <div className="module-metric-value">{contractorCount}</div>
         </div>
 
-        <div className="sum">
-          <div className="sum__stack">
-            <div className="sum__label">Employees:</div>
-            <span className="sum__value">{employeeCount}</span>
-          </div>
+        <div className="module-metric-row">
+          <div className="module-metric-label">Employees</div>
+          <div className="module-metric-value">{employeeCount}</div>
         </div>
 
-        <div className="sum">
-          <div className="sum__stack">
-            <div className="sum__label">Hours (contractors):</div>
-            <span className="sum__value sum__value--muted">{fmtHM(totalMinutes)}</span>
-          </div>
+        <div className="module-metric-row">
+          <div className="module-metric-label">Hours (contractors)</div>
+          <div className="module-metric-value">{fmtHM(totalMinutes)}</div>
         </div>
 
-        <div className="sum">
-          <div className="sum__stack">
-            <div className="sum__label">Contractor pay:</div>
-            <span className="sum__value">{fmtMoney(contractorPay)}</span>
-          </div>
+        <div className="module-metric-row">
+          <div className="module-metric-label">Contractor pay</div>
+          <div className="module-metric-value">{fmtMoney(contractorPay)}</div>
         </div>
 
-        <div className="sum">
-          <div className="sum__stack">
-            <div className="sum__label">Employee pay:</div>
-            <span className="sum__value">{fmtMoney(employeePay)}</span>
-          </div>
+        <div className="module-metric-row">
+          <div className="module-metric-label">Employee pay</div>
+          <div className="module-metric-value">{fmtMoney(employeePay)}</div>
         </div>
 
-        <div className="sum sum--total">
-          <div className="sum__stack">
-            <div className="sum__label">Grand total:</div>
-            <span className="sum__value">{fmtMoney(grandTotal)}</span>
-          </div>
+        <div className="module-metric-row">
+          <div className="module-metric-label">Grand total</div>
+          <div className="module-metric-value">{fmtMoney(grandTotal)}</div>
         </div>
       </div>
-    </div>
+    </section>
   );
 }

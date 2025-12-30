@@ -26,6 +26,25 @@ export const PROJECT_SELECT = `
 `;
 
 /**
+ * Supabase "numeric" often arrives as a string in JS.
+ * Normalize to number|null for consistent UI behavior.
+ */
+function toBudgetNumber(v: unknown): number | null {
+  if (v == null) return null;
+  if (typeof v === "number") return Number.isFinite(v) ? v : null;
+
+  const s = String(v).trim();
+  if (!s) return null;
+
+  // tolerate "$2,500" just in case legacy values leak in
+  const cleaned = s.replace(/[^0-9.-]/g, "");
+  if (!cleaned) return null;
+
+  const n = Number(cleaned);
+  return Number.isFinite(n) ? n : null;
+}
+
+/**
  * ✅ Exported so actions.ts can map inserts/updates the same way as queries
  */
 export function mapProjectRow(row: any): Project {
@@ -51,7 +70,7 @@ export function mapProjectRow(row: any): Project {
     service_category_name: row.service_categories?.name ?? null,
 
     start_date: row.start_date ?? null,
-    budget: row.budget ?? null,
+    budget: toBudgetNumber(row.budget),
 
     created_at: row.created_at,
     updated_at: row.updated_at,
@@ -130,6 +149,7 @@ export async function getProjectsByCompanyId(
   if (error) throw new Error(error.message);
 
   return (data ?? []).map(mapProjectRow) as Project[];
+
 }
 
 /**

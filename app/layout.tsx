@@ -8,7 +8,7 @@ import "../styles/inputs.css";
 import "../styles/buttons.css";
 import "../styles/data.css";
 import "../styles/cards.css";
-import "../styles/icons.css";
+import "../styles/modules.css";
 import "../styles/sidebar.css";
 import "../styles/pages.css";
 import "../styles/singles.css";

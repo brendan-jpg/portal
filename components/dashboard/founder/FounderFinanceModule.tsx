@@ -13,26 +13,32 @@ export default async function FounderFinanceModule() {
   const profit = n(s?.total_profit); // currently 0 by design
 
   return (
-    <section className="card" data-entity="base">
-      <div className="card__top">
-        <div className="card__title">Finance</div>
-        <div className="card__kicker">Founder</div>
+    <section className="module-card" data-entity="base">
+      <div className="module-card__top">
+        <div className="module-card__title">Finance</div>
+        <div className="module-card__kicker">Founder</div>
       </div>
 
-      <div className="card__body">
-        <div className="metric-row">
-          <div className="metric-label">Closed-won value</div>
-          <div className="metric-value">${total.toLocaleString()}</div>
+      <div className="module-card__body">
+        <div className="module-metric-row">
+          <div className="module-metric-label">Revenue</div>
+          <div className="module-metric-value">
+            ${total.toLocaleString()}
+          </div>
         </div>
 
-        <div className="metric-row">
-          <div className="metric-label">Payroll</div>
-          <div className="metric-value">${payroll.toLocaleString()}</div>
+        <div className="module-metric-row">
+          <div className="module-metric-label">Payroll</div>
+          <div className="module-metric-value">
+            ${payroll.toLocaleString()}
+          </div>
         </div>
 
-        <div className="metric-row">
-          <div className="metric-label">Profit</div>
-          <div className="metric-value">${profit.toLocaleString()}</div>
+        <div className="module-metric-row">
+          <div className="module-metric-label">Profit</div>
+          <div className="module-metric-value">
+            ${profit.toLocaleString()}
+          </div>
         </div>
       </div>
     </section>

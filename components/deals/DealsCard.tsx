@@ -400,11 +400,10 @@ export default function DealCard({
         </div>
 
         <div className="field">
-          <div className="label">Stage</div>
           <Select
             value={(draft.stage ?? null) as string | null}
             options={stageOptions.map((opt) => ({ value: opt.value, label: opt.label }))}
-            placeholder="—"
+
             onChange={(next) =>
               patch({ stage: (next || null) as DealStage | null })
             }

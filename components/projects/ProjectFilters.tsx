@@ -28,6 +28,14 @@ const START_OPTIONS: PmFilterOption<StartKey>[] = [
 
 type Option = { id: string; label: string };
 
+function fmtBudgetLabel(v: string) {
+  if (!v || v === "all") return "All";
+  const cleaned = String(v).trim();
+  const n = Number(cleaned.replace(/[^0-9.-]/g, ""));
+  if (!Number.isFinite(n)) return cleaned;
+  return n.toLocaleString("en-US", { style: "currency", currency: "USD" });
+}
+
 export default function ProjectFilters({
   budgetVal,
   onBudgetChange,
@@ -71,10 +79,15 @@ export default function ProjectFilters({
     [serviceOptions]
   );
 
+  // Budget options now represent numeric budgets (often serialized as strings).
+  // Keep values as strings for URL/query stability, but display as currency.
   const budgetFilterOptions: PmFilterOption<string>[] = React.useMemo(
     () => [
       { value: "all", label: "All" },
-      ...budgetOptions.map((b) => ({ value: b, label: b })),
+      ...budgetOptions.map((b) => ({
+        value: b,
+        label: fmtBudgetLabel(b),
+      })),
     ],
     [budgetOptions]
   );

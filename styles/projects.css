@@ -7,7 +7,7 @@
 
 .project-card .card__col__1 {
   display: flex;
-  min-width: 0; /* prevent overflow in grids */
+  min-width: 0;
 }
 
 .project-card .card__col__2 {
@@ -30,21 +30,12 @@
   width: 100%;
 }
 
-/* =========================
-   Tasks Header
-========================= */
-
 .tasks-header {
   display: flex;
   align-items: center;
   gap: var(--gap);
 }
 
-/* =========================
-   Task Status Switch
-========================= */
-
-/* Root container */
 .task-status-switch {
   display: inline-flex;
   align-items: center;
@@ -56,76 +47,52 @@
   background: transparent;
 }
 
-/* Labels */
 .task-status-switch .switch-label {
   font-size: var(--fs-body);
   font-weight: 500;
   opacity: 0.5;
-
-  /* was: surface-elevated */
   color: var(--text-muted);
-
   transition: opacity 0.2s ease, color 0.2s ease;
 }
 
 .task-status-switch .switch-label.is-checked {
   opacity: 1;
-  color: var(--text-light);
+  color: var(--text-dark);
 }
 
-/* Pill track */
 .task-status-switch .switch-toggle {
   position: relative;
   width: 44px;
   height: 24px;
   padding: 0;
   border-radius: 999px;
-
   border: 1px solid var(--accent);
-
-  /* was: bg-light */
   background: var(--surface);
-
   display: flex;
   align-items: center;
   justify-content: center;
   outline: none;
   cursor: pointer;
-
-  transition:
-    background 0.2s ease,
-    border-color 0.2s ease,
-    box-shadow 0.2s ease;
+  transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-/* Closed state track */
 .task-status-switch.is-closed .switch-toggle {
-  /* was: accent-soft (missing token) */
   background: var(--accent-tran-50);
   border-color: var(--accent);
   box-shadow: var(--shadow-accent);
 }
 
-/* Knob */
 .task-status-switch .switch-knob {
   position: absolute;
   width: 18px;
   height: 18px;
   border-radius: 50%;
   left: 3px;
-
   background: var(--surface-elevated);
-
-  /* was: shadow-100 / shadow-300 (missing tokens) */
   box-shadow: var(--shadow-out);
-
-  transition:
-    left 0.2s ease,
-    background 0.2s ease,
-    box-shadow 0.2s ease;
+  transition: left 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
 }
 
-/* Closed knob position */
 .task-status-switch.is-closed .switch-knob {
   left: calc(100% - 3px - 18px);
   background: var(--accent);

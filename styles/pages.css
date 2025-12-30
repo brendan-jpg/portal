@@ -1,17 +1,10 @@
-/* =========================
-   PAGE INTRO (filters + actions)
-========================= */
-
 .page-introWrap {
   width: 100%;
-  margin-top: var(--gap);
   position: sticky;
   top: 0;
   z-index: 20;
   border-radius: var(--radius-s);
-  /* was: bg-light (too bright vs shell/content) */
   background-color: var(--surface);
-
   padding: 10px;
 }
 
@@ -22,11 +15,8 @@
   gap: var(--gap-l);
 }
 
-.page-intro.is-compact {
-  padding: var(--pad-m) 0;
-}
+.page-intro.is-compact { padding: var(--pad-m) 0; }
 
-/* LEFT: filters / controls */
 .page-intro__left {
   display: flex;
   align-items: center;
@@ -35,12 +25,8 @@
   min-width: 0;
 }
 
-/* Allow filter bars to shrink */
-.page-intro__left > * {
-  min-width: 0;
-}
+.page-intro__left > * { min-width: 0; }
 
-/* RIGHT: actions */
 .page-intro__right {
   display: flex;
   align-items: center;
@@ -49,15 +35,9 @@
   flex: 0 0 auto;
 }
 
-.new-toggle-panel {
-  margin-top: var(--gap-l);
-}
+.new-toggle-panel { margin-top: var(--gap-l); }
 
-/* Fix selector + keep effect minimal */
 .page-introWrap .new-toggle-btn[aria-expanded="true"] svg {
   transform: rotate(45deg);
-  filter: drop-shadow(
-    0 4px 14px
-    color-mix(in srgb, var(--accent) 95%, transparent)
-  );
+  filter: drop-shadow(0 4px 14px color-mix(in srgb, var(--accent) 95%, transparent));
 }

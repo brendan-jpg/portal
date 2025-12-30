@@ -6,7 +6,6 @@ import { patchContact, setContactCompanies } from "@/lib/contacts/actions";
 
 import PageIntro from "@/components/page/PageIntro";
 import ContactsList from "@/components/contacts/ContactsList";
-import InlineContactCard from "@/components/contacts/InlineContactCard";
 import CreateContactInline from "@/components/contacts/CreateContactInline";
 import Icon from "@/components/ui/icons";
 
@@ -198,17 +197,7 @@ export default function ContactsClient({
 
       {/* SIDE (data only) */}
       <aside className="page-side" id="contacts-rail">
-        {selectedContact ? (
-          <InlineContactCard
-            contact={selectedContact}
-            companyOptions={companyOptions}
-            mode="edit"
-            onPatchContact={onPatchContact}
-            onSetCompanies={onSetCompanies}
-          />
-        ) : (
           <div className="muted">Select a contact to view details.</div>
-        )}
       </aside>
     </div>
   );
