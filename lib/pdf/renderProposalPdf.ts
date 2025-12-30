@@ -11,17 +11,18 @@ export async function renderHtmlToPdfBuffer(html: string): Promise<Buffer> {
     );
   }
 
-  // Production/serverless only: puppeteer-core + sparticuz chromium
-  const chromium = (await import("@sparticuz/chromium")).default;
+  // Production/serverless only: puppeteer-core + sparticuz chromium-min (no system deps required)
+  const chromium = (await import("@sparticuz/chromium-min")).default;
   const puppeteer = await import("puppeteer-core");
 
-  const executablePath = await chromium.executablePath();
+  const executablePath = await chromium.executablePath(
+    "https://github.com/Sparticuz/chromium/releases/download/v131.0.0/chromium-v131.0.0-pack.tar"
+  );
 
   const browser = await puppeteer.launch({
-    args: [...chromium.args, "--disable-gpu", "--no-sandbox", "--disable-dev-shm-usage"],
-    defaultViewport: chromium.defaultViewport,
+    args: chromium.args,
     executablePath,
-    headless: chromium.headless,
+    headless: true,
   });
 
   try {
