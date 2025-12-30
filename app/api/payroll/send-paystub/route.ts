@@ -56,7 +56,7 @@ export async function POST(req: Request) {
     const SUPABASE_SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
     const FROM =
-      (process.env.RESEND_FROM_EMAIL || "").trim() ||
+      (process.env.RESEND_FROM_ADDRESS || "").trim() ||
       "Portal <brendan@mail.stratalogik.io>";
     const REPLY_TO = (process.env.RESEND_REPLY_TO_EMAIL || "").trim() || undefined;
 

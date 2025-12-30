@@ -1,4 +1,5 @@
 "use server";
+import "server-only";
 
 import { revalidatePath } from "next/cache";
 import { supabaseServer } from "@/lib/supabase/server";
@@ -7,6 +8,13 @@ import { generateToken, hashToken } from "@/lib/security/tokens";
 import type { DealProposal, DealProposalFile } from "./types";
 import { proposalHtmlTemplate } from "./templates/proposal.html";
 import { renderHtmlToPdfBuffer } from "@/lib/pdf/renderProposalPdf";
+
+/**
+ * NOTE:
+ * - This file intentionally uses Resend directly inside submit/sign so you don't need a separate helper file.
+ * - It will NOT fail the proposal flow if email fails (it logs and continues).
+ * - Domain not required yet: uses onboarding@resend.dev by default.
+ */
 
 const PROPOSAL_SELECT = `
   id,
@@ -38,7 +46,7 @@ function toMDY(dateIsoOrYmd?: string | null) {
   if (!dateIsoOrYmd) return "";
   const d = new Date(dateIsoOrYmd);
   if (Number.isNaN(d.getTime())) return String(dateIsoOrYmd);
-  return d.toLocaleDateString("en-US");
+  return d.toLocaleDateString("en-US"); // M/D/YYYY
 }
 
 function dataUrlToBuffer(dataUrl: string) {
@@ -69,13 +77,6 @@ function looksLikeEmail(v: string) {
   return s.includes("@") && s.includes(".");
 }
 
-function splitName(full: string) {
-  const parts = (full ?? "").trim().split(/\s+/).filter(Boolean);
-  return {
-    first: parts[0] ?? null,
-    last: parts.length > 1 ? parts.slice(1).join(" ") : null,
-  };
-}
 
 function pickEditorSections(editor: any): {
   phases: {
@@ -94,19 +95,27 @@ function pickEditorSections(editor: any): {
   const phasesRaw = Array.isArray(editor?.phases) ? editor.phases : null;
   const legacyGroups = Array.isArray(editor?.groups) ? editor.groups : null;
 
+  // Back-compat: wrap legacy groups into Month 1
   const phasesInput: any[] =
     phasesRaw ??
-    (legacyGroups
-      ? [{ key: "month_1", title: "Month 1", groups: legacyGroups }]
-      : []);
+    (legacyGroups ? [{ key: "month_1", title: "Month 1", groups: legacyGroups }] : []);
 
+  // Type guards so TS stops screaming about nulls
   const isNonNull = <T,>(v: T | null | undefined): v is T => v != null;
 
+  const isPhase = (v: any): v is { title: string; groups: any[] } =>
+    v && typeof v === "object" && typeof v.title === "string" && Array.isArray(v.groups);
+
+  const isGroup = (v: any): v is { title: string; items: any[] } =>
+    v && typeof v === "object" && typeof v.title === "string" && Array.isArray(v.items);
+
+  // Clean into the exact shape proposalHtmlTemplate expects
   const cleaned = phasesInput
     .map((ph) => {
       const phaseKey = safeStr(ph?.key).toLowerCase();
       let phaseTitle = safeStr(ph?.title).trim();
 
+      // If title missing, infer from key
       if (!phaseTitle) {
         if (phaseKey === "month_1") phaseTitle = "Month 1";
         else if (phaseKey === "month_2") phaseTitle = "Month 2";
@@ -137,32 +146,47 @@ function pickEditorSections(editor: any): {
             .filter(isNonNull);
 
           if (!items.length) return null;
+
           return { title: groupTitle, items };
         })
         .filter(isNonNull);
 
       if (!groups.length) return null;
+
+      // IMPORTANT: return NO `key` field here — template doesn’t want it
       return { title: phaseTitle, groups };
     })
-    .filter(isNonNull);
+    .filter(isNonNull)
+    .filter(isPhase)
+    .map((ph) => ({
+      title: ph.title,
+      groups: ph.groups.filter(isGroup),
+    }));
 
+  // Month N+ rule:
+  // - The last phase should be Month N+ (ongoing recurring)
   if (cleaned.length) {
     const lastIdx = cleaned.length - 1;
     const last = cleaned[lastIdx];
+
+    // If it doesn't already have "+", add it
     if (!last.title.includes("+")) {
       const m = last.title.match(/^Month\s+(\d+)/i);
-      if (m?.[1]) cleaned[lastIdx] = { ...last, title: `Month ${m[1]}+` };
-      else if (last.title.toLowerCase() === "month 3")
+      if (m?.[1]) {
+        cleaned[lastIdx] = { ...last, title: `Month ${m[1]}+` };
+      } else if (last.title.toLowerCase() === "month 3") {
         cleaned[lastIdx] = { ...last, title: "Month 3+" };
-      else if (last.title.toLowerCase() === "month 2")
+      } else if (last.title.toLowerCase() === "month 2") {
         cleaned[lastIdx] = { ...last, title: "Month 2+" };
-      else if (last.title.toLowerCase() === "month 1")
+      } else if (last.title.toLowerCase() === "month 1") {
         cleaned[lastIdx] = { ...last, title: "Month 1+" };
+      }
     }
   }
 
   return { phases: cleaned, terms, authorization };
 }
+
 
 async function fetchDealBasics(dealId: string) {
   const supabase = await supabaseServer();
@@ -214,11 +238,10 @@ async function sendResendEmail(input: {
     return;
   }
 
-  // ✅ Do NOT hardcode. Control this in env.
-  // Set EMAIL_FROM in Vercel env.
-  const from =
-    (process.env.EMAIL_FROM ?? "").trim() ||
-    "Peak Portal <onboarding@resend.dev>";
+const from =
+  (process.env.RESEND_FROM_ADDRESS ?? "").trim() ||
+  "Portal <brendan@mail.stratalogik.io>";
+
 
   try {
     const { Resend } = await import("resend");
@@ -236,8 +259,251 @@ async function sendResendEmail(input: {
   }
 }
 
+function splitName(full: string) {
+  const parts = (full ?? "").trim().split(/\s+/).filter(Boolean);
+  return {
+    first: parts[0] ?? null,
+    last: parts.length > 1 ? parts.slice(1).join(" ") : null,
+  };
+}
+
+/**
+ * INTERNAL: after a proposal is signed, convert it into:
+ * - company
+ * - contact
+ * - contact_companies link
+ * - project
+ * - tasks (from editor_json.phases/groups, included only)
+ *
+ * Idempotency: uses deals.converted_project_id / deals.converted_at.
+ */
+async function convertSignedProposalToProject(input: {
+  admin: ReturnType<typeof supabaseAdmin>;
+  proposal: DealProposal;
+  signerName: string;
+  signerEmail: string | null;
+}): Promise<{ projectId: string }> {
+  const admin = input.admin;
+
+  // Load deal + idempotency guard
+  const { data: deal, error: dealErr } = await admin
+    .from("deals")
+    .select(
+      `id, company_name, website, first_name, last_name, email, phone, budget, service_category_id, converted_project_id`
+    )
+    .eq("id", input.proposal.deal_id)
+    .single();
+
+  if (dealErr) throw new Error(dealErr.message);
+
+  if (deal.converted_project_id) {
+    return { projectId: deal.converted_project_id as string };
+  }
+
+  // Contact fields: signer > proposal > deal
+  const fallbackName = `${deal.first_name ?? ""} ${deal.last_name ?? ""}`.trim();
+  const fullName =
+    (input.signerName ?? "").trim() ||
+    (input.proposal.prospect_name ?? "").trim() ||
+    fallbackName ||
+    "—";
+
+  const email =
+    (input.signerEmail ?? "").trim() ||
+    (input.proposal.prospect_email ?? "").trim() ||
+    (deal.email ?? "").trim() ||
+    null;
+
+  const { first, last } = splitName(fullName);
+
+  // Create company
+  const { data: company, error: compErr } = await admin
+    .from("companies")
+    .insert({
+      name: deal.company_name ?? null,
+      website: deal.website ?? null,
+      business_phone: deal.phone ?? null,
+      primary_contact_id: null,
+    })
+    .select(`id`)
+    .single();
+
+  if (compErr) throw new Error(compErr.message);
+  if (!company?.id) throw new Error("Failed to create company.");
+
+  const companyId = company.id as string;
+
+  // Create contact
+  const { data: contact, error: contactErr } = await admin
+    .from("contacts")
+    .insert({
+      first_name: first,
+      last_name: last,
+      email,
+      phone: deal.phone ?? null,
+      linked_user_id: null,
+    })
+    .select(`id`)
+    .single();
+
+  if (contactErr) throw new Error(contactErr.message);
+  if (!contact?.id) throw new Error("Failed to create contact.");
+
+  const contactId = contact.id as string;
+
+  // Link contact <-> company
+  const { error: linkErr } = await admin.from("contact_companies").insert({
+    contact_id: contactId,
+    company_id: companyId,
+  });
+  if (linkErr) throw new Error(linkErr.message);
+
+  // Set company primary_contact_id
+  const { error: pcErr } = await admin
+    .from("companies")
+    .update({ primary_contact_id: contactId })
+    .eq("id", companyId);
+  if (pcErr) throw new Error(pcErr.message);
+
+  // Create project
+  const startDate = new Date().toISOString().slice(0, 10); // YYYY-MM-DD
+
+  const { data: project, error: projErr } = await admin
+    .from("projects")
+    .insert({
+      company_id: companyId,
+      service_category_id: deal.service_category_id ?? null,
+      start_date: startDate,
+      budget: deal.budget ?? null,
+      display_name: null, // allow trigger to compute if you have one
+    })
+    .select(`id`)
+    .single();
+
+  if (projErr) throw new Error(projErr.message);
+  if (!project?.id) throw new Error("Failed to create project.");
+
+  const projectId = project.id as string;
+
+  // Map task_groups and task_types for this service category
+  const serviceCategoryId = (deal.service_category_id ?? "").trim();
+
+  let groupBySlug = new Map<string, string>();
+  let typeByName = new Map<string, { id: string; task_group_id: string | null }>();
+
+  if (serviceCategoryId) {
+    const { data: taskGroups, error: tgErr } = await admin
+      .from("task_groups")
+      .select(`id, slug`)
+      .eq("service_category_id", serviceCategoryId);
+
+    if (tgErr) throw new Error(tgErr.message);
+
+    groupBySlug = new Map((taskGroups ?? []).map((g) => [g.slug, g.id]));
+
+    const { data: taskTypes, error: ttErr } = await admin
+      .from("task_types")
+      .select(`id, name, task_group_id`)
+      .eq("service_category_id", serviceCategoryId);
+
+    if (ttErr) throw new Error(ttErr.message);
+
+    typeByName = new Map(
+      (taskTypes ?? []).map((t) => [
+        (t.name ?? "").trim().toLowerCase(),
+        { id: t.id, task_group_id: t.task_group_id ?? null },
+      ])
+    );
+  }
+
+  // Create tasks from editor_json (new: phases, old: groups)
+  const editor: any = input.proposal.editor_json ?? {};
+
+  const phases = Array.isArray(editor?.phases) ? editor.phases : null;
+  const legacyGroups = safeArr(editor?.groups);
+
+  const taskRows: any[] = [];
+
+  function pushFromGroups(groupsArr: any[], phaseTitle?: string) {
+    for (const g of groupsArr) {
+      const groupKey = safeStr(g?.key ?? g?.group_key ?? g?.slug ?? "").trim();
+      const items = safeArr(g?.items);
+
+      for (const it of items) {
+        if (!Boolean(it?.included)) continue;
+
+        const label = safeStr(it?.label ?? it?.name ?? "").trim();
+        if (!label) continue;
+
+        const qtyRaw = it?.qty ?? it?.quantity ?? null;
+        const qty =
+          qtyRaw == null
+            ? null
+            : Number.isFinite(Number(qtyRaw))
+            ? Number(qtyRaw)
+            : null;
+
+        const notes = safeStr(it?.notes ?? it?.description ?? "").trim() || null;
+
+        const groupIdFromSlug = groupKey ? groupBySlug.get(groupKey) ?? null : null;
+        const typeRec = typeByName.get(label.toLowerCase()) ?? null;
+
+        // Preserve phase info in description
+        const finalDescription =
+          phaseTitle && phaseTitle.trim()
+            ? [`[${phaseTitle.trim()}]`, notes].filter(Boolean).join(" ")
+            : notes;
+
+        taskRows.push({
+          name: label,
+          project_id: projectId,
+          quantity: qty,
+          description: finalDescription,
+          completed: false,
+          task_type_id: typeRec?.id ?? null,
+          task_type_custom: typeRec ? null : label,
+          task_group_id: groupIdFromSlug ?? typeRec?.task_group_id ?? null,
+        });
+      }
+    }
+  }
+
+  if (phases) {
+    for (const ph of phases) {
+      const phTitle = safeStr(ph?.title) || safeStr(ph?.key) || "";
+      const phGroups = Array.isArray(ph?.groups) ? ph.groups : [];
+      pushFromGroups(phGroups, phTitle);
+    }
+  } else {
+    // legacy: month 1 only
+    pushFromGroups(legacyGroups, "Month 1");
+  }
+
+  if (taskRows.length) {
+    const { error: insTasksErr } = await admin.from("tasks").insert(taskRows);
+    if (insTasksErr) throw new Error(insTasksErr.message);
+  }
+
+  // Mark deal converted (idempotency lock)
+  const { error: updDealErr } = await admin
+    .from("deals")
+    .update({
+      converted_project_id: projectId,
+      converted_at: nowIso(),
+    })
+    .eq("id", deal.id)
+    .is("converted_project_id", null);
+
+  if (updDealErr) throw new Error(updDealErr.message);
+
+  return { projectId };
+}
+
 /**
  * INTERNAL: create/update latest draft proposal for a deal.
+ * - if none exists: create v1 draft
+ * - if latest not draft: create v+1 draft
+ * - else update existing draft
  */
 export async function upsertDraftProposal(input: {
   dealId: string;
@@ -249,6 +515,7 @@ export async function upsertDraftProposal(input: {
 }): Promise<DealProposal> {
   const supabase = await supabaseServer();
 
+  // ✅ Block any draft upserts once the deal is locked / won
   const { data: deal, error: dealErr } = await supabase
     .from("deals")
     .select(`is_locked, stage`)
@@ -271,6 +538,7 @@ export async function upsertDraftProposal(input: {
 
   if (latestErr) throw new Error(latestErr.message);
 
+  // create v1 draft
   if (!latest) {
     const { data, error } = await supabase
       .from("deal_proposals")
@@ -293,6 +561,7 @@ export async function upsertDraftProposal(input: {
     return data as DealProposal;
   }
 
+  // if latest is not draft, create new version draft
   if (latest.status !== "draft") {
     const { data, error } = await supabase
       .from("deal_proposals")
@@ -315,6 +584,7 @@ export async function upsertDraftProposal(input: {
     return data as DealProposal;
   }
 
+  // update existing draft
   const { data, error } = await supabase
     .from("deal_proposals")
     .update({
@@ -335,7 +605,15 @@ export async function upsertDraftProposal(input: {
 }
 
 /**
- * INTERNAL: submit latest draft proposal (creates PDF + link + emails)
+ * INTERNAL: submit latest draft proposal:
+ * - status -> sent
+ * - render template HTML -> PDF
+ * - upload PDF to bucket proposal-pdfs (private)
+ * - insert file row
+ * - create secure link token (hash stored)
+ * - emails:
+ *    - internal always (with pdf)
+ *    - prospect if email exists (with pdf + signing link)
  */
 export async function submitProposal(
   dealId: string
@@ -347,6 +625,7 @@ export async function submitProposal(
   const supabase = await supabaseServer();
   const admin = supabaseAdmin();
 
+  // load latest proposal for this deal
   const { data: proposal, error: propErr } = await supabase
     .from("deal_proposals")
     .select(PROPOSAL_SELECT)
@@ -361,6 +640,7 @@ export async function submitProposal(
     throw new Error("Latest proposal is not a draft.");
   }
 
+  // block submitting if deal locked
   {
     const { data: d, error } = await supabase
       .from("deals")
@@ -374,6 +654,7 @@ export async function submitProposal(
     }
   }
 
+  // mark sent
   const submittedAt = nowIso();
   const { data: sent, error: sentErr } = await supabase
     .from("deal_proposals")
@@ -384,6 +665,7 @@ export async function submitProposal(
 
   if (sentErr) throw new Error(sentErr.message);
 
+  // fetch deal basics for template (company/site/contact fallbacks)
   const deal = await fetchDealBasics(dealId);
 
   const contactName =
@@ -398,26 +680,32 @@ export async function submitProposal(
 
   const { phases, terms, authorization } = pickEditorSections(sent.editor_json);
 
+  // build template html
   const html = proposalHtmlTemplate({
     contactName,
     contactEmail,
     contactPhone,
+
     companyName: deal.company_name ?? "—",
     website: deal.website ?? "",
+
     service: "",
     budget:
       deal.budget != null
         ? `$${Number(deal.budget).toLocaleString("en-US")}/m`
         : "",
+
     phases,
     terms,
     authorization,
+
     founderSignatureUrl: "",
     founderSignedDate: toMDY(submittedAt),
   });
 
   const pdfBuf = await renderHtmlToPdfBuffer(html);
 
+  // upload PDF to Storage
   const pdfPath = `deal_${dealId}/proposal_${sent.id}_v${sent.version}.pdf`;
 
   const { error: upErr } = await admin.storage
@@ -438,6 +726,7 @@ export async function submitProposal(
 
   if (fileErr) throw new Error(fileErr.message);
 
+  // secure signing link
   const rawToken = generateToken(32);
   const tokenHash = hashToken(rawToken);
 
@@ -453,29 +742,33 @@ export async function submitProposal(
   const base = process.env.APP_BASE_URL ?? "http://localhost:3000";
   const signingUrl = `${base}/proposal/${rawToken}`;
 
-  // ✅ No hardcode needed; set these env vars in prod.
-  const internalTo = (process.env.PROPOSALS_INBOX_EMAIL ?? "").trim();
-  const internalRecipients = internalTo ? [internalTo] : [];
+  // ---- EMAILS (non-blocking) ----
+  const internalTo =
+    (process.env.PROPOSALS_INBOX_EMAIL ?? "").trim() ||
+    "brendan@mail.stratalogik.io";
 
-  if (internalRecipients.length) {
-    await sendResendEmail({
-      to: internalRecipients,
-      subject: `Proposal submitted: ${deal.company_name ?? "Deal"}`,
-      html: `
-        <h2>Proposal submitted</h2>
-        <p><strong>Company:</strong> ${escapeHtml(deal.company_name ?? "—")}</p>
-        <p><strong>Prospect:</strong> ${escapeHtml(contactName)}</p>
-        <p><strong>Prospect email:</strong> ${escapeHtml(
-          (sent.prospect_email ?? deal.email ?? "—").toString()
-        )}</p>
-        <p><strong>Signing link:</strong> <a href="${signingUrl}">${signingUrl}</a></p>
-        <p><strong>Version:</strong> v${sent.version}</p>
-      `,
-      attachments: [
-        { filename: `proposal_v${sent.version}.pdf`, content: pdfBuf },
-      ],
-    });
-  }
+  const internalSubject = `Proposal submitted: ${deal.company_name ?? "Deal"}`;
+
+  await sendResendEmail({
+    to: [internalTo],
+    subject: internalSubject,
+    html: `
+      <h2>Proposal submitted</h2>
+      <p><strong>Company:</strong> ${escapeHtml(deal.company_name ?? "—")}</p>
+      <p><strong>Prospect:</strong> ${escapeHtml(contactName)}</p>
+      <p><strong>Prospect email:</strong> ${escapeHtml(
+        (sent.prospect_email ?? deal.email ?? "—").toString()
+      )}</p>
+      <p><strong>Signing link:</strong> <a href="${signingUrl}">${signingUrl}</a></p>
+      <p><strong>Version:</strong> v${sent.version}</p>
+    `,
+    attachments: [
+      {
+        filename: `proposal_v${sent.version}.pdf`,
+        content: pdfBuf,
+      },
+    ],
+  });
 
   const prospectTo = (sent.prospect_email ?? deal.email ?? "").trim();
   if (looksLikeEmail(prospectTo)) {
@@ -489,7 +782,10 @@ export async function submitProposal(
         <p>If you have any issues opening the link, reply to this email.</p>
       `,
       attachments: [
-        { filename: `proposal_v${sent.version}.pdf`, content: pdfBuf },
+        {
+          filename: `proposal_v${sent.version}.pdf`,
+          content: pdfBuf,
+        },
       ],
     });
   }
@@ -504,7 +800,7 @@ export async function submitProposal(
 }
 
 /**
- * PUBLIC: validate token and return proposal (server-only)
+ * PUBLIC: validate token and return proposal (server-only via admin client).
  */
 export async function getProposalByToken(token: string): Promise<DealProposal> {
   const admin = supabaseAdmin();
@@ -535,19 +831,272 @@ export async function getProposalByToken(token: string): Promise<DealProposal> {
 
 /**
  * PUBLIC: save signature + generate signed PDF + mark proposal signed.
+ * - uploads signature image (proposal-signatures bucket)
+ * - uploads signed PDF (proposal-pdfs bucket)
+ * - emails internal + optionally prospect confirmation
  */
 export async function signProposal(input: {
   token: string;
   signerName: string;
   signerEmail?: string | null;
   signatureDataUrl: string;
+
   ip?: string | null;
   userAgent?: string | null;
 }): Promise<{ proposalId: string; signedPdfPath: string; redirectTo?: string }> {
-  // 👇 keep your existing implementation here (unchanged)
-  // NOTE: you pasted a huge version already — keep it, just do NOT add exports that aren’t async,
-  // and do NOT add export const runtime in this file.
-  throw new Error(
-    "Replace this stub with your existing signProposal implementation (the one you pasted)."
-  );
+  const admin = supabaseAdmin();
+  const tokenHash = hashToken(input.token);
+
+  const { data: link, error: linkErr } = await admin
+    .from("deal_proposal_links")
+    .select(`proposal_id, expires_at, revoked_at`)
+    .eq("token_hash", tokenHash)
+    .maybeSingle();
+
+  if (linkErr) throw new Error(linkErr.message);
+  if (!link) throw new Error("Invalid link.");
+  if (link.revoked_at) throw new Error("Link revoked.");
+  if (new Date(link.expires_at).getTime() < Date.now())
+    throw new Error("Link expired.");
+
+  const { data: proposal, error: propErr } = await admin
+    .from("deal_proposals")
+    .select(PROPOSAL_SELECT)
+    .eq("id", link.proposal_id)
+    .single();
+
+  if (propErr) throw new Error(propErr.message);
+
+  // Upload signature image
+  const sigBuf = dataUrlToBuffer(input.signatureDataUrl);
+  const sigPath = `proposal_${proposal.id}/prospect_${Date.now()}.png`;
+
+  const { error: sigUpErr } = await admin.storage
+    .from("proposal-signatures")
+    .upload(sigPath, sigBuf, { contentType: "image/png", upsert: true });
+
+  if (sigUpErr) throw new Error(sigUpErr.message);
+
+  // Save signature row
+  const signedAtIso = nowIso();
+
+  const { error: sigRowErr } = await admin
+    .from("deal_proposal_signatures")
+    .insert({
+      proposal_id: proposal.id,
+      role: "prospect",
+      name: input.signerName,
+      email: input.signerEmail ?? null,
+      signed_at: signedAtIso,
+      signature_path: sigPath,
+      ip: input.ip ?? null,
+      user_agent: input.userAgent ?? null,
+    });
+
+  if (sigRowErr) throw new Error(sigRowErr.message);
+
+  // fetch deal basics for template (company/site/contact fallbacks)
+  const deal = await fetchDealBasics(proposal.deal_id);
+
+  const contactName = input.signerName || "—";
+  const contactEmail =
+    (input.signerEmail ?? "").trim() ||
+    (proposal.prospect_email ?? "").trim() ||
+    (deal.email ?? "") ||
+    "—";
+
+  const contactPhone = deal.phone ?? "—";
+
+  const { phases, terms, authorization } = pickEditorSections(proposal.editor_json);
+
+  // Generate signed PDF (embed signature into HTML)
+  const html = proposalHtmlTemplate({
+    contactName,
+    contactEmail,
+    contactPhone,
+
+    companyName: deal.company_name ?? "—",
+    website: deal.website ?? "",
+
+    service: "",
+    budget:
+      deal.budget != null
+        ? `$${Number(deal.budget).toLocaleString("en-US")}/m`
+        : "",
+
+    phases,
+    terms,
+    authorization,
+
+    clientSignatureDataUrl: input.signatureDataUrl,
+  });
+
+  const signedPdfBuf = await renderHtmlToPdfBuffer(html);
+
+  const signedPdfPath = `deal_${proposal.deal_id}/proposal_${proposal.id}_SIGNED_v${proposal.version}.pdf`;
+
+  const { error: pdfUpErr } = await admin.storage
+    .from("proposal-pdfs")
+    .upload(signedPdfPath, signedPdfBuf, {
+      contentType: "application/pdf",
+      upsert: true,
+    });
+
+  if (pdfUpErr) throw new Error(pdfUpErr.message);
+
+  const { error: fileErr } = await admin.from("deal_proposal_files").insert({
+    proposal_id: proposal.id,
+    kind: "signed_pdf",
+    storage_path: signedPdfPath,
+  });
+
+  if (fileErr) throw new Error(fileErr.message);
+
+  // Mark proposal signed
+  const { error: signedErr } = await admin
+    .from("deal_proposals")
+    .update({ status: "signed", signed_at: signedAtIso })
+    .eq("id", proposal.id);
+
+  if (signedErr) throw new Error(signedErr.message);
+
+  // Convert signed proposal -> create company/contact/project/tasks (+ client user)
+  let convertedProjectId: string | null = null;
+  let clientEmailTo: string | null = null;
+
+  try {
+    const res = await convertSignedProposalToProject({
+      admin,
+      proposal: proposal as DealProposal,
+      signerName: input.signerName,
+      signerEmail: input.signerEmail ?? null,
+    });
+
+    convertedProjectId = res.projectId ?? null;
+
+    // ✅ Set deal to Closed Won + lock it + store conversion link
+    await admin
+      .from("deals")
+      .update({
+        stage: "won",
+        is_locked: true,
+        locked_at: nowIso(),
+        locked_reason: "Proposal signed",
+        converted_project_id: convertedProjectId,
+        converted_at: nowIso(),
+      })
+      .eq("id", proposal.deal_id);
+
+    // ✅ Invite client user (if we have an email) and send them straight to dashboard after auth
+    // NOTE: This does NOT auto-log them in. It sends an auth email link.
+    clientEmailTo = contactEmail?.trim() || null;
+
+    if (clientEmailTo && looksLikeEmail(clientEmailTo)) {
+      // Find client role id (you already have roles table)
+      const { data: clientRole, error: roleErr } = await admin
+        .from("roles")
+        .select("id")
+        .eq("slug", "client")
+        .single();
+
+      if (roleErr) throw new Error(roleErr.message);
+
+      // Invite user; redirectTo controls where they land after confirming
+      const base = process.env.APP_BASE_URL ?? "http://localhost:3000";
+      const inviteRedirectTo = `${base}/client/dashboard`;
+
+      const { data: invited, error: invErr } =
+        await admin.auth.admin.inviteUserByEmail(clientEmailTo, {
+          redirectTo: inviteRedirectTo,
+          data: {
+            role: "client",
+            deal_id: proposal.deal_id,
+            proposal_id: proposal.id,
+            project_id: convertedProjectId,
+          },
+        });
+
+      if (invErr) throw new Error(invErr.message);
+
+      const authUserId = invited.user?.id ?? null;
+
+      // If invite returns a user id, ensure user_profiles row exists + is client
+      if (authUserId) {
+        await admin.from("user_profiles").upsert(
+          {
+            auth_user_id: authUserId,
+            role_id: (clientRole as any).id,
+          },
+          { onConflict: "auth_user_id" }
+        );
+      }
+    }
+  } catch (e) {
+    console.error("Conversion failed:", e);
+    // Do NOT lock/win if conversion fails.
+  }
+
+  // revoke link after signing (always)
+  await admin
+    .from("deal_proposal_links")
+    .update({ revoked_at: nowIso() })
+    .eq("token_hash", tokenHash);
+
+  // Email internal (signed)
+  const internalTo =
+    (process.env.PROPOSALS_INBOX_EMAIL ?? "").trim() ||
+    "brendan@mail.stratalogik.io";
+
+  await sendResendEmail({
+    to: [internalTo],
+    subject: `Proposal signed: ${deal.company_name ?? "Deal"}`,
+    html: `
+    <h2>Proposal signed</h2>
+    <p><strong>Company:</strong> ${escapeHtml(deal.company_name ?? "—")}</p>
+    <p><strong>Signed by:</strong> ${escapeHtml(contactName)}</p>
+    <p><strong>Email:</strong> ${escapeHtml(contactEmail)}</p>
+    <p><strong>Signed at:</strong> ${escapeHtml(toMDY(signedAtIso))}</p>
+    <p><strong>Proposal:</strong> v${proposal.version}</p>
+    ${
+      convertedProjectId
+        ? `<p><strong>Project created:</strong> ${escapeHtml(convertedProjectId)}</p>`
+        : ""
+    }
+  `,
+    attachments: [
+      {
+        filename: `proposal_SIGNED_v${proposal.version}.pdf`,
+        content: signedPdfBuf,
+      },
+    ],
+  });
+
+  // Optional: prospect confirmation
+  const prospectTo = contactEmail.trim();
+  if (looksLikeEmail(prospectTo)) {
+    await sendResendEmail({
+      to: [prospectTo],
+      subject: "Thanks — we received your signed proposal",
+      html: `
+      <p>Hi ${escapeHtml(contactName)},</p>
+      <p>Thanks — we received your signed proposal.</p>
+      <p>You’ll receive next steps shortly.</p>
+      <p><strong>Next:</strong> Check your email for a secure link to access your dashboard.</p>
+    `,
+      attachments: [
+        {
+          filename: `proposal_SIGNED_v${proposal.version}.pdf`,
+          content: signedPdfBuf,
+        },
+      ],
+    });
+  }
+
+  revalidatePath(`/deals/${proposal.deal_id}`);
+
+  return {
+    proposalId: proposal.id,
+    signedPdfPath,
+    redirectTo: "/auth/post-sign-in",
+  };
 }

@@ -1,9 +1,11 @@
-export const runtime = "nodejs";
 
 import { notFound } from "next/navigation";
 import { getProposalByToken } from "@/lib/deals/deal-proposals/actions";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import ProposalSignClient from "./ui/ProposalSignClient";
+
+export const runtime = "nodejs";
+
 
 type Props = { params: Promise<{ token?: string }> };
 
