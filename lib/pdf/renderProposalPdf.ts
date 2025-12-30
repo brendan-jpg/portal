@@ -1,17 +1,19 @@
 "use server";
 
-import puppeteerCore from "puppeteer-core";
-import chromium from "@sparticuz/chromium-min";
-
 export async function renderHtmlToPdfBuffer(html: string): Promise<Buffer> {
   const isVercel = Boolean(process.env.VERCEL || process.env.AWS_REGION);
   const isProd = process.env.NODE_ENV === "production";
 
-  // Prod serverless (Vercel): puppeteer-core + chromium-min
+  // Production/serverless: puppeteer-core + sparticuz chromium
   if (isProd && isVercel) {
-    const browser = await puppeteerCore.launch({
+    const chromium = (await import("@sparticuz/chromium")).default;
+    const puppeteer = await import("puppeteer-core");
+
+    const executablePath = await chromium.executablePath();
+
+    const browser = await puppeteer.launch({
       args: chromium.args,
-      executablePath: await chromium.executablePath(),
+      executablePath,
       headless: true,
     });
 
@@ -22,7 +24,12 @@ export async function renderHtmlToPdfBuffer(html: string): Promise<Buffer> {
       const pdf = await page.pdf({
         format: "Letter",
         printBackground: true,
-        margin: { top: "0.5in", right: "0.5in", bottom: "0.5in", left: "0.5in" },
+        margin: {
+          top: "0.5in",
+          right: "0.5in",
+          bottom: "0.5in",
+          left: "0.5in",
+        },
       });
 
       return Buffer.from(pdf);
@@ -31,8 +38,9 @@ export async function renderHtmlToPdfBuffer(html: string): Promise<Buffer> {
     }
   }
 
-  // Local dev: use full puppeteer (bundled Chromium)
+  // Local dev OR non-serverless prod: full puppeteer (bundled Chromium)
   const puppeteer = await import("puppeteer");
+
   const browser = await puppeteer.launch({ headless: true });
 
   try {
@@ -42,7 +50,12 @@ export async function renderHtmlToPdfBuffer(html: string): Promise<Buffer> {
     const pdf = await page.pdf({
       format: "Letter",
       printBackground: true,
-      margin: { top: "0.5in", right: "0.5in", bottom: "0.5in", left: "0.5in" },
+      margin: {
+        top: "0.5in",
+        right: "0.5in",
+        bottom: "0.5in",
+        left: "0.5in",
+      },
     });
 
     return Buffer.from(pdf);

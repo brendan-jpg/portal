@@ -1,3 +1,5 @@
+export const runtime = "nodejs";
+
 import { notFound } from "next/navigation";
 import { getProposalByToken } from "@/lib/deals/deal-proposals/actions";
 import { supabaseAdmin } from "@/lib/supabase/admin";
@@ -8,7 +10,6 @@ type Props = { params: Promise<{ token?: string }> };
 async function getDraftPdfSignedUrl(proposalId: string): Promise<string> {
   const admin = supabaseAdmin();
 
-  // find latest draft pdf for this proposal
   const { data: fileRow, error: fileErr } = await admin
     .from("deal_proposal_files")
     .select("storage_path")
@@ -21,10 +22,9 @@ async function getDraftPdfSignedUrl(proposalId: string): Promise<string> {
   if (fileErr) throw new Error(fileErr.message);
   if (!fileRow?.storage_path) throw new Error("Draft PDF not found.");
 
-  // signed url (private bucket)
   const { data, error } = await admin.storage
     .from("proposal-pdfs")
-    .createSignedUrl(fileRow.storage_path, 60 * 10); // 10 minutes
+    .createSignedUrl(fileRow.storage_path, 60 * 10);
 
   if (error) throw new Error(error.message);
   if (!data?.signedUrl) throw new Error("Failed to create signed PDF URL.");
@@ -40,27 +40,23 @@ export default async function ProposalTokenPage({ params }: Props) {
     const proposal = await getProposalByToken(token);
     const pdfUrl = await getDraftPdfSignedUrl(proposal.id);
 
-return (
-  <main className="proposalStack" data-entity="proposal" data-token={token}>
-    {/* PDF */}
-    <section className="proposalStack__pdf">
+    return (
+      <main className="proposalStack" data-entity="proposal" data-token={token}>
+        <section className="proposalStack__pdf">
+          <div className="proposalStack__pdfFrame">
+            <iframe
+              className="proposalStack__iframe"
+              src={pdfUrl}
+              title="Proposal PDF"
+            />
+          </div>
+        </section>
 
-      <div className="proposalStack__pdfFrame">
-        <iframe
-          className="proposalStack__iframe"
-          src={pdfUrl}
-          title="Proposal PDF"
-        />
-      </div>
-    </section>
-
-    {/* Sign */}
-    <section className="proposalStack__sign">
-      <ProposalSignClient token={token} proposal={proposal} />
-    </section>
-  </main>
-);
-
+        <section className="proposalStack__sign">
+          <ProposalSignClient token={token} proposal={proposal} />
+        </section>
+      </main>
+    );
   } catch {
     notFound();
   }

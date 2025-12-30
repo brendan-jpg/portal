@@ -4,6 +4,7 @@ import * as React from "react";
 import type { DealProposal } from "@/lib/deals/deal-proposals/types";
 import { signProposal } from "@/lib/deals/deal-proposals/actions";
 
+
 type Props = {
   token: string;
   proposal: DealProposal;
