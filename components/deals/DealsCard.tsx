@@ -265,17 +265,6 @@ function LockedDealSummary({
         <div className="card__col__1">
           <div className="grid-2">
             <div className="field">
-              <span className="label">Locked</span>
-              <div className="input" style={{ display: "flex", alignItems: "center" }}>
-                {deal.is_locked ? "Yes" : "—"}
-              </div>
-            </div>
-
-            <div className="field">
-              <span className="label">Locked at</span>
-              <div className="input" style={{ display: "flex", alignItems: "center" }}>
-                {fmtDateTime(deal.locked_at)}
-              </div>
             </div>
           </div>
 
@@ -311,12 +300,9 @@ function LockedDealSummary({
           </div>
 
           <div className="divider-1" role="separator" style={{ marginTop: 14 }} />
-
-          <div className="muted">This deal is finalized. Edits are disabled.</div>
         </div>
 
         <div className="card__col__2">
-          <div className="muted">Actions are locked after signature.</div>
         </div>
       </div>
     </div>

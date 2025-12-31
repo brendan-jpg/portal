@@ -84,7 +84,19 @@ export default function TasksClient({
   }, [tasks, status, projectId, assigneeId, dateSort]);
 
   async function handleCreateTask(input: Parameters<typeof createTask>[0]) {
-    const created = await createTask(input);
+    const created = await createTask({
+      ...input,
+      // keep DB + UI consistent (text columns)
+      time_hour:
+        input.time_hour != null && String(input.time_hour).trim() !== ""
+          ? String(input.time_hour)
+          : "0",
+      time_minute:
+        input.time_minute != null && String(input.time_minute).trim() !== ""
+          ? String(input.time_minute)
+          : "0",
+    });
+
     setTasks((prev) => [created, ...prev]);
     return created;
   }
@@ -118,6 +130,7 @@ export default function TasksClient({
                 projectOptions={projectOptions}
                 ownerOptions={ownerOptions}
                 taskTypeOptions={taskTypeOptions}
+                roleSlug={roleSlug}
                 onCreate={async (input) => {
                   const created = await handleCreateTask(input);
                   close();

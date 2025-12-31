@@ -16,7 +16,6 @@ export type RevenueTaskRow = {
   };
 
   completed_by_profile: null | {
-    auth_user_id: string | null;
     display_name: string | null;
     wage: number | null;
   };

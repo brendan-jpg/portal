@@ -82,18 +82,19 @@ input[type="date"],
   background: var(--surface-elevated);
   border: 1px solid var(--accent);
   border-radius: var(--radius-s);
-  color: var(--text-dark);
+  color: var(--text);
   font: inherit;
+  max-width: 120px;
 }
 
 input[type="date"]::-webkit-calendar-picker-indicator {
   cursor: pointer;
-  opacity: 0.6;
-  filter: invert(1);
+  color: var(--text);
+  opacity: 0;
+  filter: invert(0);
   transition: opacity var(--transition);
 }
 
-input[type="date"]::-webkit-calendar-picker-indicator:hover { opacity: 1; }
 
 /* Select */
 .select {

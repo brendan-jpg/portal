@@ -19,6 +19,9 @@ export type CreateTaskInput = {
   work_completed_links?: string | null;
 
   owner_user_id?: string | null;
+
+    time_hour?: string | null;
+  time_minute?: string | null;
 };
 
 export type CreateTaskRowInput = {
@@ -38,6 +41,9 @@ export type CreateTaskRowInput = {
 
   owner_user_id?: string | null;
   completed?: boolean | null;
+
+    time_hour?: string | null;
+  time_minute?: string | null;
 };
 
 const TASK_SELECT = `
@@ -271,9 +277,8 @@ export async function createTask(input: CreateTaskInput): Promise<Task> {
 
     owner_user_id: owner_user_id ?? null,
 
-    // If you want WP-style defaults on create, uncomment:
-    // time_hour: "0",
-    // time_minute: "0",
+    time_hour: isBlank(input.time_hour) ? "0" : String(input.time_hour),
+    time_minute: isBlank(input.time_minute) ? "0" : String(input.time_minute),
   };
 
   const { data, error } = await supabase
@@ -330,6 +335,8 @@ export async function createTasksBatchWithClient(
 
       owner_user_id: owner_user_id ?? null,
       completed: input.completed ?? false,
+            time_hour: isBlank(input.time_hour) ? "0" : String(input.time_hour),
+      time_minute: isBlank(input.time_minute) ? "0" : String(input.time_minute),
     });
   }
 

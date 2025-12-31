@@ -25,7 +25,7 @@
 
 .inline-project-card .card__row__1 {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr 1fr 1fr .5fr;
   gap: var(--gap);
   width: 100%;
 }

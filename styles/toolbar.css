@@ -225,6 +225,13 @@
   margin-top: 0.25rem;
   font-size: var(--fs-body-sm);
   color: var(--text-muted);
+  white-space: pre-line;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+
+  line-clamp: 2; /* standard */
+  overflow: hidden;
 }
 
 .toolbar-notifs__foot {

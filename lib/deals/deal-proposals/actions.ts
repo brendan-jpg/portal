@@ -481,6 +481,7 @@ function dueDateForPhase(startYmd: string, phaseTitle?: string) {
           quantity: qty,
           description: finalDescription,
           due_date,
+          frequency: it.frequency ?? null,
           completed: false,
           task_type_id: typeRec?.id ?? null,
           task_type_custom: typeRec ? null : label,

@@ -23,10 +23,24 @@ type Props = {
   serviceOptions: { id: string; label: string }[];
 };
 
+type TaskFrequency = "none" | "daily" | "weekly" | "monthly" | null;
+const FREQ_OPTIONS: { value: Exclude<TaskFrequency, null>; label: string }[] = [
+  { value: "none", label: "None" },
+  { value: "daily", label: "Daily" },
+  { value: "weekly", label: "Weekly" },
+  { value: "monthly", label: "Monthly" },
+];
+
+type ProposalItemWithFreq = ProposalGroup["items"][number] & {
+  frequency?: TaskFrequency;
+};
+
 type ProposalEditor = {
   service_category_id: string | null;
   budget: number | null;
-  phases: ProposalPhase[];
+  phases: (ProposalPhase & {
+    groups: (ProposalGroup & { items: ProposalItemWithFreq[] })[];
+  })[];
   terms?: string;
   authorization_sig?: string | null; // ✅ signature field (dataURL)
 };
@@ -56,6 +70,49 @@ function emptyEditorFromDeal(deal: Deal): ProposalEditor {
   };
 }
 
+function normalizeFreq(v: any): TaskFrequency {
+  const s = String(v ?? "").trim().toLowerCase();
+  if (s === "none" || s === "daily" || s === "weekly" || s === "monthly") return s;
+  return null;
+}
+
+function defaultFreqForPhase(phaseKeyOrTitle?: string | null): Exclude<TaskFrequency, null> {
+  const raw = String(phaseKeyOrTitle ?? "").toLowerCase();
+  const compact = raw.replace(/\s+/g, "");
+
+  // Month 1 => none
+  if (compact.includes("month1") || raw.includes("month 1") || raw.includes("month_1")) {
+    return "none";
+  }
+
+  // Everything else defaults to monthly
+  return "monthly";
+}
+
+function ensureFrequencies(phases: any[]): ProposalEditor["phases"] {
+  const safePhases = Array.isArray(phases) ? phases : [];
+
+  return safePhases.map((ph: any) => {
+    const phaseKeyOrTitle = ph?.title ?? ph?.key ?? "";
+    const def = defaultFreqForPhase(phaseKeyOrTitle);
+
+    const groups = Array.isArray(ph?.groups) ? ph.groups : [];
+    return {
+      ...ph,
+      groups: groups.map((g: any) => {
+        const items = Array.isArray(g?.items) ? g.items : [];
+        return {
+          ...g,
+          items: items.map((it: any) => ({
+            ...it,
+            frequency: normalizeFreq(it?.frequency) ?? def,
+          })),
+        };
+      }),
+    };
+  });
+}
+
 function safeEditor(v: any, deal: Deal): ProposalEditor {
   if (!v || typeof v !== "object") return emptyEditorFromDeal(deal);
 
@@ -63,14 +120,12 @@ function safeEditor(v: any, deal: Deal): ProposalEditor {
   const phasesFromSaved = Array.isArray(v.phases) ? (v.phases as ProposalPhase[]) : null;
   const groupsFromSaved = Array.isArray(v.groups) ? (v.groups as ProposalGroup[]) : null;
 
-  const phases: ProposalPhase[] =
+  const rawPhases: ProposalPhase[] =
     phasesFromSaved ??
     (groupsFromSaved ? [{ key: "month_1", title: "Month 1", groups: groupsFromSaved }] : []);
 
   const terms =
-    typeof v.terms === "string" && v.terms.trim().length
-      ? v.terms
-      : DEFAULT_TERMS;
+    typeof v.terms === "string" && v.terms.trim().length ? v.terms : DEFAULT_TERMS;
 
   return {
     service_category_id:
@@ -78,7 +133,7 @@ function safeEditor(v: any, deal: Deal): ProposalEditor {
         ? v.service_category_id
         : deal.service_category_id ?? null,
     budget: typeof v.budget === "number" ? v.budget : deal.budget ?? null,
-    phases,
+    phases: ensureFrequencies(rawPhases as any),
     terms,
     authorization_sig: typeof v.authorization_sig === "string" ? v.authorization_sig : null,
   };
@@ -168,7 +223,6 @@ function SignaturePad({
     const img = new Image();
     img.onload = () => {
       ctx.clearRect(0, 0, c.width, c.height);
-      // fit image into canvas (keeps it simple)
       ctx.drawImage(img, 0, 0, c.width, c.height);
       didDraw.current = true;
     };
@@ -261,35 +315,49 @@ export default function DealProposalClient({
 
     try {
       const tpl = await getProposalTemplate(serviceId);
-      const nextPhases = buildPhasesFromTemplate(tpl.items, tpl.rules, editor.budget ?? null);
+      const nextPhasesRaw = buildPhasesFromTemplate(tpl.items, tpl.rules, editor.budget ?? null);
+
+      // ✅ enforce default frequency per phase (Month 1 => none; Month 2+ => monthly)
+      const nextPhases = ensureFrequencies(nextPhasesRaw as any) as any;
 
       setEditor((prev) => {
         if (mode === "applyBudget") {
           const notesByTemplate = new Map<string, string>();
+          const freqByTemplate = new Map<string, TaskFrequency>();
 
           for (const ph of prev.phases ?? []) {
             for (const g of ph.groups ?? []) {
               for (const it of g.items ?? []) {
                 notesByTemplate.set(it.template_id, it.notes ?? "");
+                freqByTemplate.set(it.template_id, normalizeFreq((it as any).frequency));
               }
             }
           }
 
-          const mergedNext: ProposalPhase[] = (nextPhases ?? []).map((ph) => ({
-            ...ph,
-            groups: (ph.groups ?? []).map((g) => ({
-              ...g,
-              items: (g.items ?? []).map((it) => {
-                const notes = notesByTemplate.get(it.template_id);
-                return notes !== undefined ? { ...it, notes } : it;
-              }),
-            })),
-          }));
+          const mergedNext: ProposalEditor["phases"] = (nextPhases ?? []).map((ph: any) => {
+            const def = defaultFreqForPhase(ph?.title ?? ph?.key ?? "");
+            return {
+              ...ph,
+              groups: (ph.groups ?? []).map((g: any) => ({
+                ...g,
+                items: (g.items ?? []).map((it: any) => {
+                  const notes = notesByTemplate.get(it.template_id);
+                  const prevFreq = freqByTemplate.get(it.template_id);
+
+                  return {
+                    ...it,
+                    notes: notes !== undefined ? notes : it.notes,
+                    frequency: normalizeFreq(prevFreq) ?? normalizeFreq(it.frequency) ?? def,
+                  };
+                }),
+              })),
+            };
+          });
 
           return { ...prev, phases: mergedNext };
         }
 
-        return { ...prev, phases: nextPhases };
+        return { ...prev, phases: nextPhases as any };
       });
     } catch (e: any) {
       console.error(e);
@@ -310,7 +378,7 @@ export default function DealProposalClient({
     phaseKey: ProposalPhase["key"],
     groupKey: string,
     templateId: string,
-    patch: Partial<ProposalGroup["items"][number]>
+    patch: Partial<ProposalItemWithFreq>
   ) {
     const isReporting = String(groupKey ?? "").trim().toLowerCase() === "reporting";
 
@@ -320,6 +388,8 @@ export default function DealProposalClient({
         const shouldPatchThisPhase = isReporting || ph.key === phaseKey;
         if (!shouldPatchThisPhase) return ph;
 
+        const def = defaultFreqForPhase(ph.title ?? ph.key);
+
         return {
           ...ph,
           groups: (ph.groups ?? []).map((g) => {
@@ -327,7 +397,17 @@ export default function DealProposalClient({
             return {
               ...g,
               items: (g.items ?? []).map((it) =>
-                it.template_id === templateId ? { ...it, ...patch } : it
+                it.template_id === templateId
+                  ? {
+                      ...it,
+                      ...patch,
+                      // keep frequency always defined once present
+                      frequency:
+                        "frequency" in patch
+                          ? normalizeFreq((patch as any).frequency) ?? def
+                          : normalizeFreq((it as any).frequency) ?? def,
+                    }
+                  : it
               ),
             };
           }),
@@ -537,85 +617,115 @@ export default function DealProposalClient({
 
         {editor.phases.length ? (
           <div className="proposalList">
-            {editor.phases.map((ph) => (
-              <div className="proposal__phase" key={ph.key}>
-                <div className="section-label" style={{ marginTop: 14 }}>
-                  <span className="section-label__text">{ph.title}</span>
-                  <span className="divider" />
-                  <span className="muted">
-                    {ph.groups.length ? `${ph.groups.length} groups` : "No groups"}
-                  </span>
-                </div>
+            {editor.phases.map((ph) => {
+              const defFreq = defaultFreqForPhase(ph.title ?? ph.key);
 
-                {ph.groups.map((g) => (
-                  <div className="proposal__group" key={`${ph.key}:${g.key}`}>
-                    <div className="proposal__top">
-                      <div className="proposal__title">{g.title}</div>
-                      <div className="muted" style={{ marginLeft: "auto" }}>
-                        {g.items.filter((i) => i.included).length}/{g.items.length} included
+              return (
+                <div className="proposal__phase" key={ph.key}>
+                  <div className="section-label" style={{ marginTop: 14 }}>
+                    <span className="section-label__text">{ph.title}</span>
+                    <span className="divider" />
+                    <span className="muted">
+                      {ph.groups.length ? `${ph.groups.length} groups` : "No groups"}
+                    </span>
+                  </div>
+
+                  {ph.groups.map((g) => (
+                    <div className="proposal__group" key={`${ph.key}:${g.key}`}>
+                      <div className="proposal__top">
+                        <div className="proposal__title">{g.title}</div>
+                        <div className="muted" style={{ marginLeft: "auto" }}>
+                          {g.items.filter((i) => i.included).length}/{g.items.length} included
+                        </div>
+                      </div>
+
+                      <div />
+
+                      <div className="card-grid">
+                        {g.items.map((it) => (
+                          <div key={it.template_id} className="proposal-row">
+                            {/* Qty */}
+                            <div>
+                              <input
+                                className="input"
+                                type="number"
+                                value={it.qty == null ? "" : String(it.qty)}
+                                placeholder={it.qty == null ? "—" : ""}
+                                disabled={it.qty == null}
+                                onChange={(e) =>
+                                  patchPhaseGroupItem(ph.key, g.key, it.template_id, {
+                                    qty: e.target.value ? Number(e.target.value) : 0,
+                                  })
+                                }
+                              />
+                              {it.unit ? (
+                                <div className="muted" style={{ marginTop: 4 }}>
+                                  {it.unit}
+                                </div>
+                              ) : null}
+                            </div>
+
+                            {/* Label */}
+                            <div>
+                              <span className="proposal__text">{it.label}</span>
+                            </div>
+
+                            {/* Notes */}
+                            <div>
+                              <input
+                                className="input"
+                                value={it.notes ?? ""}
+                                placeholder="Notes…"
+                                onChange={(e) =>
+                                  patchPhaseGroupItem(ph.key, g.key, it.template_id, {
+                                    notes: e.target.value,
+                                  })
+                                }
+                              />
+                            </div>
+
+                            {/* Frequency */}
+                            <div>
+                              <select
+                                className="input"
+                                value={String(normalizeFreq((it as any).frequency) ?? defFreq)}
+                                onChange={(e) =>
+                                  patchPhaseGroupItem(ph.key, g.key, it.template_id, {
+                                    frequency: normalizeFreq(e.target.value) ?? defFreq,
+                                  })
+                                }
+                              >
+                                {FREQ_OPTIONS.map((o) => (
+                                  <option key={o.value} value={o.value}>
+                                    {o.label}
+                                  </option>
+                                ))}
+                              </select>
+                              <div className="muted" style={{ marginTop: 4 }}>
+                                Defaults: {ph.title?.toLowerCase().includes("month 1") ? "none" : "monthly"}
+                              </div>
+                            </div>
+
+                            {/* Included */}
+                            <div>
+                              <input
+                                type="checkbox"
+                                checked={it.included}
+                                onChange={(e) =>
+                                  patchPhaseGroupItem(ph.key, g.key, it.template_id, {
+                                    included: e.target.checked,
+                                  })
+                                }
+                              />
+                            </div>
+                          </div>
+                        ))}
                       </div>
                     </div>
-
-                    <div />
-
-                    <div className="card-grid">
-                      {g.items.map((it) => (
-                        <div key={it.template_id} className="proposal-row">
-                          <div>
-                            <input
-                              className="input"
-                              type="number"
-                              value={it.qty == null ? "" : String(it.qty)}
-                              placeholder={it.qty == null ? "—" : ""}
-                              disabled={it.qty == null}
-                              onChange={(e) =>
-                                patchPhaseGroupItem(ph.key, g.key, it.template_id, {
-                                  qty: e.target.value ? Number(e.target.value) : 0,
-                                })
-                              }
-                            />
-                            {it.unit ? (
-                              <div className="muted" style={{ marginTop: 4 }}>
-                                {it.unit}
-                              </div>
-                            ) : null}
-                          </div>
-
-                          <div>
-                            <span className="proposal__text">{it.label}</span>
-                          </div>
-
-                          <div>
-                            <input
-                              className="input"
-                              value={it.notes ?? ""}
-                              placeholder="Notes…"
-                              onChange={(e) =>
-                                patchPhaseGroupItem(ph.key, g.key, it.template_id, {
-                                  notes: e.target.value,
-                                })
-                              }
-                            />
-                          </div>
-
-                          <div>
-                            <input
-                              type="checkbox"
-                              checked={it.included}
-                              onChange={(e) =>
-                                patchPhaseGroupItem(ph.key, g.key, it.template_id, {
-                                  included: e.target.checked,
-                                })
-                              }
-                            />
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            ))}
+                  ))}
+                </div>
+              );
+            })}
           </div>
         ) : (
           <div className="muted">Pick a service and task groups will generate automatically.</div>
@@ -637,11 +747,9 @@ export default function DealProposalClient({
           </label>
 
           <div className="field">
-
             <SignaturePad
               value={editor.authorization_sig ?? ""}
               onChange={(dataUrl, hasInk) => {
-                // store only when ink exists (keeps DB clean)
                 setEditor((p) => ({
                   ...p,
                   authorization_sig: hasInk && dataUrl ? dataUrl : null,
@@ -650,7 +758,8 @@ export default function DealProposalClient({
             />
 
             <div className="muted" style={{ marginTop: 6 }}>
-              This signature is saved with the draft and can be embedded in the PDF (separate from the prospect’s signature).
+              This signature is saved with the draft and can be embedded in the PDF (separate from the
+              prospect’s signature).
             </div>
           </div>
         </div>
@@ -660,7 +769,12 @@ export default function DealProposalClient({
             Save draft
           </button>
 
-          <button className="create-btn" type="button" onClick={handleSubmit} disabled={!canSubmit || pending}>
+          <button
+            className="create-btn"
+            type="button"
+            onClick={handleSubmit}
+            disabled={!canSubmit || pending}
+          >
             Build & Send
           </button>
         </div>

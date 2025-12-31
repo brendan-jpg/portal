@@ -22,6 +22,15 @@ type Props = {
   onDraftChange?: (patch: Partial<TeamMember>) => void;
   onCreate?: () => void;
 
+  // ✅ NEW: create-only auth fields (do not store on TeamMember)
+  email?: string;
+  password?: string;
+  onEmailChange?: (next: string) => void;
+  onPasswordChange?: (next: string) => void;
+
+  // optional: disable Create button while pending
+  isPending?: boolean;
+
   /**
    * Back-compat only: keep prop so callers don't break,
    * but we intentionally do NOT render a Cancel button anymore.
@@ -49,6 +58,13 @@ export default function InlineTeamCard({
   mode = "edit",
   onDraftChange,
   onCreate,
+
+  email = "",
+  password = "",
+  onEmailChange,
+  onPasswordChange,
+  isPending,
+
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   onCancel,
 }: Props) {
@@ -108,6 +124,34 @@ export default function InlineTeamCard({
       </div>
 
       <div className="card__row__1">
+        {/* ✅ create-only auth fields */}
+        {isCreate ? (
+          <>
+            <div className="field">
+              <div className="label">Email</div>
+              <input
+                className="input"
+                type="email"
+                value={email}
+                onChange={(e) => onEmailChange?.(e.target.value)}
+                autoComplete="off"
+                inputMode="email"
+              />
+            </div>
+
+            <div className="field">
+              <div className="label">Temporary password</div>
+              <input
+                className="input"
+                type="password"
+                value={password}
+                onChange={(e) => onPasswordChange?.(e.target.value)}
+                autoComplete="new-password"
+              />
+            </div>
+          </>
+        ) : null}
+
         <div className="field">
           <div className="label">Display name</div>
           <input
@@ -122,7 +166,7 @@ export default function InlineTeamCard({
             onFocus={isCreate ? undefined : displayNameDraft.bind.onFocus}
             onBlur={isCreate ? undefined : displayNameDraft.bind.onBlur}
             onKeyDown={isCreate ? undefined : displayNameDraft.bind.onKeyDown}
-            autoFocus={isCreate}
+            autoFocus={!isCreate} // keep your old autofocus behavior if you want
           />
         </div>
 
@@ -189,8 +233,7 @@ export default function InlineTeamCard({
             value={isCreate ? (member.rev_share ?? "") : revShareDraft.draft}
             onChange={(e) => {
               const v = e.target.value;
-              if (isCreate)
-                patch({ rev_share: v === "" ? null : Number(v) } as any);
+              if (isCreate) patch({ rev_share: v === "" ? null : Number(v) } as any);
               else revShareDraft.setDraft(v);
             }}
             onFocus={isCreate ? undefined : revShareDraft.bind.onFocus}
@@ -204,7 +247,12 @@ export default function InlineTeamCard({
       {isCreate ? (
         <div className="inline-editor__footer">
           <div className="inline-editor__footer__right">
-            <button type="button" className="create-btn" onClick={onCreate}>
+            <button
+              type="button"
+              className="create-btn"
+              onClick={onCreate}
+              disabled={!!isPending}
+            >
               Create
             </button>
           </div>

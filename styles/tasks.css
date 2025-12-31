@@ -2,6 +2,7 @@
   cursor: pointer;
   background: var(--surface);
   border-radius: var(--radius-s);
+  max-width: 100%;
   z-index: 5;
   padding: var(--gap);
   border: 1px solid var(--border);
@@ -173,13 +174,12 @@ input.completed[type="checkbox"]:disabled {
 }
 
 .task-card .card__row__1 {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
+  display: grid;
+  grid-template-columns: .2fr 1fr 1fr .3fr .35fr .5fr;
+  gap: var(--gap);
 }
 
 .task-card .field {
-  min-width: 180px;
   flex: 1 1 180px;
 }
 

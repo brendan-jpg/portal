@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import Icon from "@/components/ui/icons";
+import Select, { type SelectOption } from "@/components/ui/Select";
 import { useInlineDraft } from "@/components/shared/useInlineDraft";
 import type { Company } from "@/lib/companies/types";
 import type { WebsiteCMS } from "@/lib/companies/types";
@@ -93,6 +94,25 @@ export default function InlineCompanyCard({
       : "") || "";
 
   const canSelectContact = primaryContactOptions.length > 0;
+
+  const primaryContactSelectOptions: SelectOption[] = React.useMemo(
+    () =>
+      primaryContactOptions.map((o) => ({
+        value: String(o.id),
+        label: o.label,
+      })),
+    [primaryContactOptions]
+  );
+
+  const websiteCmsOptions: SelectOption[] = React.useMemo(
+    () => [
+      { value: "wordpress", label: "WordPress" },
+      { value: "wix", label: "Wix" },
+      { value: "squarespace", label: "Squarespace" },
+      { value: "custom", label: "Custom / Other" },
+    ],
+    []
+  );
 
   /**
    * Text fields that should NOT save while typing (edit mode):
@@ -189,56 +209,58 @@ export default function InlineCompanyCard({
   const cardIcon = icon ?? defaultIcon();
 
   function loadScriptOnce(src: string) {
-  return new Promise<void>((resolve, reject) => {
-    const existing = document.querySelector(`script[src="${src}"]`);
-    if (existing) return resolve();
+    return new Promise<void>((resolve, reject) => {
+      const existing = document.querySelector(`script[src="${src}"]`);
+      if (existing) return resolve();
 
-    const s = document.createElement("script");
-    s.src = src;
-    s.async = true;
-    s.defer = true;
-    s.onload = () => resolve();
-    s.onerror = () => reject(new Error(`Failed to load ${src}`));
-    document.head.appendChild(s);
-  });
-}
-
-function normEmail(v: any): string {
-  return String(v ?? "").trim().toLowerCase();
-}
-
-function splitEmails(raw: string): string[] {
-  return (raw ?? "")
-    .split(/[,;\n]/g)
-    .map((s) => normEmail(s))
-    .filter(Boolean);
-}
-
-async function getGoogleAccessToken(scope: string) {
-  await loadScriptOnce("https://accounts.google.com/gsi/client");
-
-  // @ts-ignore
-  const google = window.google;
-  const CLIENT_ID = process.env.NEXT_PUBLIC_GOOGLE_OAUTH_CLIENT_ID;
-
-  if (!CLIENT_ID) throw new Error("Missing NEXT_PUBLIC_GOOGLE_OAUTH_CLIENT_ID");
-  if (!google?.accounts?.oauth2) throw new Error("Google Identity Services not available");
-
-  return new Promise<string>((resolve, reject) => {
-    const tokenClient = google.accounts.oauth2.initTokenClient({
-      client_id: CLIENT_ID,
-      scope,
-      callback: (resp: any) => {
-        if (resp?.access_token) resolve(resp.access_token);
-        else reject(new Error("No access_token returned"));
-      },
-      error_callback: (e: any) =>
-        reject(new Error(e?.message ?? JSON.stringify(e))),
+      const s = document.createElement("script");
+      s.src = src;
+      s.async = true;
+      s.defer = true;
+      s.onload = () => resolve();
+      s.onerror = () => reject(new Error(`Failed to load ${src}`));
+      document.head.appendChild(s);
     });
+  }
 
-    tokenClient.requestAccessToken({ prompt: "consent" });
-  });
-}
+  function normEmail(v: any): string {
+    return String(v ?? "").trim().toLowerCase();
+  }
+
+  function splitEmails(raw: string): string[] {
+    return (raw ?? "")
+      .split(/[,;\n]/g)
+      .map((s) => normEmail(s))
+      .filter(Boolean);
+  }
+
+  async function getGoogleAccessToken(scope: string) {
+    await loadScriptOnce("https://accounts.google.com/gsi/client");
+
+    // @ts-ignore
+    const google = window.google;
+    const CLIENT_ID = process.env.NEXT_PUBLIC_GOOGLE_OAUTH_CLIENT_ID;
+
+    if (!CLIENT_ID) throw new Error("Missing NEXT_PUBLIC_GOOGLE_OAUTH_CLIENT_ID");
+    if (!google?.accounts?.oauth2) {
+      throw new Error("Google Identity Services not available");
+    }
+
+    return new Promise<string>((resolve, reject) => {
+      const tokenClient = google.accounts.oauth2.initTokenClient({
+        client_id: CLIENT_ID,
+        scope,
+        callback: (resp: any) => {
+          if (resp?.access_token) resolve(resp.access_token);
+          else reject(new Error("No access_token returned"));
+        },
+        error_callback: (e: any) =>
+          reject(new Error(e?.message ?? JSON.stringify(e))),
+      });
+
+      tokenClient.requestAccessToken({ prompt: "consent" });
+    });
+  }
 
   // ===== Drive Folder (edit mode only) =====
   const [driveBusy, setDriveBusy] = React.useState(false);
@@ -249,14 +271,12 @@ async function getGoogleAccessToken(scope: string) {
       setDriveErr("");
       setDriveBusy(true);
 
-      // Collect client emails quickly (you can replace with a nicer UI later)
       const raw = window.prompt(
         "Client email(s) to share this folder with (comma-separated):",
         ""
       );
       const client_emails = splitEmails(raw ?? "");
 
-      // Minimal scope to create folder + set permissions (start broad; tighten later)
       const accessToken = await getGoogleAccessToken(
         "https://www.googleapis.com/auth/drive"
       );
@@ -281,7 +301,6 @@ async function getGoogleAccessToken(scope: string) {
         throw new Error(json?.error ?? `Request failed (${res.status})`);
       }
 
-      // Optimistically patch the company in the UI (no reload needed)
       patch({
         drive_folder_id: json.drive_folder_id,
         drive_folder_url: json.drive_folder_url,
@@ -294,8 +313,6 @@ async function getGoogleAccessToken(scope: string) {
       setDriveBusy(false);
     }
   }
-
-
 
   return (
     <div
@@ -333,20 +350,16 @@ async function getGoogleAccessToken(scope: string) {
           <div className="label">Primary contact</div>
 
           {canSelectContact ? (
-            <select
-              className="input"
-              value={company.primary_contact_id ?? ""}
-              onChange={(e) =>
-                patch({ primary_contact_id: e.target.value || null })
-              }
-            >
-              <option value="">—</option>
-              {primaryContactOptions.map((o) => (
-                <option key={o.id} value={o.id}>
-                  {o.label}
-                </option>
-              ))}
-            </select>
+            <Select
+              className="select"
+              ariaLabel="Primary contact"
+              value={company.primary_contact_id ? String(company.primary_contact_id) : null}
+              options={primaryContactSelectOptions}
+              placeholder="—"
+              allowNull
+              onChange={(next) => patch({ primary_contact_id: next } as any)}
+              disabled={false}
+            />
           ) : (
             <div className="input muted">{primaryContactLabel || "—"}</div>
           )}
@@ -412,19 +425,15 @@ async function getGoogleAccessToken(scope: string) {
 
         <div className="field">
           <div className="label">Website CMS</div>
-          <select
-            className="input"
-            value={(company.website_cms as any) ?? ""}
-            onChange={(e) =>
-              patch({ website_cms: (e.target.value || null) as WebsiteCMS })
-            }
-          >
-            <option value="">—</option>
-            <option value="wordpress">WordPress</option>
-            <option value="wix">Wix</option>
-            <option value="squarespace">Squarespace</option>
-            <option value="custom">Custom / Other</option>
-          </select>
+          <Select
+            className="select"
+            ariaLabel="Website CMS"
+            value={(company.website_cms as any) ? String(company.website_cms as any) : null}
+            options={websiteCmsOptions}
+            placeholder="—"
+            allowNull
+            onChange={(next) => patch({ website_cms: (next as WebsiteCMS | null) ?? null })}
+          />
         </div>
 
         <div className="field">
@@ -516,60 +525,60 @@ async function getGoogleAccessToken(scope: string) {
             </div>
           ) : null}
         </div>
-              {/* DRIVE (edit mode only) */}
-      {!isCreate ? (
-        <>
-          <div className="section-label">
-            <span className="section-label__text">Drive</span>
-            <span className="divider"></span>
-          </div>
 
-          <div className="card__row__1">
-            <div className="field" style={{ width: "100%" }}>
-              <div className="label">Company folder</div>
-
-              <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
-                {company.drive_folder_id ? (
-                  <>
-                    <a
-                      className="input"
-                      href={
-                        (company as any).drive_folder_url ??
-                        `https://drive.google.com/drive/folders/${(company as any).drive_folder_id}`
-                      }
-                      target="_blank"
-                      rel="noreferrer"
-                      style={{ width: "auto", padding: "10px 12px", textDecoration: "none" }}
-                    >
-                      Open Drive Folder
-                    </a>
-
-                    <div className="muted" style={{ fontSize: 12 }}>
-                      {(company as any).drive_folder_id}
-                    </div>
-                  </>
-                ) : (
-                  <button
-                    type="button"
-                    className="create-btn"
-                    onClick={createDriveFolder}
-                    disabled={driveBusy || !String(company.name ?? "").trim()}
-                  >
-                    {driveBusy ? "Creating…" : "Create Drive Folder"}
-                  </button>
-                )}
-              </div>
-
-              {driveErr ? (
-                <div className="muted" style={{ marginTop: 8 }}>
-                  <strong>Drive:</strong> {driveErr}
-                </div>
-              ) : null}
+        {/* DRIVE (edit mode only) */}
+        {!isCreate ? (
+          <>
+            <div className="section-label">
+              <span className="section-label__text">Drive</span>
+              <span className="divider"></span>
             </div>
-          </div>
-        </>
-      ) : null}
 
+            <div className="card__row__1">
+              <div className="field" style={{ width: "100%" }}>
+                <div className="label">Company folder</div>
+
+                <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
+                  {company.drive_folder_id ? (
+                    <>
+                      <a
+                        className="input"
+                        href={
+                          (company as any).drive_folder_url ??
+                          `https://drive.google.com/drive/folders/${(company as any).drive_folder_id}`
+                        }
+                        target="_blank"
+                        rel="noreferrer"
+                        style={{ width: "auto", padding: "10px 12px", textDecoration: "none" }}
+                      >
+                        Open Drive Folder
+                      </a>
+
+                      <div className="muted" style={{ fontSize: 12 }}>
+                        {(company as any).drive_folder_id}
+                      </div>
+                    </>
+                  ) : (
+                    <button
+                      type="button"
+                      className="create-btn"
+                      onClick={createDriveFolder}
+                      disabled={driveBusy || !String(company.name ?? "").trim()}
+                    >
+                      {driveBusy ? "Creating…" : "Create Drive Folder"}
+                    </button>
+                  )}
+                </div>
+
+                {driveErr ? (
+                  <div className="muted" style={{ marginTop: 8 }}>
+                    <strong>Drive:</strong> {driveErr}
+                  </div>
+                ) : null}
+              </div>
+            </div>
+          </>
+        ) : null}
       </div>
 
       {/* Create-mode footer (Cancel removed) */}

@@ -190,7 +190,7 @@ export default function InlineProjectCard({
 
         {/* Start date */}
         <div className="field">
-          <div className="label">Start date</div>
+          <div className="label">Date started</div>
 
           {isView ? (
             <div className="input input--static">
@@ -198,7 +198,7 @@ export default function InlineProjectCard({
             </div>
           ) : (
             <input
-              className="input"
+              className="input input--static"
               type="date"
               value={toDateInputValue(project.start_date)}
               onChange={(e) => patch({ start_date: e.target.value || null })}

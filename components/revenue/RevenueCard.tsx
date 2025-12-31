@@ -24,10 +24,6 @@ function fmtDateMDY(dateStr: string | null) {
   return d.toLocaleDateString("en-US");
 }
 
-/**
- * Project budget is now numeric in DB.
- * Keep this tolerant because Supabase "numeric" often arrives as string in JS.
- */
 function toBudgetNumber(v: unknown): number {
   if (v == null) return 0;
   if (typeof v === "number") return Number.isFinite(v) ? v : 0;
@@ -56,7 +52,7 @@ function taskTypeLabel(t: RevenueTaskRow) {
 
 /** Task DISPLAY (best available “name”) */
 function taskDisplayLabel(t: RevenueTaskRow) {
-  return t.task_type_custom?.trim() || t.task_types?.name || "(Untitled task)";
+  return t.task_type_custom?.trim() || t.task_types?.name;
 }
 
 function laborHours(t: RevenueTaskRow) {
@@ -144,7 +140,7 @@ export default function RevenueCard({
             <div className="label bottom-white">Task</div>
             <div className="label bottom-white">Type</div>
             <div className="label bottom-white">Completed</div>
-            <div className="label bottom-white">Owner</div>
+            <div className="label bottom-white">Completed by</div>
             <div className="label bottom-white">Cost</div>
             <div />
           </div>
@@ -164,9 +160,7 @@ export default function RevenueCard({
                   <div className="bottom-white">{qty}</div>
                   <div className="bottom-white">{taskDisplayLabel(t)}</div>
                   <div className="bottom-white">{taskTypeLabel(t) || "--"}</div>
-                  <div className="bottom-white">
-                    {fmtDateMDY(t.date_completed)}
-                  </div>
+                  <div className="bottom-white">{fmtDateMDY(t.date_completed)}</div>
                   <div className="bottom-white">
                     {t.completed_by_profile?.display_name ?? "--"}
                   </div>
@@ -211,9 +205,7 @@ export default function RevenueCard({
         <div className="sum">
           <div className="sum__stack">
             <div className="sum__label">Cost:</div>
-            <span className="sum__value sum__value--muted">
-              {fmtMoney(cost)}
-            </span>
+            <span className="sum__value sum__value--muted">{fmtMoney(cost)}</span>
           </div>
           <div className="sum__op">=</div>
         </div>

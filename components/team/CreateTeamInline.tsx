@@ -17,7 +17,6 @@ type Props = {
 
 const EMPTY_DRAFT: TeamMember = {
   id: "draft",
-  auth_user_id: null,
   display_name: null,
   department_id: null,
   role_id: null,
@@ -33,6 +32,11 @@ export default function CreateTeamInline({
   onClose,
 }: Props) {
   const [draft, setDraft] = React.useState<TeamMember>(EMPTY_DRAFT);
+
+  // ✅ local-only credentials (NOT part of TeamMember)
+  const [email, setEmail] = React.useState("");
+  const [password, setPassword] = React.useState("");
+
   const [error, setError] = React.useState("");
   const [isPending, startTransition] = React.useTransition();
 
@@ -42,23 +46,33 @@ export default function CreateTeamInline({
 
   function resetDraft() {
     setDraft(EMPTY_DRAFT);
+    setEmail("");
+    setPassword("");
     setError("");
   }
 
   function onCreate() {
     const payload: CreateTeamMemberInput = {
-      auth_user_id: draft.auth_user_id ?? null,
+      email: email.trim(),
+      password,
+
+      // profile fields
       display_name: (draft.display_name ?? "").trim() || null,
       department_id: draft.department_id ?? null,
       role_id: draft.role_id ?? null,
       wage: draft.wage ?? null,
       salary: draft.salary ?? null,
       rev_share: draft.rev_share ?? null,
+      email_confirm: true
     };
 
-    // Require something meaningful
-    if (!payload.display_name && !payload.auth_user_id) {
-      setError("Add a display name (or auth user id) to create a team member.");
+    // ✅ new requirements
+    if (!payload.email) {
+      setError("Email is required.");
+      return;
+    }
+    if (!payload.password || payload.password.length < 8) {
+      setError("Password must be at least 8 characters.");
       return;
     }
 
@@ -85,13 +99,18 @@ export default function CreateTeamInline({
       ) : null}
 
       <InlineTeamCard
-        member={draft}
-        departmentOptions={departmentOptions}
-        roleOptions={roleOptions}
-        mode="create"
-        onDraftChange={onDraftChange}
-        onCreate={onCreate}
-      />
+  member={draft}
+  departmentOptions={departmentOptions}
+  roleOptions={roleOptions}
+  mode="create"
+  onDraftChange={onDraftChange}
+  onCreate={onCreate}
+  email={email}
+  password={password}
+  onEmailChange={setEmail}
+  onPasswordChange={setPassword}
+  isPending={isPending}
+/>
     </div>
   );
 }

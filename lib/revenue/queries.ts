@@ -30,7 +30,7 @@ export async function getRevenuePageData(): Promise<RevenuePageData> {
         date_completed,
         task_type_custom,
         completed_by_user_id,
-        task_types:task_types (
+        task_type:task_types (
           name,
           parts_cost
         )
@@ -46,8 +46,9 @@ export async function getRevenuePageData(): Promise<RevenuePageData> {
 
   const projects: RevenueProjectRow[] = (data ?? []).map((p: any) => {
     const tasks: any[] = Array.isArray(p.tasks) ? p.tasks : [];
+
     for (const t of tasks) {
-      if (t?.completed_by_user_id) userIds.add(t.completed_by_user_id);
+      if (t?.completed_by_user_id) userIds.add(String(t.completed_by_user_id));
     }
 
     return {
@@ -64,7 +65,9 @@ export async function getRevenuePageData(): Promise<RevenuePageData> {
         time_minute: t.time_minute ?? null,
         date_completed: t.date_completed ?? null,
         task_type_custom: t.task_type_custom ?? null,
-        task_types: t.task_types ?? null,
+
+        // normalize to match RevenueTaskRow: { task_types: { name, parts_cost } }
+        task_types: t.task_type ?? null,
 
         // we’ll hydrate this next
         completed_by_profile: null,
@@ -90,7 +93,7 @@ export async function getRevenuePageData(): Promise<RevenuePageData> {
     profileByAuthId = new Map(
       (profiles ?? [])
         .filter((r: any) => r?.auth_user_id)
-        .map((r: any) => [r.auth_user_id as string, r as ProfileRow])
+        .map((r: any) => [String(r.auth_user_id), r as ProfileRow])
     );
   }
 
@@ -111,7 +114,6 @@ export async function getRevenuePageData(): Promise<RevenuePageData> {
         task_types: t.task_types,
         completed_by_profile: prof
           ? {
-              auth_user_id: prof.auth_user_id ?? null,
               display_name: prof.display_name ?? null,
               wage: prof.wage ?? null,
             }

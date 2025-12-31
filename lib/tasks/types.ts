@@ -10,7 +10,6 @@ export type Task = {
 
   frequency?: string | null;
 
-  // ✅ Variant A (canonical + custom)
   task_type_id?: string | null;
   task_type_custom?: string | null;
 

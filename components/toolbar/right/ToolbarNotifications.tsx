@@ -9,7 +9,9 @@ export type ToolbarNotification = {
   title: string;
   body?: string | null;
   href?: string | null;
-  createdAtLabel?: string | null; // e.g. "2m", "Today", "Dec 22"
+  createdAtLabel?: string | null;
+  subtitle?: string | null;
+  meta?: Array<{ label: string; value?: string | null }> | null;
   unread?: boolean;
 };
 
@@ -171,7 +173,21 @@ function NotificationRow({ n, onPick }: { n: ToolbarNotification; onPick: () => 
         ) : null}
       </div>
 
-      {n.body ? <div className="toolbar-notifs__rowBody">{n.body}</div> : null}
+      {n.subtitle ? (
+  <div className="toolbar-notifs__rowBody">{n.subtitle}</div>
+) : null}
+
+{n.meta?.length ? (
+  <div className="toolbar-notifs__rowMeta">
+    {n.meta.map((m, idx) => (
+      <span key={`${m.label}-${idx}`} className="toolbar-notifs__pill">
+        <span className="toolbar-notifs__pillLabel">{m.label}:</span>{" "}
+        <span className="toolbar-notifs__pillValue">{m.value ?? "—"}</span>
+      </span>
+    ))}
+  </div>
+) : null}
+
     </>
   );
 

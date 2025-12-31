@@ -38,14 +38,20 @@ function fmtDateMDY(dateStr: string | null) {
   return d.toLocaleDateString("en-US");
 }
 
+/** Type label (if you ever want a separate column) */
 function taskTypeLabel(t: PayrollTaskRow) {
-  return t.task_types?.name ?? t.task_type_custom ?? "";
+  return t.task_types?.name?.trim() || t.task_type_custom?.trim() || "";
 }
 
+/** Best “task title” */
 function taskDisplayLabel(t: PayrollTaskRow) {
-  return (t.name ?? "").trim() || "(Untitled task)";
+  return (
+    t.task_type_custom?.trim() ||
+    t.task_types?.name?.trim() ||
+    t.name?.trim() ||
+    "(Untitled task)"
+  );
 }
-
 
 export default function ContractorPayrollCard({
   member,
@@ -133,7 +139,14 @@ export default function ContractorPayrollCard({
                 >
                   <div className="bottom-white">{qty}</div>
 
-                  <div className="bottom-white">{taskDisplayLabel(t)}</div>
+                  <div className="bottom-white">
+                    {taskDisplayLabel(t)}
+                    {/* If you want a subtle type hint under it, uncomment:
+                    <div className="muted" style={{ fontSize: 12, marginTop: 2 }}>
+                      {taskTypeLabel(t) || ""}
+                    </div>
+                    */}
+                  </div>
 
                   <div className="bottom-white">
                     {t.projects?.display_name ?? "--"}

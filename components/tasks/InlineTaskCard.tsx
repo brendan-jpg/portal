@@ -146,10 +146,49 @@ export default function InlineTaskCard({
   );
 
   const isContractor = roleSlug === "contractor";
-  const [uiError, setUiError] = React.useState("");
+
+  // message that shows in the BAR (right side) and fades out
+  const [barError, setBarError] = React.useState<string>("");
+  const [barErrorVisible, setBarErrorVisible] = React.useState(false);
+  const barErrorTimerRef = React.useRef<number | null>(null);
+
+  // transient red outline ONLY while the bar error is visible
+  const showTimeDanger = isContractor && barErrorVisible;
+
+  function showBarError(msg: string) {
+    // clear any prior timer
+    if (barErrorTimerRef.current) {
+      window.clearTimeout(barErrorTimerRef.current);
+      barErrorTimerRef.current = null;
+    }
+
+    setBarError(msg);
+    setBarErrorVisible(true);
+
+    // fade out after a few seconds
+    barErrorTimerRef.current = window.setTimeout(() => {
+      setBarErrorVisible(false);
+      // clear text after fade window, so you can animate opacity in CSS if you want
+      window.setTimeout(() => setBarError(""), 250);
+    }, 2600);
+  }
+
+  React.useEffect(() => {
+    return () => {
+      if (barErrorTimerRef.current) {
+        window.clearTimeout(barErrorTimerRef.current);
+        barErrorTimerRef.current = null;
+      }
+    };
+  }, []);
 
   function patch(p: Partial<Task>) {
-    setUiError("");
+    // any successful interaction clears the bar message immediately
+    if (barError) {
+      setBarErrorVisible(false);
+      setBarError("");
+    }
+
     if (isCreate) onDraftChange?.(p);
     else onPatchTask?.(task.id, p);
   }
@@ -252,8 +291,7 @@ export default function InlineTaskCard({
 
   function handleToggleComplete(next: boolean) {
     if (next && contractorTimeInvalid) {
-      setUiError("Enter time before completing.");
-      if (!expanded) setExpanded(true);
+      showBarError("Enter time before completing.");
       return;
     }
 
@@ -274,6 +312,8 @@ export default function InlineTaskCard({
       aria-expanded={expanded ? "true" : "false"}
       data-mode={mode}
     >
+      {/* NOTE: bar is ONE button so clicking empty bar toggles.
+          We stopPropagation on time + checkbox so those don't toggle. */}
       <button
         type="button"
         className="task-card__bar"
@@ -295,20 +335,43 @@ export default function InlineTaskCard({
             {projectLabel ? (
               <>
                 <span className="task-card__pipe"> | </span>
-                <span data-entity="project" className="task-card__project">{projectLabel}</span>
+                <span data-entity="project" className="task-card__project">
+                  {projectLabel}
+                </span>
               </>
             ) : null}
           </span>
         </span>
 
         <span className="task-card__bar-right">
+          {/* Error message lives in the BAR and fades */}
+          {barError ? (
+            <span
+              className="task-card__bar-error"
+              role="alert"
+              aria-live="polite"
+              onClick={stopBarToggle}
+              onMouseDown={stopBarToggle}
+              style={{
+                marginRight: 10,
+                color: "var(--danger)",
+                opacity: barErrorVisible ? 1 : 0,
+                transition: "opacity 250ms ease",
+                whiteSpace: "nowrap",
+              }}
+            >
+              {barError}
+            </span>
+          ) : null}
+
           {/* Contractor-only time fields in the top bar */}
-          {!isCreate && isContractor ? (
+          {isContractor ? (
             <span
               className="task-card__time"
               onClick={stopBarToggle}
               onMouseDown={stopBarToggle}
               style={{ display: "inline-flex", gap: 6, alignItems: "center" }}
+              title={showTimeDanger ? "Time is required before completing." : ""}
             >
               <select
                 className="input task-time__hours"
@@ -316,12 +379,18 @@ export default function InlineTaskCard({
                 onChange={(e) =>
                   patch({
                     time_hour: e.target.value,
-                    // safety: ensure minute isn't null if DB has old rows
                     time_minute: task.time_minute ?? "0",
                   })
                 }
                 aria-label="Hours"
-                style={{ width: 64, padding: "6px 8px" }}
+                aria-required="true"
+                style={{
+                  width: 64,
+                  padding: "6px 8px",
+                  outline: showTimeDanger
+                    ? "2px solid var(--danger, #c33)"
+                    : undefined,
+                }}
               >
                 {HOUR_OPTIONS.map((v) => (
                   <option key={v} value={v}>
@@ -336,12 +405,18 @@ export default function InlineTaskCard({
                 onChange={(e) =>
                   patch({
                     time_minute: e.target.value,
-                    // safety: ensure hour isn't null if DB has old rows
                     time_hour: task.time_hour ?? "0",
                   })
                 }
                 aria-label="Minutes"
-                style={{ width: 72, padding: "6px 8px" }}
+                aria-required="true"
+                style={{
+                  width: 72,
+                  padding: "6px 8px",
+                  outline: showTimeDanger
+                    ? "2px solid var(--danger, #c33)"
+                    : undefined,
+                }}
               >
                 {MINUTE_OPTIONS.map((v) => (
                   <option key={v} value={v}>
@@ -374,16 +449,6 @@ export default function InlineTaskCard({
 
       {expanded ? (
         <div className="task-card__body">
-          {uiError ? (
-            <div
-              className="muted"
-              style={{ marginBottom: 10, color: "var(--danger, #c33)" }}
-              role="alert"
-            >
-              {uiError}
-            </div>
-          ) : null}
-
           <div className="card__row__1">
             <div className="field">
               <div className="label">Qty</div>
@@ -417,12 +482,22 @@ export default function InlineTaskCard({
                   if (isCreate) {
                     const raw = (taskInputDraft.draft ?? "").trim();
                     if (!raw)
-                      patch({ task_type_id: null, task_type_custom: null } as any);
+                      patch({
+                        task_type_id: null,
+                        task_type_custom: null,
+                      } as any);
                     else {
                       const match = findOptionByLabel(taskTypeOptions, raw);
                       if (match)
-                        patch({ task_type_id: match.id, task_type_custom: null } as any);
-                      else patch({ task_type_id: null, task_type_custom: raw } as any);
+                        patch({
+                          task_type_id: match.id,
+                          task_type_custom: null,
+                        } as any);
+                      else
+                        patch({
+                          task_type_id: null,
+                          task_type_custom: raw,
+                        } as any);
                     }
                     return;
                   }
@@ -452,7 +527,10 @@ export default function InlineTaskCard({
               <div className="label">Project</div>
               <Select
                 value={task.project_id ?? null}
-                options={projectOptions.map((o) => ({ value: o.id, label: o.label }))}
+                options={projectOptions.map((o) => ({
+                  value: o.id,
+                  label: o.label,
+                }))}
                 placeholder="—"
                 onChange={(next) => patch({ project_id: next })}
               />
@@ -472,7 +550,10 @@ export default function InlineTaskCard({
               <div className="label">Freq</div>
               <Select
                 value={freqValue ?? null}
-                options={FREQ_OPTIONS.map((o) => ({ value: o.value, label: o.label }))}
+                options={FREQ_OPTIONS.map((o) => ({
+                  value: o.value,
+                  label: o.label,
+                }))}
                 placeholder="None"
                 allowNull={false}
                 onChange={(next) =>
@@ -485,7 +566,10 @@ export default function InlineTaskCard({
               <div className="label">Assignee</div>
               <Select
                 value={task.owner_user_id ?? null}
-                options={ownerOptions.map((o) => ({ value: o.id, label: o.label }))}
+                options={ownerOptions.map((o) => ({
+                  value: o.id,
+                  label: o.label,
+                }))}
                 placeholder="—"
                 onChange={(next) => patch({ owner_user_id: next })}
               />
@@ -514,7 +598,9 @@ export default function InlineTaskCard({
             <textarea
               className="input"
               rows={5}
-              value={isCreate ? String(task.work_completed_links ?? "") : linksDraft.draft}
+              value={
+                isCreate ? String(task.work_completed_links ?? "") : linksDraft.draft
+              }
               placeholder="One URL per line"
               onChange={(e) => {
                 const v = e.target.value;
@@ -544,7 +630,7 @@ export default function InlineTaskCard({
                 <textarea className="input" rows={2} placeholder="Add a comment..." />
               </div>
 
-              <button type="button" className="btn btn--wide" style={{ marginTop: 10 }}>
+              <button type="button" className="create-btn btn--wide" style={{ marginTop: 10 }}>
                 Add comment
               </button>
             </>
