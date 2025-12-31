@@ -10,7 +10,6 @@ import type { DealAction } from "@/lib/deals/deal-actions/types";
 import DealsBoard from "@/components/deals/DealsBoard";
 import DealCard, {
   type DealServiceOption,
-  type DealBudgetOption,
 } from "@/components/deals/DealsCard";
 import CreateDealInline from "@/components/deals/CreateDealInline";
 
@@ -24,7 +23,6 @@ type Props = {
 
   stageOptions: { value: DealStage; label: string }[];
   serviceOptions: DealServiceOption[];
-  budgetOptions: DealBudgetOption[];
 
   onPatchDeal: (dealId: string, patch: Partial<Deal>) => Promise<Deal>;
 
@@ -45,7 +43,6 @@ export default function DealsView({
   actionsByDealId,
   stageOptions,
   serviceOptions,
-  budgetOptions,
   onPatchDeal,
   onCreateAction,
 
@@ -133,7 +130,6 @@ export default function DealsView({
             <CreateDealInline
               stageOptions={stageOptions as any}
               serviceOptions={serviceOptions}
-              budgetOptions={budgetOptions}
               onCreate={onCreateDeal}
               onCreated={() => onExitCreate()}
               onClose={onExitCreate}
@@ -144,7 +140,6 @@ export default function DealsView({
               deal={selectedDeal}
               stageOptions={stageOptions as any}
               serviceOptions={serviceOptions}
-              budgetOptions={budgetOptions}
               onPatchDeal={handlePatchDeal}
               onCreateAction={onCreateAction}
               actions={actionsByDealId[selectedDeal.id] ?? []}
