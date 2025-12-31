@@ -194,10 +194,12 @@ export default function LeadsListClient({ leads, ownerOptions, onEmailLead }: Pr
   }
 
   const ownerSelectOptions: SelectOption[] = React.useMemo(() => {
-    // Don't include "Unassigned" - Select's allowNull handles null/placeholder
-    return ownerOptions
-      .filter((o) => o?.id)
-      .map((o) => ({ value: o.id, label: o.label }));
+    // Map all owner options to SelectOption format
+    // The Select component's allowNull prop handles showing "Unassigned" placeholder
+    return ownerOptions.map((o) => ({ 
+      value: o.id, 
+      label: o.label 
+    }));
   }, [ownerOptions]);
 
   async function onOwnerChange(leadId: string, next: string | null) {
@@ -221,32 +223,29 @@ export default function LeadsListClient({ leads, ownerOptions, onEmailLead }: Pr
       <div className="card-grid">
         {leads.length === 0 ? (
           <div className="empty">
-            <div className="empty__title">No leads found</div>
-            <div className="muted">Try a different search or filter.</div>
+            <span className="muted">No leads found</span>
           </div>
         ) : (
           leads.map((l) => {
             const isOpen = isThreadOpen(l.id);
-            const isLoading = loadingLeadId === l.id;
             const msgs = messagesByLead[l.id];
+            const isLoading = loadingLeadId === l.id;
             const err = errorByLead[l.id];
 
-            const companyLine = cleanText(l.company_name);
-
-            const ownerValue =
-              l.owner_user_id == null ? "unassigned" : l.owner_user_id;
-
-            const ownerSaving = !!ownerSavingByLead[l.id];
+            const ownerValue = l.owner_user_id;
+            const ownerSaving = ownerSavingByLead[l.id] ?? false;
             const ownerErr = ownerErrByLead[l.id];
 
+            const companyLine =
+              l.company_name && l.company_name !== leadDisplayName(l)
+                ? l.company_name
+                : "";
+
             return (
-              <div
-                key={l.id}
-                className={`lead-card ${isOpen ? "is-open" : ""}`}
-                ref={isOpen ? openCardRef : null}
-              >
+              <div key={l.id} className="lead-card-wrap">
                 <div
-                  className="lead-card__main"
+                  className="card lead-card"
+                  ref={isOpen ? openCardRef : null}
                   onClick={(e) => e.stopPropagation()}
                 >
                   {/* TOP */}
@@ -312,15 +311,15 @@ export default function LeadsListClient({ leads, ownerOptions, onEmailLead }: Pr
                           </div>
 
                           {/* ✅ Owner select */}
-                          <div className="lead-details__item">
+                          <div className="field">
                             <div className="muted">Owner</div>
-                            <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                            <div>
                               <Select
-                                value={ownerValue}
+                                value={ownerValue ?? null}
                                 options={ownerSelectOptions}
-                                placeholder="Unassigned"
+                               
                                 onChange={(next) => onOwnerChange(l.id, next)}
-                                className={ownerSaving ? "is-loading" : undefined}
+                              
                                 ariaLabel="Lead owner"
                               />
                               {ownerSaving ? <span className="muted">Saving…</span> : null}

@@ -24,10 +24,21 @@ const CREATED_OPTIONS: PmFilterOption<LeadCreatedKey>[] = [
   { value: "created_desc", label: "Newest first" },
 ];
 
+// ✅ your canonical lead statuses
+const LEAD_STATUSES = ["new", "outbound", "inbound", "converted", "lost"] as const;
+export type LeadStatus = (typeof LEAD_STATUSES)[number];
+
+function labelizeStatus(s: string) {
+  // "new" -> "New", "outbound" -> "Outbound"
+  return s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
+}
+
 export default function LeadsFilters({
   statusVal,
   onStatusChange,
-  statusOptions,
+  // keeping this prop so you don't have to refactor callers,
+  // but the UI options will be locked to LEAD_STATUSES
+  statusOptions: _statusOptions,
 
   ownerId,
   onOwnerChange,
@@ -54,11 +65,9 @@ export default function LeadsFilters({
   const statusFilterOptions: PmFilterOption<string>[] = React.useMemo(
     () => [
       { value: "all", label: "All" },
-      ...statusOptions
-        .filter(Boolean)
-        .map((s) => ({ value: String(s), label: String(s) })),
+      ...LEAD_STATUSES.map((s) => ({ value: s, label: labelizeStatus(s) })),
     ],
-    [statusOptions]
+    []
   );
 
   const ownerFilterOptions: PmFilterOption<string>[] = React.useMemo(

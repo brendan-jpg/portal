@@ -18,7 +18,15 @@ const DEAL_SELECT = `
   website,
   display_name,
   created_at,
-  updated_at
+  updated_at,
+
+  source_lead_id,
+  is_locked,
+  locked_at,
+  locked_reason,
+  converted_project_id,
+  converted_at,
+  signed_proposal_path
 `;
 
 export async function createDeal(input: CreateDealInput): Promise<Deal> {
@@ -36,6 +44,9 @@ export async function createDeal(input: CreateDealInput): Promise<Deal> {
     email: input.email ?? null,
     phone: input.phone ?? null,
     website: input.website ?? null,
+
+    // ✅ lead linkage (for conversion)
+    source_lead_id: input.source_lead_id ?? null,
   };
 
   const { data, error } = await supabase
@@ -45,6 +56,22 @@ export async function createDeal(input: CreateDealInput): Promise<Deal> {
     .single();
 
   if (error) throw new Error(error.message);
+
+  // ✅ If this deal was created from a lead, mark that lead converted
+  if (input.source_lead_id) {
+    const { error: leadErr } = await supabase
+      .from("leads")
+      .update({
+        status: "converted",
+        converted_at: new Date().toISOString(),
+        converted_deal_id: data.id,
+      })
+      .eq("id", input.source_lead_id);
+
+    if (leadErr) throw new Error(leadErr.message);
+
+    revalidatePath("/leads");
+  }
 
   revalidatePath("/deals");
   return data as Deal;
@@ -62,7 +89,6 @@ export async function moveDealStage(dealId: string, stage: DealStage) {
 export async function patchDeal(dealId: string, patch: Partial<Deal>) {
   const supabase = await supabaseServer();
 
-  // Whitelist allowed patch keys
   const allowed: (keyof Deal)[] = [
     "company_name",
     "service_category_id",
@@ -73,6 +99,9 @@ export async function patchDeal(dealId: string, patch: Partial<Deal>) {
     "email",
     "phone",
     "website",
+
+    // keep these patchable if you want, otherwise remove:
+    "signed_proposal_path",
   ];
 
   const safePatch: Partial<Deal> = {};

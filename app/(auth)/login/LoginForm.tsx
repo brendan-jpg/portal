@@ -25,7 +25,7 @@ export default function LoginForm({ next }: { next: string }) {
     setLoading(false);
     if (error) return setError(error.message);
 
-    router.replace(`/auth/post-sign-in?next=${encodeURIComponent(next)}`);
+    router.replace(`/post-sign-in?next=${encodeURIComponent(next)}`);
   }
 
   return (

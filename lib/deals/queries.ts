@@ -1,33 +1,39 @@
 import { supabaseServer } from "@/lib/supabase/server";
 import type { Deal } from "./types";
 
+const DEAL_SELECT = `
+  id,
+  company_name,
+  stage,
+  budget,
+  service_category_id,
+  first_name,
+  last_name,
+  email,
+  phone,
+  website,
+  display_name,
+  created_at,
+  updated_at,
+  is_locked,
+  locked_at,
+  locked_reason,
+  converted_project_id,
+  converted_at
+`;
+
 export async function getDeals(): Promise<Deal[]> {
   const supabase = await supabaseServer();
 
   const { data, error } = await supabase
     .from("deals")
-    .select(`
-      id,
-      company_name,
-      stage,
-      budget,
-      service_category_id,
-      first_name,
-      last_name,
-      email,
-      phone,
-      website,
-      display_name,
-      created_at,
-      updated_at
-    `)
+    .select(DEAL_SELECT)
     .order("created_at", { ascending: false });
 
   if (error) throw new Error(error.message);
 
   return (data ?? []) as Deal[];
 }
-
 
 export async function getDealServiceOptions(): Promise<
   { id: string; label: string }[]
@@ -45,7 +51,6 @@ export async function getDealServiceOptions(): Promise<
   return (data ?? []).map((s: any) => ({ id: s.id, label: s.name }));
 }
 
-
 export async function getDealById(dealId: string): Promise<Deal | null> {
   const supabase = await supabaseServer();
 
@@ -53,21 +58,7 @@ export async function getDealById(dealId: string): Promise<Deal | null> {
 
   const { data, error } = await supabase
     .from("deals")
-    .select(`
-      id,
-      company_name,
-      stage,
-      budget,
-      service_category_id,
-      first_name,
-      last_name,
-      email,
-      phone,
-      website,
-      display_name,
-      created_at,
-      updated_at
-    `)
+    .select(DEAL_SELECT)
     .eq("id", dealId)
     .maybeSingle();
 

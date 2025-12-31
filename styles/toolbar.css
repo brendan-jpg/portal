@@ -267,9 +267,9 @@
   width: 36px;
   height: 36px;
   border-radius: var(--radius-s);
-  background: var(--surface);
+  background: var(--surface-elevated);
   border: 1px solid var(--border);
-  box-shadow: var(--shadow-out);
+  box-shadow: var(--shadow-soft);
   color: var(--accent);
   flex: 0 0 auto;
 }

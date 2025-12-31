@@ -200,6 +200,10 @@
 
 .footer-chip:active { transform: translateY(1px); }
 
+.logout-btn {
+  cursor: pointer;
+}
+
 .logout-btn:hover,
 .logout-btn:focus-visible {
   color: var(--danger);

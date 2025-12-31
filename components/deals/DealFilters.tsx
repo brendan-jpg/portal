@@ -10,7 +10,6 @@ export type IndustryKey = "all" | "placeholder";
 export default function DealFilters({
   budgetVal,
   onBudgetChange,
-  budgetOptions,
 
   serviceId,
   onServiceChange,
@@ -21,9 +20,8 @@ export default function DealFilters({
 
   onClear,
 }: {
-  budgetVal: string;
-  onBudgetChange: (next: string) => void;
-  budgetOptions: PmFilterOption<string>[];
+  budgetVal: "all" | "highest" | "lowest";
+  onBudgetChange: (next: "all" | "highest" | "lowest") => void;
 
   serviceId: string;
   onServiceChange: (next: string) => void;
@@ -37,6 +35,14 @@ export default function DealFilters({
   const industryOptions: PmFilterOption<IndustryKey>[] = [
     { value: "all", label: "All" },
     { value: "placeholder", label: "Industry (coming soon)" },
+  ];
+
+  const budgetOptions: PmFilterOption<
+    "all" | "highest" | "lowest"
+  >[] = [
+    { value: "all", label: "All" },
+    { value: "highest", label: "Highest budget" },
+    { value: "lowest", label: "Lowest budget" },
   ];
 
   return (

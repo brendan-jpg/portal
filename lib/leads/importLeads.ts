@@ -12,17 +12,19 @@ export type ImportLeadRow = {
   company_name?: string | null;
   phone?: string | null;
   website?: string | null;
-  status?: string | null;        // from CSV (string)
-  owner_user_id?: string | null; // optional UUID
+  status?: string | null; // from CSV (string)
+  owner_user_id?: string | null; // optional UUID (auth.users.id OR user_profiles.id)
   notes?: string | null;
   source?: string | null;
 };
 
-// If you want strict validation, list your enum values here.
-// If you don’t know them right now, leave it empty and we’ll just default to 'new'.
+// Your canonical lead statuses
 const ALLOWED_STATUSES = new Set<string>([
   "new",
-  // add yours: "contacted", "qualified", "won", "lost", etc.
+  "outbound",
+  "inbound",
+  "converted",
+  "lost",
 ]);
 
 function isBlank(v: any) {
@@ -60,17 +62,17 @@ type LeadDBRow = {
   phone: string | null;
   website: string | null;
   status: string; // enum in DB
-  owner_user_id: string | null;
+  owner_user_id: string | null; // auth.users.id
   notes: string | null;
   source: string | null;
 };
 
 export async function importLeadsAction(args: {
   rows: ImportLeadRow[];
-  mode?: ImportMode;                 // default: update_blanks
-  default_owner_user_id?: string | null;
-  default_status?: string | null;    // if provided AND valid, used when CSV blank
-  source?: string;                   // default: "csv_import"
+  mode?: ImportMode; // default: update_blanks
+  default_owner_user_id?: string | null; // auth.users.id OR user_profiles.id
+  default_status?: string | null; // if provided AND valid, used when CSV blank
+  source?: string; // default: "csv_import"
 }): Promise<{
   import_batch_id: string;
   received: number;
@@ -111,7 +113,7 @@ export async function importLeadsAction(args: {
     let status = pickText(r.status);
     if (status) status = status.toLowerCase();
 
-    // If you provided allowed statuses, enforce them:
+    // enforce allowed statuses
     if (status && ALLOWED_STATUSES.size && !ALLOWED_STATUSES.has(status)) {
       status = null;
     }
@@ -119,7 +121,11 @@ export async function importLeadsAction(args: {
     // default_status: only apply if CSV status is blank AND default is valid
     let defaultStatus = pickText(args.default_status);
     if (defaultStatus) defaultStatus = defaultStatus.toLowerCase();
-    if (defaultStatus && ALLOWED_STATUSES.size && !ALLOWED_STATUSES.has(defaultStatus)) {
+    if (
+      defaultStatus &&
+      ALLOWED_STATUSES.size &&
+      !ALLOWED_STATUSES.has(defaultStatus)
+    ) {
       defaultStatus = null;
     }
     if (!status && defaultStatus) status = defaultStatus;
@@ -132,7 +138,8 @@ export async function importLeadsAction(args: {
       phone: normPhone(r.phone),
       website: pickText(r.website),
       status, // possibly null
-      owner_user_id: pickText(r.owner_user_id) ?? pickText(args.default_owner_user_id),
+      owner_user_id:
+        pickText(r.owner_user_id) ?? pickText(args.default_owner_user_id),
       notes: pickText(r.notes),
     });
   });
@@ -149,24 +156,119 @@ export async function importLeadsAction(args: {
     };
   }
 
+  const admin = supabaseAdmin();
+
+  /**
+   * OWNER NORMALIZATION (FK SAFE)
+   * -----------------------------------------
+   * leads.owner_user_id FK -> auth.users(id)
+   *
+   * Your imports may provide either:
+   *  - an auth.users.id (valid as-is), OR
+   *  - a user_profiles.id (needs translation -> user_profiles.auth_user_id)
+   *
+   * This step:
+   * 1) builds a map of profile.id -> auth_user_id
+   * 2) replaces any provided owner_user_id that matches a profile.id
+   * 3) validates remaining owner_user_id values exist as some user_profiles.auth_user_id
+   *    (so we don't blow up the whole upsert chunk with FK violations)
+   */
+  const rawOwnerIds = Array.from(
+    new Set(
+      normalized
+        .map((r) => (r.owner_user_id ? String(r.owner_user_id) : ""))
+        .filter(Boolean)
+    )
+  );
+
+  if (rawOwnerIds.length) {
+    // 1) map profile.id -> auth_user_id for provided ids that happen to be profile ids
+    const profileIdToAuth = new Map<string, string>();
+
+    for (const c of chunk(rawOwnerIds, 200)) {
+      const { data, error } = await admin
+        .from("user_profiles")
+        .select("id, auth_user_id")
+        .in("id", c);
+
+      if (error)
+        throw new Error(
+          `importLeadsAction: owner translate failed: ${error.message}`
+        );
+
+      for (const row of data ?? []) {
+        const pid = row?.id ? String(row.id) : "";
+        const auid = row?.auth_user_id ? String(row.auth_user_id) : "";
+        if (pid && auid) profileIdToAuth.set(pid, auid);
+      }
+    }
+
+    // Apply translation for any that matched profile ids
+    for (const r of normalized) {
+      if (r.owner_user_id && profileIdToAuth.has(r.owner_user_id)) {
+        r.owner_user_id = profileIdToAuth.get(r.owner_user_id)!;
+      }
+    }
+
+    // 2) Validate any remaining owner_user_id is actually an auth_user_id present in user_profiles
+    // (We can’t query auth.users directly via PostgREST; this is the safest public check you have.)
+    const authOwnerIds = Array.from(
+      new Set(
+        normalized
+          .map((r) => (r.owner_user_id ? String(r.owner_user_id) : ""))
+          .filter(Boolean)
+      )
+    );
+
+    if (authOwnerIds.length) {
+      const validAuthOwners = new Set<string>();
+
+      for (const c of chunk(authOwnerIds, 200)) {
+        const { data, error } = await admin
+          .from("user_profiles")
+          .select("auth_user_id")
+          .in("auth_user_id", c);
+
+        if (error)
+          throw new Error(
+            `importLeadsAction: owner validate failed: ${error.message}`
+          );
+
+        for (const row of data ?? []) {
+          if (row?.auth_user_id) validAuthOwners.add(String(row.auth_user_id));
+        }
+      }
+
+      // Null out invalid owner ids so FK doesn't explode; DB trigger can default to founder
+      for (const r of normalized) {
+        if (r.owner_user_id && !validAuthOwners.has(r.owner_user_id)) {
+          r.owner_user_id = null;
+        }
+      }
+    }
+  }
+
   // 2) fetch existing by email
   const emails = normalized.map((r) => r.email);
   const emailChunks = chunk(emails, 200);
   const existingByEmail = new Map<string, LeadDBRow>();
 
-  const admin = supabaseAdmin();
-
   for (const c of emailChunks) {
     const { data, error } = await admin
       .from("leads")
-      .select("id,email,first_name,last_name,company_name,phone,website,status,owner_user_id,notes")
+      .select(
+        "id,email,first_name,last_name,company_name,phone,website,status,owner_user_id,notes"
+      )
       .in("email", c);
 
-    if (error) throw new Error(`importLeadsAction: fetch existing failed: ${error.message}`);
+    if (error)
+      throw new Error(
+        `importLeadsAction: fetch existing failed: ${error.message}`
+      );
     for (const row of data ?? []) existingByEmail.set(row.email, row as LeadDBRow);
   }
 
-  // 3) build upsert rows (IMPORTANT: for inserts, omit status if null to allow DB default)
+  // 3) build upsert rows
   const toUpsert: any[] = [];
   let skipped = 0;
 
@@ -175,19 +277,22 @@ export async function importLeadsAction(args: {
 
     if (!ex) {
       const insertRow: any = {
+        // id omitted so DB default can apply
         email: r.email,
         first_name: r.first_name ?? null,
         last_name: r.last_name ?? null,
         company_name: r.company_name ?? null,
         phone: r.phone ?? null,
         website: r.website ?? null,
-        owner_user_id: r.owner_user_id ?? null,
+        owner_user_id: r.owner_user_id ?? null, // FK-safe (auth id) or null
         notes: r.notes ?? null,
         source,
         import_batch_id,
       };
+
       // only include status if present; otherwise DB default 'new'
       if (!isBlank(r.status)) insertRow.status = r.status;
+
       toUpsert.push(insertRow);
       continue;
     }
@@ -206,13 +311,15 @@ export async function importLeadsAction(args: {
         company_name: r.company_name ?? null,
         phone: r.phone ?? null,
         website: r.website ?? null,
-        owner_user_id: r.owner_user_id ?? null,
+        owner_user_id: r.owner_user_id ?? null, // FK-safe (auth id) or null
         notes: r.notes ?? null,
         source,
         import_batch_id,
       };
+
       // overwrite includes status if provided; if blank, leave it alone by omitting it
       if (!isBlank(r.status)) overwriteRow.status = r.status;
+
       toUpsert.push(overwriteRow);
       continue;
     }
@@ -225,13 +332,13 @@ export async function importLeadsAction(args: {
     if (isBlank(ex.company_name) && !isBlank(r.company_name)) patch.company_name = r.company_name;
     if (isBlank(ex.phone) && !isBlank(r.phone)) patch.phone = r.phone;
     if (isBlank(ex.website) && !isBlank(r.website)) patch.website = r.website;
+
+    // owner: only fill if DB blank and import has a valid owner
     if (isBlank(ex.owner_user_id) && !isBlank(r.owner_user_id)) patch.owner_user_id = r.owner_user_id;
+
     if (isBlank(ex.notes) && !isBlank(r.notes)) patch.notes = r.notes;
 
-    // status is NOT "blank fill" typically (because it's not nullable and has default),
-    // but if you want that behavior: only set it if DB status is 'new' and import has a non-blank status.
-    // Uncomment if you want:
-    // if (ex.status === "new" && !isBlank(r.status)) patch.status = r.status;
+    // status is NOT "blank fill" typically; leaving as-is (only set status in overwrite / inserts)
 
     toUpsert.push(patch);
   }
@@ -239,7 +346,6 @@ export async function importLeadsAction(args: {
   // 4) upsert in chunks
   const upsertChunks = chunk(toUpsert, 200);
   let inserted_or_updated = 0;
-
 
   for (const c of upsertChunks) {
     const { data, error } = await admin

@@ -9,12 +9,6 @@ import type { DealProposal, DealProposalFile } from "./types";
 import { proposalHtmlTemplate } from "./templates/proposal.html";
 import { renderHtmlToPdfBuffer } from "@/lib/pdf/renderProposalPdf";
 
-/**
- * NOTE:
- * - This file intentionally uses Resend directly inside submit/sign so you don't need a separate helper file.
- * - It will NOT fail the proposal flow if email fails (it logs and continues).
- * - Domain not required yet: uses onboarding@resend.dev by default.
- */
 
 const PROPOSAL_SELECT = `
   id,
@@ -77,7 +71,6 @@ function looksLikeEmail(v: string) {
   return s.includes("@") && s.includes(".");
 }
 
-
 function pickEditorSections(editor: any): {
   phases: {
     title: string;
@@ -98,16 +91,24 @@ function pickEditorSections(editor: any): {
   // Back-compat: wrap legacy groups into Month 1
   const phasesInput: any[] =
     phasesRaw ??
-    (legacyGroups ? [{ key: "month_1", title: "Month 1", groups: legacyGroups }] : []);
+    (legacyGroups
+      ? [{ key: "month_1", title: "Month 1", groups: legacyGroups }]
+      : []);
 
   // Type guards so TS stops screaming about nulls
   const isNonNull = <T,>(v: T | null | undefined): v is T => v != null;
 
   const isPhase = (v: any): v is { title: string; groups: any[] } =>
-    v && typeof v === "object" && typeof v.title === "string" && Array.isArray(v.groups);
+    v &&
+    typeof v === "object" &&
+    typeof v.title === "string" &&
+    Array.isArray(v.groups);
 
   const isGroup = (v: any): v is { title: string; items: any[] } =>
-    v && typeof v === "object" && typeof v.title === "string" && Array.isArray(v.items);
+    v &&
+    typeof v === "object" &&
+    typeof v.title === "string" &&
+    Array.isArray(v.items);
 
   // Clean into the exact shape proposalHtmlTemplate expects
   const cleaned = phasesInput
@@ -187,7 +188,6 @@ function pickEditorSections(editor: any): {
   return { phases: cleaned, terms, authorization };
 }
 
-
 async function fetchDealBasics(dealId: string) {
   const supabase = await supabaseServer();
 
@@ -238,10 +238,9 @@ async function sendResendEmail(input: {
     return;
   }
 
-const from =
-  (process.env.RESEND_FROM_ADDRESS ?? "").trim() ||
-  "Portal <brendan@mail.stratalogik.io>";
-
+  const from =
+    (process.env.RESEND_FROM_ADDRESS ?? "").trim() ||
+    "Portal <brendan@mail.stratalogik.io>";
 
   try {
     const { Resend } = await import("resend");
@@ -383,6 +382,25 @@ async function convertSignedProposalToProject(input: {
   if (projErr) throw new Error(projErr.message);
   if (!project?.id) throw new Error("Failed to create project.");
 
+  function addDaysYmd(startYmd: string, days: number) {
+  const [y, m, d] = startYmd.split("-").map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  dt.setUTCDate(dt.getUTCDate() + days);
+  return dt.toISOString().slice(0, 10);
+}
+
+function dueDateForPhase(startYmd: string, phaseTitle?: string) {
+  const t = (phaseTitle ?? "").toLowerCase();
+
+  if (t.includes("month 1")) return addDaysYmd(startYmd, 7);
+  if (t.includes("month 2")) return addDaysYmd(startYmd, 37);
+  if (t.includes("month 3")) return addDaysYmd(startYmd, 67);
+  if (t.includes("+")) return addDaysYmd(startYmd, 67); // treat Month N+ as Month 3+
+
+  return addDaysYmd(startYmd, 7); // fallback
+}
+
+
   const projectId = project.id as string;
 
   // Map task_groups and task_types for this service category
@@ -454,11 +472,15 @@ async function convertSignedProposalToProject(input: {
             ? [`[${phaseTitle.trim()}]`, notes].filter(Boolean).join(" ")
             : notes;
 
+            const due_date = dueDateForPhase(startDate, phaseTitle);
+
+
         taskRows.push({
           name: label,
           project_id: projectId,
           quantity: qty,
           description: finalDescription,
+          due_date,
           completed: false,
           task_type_id: typeRec?.id ?? null,
           task_type_custom: typeRec ? null : label,
@@ -952,6 +974,20 @@ export async function signProposal(input: {
 
   if (fileErr) throw new Error(fileErr.message);
 
+  // ✅ Store signed proposal metadata directly on the deal (for easy UI rendering)
+  // NOTE: Ensure your `deals` table has these nullable columns:
+  // - signed_proposal_path text
+  // - signed_proposal_at timestamptz
+  const { error: dealSigErr } = await admin
+    .from("deals")
+    .update({
+      signed_proposal_path: signedPdfPath,
+      signed_proposal_at: signedAtIso,
+    })
+    .eq("id", proposal.deal_id);
+
+  if (dealSigErr) throw new Error(dealSigErr.message);
+
   // Mark proposal signed
   const { error: signedErr } = await admin
     .from("deal_proposals")
@@ -1044,7 +1080,7 @@ export async function signProposal(input: {
 
   // Email internal (signed)
   const internalTo =
-    (process.env.PROPOSALS_INBOX_EMAIL ?? "").trim() ||
+    (process.env.RESEND_REPLY_TO_EMAIL ?? "").trim() ||
     "brendan@mail.stratalogik.io";
 
   await sendResendEmail({
@@ -1097,6 +1133,6 @@ export async function signProposal(input: {
   return {
     proposalId: proposal.id,
     signedPdfPath,
-    redirectTo: "/auth/post-sign-in",
+    redirectTo: "/post-sign-in",
   };
 }

@@ -29,7 +29,7 @@ export async function middleware(req: NextRequest) {
   const { pathname, search } = req.nextUrl;
 
   const isLogin = pathname === "/login";
-  const isPostSignIn = pathname === "/auth/post-sign-in";
+  const isPostSignIn = pathname === "/post-sign-in";
 
   // Logged in -> block /login
   if (session && isLogin) {
@@ -63,7 +63,7 @@ export const config = {
   matcher: [
     // Auth pages
     "/login",
-    "/auth/post-sign-in",
+    "/post-sign-in",
 
     // Protected pages (everything users should need auth for)
     "/",

@@ -4,6 +4,7 @@ import * as React from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { logout } from "@/lib/auth/logout";
 
 import { SidebarLink } from "./SidebarLink";
 import { SidebarDropdown } from "./SidebarDropdown";
@@ -137,12 +138,16 @@ export function LeftSidebar() {
           <span>Settings</span>
         </Link>
 
-        <form action="/auth/logout" method="post">
-          <button type="submit" className="footer-chip logout-btn" aria-label="Logout">
-            <Icon name="logout" className="footer-icon" />
-            <span>Logout</span>
-          </button>
-        </form>
+<button
+  type="button"
+  className="footer-chip logout-btn"
+  aria-label="Logout"
+  onClick={logout}
+>
+  <Icon name="logout" className="footer-icon" />
+  <span>Logout</span>
+</button>
+
       </div>
     </aside>
   );

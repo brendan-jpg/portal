@@ -43,7 +43,7 @@ export default async function LeadsPage() {
     supabase.from("leads").select(LEADS_SELECT).order("created_at", { ascending: false }),
     supabase
       .from("user_profiles")
-      .select("auth_user_id, display_name")
+      .select("auth_user_id, display_name, role:roles!user_profiles_role_id_fkey(slug)")
       .not("auth_user_id", "is", null)
       .order("display_name", { ascending: true }),
   ]);
@@ -63,8 +63,15 @@ export default async function LeadsPage() {
 
   const leads = (data ?? []) as unknown as LeadRow[];
 
+  // Filter out users with 'client' role
   const ownerOptions: Option[] = (ownersRes.data ?? [])
-    .filter((r: any) => r?.auth_user_id)
+    .filter((r: any) => {
+      // Exclude if no auth_user_id
+      if (!r?.auth_user_id) return false;
+      // Exclude if role is 'client'
+      if (r?.role?.slug === "client") return false;
+      return true;
+    })
     .map((r: any) => ({
       id: r.auth_user_id as string,
       label: (r.display_name ?? "User") as string,

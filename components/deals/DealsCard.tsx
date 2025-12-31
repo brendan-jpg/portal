@@ -4,52 +4,21 @@ import * as React from "react";
 import { useInlineDraft } from "@/components/shared/useInlineDraft";
 import Link from "next/link";
 import Select from "@/components/ui/Select";
+import type { Deal } from "@/lib/deals/types";
+import type { DealStage } from "@/lib/deals/stages";
+import { getLatestSignedProposalDownload } from "@/lib/deals/deal-proposals/read-actions";
+import { DealAction } from "@/lib/deals/deal-actions/types";
 
-export type DealStage =
-  | "discovery"
-  | "demo"
-  | "negotiation"
-  | "awaiting"
-  | "lost"
-  | "won";
 
 export type DealServiceOption = { id: string; label: string };
-export type DealBudgetOption = { value: number; label?: string };
 
-export type Deal = {
-  id: string;
 
-  company_name: string;
-  service_category_id?: string | null;
-  budget?: number | null;
-  stage?: DealStage | null;
-
-  first_name?: string | null;
-  last_name?: string | null;
-  email?: string | null;
-  phone?: string | null;
-  website?: string | null;
-};
 
 export type DealActionDraft = {
   text: string;
   date: string; // yyyy-mm-dd
   notes: string;
   done: boolean;
-};
-
-// matches lib/deals/deal-actions/types.ts
-export type DealAction = {
-  id: string;
-  deal_id: string;
-
-  action?: string | null;
-  notes?: string | null;
-  action_date?: string | null; // YYYY-MM-DD
-  status: boolean;
-
-  created_at?: string;
-  updated_at?: string;
 };
 
 type CreateInput = Omit<Deal, "id">;
@@ -59,7 +28,6 @@ type Props = {
 
   stageOptions: { value: DealStage; label: string }[];
   serviceOptions: DealServiceOption[];
-  budgetOptions: DealBudgetOption[];
 
   /** actions for this deal */
   actions?: DealAction[];
@@ -217,11 +185,148 @@ function ActionItem({ a }: { a: DealAction }) {
   );
 }
 
+function parseBudgetOrNull(raw: string): number | null {
+  const s = String(raw ?? "").trim();
+  if (!s) return null;
+  const n = Number(s);
+  return Number.isFinite(n) ? n : null;
+}
+
+function fmtDateTime(v?: string | null) {
+  if (!v) return "—";
+  const d = new Date(v);
+  if (Number.isNaN(d.getTime())) return String(v);
+  return d.toLocaleString();
+}
+
+function LockedDealSummary({
+  deal,
+  serviceOptions,
+}: {
+  deal: Deal;
+  serviceOptions: DealServiceOption[];
+}) {
+  const [pdf, setPdf] = React.useState<{
+    signed_url: string | null;
+    created_at: string | null;
+  }>({ signed_url: null, created_at: null });
+
+  const [loading, setLoading] = React.useState(false);
+  const [err, setErr] = React.useState<string | null>(null);
+
+  const serviceLabel = getServiceLabel(deal.service_category_id ?? null, serviceOptions);
+  const budgetLabel = formatMoneyMonthly(deal.budget ?? null);
+
+  React.useEffect(() => {
+    let alive = true;
+
+    async function run() {
+      setLoading(true);
+      setErr(null);
+      try {
+        const res = await getLatestSignedProposalDownload(deal.id);
+        if (!alive) return;
+        setPdf({ signed_url: res.signed_url, created_at: res.created_at });
+      } catch (e: any) {
+        if (!alive) return;
+        setErr(e?.message ?? "Failed to load signed proposal.");
+      } finally {
+        if (!alive) return;
+        setLoading(false);
+      }
+    }
+
+    run();
+    return () => {
+      alive = false;
+    };
+  }, [deal.id]);
+
+  return (
+    <div className="card deal-card" data-mode="locked" data-stage={deal.stage ?? ""}>
+      <div className="card__row__1">
+        <div className="card__title">
+          <span className="card__title_kicker">Deal</span>
+          <span className="card__title_value">
+            {(deal.company_name ?? "—").trim()}
+            {serviceLabel ? ` - ${serviceLabel}` : ""}
+            {budgetLabel ? ` - ${budgetLabel}` : ""}
+          </span>
+        </div>
+
+        <div className="field">
+          <div className="muted" style={{ textAlign: "right" }}>
+            Status: <strong>{(deal.stage ?? "—").toUpperCase()}</strong>
+          </div>
+        </div>
+      </div>
+
+      <div className="card__row__2">
+        <div className="card__col__1">
+          <div className="grid-2">
+            <div className="field">
+              <span className="label">Locked</span>
+              <div className="input" style={{ display: "flex", alignItems: "center" }}>
+                {deal.is_locked ? "Yes" : "—"}
+              </div>
+            </div>
+
+            <div className="field">
+              <span className="label">Locked at</span>
+              <div className="input" style={{ display: "flex", alignItems: "center" }}>
+                {fmtDateTime(deal.locked_at)}
+              </div>
+            </div>
+          </div>
+
+          <div className="grid-2" style={{ marginTop: 12 }}>
+            <div className="field">
+              <span className="label">Converted project</span>
+              <div className="input" style={{ display: "flex", alignItems: "center" }}>
+                {deal.converted_project_id ?? "—"}
+              </div>
+            </div>
+
+            <div className="field">
+              <span className="label">Signed proposal</span>
+              <div className="input" style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                {loading ? (
+                  <span className="muted">Loading…</span>
+                ) : err ? (
+                  <span className="error">{err}</span>
+                ) : pdf.signed_url ? (
+                  <>
+                    <a className="link" href={pdf.signed_url} target="_blank" rel="noreferrer">
+                      Download PDF
+                    </a>
+                    <span className="muted" style={{ fontSize: 12 }}>
+                      {pdf.created_at ? `Saved ${fmtDateTime(pdf.created_at)}` : ""}
+                    </span>
+                  </>
+                ) : (
+                  <span className="muted">No signed PDF found</span>
+                )}
+              </div>
+            </div>
+          </div>
+
+          <div className="divider-1" role="separator" style={{ marginTop: 14 }} />
+
+          <div className="muted">This deal is finalized. Edits are disabled.</div>
+        </div>
+
+        <div className="card__col__2">
+          <div className="muted">Actions are locked after signature.</div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function DealCard({
   deal,
   stageOptions,
   serviceOptions,
-  budgetOptions,
   actions = [],
   onPatchDeal,
   onCreateAction,
@@ -232,6 +337,12 @@ export default function DealCard({
   onCancelCreate,
 }: Props) {
   const isCreate = mode === "create";
+
+  // ✅ REAL SWITCH: if won/locked, show read-only card (edit mode only)
+  const locked = !isCreate && (Boolean(deal.is_locked) || deal.stage === "won");
+  if (locked) {
+    return <LockedDealSummary deal={deal} serviceOptions={serviceOptions} />;
+  }
 
   /**
    * ✅ IMPORTANT:
@@ -307,6 +418,15 @@ export default function DealCard({
     onCommit: async (next) => {
       if (isCreate) return;
       onPatchDeal?.(deal.id, { website: normOptionalText(next) });
+    },
+  });
+
+  // ✅ Budget: numeric input (string draft, numeric commit)
+  const budget = useInlineDraft<string>({
+    value: isCreate ? String(draft.budget ?? "") : String(deal.budget ?? ""),
+    onCommit: async (next) => {
+      if (isCreate) return;
+      onPatchDeal?.(deal.id, { budget: parseBudgetOrNull(next) });
     },
   });
 
@@ -403,10 +523,7 @@ export default function DealCard({
           <Select
             value={(draft.stage ?? null) as string | null}
             options={stageOptions.map((opt) => ({ value: opt.value, label: opt.label }))}
-
-            onChange={(next) =>
-              patch({ stage: (next || null) as DealStage | null })
-            }
+            onChange={(next) => patch({ stage: (next || null) as DealStage | null })}
           />
         </div>
       </div>
@@ -544,16 +661,22 @@ export default function DealCard({
 
             <label className="field">
               <span className="label">Budget</span>
-              <Select
-                value={draft.budget == null ? null : String(draft.budget)}
-                options={budgetOptions.map((opt) => ({
-                  value: String(opt.value),
-                  label: opt.label ?? String(opt.value),
-                }))}
-                placeholder="Select budget…"
-                onChange={(next) =>
-                  patch({ budget: next ? Number(next) : null })
-                }
+              <input
+                className="input"
+                type="number"
+                inputMode="numeric"
+                min={0}
+                step={100}
+                placeholder="0"
+                value={isCreate ? String(draft.budget ?? "") : budget.draft}
+                onChange={(e) => {
+                  const v = e.target.value;
+                  if (isCreate) setDraft((d) => ({ ...d, budget: parseBudgetOrNull(v) }));
+                  else budget.setDraft(v);
+                }}
+                onFocus={isCreate ? undefined : budget.bind.onFocus}
+                onBlur={isCreate ? undefined : budget.bind.onBlur}
+                onKeyDown={isCreate ? undefined : budget.bind.onKeyDown}
               />
             </label>
           </div>

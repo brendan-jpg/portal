@@ -12,7 +12,6 @@ export type DealStage =
   | "won";
 
 export type DealServiceOption = { id: string; label: string };
-export type DealBudgetOption = { value: number; label?: string };
 
 export type Deal = {
   id: string;
@@ -34,28 +33,21 @@ type CreateInput = Omit<Deal, "id">;
 type Props = {
   stageOptions: { value: DealStage; label: string }[];
   serviceOptions: DealServiceOption[];
-  budgetOptions: DealBudgetOption[];
 
   onCreateDeal: (input: CreateInput) => void | Promise<void>;
   initialDeal?: Partial<Omit<Deal, "id">>;
 };
-
-function getStageLabel(stage: DealStage | null | undefined, options: { value: DealStage; label: string }[]) {
-  if (!stage) return "";
-  return options.find((o) => o.value === stage)?.label ?? "";
-}
 
 function formatMoneyMonthly(n?: number | null) {
   if (n == null || Number.isNaN(n)) return "";
   return `$${Number(n).toLocaleString("en-US")}/m`;
 }
 
-function getServiceLabel(
-  serviceCategoryId: string | null | undefined,
-  options: DealServiceOption[]
-) {
-  if (!serviceCategoryId) return "";
-  return options.find((o) => o.id === serviceCategoryId)?.label ?? "";
+function parseBudgetOrNull(raw: string): number | null {
+  const s = String(raw ?? "").trim();
+  if (!s) return null;
+  const n = Number(s);
+  return Number.isFinite(n) ? n : null;
 }
 
 const EMPTY_DEAL: Omit<Deal, "id"> = {
@@ -73,7 +65,6 @@ const EMPTY_DEAL: Omit<Deal, "id"> = {
 export default function NewDealCard({
   stageOptions,
   serviceOptions,
-  budgetOptions,
   onCreateDeal,
   initialDeal,
 }: Props) {
@@ -98,7 +89,6 @@ export default function NewDealCard({
   return (
     <div className="deal-card" data-stage={draft.stage ?? "discovery"}>
       <div className="deal-card__main">
-
         {/* Contact Info */}
         <div className="grid-2">
           <label className="field">
@@ -187,18 +177,30 @@ export default function NewDealCard({
             <span className="label">Service</span>
             <Select
               value={draft.service_category_id ?? null}
-              options={serviceOptions.map((opt) => ({ value: opt.id, label: opt.label }))}
+              options={serviceOptions.map((opt) => ({
+                value: opt.id,
+                label: opt.label,
+              }))}
               placeholder="—"
               onChange={(next) => patch({ service_category_id: next })}
             />
           </label>
 
-          <div className="field">
+          {/* ✅ Budget is numeric now */}
+          <label className="field">
             <span className="label">Budget (monthly)</span>
-            <div className="input" style={{ display: "flex", alignItems: "center", color: "var(--text-muted)" }}>
-              {formatMoneyMonthly(draft.budget) || "—"}
-            </div>
-          </div>
+            <input
+              className="input"
+              type="number"
+              inputMode="numeric"
+              min={0}
+              step={100}
+              placeholder="0"
+              value={draft.budget == null ? "" : String(draft.budget)}
+              onChange={(e) => patch({ budget: parseBudgetOrNull(e.target.value) })}
+            />
+            {/* optional: keep the formatted preview under the input */}
+          </label>
         </div>
 
         <button

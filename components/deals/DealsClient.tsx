@@ -5,10 +5,7 @@ import { useMemo, useState, useTransition } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 
 import DealsBoard from "@/components/deals/DealsBoard";
-import DealCard, {
-  type DealServiceOption,
-  type DealBudgetOption,
-} from "@/components/deals/DealsCard";
+import DealCard, { type DealServiceOption } from "@/components/deals/DealsCard";
 import CreateDealInline from "@/components/deals/CreateDealInline";
 import PageIntro from "@/components/page/PageIntro";
 import DealFilters, { type IndustryKey } from "@/components/deals/DealFilters";
@@ -24,21 +21,16 @@ type DealsByStage = Record<DealStage, Deal[]>;
 
 type PmOpt = { value: string; label: string };
 
-function normalizeLabel(v: unknown) {
-  const s = String(v ?? "").trim();
-  return s || "—";
-}
-
-function getDealBudgetValue(d: Deal): string {
-  // Adjust these if your Deal type uses a specific field name.
-  const any = d as any;
-  return normalizeLabel(any.budget ?? any.budget_label ?? any.budget_range ?? "");
-}
-
 function getDealServiceId(d: Deal): string {
-  // Match your projects pattern: service_category_id
   const any = d as any;
   return String(any.service_category_id ?? any.service_id ?? "all");
+}
+
+function getDealBudgetNumber(d: Deal): number {
+  const any = d as any;
+  const v = any.budget;
+  const n = Number(v ?? 0);
+  return Number.isFinite(n) ? n : 0;
 }
 
 export default function DealsClient({
@@ -46,7 +38,6 @@ export default function DealsClient({
   actionsByDealId: initialActionsByDealId,
   stageOptions,
   serviceOptions,
-  budgetOptions,
   onCreateDeal,
   onPatchDeal,
   initialDeal,
@@ -55,7 +46,6 @@ export default function DealsClient({
   actionsByDealId: Record<string, DealAction[]>;
   stageOptions: { value: DealStage; label: string }[];
   serviceOptions: DealServiceOption[];
-  budgetOptions: DealBudgetOption[];
   onCreateDeal: (input: CreateDealInput) => Promise<Deal>;
   onPatchDeal: (dealId: string, patch: Partial<Deal>) => Promise<Deal>;
   initialDeal?: Partial<Omit<Deal, "id">>;
@@ -81,8 +71,13 @@ export default function DealsClient({
     [initialActionsByDealId]
   );
 
-  // Filters (parity with ProjectsClient)
-  const [budgetVal, setBudgetVal] = React.useState("all");
+  /* =========================
+     FILTERS
+  ========================= */
+
+  const [budgetVal, setBudgetVal] = React.useState<"all" | "highest" | "lowest">(
+    "all"
+  );
   const [serviceId, setServiceId] = React.useState("all");
   const [industryKey, setIndustryKey] = React.useState<IndustryKey>("all"); // placeholder
 
@@ -93,20 +88,27 @@ export default function DealsClient({
   }
 
   function clearConvertLeadParamIfPresent() {
-    if (convertLeadId) router.replace("/deals");
+    if (!convertLeadId) return;
+
+    const next = new URLSearchParams(searchParams.toString());
+    next.delete("convert_lead");
+
+    router.replace(`/deals${next.toString() ? `?${next.toString()}` : ""}`);
   }
 
-  // Build filter options (budget derived from data; service from props)
-  const budgetFilterOptions: PmOpt[] = React.useMemo(() => {
-    const set = new Set<string>();
-    for (const d of deals ?? []) {
-      const v = getDealBudgetValue(d);
-      if (v && v !== "—") set.add(v);
-    }
+  /* =========================
+     "CONVERT" AUTO-OPEN
+  ========================= */
 
-    const sorted = Array.from(set).sort((a, b) => a.localeCompare(b));
-    return [{ value: "all", label: "All" }, ...sorted.map((v) => ({ value: v, label: v }))];
-  }, [deals]);
+  const [createOpen, setCreateOpen] = React.useState(false);
+
+  React.useEffect(() => {
+    if (convertLeadId) setCreateOpen(true);
+  }, [convertLeadId]);
+
+  /* =========================
+     FILTER OPTIONS
+  ========================= */
 
   const serviceFilterOptions: PmOpt[] = React.useMemo(() => {
     const base = (serviceOptions ?? []).map((o: any) => ({
@@ -114,7 +116,6 @@ export default function DealsClient({
       label: String(o.label ?? o.name ?? ""),
     }));
 
-    // ensure "All" is present + first
     const cleaned = base.filter((o) => o.value && o.value !== "all");
     return [{ value: "all", label: "All" }, ...cleaned];
   }, [serviceOptions]);
@@ -122,22 +123,25 @@ export default function DealsClient({
   const filteredDeals = React.useMemo(() => {
     let list = [...(deals ?? [])];
 
-    if (budgetVal !== "all") {
-      list = list.filter((d) => getDealBudgetValue(d) === budgetVal);
-    }
-
     if (serviceId !== "all") {
       list = list.filter((d) => getDealServiceId(d) === String(serviceId));
     }
 
     // Industry placeholder — no filtering until the field exists.
-    // When you add it, do it like:
+    // When you add it:
     // if (industryKey !== "all") list = list.filter(d => String((d as any).industry_id) === industryKey);
 
-    return list;
-  }, [deals, budgetVal, serviceId, industryKey]);
+    // Budget filter is now a simple sort
+    if (budgetVal === "highest") {
+      list.sort((a, b) => getDealBudgetNumber(b) - getDealBudgetNumber(a));
+    } else if (budgetVal === "lowest") {
+      list.sort((a, b) => getDealBudgetNumber(a) - getDealBudgetNumber(b));
+    }
 
-  // keep selection valid under filters (same behavior as ProjectsClient)
+    return list;
+  }, [deals, serviceId, industryKey, budgetVal]);
+
+  // keep selection valid under filters
   React.useEffect(() => {
     setSelectedId((prev) => {
       if (!filteredDeals.length) return null;
@@ -223,19 +227,20 @@ export default function DealsClient({
   }
 
   return (
-    <div
-      className={`page-grid${pending ? " is-saving" : ""}`}
-      data-entity="deal"
-    >
+    <div className={`page-grid${pending ? " is-saving" : ""}`} data-entity="deal">
       {/* MAIN */}
       <div className="page-main">
         <PageIntro
           entity="base"
+          open={createOpen}
+          onOpenChange={(next) => {
+            setCreateOpen(next);
+            if (!next) clearConvertLeadParamIfPresent();
+          }}
           left={
             <DealFilters
               budgetVal={budgetVal}
               onBudgetChange={setBudgetVal}
-              budgetOptions={budgetFilterOptions}
               serviceId={serviceId}
               onServiceChange={setServiceId}
               serviceOptions={serviceFilterOptions}
@@ -251,11 +256,11 @@ export default function DealsClient({
               <CreateDealInline
                 stageOptions={stageOptions as any}
                 serviceOptions={serviceOptions}
-                budgetOptions={budgetOptions}
                 initialDeal={initialDeal}
                 onCreate={async (input) => {
                   const created = await handleCreateDeal(input);
                   close();
+                  setCreateOpen(false);
                   return created;
                 }}
                 onCreated={() => {
@@ -263,6 +268,7 @@ export default function DealsClient({
                 }}
                 onClose={() => {
                   close();
+                  setCreateOpen(false);
                   clearConvertLeadParamIfPresent();
                 }}
               />
@@ -280,7 +286,6 @@ export default function DealsClient({
             deal={selectedDeal}
             stageOptions={stageOptions as any}
             serviceOptions={serviceOptions}
-            budgetOptions={budgetOptions}
             onPatchDeal={handlePatchDeal}
             onCreateAction={onCreateAction}
             actions={actionsByDealId[selectedDeal.id] ?? []}

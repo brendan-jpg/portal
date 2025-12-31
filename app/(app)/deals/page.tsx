@@ -30,12 +30,6 @@ export default async function DealsPage({
 
   const stageOptions = DEAL_STAGES.map((s) => ({ value: s.key, label: s.label }));
 
-  const budgetOptions: { value: number; label?: string }[] = [
-    { value: 250, label: "$250/m" },
-    { value: 500, label: "$500/m" },
-    { value: 750, label: "$750/m" },
-    { value: 1000, label: "$1,000/m" },
-  ];
 
   const initialDealFromLead = lead
     ? {
@@ -47,6 +41,7 @@ export default async function DealsPage({
         website: lead.website ?? "",
         service_category_id: null,
         budget: null,
+        source_lead_id: lead.id, 
       }
     : undefined;
 
@@ -56,7 +51,6 @@ export default async function DealsPage({
       actionsByDealId={actionsByDealId}
       stageOptions={stageOptions}
       serviceOptions={serviceOptions}
-      budgetOptions={budgetOptions}
       onCreateDeal={createDeal}
       onPatchDeal={patchDeal}
       initialDeal={initialDealFromLead}
