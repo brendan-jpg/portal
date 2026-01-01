@@ -54,7 +54,7 @@
 
 .ga4-panel .ga4-chart-wrapper { height: 400px; }
 
-.ga4-panel .ga4-summary-chart { color: var(--text-dark); }
+.ga4-panel .ga4-summary-chart { color: var(--text); }
 
 .ga4-panel .ga4-table thead th { border-bottom: 1px solid var(--border); }
 

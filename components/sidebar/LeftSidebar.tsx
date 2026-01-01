@@ -133,12 +133,8 @@ export function LeftSidebar() {
 
       {/* Footer */}
       <div className="sidebar-footer">
-        <Link className="footer-chip settings" href="/settings">
-          <Icon name="settings" className="footer-icon" />
-          <span>Settings</span>
-        </Link>
 
-<button
+  <button
   type="button"
   className="footer-chip logout-btn"
   aria-label="Logout"
@@ -147,6 +143,11 @@ export function LeftSidebar() {
   <Icon name="logout" className="footer-icon" />
   <span>Logout</span>
 </button>
+
+        <Link className="footer-chip settings" href="/settings">
+          <Icon name="settings" className="footer-icon" />
+          <span>Settings</span>
+        </Link>
 
       </div>
     </aside>

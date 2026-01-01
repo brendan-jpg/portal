@@ -5,6 +5,8 @@ import Icon from "@/components/ui/icons";
 import { useInlineDraft } from "@/components/shared/useInlineDraft";
 import type { Task } from "@/lib/tasks/types";
 import Select from "@/components/ui/Select";
+import TaskCommentsPanel from "@/components/tasks/TaskCommentsPanel";
+
 
 type Option = { id: string; label: string };
 
@@ -625,15 +627,8 @@ export default function InlineTaskCard({
               </button>
             </div>
           ) : (
-            <>
-              <div className="field" style={{ marginTop: 12 }}>
-                <textarea className="input" rows={2} placeholder="Add a comment..." />
-              </div>
+<TaskCommentsPanel taskId={task.id} />
 
-              <button type="button" className="create-btn btn--wide" style={{ marginTop: 10 }}>
-                Add comment
-              </button>
-            </>
           )}
         </div>
       ) : null}

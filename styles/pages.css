@@ -3,8 +3,8 @@
   position: sticky;
   top: 0;
   z-index: 20;
-  border-radius: var(--radius-s);
-  background-color: var(--surface);
+  border-radius: var(--radius);
+  background-color: var(--surface-1);
   padding: 10px;
 }
 

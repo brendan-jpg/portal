@@ -25,6 +25,7 @@ import "../styles/revenue.css";
 import "../styles/proposals.css";
 import "../styles/leads.css";
 import "../styles/toolbar.css";
+import "../styles/settings.css";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -54,3 +55,16 @@ export default function RootLayout({
     </html>
   );
 }
+
+<script
+  dangerouslySetInnerHTML={{
+    __html: `
+      (function () {
+        const saved = localStorage.getItem("theme");
+        if (saved) {
+          document.documentElement.setAttribute("data-theme", saved);
+        }
+      })();
+    `,
+  }}
+/>

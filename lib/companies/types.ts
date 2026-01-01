@@ -17,7 +17,7 @@ export type Company = {
   business_phone?: string | null;
   street_address?: string | null;
 
-  looker_studio_link?: any | null;
+  looker_studio_link?: string | null;
   ga4_property_id?: string | null;
   ga4_property_start_date?: string | null;
 

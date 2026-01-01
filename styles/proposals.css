@@ -18,15 +18,15 @@
   grid-template-columns: 1fr 5fr 8fr 1fr;
   gap: var(--gap-l);
   padding: 8px 10px;
-  background: var(--surface);
-  border-radius: var(--radius-s);
+  background: var(--surface-1);
+  border-radius: var(--radius);
   align-items: center;
   min-width: 0;
 }
 
 .proposal_text {
   font-size: var(--fs-body);
-  color: var(--text-dark);
+  color: var(--text);
   text-overflow: ellipsis;
   white-space: nowrap;
   margin-left: 5px;
@@ -45,7 +45,7 @@
   flex-direction: column;
   justify-content: center;
   align-content: center;
-  background: var(--bg-light);
+  background: var(----surface-1);
   padding: var(--pad-l);
 }
 
@@ -55,10 +55,10 @@
   overflow: hidden;
   max-width: 1100px;
   width: 100%;
-  background: var(--surface);
+  background: var(--surface-1);
   border: 1px solid var(--border);
   align-self: center;
-  border-radius: var(--radius-s) var(--radius-s) 0 0;
+  border-radius: var(--radius) var(--radius) 0 0;
 }
 
 .proposalStack__pdfFrame {
@@ -81,11 +81,11 @@
   overflow: auto;
   max-width: 1100px;
   width: 100%;
-  background: var(--surface);
+  background: var(--surface-1);
   border: 1px solid var(--border);
   align-self: center;
   padding: 14px;
-  border-radius: 0 0 var(--radius-s) var(--radius-s);
+  border-radius: 0 0 var(--radius) var(--radius);
 }
 
 .proposal__final__ack {

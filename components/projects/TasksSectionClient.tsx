@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import TasksList from "@/components/tasks/TasksList";
+import Switch from "@/components/ui/Switch";
 
 type Task = {
   id: string;
@@ -36,38 +37,13 @@ export default function TasksSectionClient({
         <span className="related-section-label__text">Tasks</span>
         <span className="divider" />
 
-        <div
-          className={
-            showClosed ? "task-status-switch is-closed" : "task-status-switch"
-          }
-          role="group"
-          aria-label="Tasks filter"
-        >
-          <span
-            className={
-              !showClosed ? "switch-label is-checked" : "switch-label"
-            }
-          >
-            Open
-          </span>
-
-          <button
-            type="button"
-            className="switch-toggle"
-            aria-pressed={showClosed}
-            onClick={() => setShowClosed((v) => !v)}
-          >
-            <span className="switch-knob" />
-          </button>
-
-          <span
-            className={
-              showClosed ? "switch-label is-checked" : "switch-label"
-            }
-          >
-            Closed
-          </span>
-        </div>
+        <Switch
+          value={showClosed}
+          onChange={setShowClosed}
+          leftLabel="Open"
+          rightLabel="Closed"
+          ariaLabel="Tasks filter"
+        />
       </div>
 
       {/* List */}
@@ -80,9 +56,7 @@ export default function TasksSectionClient({
             taskTypeOptions={taskTypeOptions}
           />
         ) : (
-          <div className="muted">
-            No {showClosed ? "closed" : "open"} tasks.
-          </div>
+          <div className="muted">No {showClosed ? "closed" : "open"} tasks.</div>
         )}
       </div>
     </>

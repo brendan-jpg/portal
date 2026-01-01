@@ -1,9 +1,9 @@
 .lead-card {
   flex: 1 1 auto;
   min-width: 0;
-  background: var(--surface);
+  background: var(--surface-1);
   border: 1px solid var(--border);
-  border-radius: var(--radius-s);
+  border-radius: var(--radius);
   padding: var(--pad-l);
   padding-bottom: 6px;
   z-index: 5;
@@ -84,7 +84,7 @@
   font-size: 9px;
   font-weight: 600;
   padding: 5px 10px;
-  border-radius: var(--radius-s) 0 var(--radius-s);
+  border-radius: var(--radius) 0 var(--radius);
   white-space: nowrap;
   line-height: 1;
   position: absolute;
@@ -132,9 +132,9 @@
 }
 
 .pill--new {
-  color: var(--text-dark);
+  color: var(--text);
   border-color: var(--accent-tran-50);
-  background-color: var(--surface);
+  background-color: var(--surface-1);
 }
 
 .pill--outbound {
@@ -179,9 +179,9 @@
   left: 50%;
   width: min(760px, calc(100vw - 24px));
   transform: translate(-50%, -50%);
-  border-radius: var(--radius-s);
+  border-radius: var(--radius);
   border: 1px solid var(--border);
-  background: var(--surface);
+  background: var(--surface-1);
   box-shadow: 0 30px 90px rgba(0, 0, 0, 0.55);
   overflow: hidden;
 }
@@ -211,7 +211,7 @@
 
 .error {
   padding: 10px 12px;
-  border-radius: var(--radius-s);
+  border-radius: var(--radius);
   background: var(--danger-tran-50);
   border: 1px solid color-mix(in srgb, var(--danger) 35%, transparent);
 }
@@ -223,11 +223,11 @@
   position: relative;
   overflow: hidden;
   padding: 0px 0px;
-  border-radius: var(--radius-s);
+  border-radius: var(--radius);
   font-size: var(--fs-body);
   font-weight: 600;
   letter-spacing: 0.2px;
-  color: var(--text-dark);
+  color: var(--text);
   cursor: pointer;
   user-select: none;
   transition: background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease, transform 120ms ease;
@@ -245,7 +245,7 @@
 
 .lead-thread {
   margin-top: 12px;
-  background: var(--surface);
+  background: var(--surface-1);
 }
 
 .lead-thread__list {
@@ -256,7 +256,7 @@
 
 .lead-msg {
 
-  border-radius: var(--radius-s);
+  border-radius: var(--radius);
   border: 1px solid var(--border);
 
   position: relative;
@@ -266,7 +266,7 @@
 }
 
 .lead-msg__who {
-  color: var(--text-dark);
+  color: var(--text);
   font-weight: 600;
 }
 
@@ -287,7 +287,7 @@
 }
 
 .lead-msg__dir {
-  border-radius: 0 var(--radius-s) 0 var(--radius-s);
+  border-radius: 0 var(--radius) 0 var(--radius);
   white-space: nowrap;
   padding: 4px 8px;
   font-size: 9px;
@@ -331,9 +331,9 @@
   gap: var(--gap-l);
   align-items: center;
   justify-content: space-between;
-  background-color: var(--surface);
+  background-color: var(--surface-1);
   padding: var(--pad-m);
-  border-radius: var(--radius-s);
+  border-radius: var(--radius);
 }
 
 .leads-card-title {
@@ -346,9 +346,9 @@
 flex-direction: column;  gap: var(--gap);
 width: 100%;
 max-width: 100%;
-  background-color: var(--surface);
+  background-color: var(--surface-1);
   padding: var(--pad-m);
-  border-radius: var(--radius-s);
+  border-radius: var(--radius);
   gap: var(--pad-xl);
 }
 

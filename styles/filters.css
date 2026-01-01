@@ -10,8 +10,8 @@
   display: inline-flex;
   align-items: stretch;
   width: 160px;
-  border-radius: var(--radius-s);
-  background: var(--surface);
+  border-radius: var(--radius);
+  background: var(--surface-1);
   border: 1px solid var(--border);
   box-shadow: var(--shadow-out);
   transition: border-color var(--transition), box-shadow var(--transition), transform var(--transition);
@@ -36,9 +36,9 @@
   width: 34px;
   flex: 0 0 34px;
   border-right: 1px solid var(--border);
-  border-top-left-radius: var(--radius-s);
-  border-bottom-left-radius: var(--radius-s);
-  background: var(--surface-elevated);
+  border-top-left-radius: var(--radius);
+  border-bottom-left-radius: var(--radius);
+  background: var(--surface-2);
 }
 
 .filter i svg {
@@ -58,14 +58,14 @@
   padding: 6px 8px;
   cursor: pointer;
   user-select: none;
-  color: var(--text-dark);
+  color: var(--text);
   font-size: var(--fs-body);
   font-weight: var(--fw-semibold);
 }
 
 .filter-title {
   flex: 0 0 auto;
-  color: var(--text-dark);
+  color: var(--text);
   font-weight: var(--fw-bold);
   font-size: var(--fs-body-sm);
   opacity: 0.9;
@@ -101,9 +101,9 @@
   overflow: hidden auto;
   min-width: 100%;
   width: fit-content;
-  border-radius: var(--radius-s);
+  border-radius: var(--radius);
   border: 1px solid var(--border);
-  background: var(--surface);
+  background: var(--surface-1);
   box-shadow: var(--shadow-lg);
   padding: 0.35rem 0;
   height: fit-content;
@@ -131,17 +131,17 @@
   text-wrap: nowrap;
   font-size: var(--fs-body);
   font-weight: var(--fw-semibold);
-  color: var(--text-dark);
+  color: var(--text);
   transition: background var(--transition), color var(--transition);
 }
 
 .filter-option:hover {
-  background: var(--surface-elevated);
+  background: var(--surface-2);
   color: var(--accent);
 }
 
 .filter-option.is-checked {
-  background: color-mix(in srgb, var(--accent) 10%, var(--surface));
+  background: color-mix(in srgb, var(--accent) 10%, var(--surface-1));
   color: var(--accent);
 }
 
@@ -159,10 +159,10 @@
   padding: 0.4rem 0.65rem;
   font-size: var(--fs-body-sm);
   font-weight: var(--fw-bold);
-  color: var(--text-dark);
-  background: var(--surface);
+  color: var(--text);
+  background: var(--surface-1);
   border: 1px solid var(--border);
-  border-radius: calc(var(--radius-s) - 2px);
+  border-radius: calc(var(--radius) - 2px);
   box-shadow: var(--shadow-out);
   cursor: pointer;
   user-select: none;

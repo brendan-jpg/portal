@@ -32,6 +32,7 @@ type Props = {
   icon?: React.ReactNode;
 };
 
+
 function defaultIcon() {
   return <Icon name="company" />;
 }
@@ -43,15 +44,6 @@ function toDateInputValue(d: unknown): string {
     return d.toISOString().slice(0, 10);
   }
   return "";
-}
-
-function safeJsonStringify(value: unknown) {
-  if (value == null) return "";
-  try {
-    return JSON.stringify(value, null, 2);
-  } catch {
-    return String(value);
-  }
 }
 
 function normOptionalText(v: string): string | null {
@@ -177,34 +169,41 @@ export default function InlineCompanyCard({
     },
   });
 
-  // --- looker_studio_link (jsonb) editor ---
-  const [lookerText, setLookerText] = React.useState<string>(
-    safeJsonStringify((company as any).looker_studio_link)
-  );
-  const [lookerError, setLookerError] = React.useState<string>("");
+  // --- looker_studio_link (text) editor ---
+const [lookerUrl, setLookerUrl] = React.useState<string>(
+  company.looker_studio_link ?? ""
+);
+const [lookerError, setLookerError] = React.useState<string>("");
 
-  React.useEffect(() => {
-    setLookerText(safeJsonStringify((company as any).looker_studio_link));
+React.useEffect(() => {
+  setLookerUrl(company.looker_studio_link ?? "");
+  setLookerError("");
+}, [company.id, company.looker_studio_link]);
+
+function commitLookerUrl() {
+  const trimmed = (lookerUrl ?? "").trim();
+
+  if (!trimmed) {
     setLookerError("");
-  }, [company.id, (company as any).looker_studio_link]);
-
-  function commitLookerJson() {
-    const trimmed = (lookerText ?? "").trim();
-
-    if (!trimmed) {
-      setLookerError("");
-      patch({ looker_studio_link: null } as any);
-      return;
-    }
-
-    try {
-      const parsed = JSON.parse(trimmed);
-      setLookerError("");
-      patch({ looker_studio_link: parsed } as any);
-    } catch {
-      setLookerError("Invalid JSON. Fix it (or clear the field) and click out.");
-    }
+    patch({ looker_studio_link: null });
+    return;
   }
+
+  // Optional: basic validation (remove if you want to allow any URL)
+  const ok =
+    /^https:\/\/lookerstudio\.google\.com\/(embed\/)?reporting\//.test(trimmed) ||
+    /^https:\/\/lookerstudio\.google\.com\/reporting\//.test(trimmed);
+
+  if (!ok) {
+    setLookerError("Please paste a valid Looker Studio link.");
+    return;
+  }
+
+  setLookerError("");
+  patch({ looker_studio_link: trimmed });
+}
+
+
 
   const cardIcon = icon ?? defaultIcon();
 
@@ -478,8 +477,31 @@ export default function InlineCompanyCard({
       </div>
 
       <div className="card__row__1">
-        <div className="card__col__1">
-          <div className="field" style={{ width: "65%" }}>
+                  <div className="field">
+            <div className="label">Looker Studio link</div>
+              <input
+                type="url"
+                    className="input"
+                        value={lookerUrl}
+                    placeholder="https://lookerstudio.google.com/embed/reporting/..."
+                     onChange={(e) => {
+                     setLookerUrl(e.target.value);
+                     if (lookerError) setLookerError(""); // clear error as they edit
+                      }}
+                      onBlur={commitLookerUrl}
+                     autoCapitalize="none"
+                     autoCorrect="off"
+                     spellCheck={false}
+                      />
+
+                      {lookerError ? (
+                       <div className="muted" style={{ marginTop: 6 }}>
+                      {lookerError}
+                     </div>
+                  ) : null}
+                  </div>
+                  
+          <div className="field">
             <div className="label">GA4 property ID</div>
             <input
               className="input"
@@ -496,7 +518,7 @@ export default function InlineCompanyCard({
             />
           </div>
 
-          <div className="field" style={{ width: "30%" }}>
+          <div className="field">
             <div className="label">GA4 property start date</div>
             <input
               className="input"
@@ -507,24 +529,8 @@ export default function InlineCompanyCard({
               }
             />
           </div>
-        </div>
 
-        <div className="field">
-          <div className="label">Looker Studio link</div>
-          <textarea
-            className="input"
-            rows={5}
-            value={lookerText}
-            placeholder='{"url":"https://...","notes":"..."}'
-            onChange={(e) => setLookerText(e.target.value)}
-            onBlur={commitLookerJson}
-          />
-          {lookerError ? (
-            <div className="muted" style={{ marginTop: 6 }}>
-              {lookerError}
-            </div>
-          ) : null}
-        </div>
+ </div>
 
         {/* DRIVE (edit mode only) */}
         {!isCreate ? (
@@ -534,34 +540,37 @@ export default function InlineCompanyCard({
               <span className="divider"></span>
             </div>
 
-            <div className="card__row__1">
-              <div className="field" style={{ width: "100%" }}>
+            <div className="card__row__2">
+              <div className="field">
                 <div className="label">Company folder</div>
 
                 <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
                   {company.drive_folder_id ? (
                     <>
-                      <a
-                        className="input"
-                        href={
-                          (company as any).drive_folder_url ??
-                          `https://drive.google.com/drive/folders/${(company as any).drive_folder_id}`
-                        }
-                        target="_blank"
-                        rel="noreferrer"
-                        style={{ width: "auto", padding: "10px 12px", textDecoration: "none" }}
-                      >
-                        Open Drive Folder
-                      </a>
-
-                      <div className="muted" style={{ fontSize: 12 }}>
-                        {(company as any).drive_folder_id}
-                      </div>
+<a
+  className="input drive-btn"
+  href={
+    (company as any).drive_folder_url ??
+    `https://drive.google.com/drive/folders/${(company as any).drive_folder_id}`
+  }
+  target="_blank"
+  rel="noreferrer"
+  style={{
+    width: "auto",
+    textDecoration: "none",
+    display: "inline-flex",
+    alignItems: "center",
+    gap: 8,
+  }}
+>
+  <Icon name="drive" />
+  Open Drive Folder
+</a>
                     </>
                   ) : (
                     <button
                       type="button"
-                      className="create-btn"
+                      className="create-btn drive-btn"
                       onClick={createDriveFolder}
                       disabled={driveBusy || !String(company.name ?? "").trim()}
                     >
@@ -579,7 +588,7 @@ export default function InlineCompanyCard({
             </div>
           </>
         ) : null}
-      </div>
+     
 
       {/* Create-mode footer (Cancel removed) */}
       {isCreate ? (

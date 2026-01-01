@@ -17,9 +17,9 @@
    ========================================================= */
 
 .module-card {
-  background: var(--surface);
+  background: var(--surface-1);
   border: 1px solid var(--border);
-  border-radius: var(--radius-s);
+  border-radius: var(--radius);
   padding: var(--pad-s);
   min-height: 220px;
 
@@ -40,10 +40,10 @@
   justify-content: space-between;
   align-items: center;
   gap: var(--gap);
-  background-color: var(--surface-elevated);
+  background-color: var(--surface-2);
   color: var(--accent);
   padding: var(--pad-s);
-  border-radius: var(--radius-s);
+  border-radius: var(--radius);
 }
 
 .module-card__title,
@@ -80,7 +80,7 @@
   grid-template-columns: 1fr auto;
   align-items: center;
   gap: var(--gap-s);
-  border-bottom: 2px dotted var(--surface-elevated);
+  border-bottom: 2px dotted var(--surface-2);
   padding-bottom: 3px;
 }
 
@@ -96,8 +96,8 @@
   font-weight: 600;
   white-space: nowrap;
   padding: var(--pad-s);
-  border-radius: var(--radius-s);
-  background-color: var(--surface-elevated);
+  border-radius: var(--radius);
+  background-color: var(--surface-2);
   height: fit-content;
 }
 

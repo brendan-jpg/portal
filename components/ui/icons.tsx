@@ -16,6 +16,7 @@ type IconName =
   | "close"
   | "settings"
   | "logout"
+  | "drive"
   | "caret";
 
 type Props = {
@@ -37,6 +38,7 @@ const ICON_PATHS: Record<IconName, string> = {
   caret: "/caret.svg",
   close: "/close.svg",
   settings: "/settings.svg",
+  drive: "/drive.svg",
   logout: "/logout.svg",
 };
 

@@ -4,7 +4,13 @@ import ToolbarRenderer from "@/components/toolbar/ToolbarRenderer";
 import ToolbarRightInjector from "@/components/toolbar/right/ToolbarRightInjector";
 import ToolbarAutoTitleInjector from "@/components/toolbar/left/ToolbarAutoTitleInjector";
 
-export default function AppLayout({ children }: { children: React.ReactNode }) {
+export default function AppLayout({
+  children,
+  panel,
+}: {
+  children: React.ReactNode;
+  panel: React.ReactNode;
+}) {
   return (
     <div className="shell" data-shell="app">
       <LeftSidebar />
@@ -22,6 +28,9 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           <div className="shell-content">{children}</div>
         </main>
       </ToolbarProvider>
+
+      {/* Settings / misc panels slot (overlay) */}
+      {panel}
     </div>
   );
 }

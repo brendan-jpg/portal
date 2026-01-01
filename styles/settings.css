@@ -1,0 +1,124 @@
+.panel-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  pointer-events: none;
+}
+
+.panel-backdrop {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  background: rgba(0, 0, 0, 0.45);
+  pointer-events: auto;
+  z-index: 0;
+}
+
+
+/* sheet */
+.panel-sheet {
+position: absolute;
+left: calc(var(--left-sidebar-w) + var(--sec-pad));
+bottom: var(--sec-pad);
+transform: none;
+
+/* panel height (shorter than sidebar) */
+height: min(
+  320px,
+  calc(100dvh - (var(--sec-pad) * 2))
+);
+  width: min(320px, calc(100vw - (var(--sec-pad) * 3) - var(--left-sidebar-w)));
+
+  border-radius: var(--radius);
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-lg);
+
+  pointer-events: auto;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+
+.panel-sheet::before {
+  content: "";
+  position: absolute;
+  left: -10px;
+  top: 18%;
+  width: 10px;
+  height: 64px;
+  border-radius: 10px 0 0 10px;
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-right: 0;
+}
+
+
+
+
+.panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--pad-s);
+  border-bottom: 1px solid var(--border);
+}
+
+.panel-title {
+  font-size: var(--fs-h4);
+  font-weight: 700;
+}
+
+.panel-body {
+  padding: var(--pad-l);
+  overflow: auto;
+}
+
+.panel-close {
+  display: inline-flex;
+  align-items: center;
+      height: 25px;
+  width: 25px;
+  justify-content: center;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+  transition: color var(--transition), border-color var(--transition), box-shadow var(--transition);
+}
+
+.panel-close:hover,
+.panel-close:focus-visible {
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
+  box-shadow: var(--focus-ring);
+}
+
+.panel-close svg {
+      height: 15px;
+  width: 15px;
+}
+
+/*-----------------------------------------------------Content--------------------------------------------------*/
+
+.panel-setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--pad-l);
+}
+
+.panel-setting-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.panel-setting-label {
+  font-size: var(--fs-body-lg);
+  font-weight: var(--fw-semibold);
+}

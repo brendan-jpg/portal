@@ -1,7 +1,7 @@
 .task-card {
   cursor: pointer;
-  background: var(--surface);
-  border-radius: var(--radius-s);
+  background: var(--surface-1);
+  border-radius: var(--radius);
   max-width: 100%;
   z-index: 5;
   padding: var(--gap);
@@ -46,8 +46,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: var(--text-dark);
-  stroke: var(--text-dark);
+  color: var(--text);
+  stroke: var(--text);
   transition: transform 0.25s ease, color var(--transition);
   transform-origin: center;
 }
@@ -60,8 +60,8 @@
 
 .task-card[aria-expanded="true"] .task-icon {
   transform: rotate(90deg);
-  color: var(--text-dark);
-  stroke: var(--text-dark);
+  color: var(--text);
+  stroke: var(--text);
 }
 
 .task-card[aria-expanded="true"]:hover .task-icon {
@@ -79,7 +79,7 @@
 .task-card__qty {
   font-weight: 600;
   font-size: var(--fs-body);
-  color: var(--text-dark);
+  color: var(--text);
 }
 
 .task-card__dash,
@@ -88,7 +88,7 @@
 .task-card__task {
   font-weight: 600;
   font-size: var(--fs-body);
-  color: var(--text-dark);
+  color: var(--text);
   min-width: 0;
   white-space: nowrap;
   overflow: hidden;
@@ -98,13 +98,13 @@
 .expander-text {
   font-weight: 600;
   font-size: var(--fs-body);
-  color: var(--text-dark);
+  color: var(--text);
 }
 
 .inline-editor:has(.completed:checked) .expander-text {
   text-decoration: line-through;
   text-decoration-thickness: 2px;
-  text-decoration-color: var(--surface-elevated);
+  text-decoration-color: var(--surface-2);
 }
 
 .task-card__project {
@@ -122,7 +122,7 @@
   display: inline-flex;
   font-weight: 500;
   font-size: var(--fs-body);
-  color: var(--text-dark);
+  color: var(--text);
 }
 
 input.completed[type="checkbox"] {
@@ -132,9 +132,9 @@ input.completed[type="checkbox"] {
   width: 20px;
   height: 20px;
   box-sizing: border-box;
-  border-radius: var(--radius-s);
+  border-radius: var(--radius);
   border: 1px solid var(--border);
-  background: var(--surface-elevated);
+  background: var(--surface-2);
   cursor: pointer;
   transition: border-color var(--transition), background var(--transition), box-shadow var(--transition), transform var(--transition);
 }
@@ -151,7 +151,7 @@ input.completed[type="checkbox"]:focus-visible {
 }
 
 input.completed[type="checkbox"]:checked {
-  background-color: color-mix(in srgb, var(--success) 35%, var(--surface));
+  background-color: color-mix(in srgb, var(--success) 35%, var(--surface-1));
   border-color: var(--success);
   background-image: url("/check.svg");
   background-size: 60%;
@@ -166,7 +166,7 @@ input.completed[type="checkbox"]:disabled {
   box-shadow: none;
 }
 
-.task-card:has(.completed:checked) { background: color-mix(in srgb, var(--success) 40%, var(--surface)) !important; }
+.task-card:has(.completed:checked) { background: color-mix(in srgb, var(--success) 40%, var(--surface-1)) !important; }
 
 .task-card__body {
   width: 100%;
@@ -199,4 +199,43 @@ input.completed[type="checkbox"]:disabled {
 .task-row.is-selected .task-card {
   outline: 2px solid color-mix(in srgb, var(--accent) 55%, transparent);
   box-shadow: var(--shadow-soft);
+}
+
+
+.task-comments__toggle {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-s);
+  background: transparent;
+}
+
+.task-comments__panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-l);
+  margin-top: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-s);
+  background: var(--surface);
+}
+
+.task-comment + .task-comment {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+
+.task-comment__meta {
+  font-size: var(--fs-body);
+}
+
+.task-comment__body {
+  font-size: var(--fs-body);
 }

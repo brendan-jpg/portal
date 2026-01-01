@@ -31,6 +31,27 @@ function loadScript(src: string) {
   });
 }
 
+function GoogleDriveIcon(props: React.SVGProps<SVGSVGElement>) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width="18"
+      height="18"
+      aria-hidden="true"
+      focusable="false"
+      {...props}
+    >
+      {/* Triangle-ish Drive mark (uses currentColor so it inherits) */}
+      <path d="M7.7 3.4 2.3 12.7c-.2.4-.2.9 0 1.3l5.4 9.3c.2.4.6.7 1.1.7h10.8c.5 0 .9-.3 1.1-.7l5.4-9.3c.2-.4.2-.9 0-1.3L20.7 3.4c-.2-.4-.6-.7-1.1-.7H8.8c-.5 0-.9.3-1.1.7zm2 .6h8.8l4.8 8.3-2.4 4.1H8.3L5.9 12.3 9.7 4z" />
+      <path d="M9.2 4.2 5.5 10.8l2.4 4.1 4.8-8.3H9.2z" />
+      <path d="M18.5 4.2h-5l4.8 8.3h4.9L18.5 4.2z" />
+      <path d="M7.9 14.9l-2.4-4.1L3.1 15l4.8 8.3 2.4-4.1-2.4-4.3z" />
+      <path d="M20.9 12.5h-4.9l-2.4 4.1H18l2.9-4.1z" />
+      <path d="M10.3 23.3H19l2.4-4.1H12.7l-2.4 4.1z" />
+    </svg>
+  );
+}
+
 export default function DrivePickerButton({
   onPicked,
 }: {
@@ -116,8 +137,22 @@ export default function DrivePickerButton({
   }
 
   return (
-    <button disabled={!ready} onClick={openPicker}>
-      {ready ? "Pick from Google Drive" : "Loading Google Picker…"}
+    <button
+      disabled={!ready}
+      onClick={openPicker}
+      className="btn"
+      type="button"
+    >
+      <span
+        style={{
+          display: "inline-flex",
+          alignItems: "center",
+          gap: "0.5rem",
+        }}
+      >
+        <GoogleDriveIcon />
+        {ready ? "Pick from Google Drive" : "Loading Google Picker…"}
+      </span>
     </button>
   );
 }

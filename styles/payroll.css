@@ -83,7 +83,7 @@
 .payroll-card .sum__value {
   font-size: var(--fs-body);
   font-weight: 600;
-  color: var(--text-dark);
+  color: var(--text);
 }
 
 .payroll-card .sum__value--muted {
@@ -103,7 +103,7 @@
   justify-content: center;
   align-items: center;
   flex-direction: column;
-  background: var(--surface-elevated);
+  background: var(--surface-2);
 }
 
 .payroll-card .sum--total .sum__stack { align-items: center; }
