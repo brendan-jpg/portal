@@ -7,8 +7,8 @@ import LeadEmailModal from "@/components/leads/LeadEmailModal";
 import Icon from "@/components/ui/icons";
 import Select, { type SelectOption } from "@/components/ui/Select";
 import {
-  getLeadMessages,
-  type LeadMessageRow,
+  getMessages,
+  type MessageRow,
   sendLeadEmail,
   updateLeadOwner,
 } from "@/lib/leads/actions";
@@ -84,7 +84,7 @@ export default function LeadsListClient({ leads, ownerOptions, onEmailLead }: Pr
 
   const [openLeadId, setOpenLeadId] = React.useState<string | null>(null);
   const [messagesByLead, setMessagesByLead] = React.useState<
-    Record<string, LeadMessageRow[]>
+    Record<string, MessageRow[]>
   >({});
   const [loadingLeadId, setLoadingLeadId] = React.useState<string | null>(null);
   const [errorByLead, setErrorByLead] = React.useState<Record<string, string>>(
@@ -122,7 +122,7 @@ export default function LeadsListClient({ leads, ownerOptions, onEmailLead }: Pr
     setErrorByLead((m) => ({ ...m, [leadId]: "" }));
 
     try {
-      const msgs = await getLeadMessages({ lead_id: leadId, limit: 50 });
+      const msgs = await getMessages({ entity_id: leadId, limit: 50 });
       setMessagesByLead((m) => ({ ...m, [leadId]: msgs }));
       return msgs;
     } catch (e: any) {
@@ -151,7 +151,7 @@ export default function LeadsListClient({ leads, ownerOptions, onEmailLead }: Pr
     }
   }
 
-  function newestMessageRow(msgs: LeadMessageRow[] | undefined) {
+  function newestMessageRow(msgs: MessageRow[] | undefined) {
     if (!msgs || msgs.length === 0) return null;
     return msgs[0] ?? null; // DESC by occurred_at
   }
@@ -172,7 +172,7 @@ export default function LeadsListClient({ leads, ownerOptions, onEmailLead }: Pr
     startReply(async () => {
       try {
         await sendLeadEmail({
-          lead_id: leadId,
+          entity_id: leadId,
           subject,
           text,
           reply_to_message_id: newest?.id ?? null,
@@ -207,7 +207,7 @@ export default function LeadsListClient({ leads, ownerOptions, onEmailLead }: Pr
     setOwnerSavingByLead((m) => ({ ...m, [leadId]: true }));
     try {
       // next is already null when "Unassigned" is selected from placeholder
-      await updateLeadOwner({ lead_id: leadId, owner_user_id: next });
+      await updateLeadOwner({ entity_id: leadId, owner_user_id: next });
     } catch (e: any) {
       setOwnerErrByLead((m) => ({
         ...m,

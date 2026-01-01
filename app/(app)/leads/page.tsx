@@ -29,7 +29,7 @@ const LEADS_SELECT = `
   last_contacted_at,
   last_inbound_at,
   created_at,
-  convo:lead_conversations!lead_conversations_lead_id_fkey (
+  convo:conversations!lead_conversations_entity_id_fkey (
     id,
     last_message_at,
     last_message_preview

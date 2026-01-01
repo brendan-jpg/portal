@@ -36,7 +36,7 @@ signed_proposal_at?: string | null;
 export type CreateDealInput = {
   company_name: string;
   stage?: DealStage | null;
-  source_lead_id?: string | null;
+  source_entity_id?: string | null;
 
   service_category_id?: string | null;
   budget?: number | null;

@@ -2,6 +2,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--gap-l);
+  min-height: 300px;
 }
 
 .ga4-panel .ga4-summary-wrapper {
@@ -52,7 +53,7 @@
   font-size: var(--fs-h4);
 }
 
-.ga4-panel .ga4-chart-wrapper { height: 400px; }
+.ga4-panel .ga4-chart-wrapper { height: 400px;}
 
 .ga4-panel .ga4-summary-chart { color: var(--text); }
 
@@ -63,8 +64,32 @@
 .ga4-panel .ga4-table tbody td { border-bottom: 1px solid var(--border); }
 
 .client-dash-data-card {
-  min-height: 150px;
+  min-height: 200px;
   width: 100%;
   display: flex;
   flex-direction: column;
+}
+
+
+.data-cycle.is-active {
+    color: var(--accent);
+    border-color: 
+ color-mix(in srgb, var(--accent) 55%, var(--border));
+    background: 
+ color-mix(in srgb, var(--accent) 10%, var(--surface-1));
+    box-shadow: var(--shadow-soft);
+}
+
+.data-cycle {
+    appearance: none;
+    border: 1px solid var(--border);
+    font-size: 12px;
+    font-weight: var(--fw-semibold);
+    color: var(--text);
+    cursor: pointer;
+    transition: color var(--transition), background var(--transition), border-color var(--transition), box-shadow var(--transition), transform var(--transition);
+    background: none;
+    border-radius: 999px;
+    padding: 4px 10px;
+    line-height: 1;
 }

@@ -28,9 +28,9 @@ export type Lead = {
   // ✅ updated_at removed
 };
 
-export type LeadConversation = {
+export type Conversation = {
   id: string;
-  lead_id: string;
+  entity_id: string;
   status: ConversationStatus;
 
   subject_canonical: string | null;
@@ -41,22 +41,22 @@ export type LeadConversation = {
   updated_at: string;
 };
 
-export type LeadMessageDirection = "inbound" | "outbound";
-export type LeadMessageStatus =
+export type MessageDirection = "inbound" | "outbound";
+export type MessageStatus =
   | "queued"
   | "sent"
   | "delivered"
   | "failed"
   | "received";
 
-export type LeadMessage = {
+export type Message = {
   id: string;
 
   conversation_id: string;
-  lead_id: string;
+  entity_id: string;
 
-  direction: LeadMessageDirection;
-  status: LeadMessageStatus;
+  direction: MessageDirection;
+  status: MessageStatus;
 
   from_name: string | null;
   from_email: string | null;

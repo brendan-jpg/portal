@@ -19,7 +19,6 @@ export default function InlineCompanyCardClient({
   const [isPending, startTransition] = React.useTransition();
 
   function onPatchCompany(companyId: string, patch: Partial<Company>) {
-    // optimistic update
     setCompany((prev) => ({ ...prev, ...patch }));
 
     startTransition(async () => {
@@ -29,12 +28,11 @@ export default function InlineCompanyCardClient({
   }
 
   return (
-    <div className={isPending ? "is-saving" : undefined}>
-      <InlineCompanyCard
-        company={company}
-        primaryContactOptions={primaryContactOptions}
-        onPatchCompany={onPatchCompany}
-      />
-    </div>
+    <InlineCompanyCard
+      company={company}
+      primaryContactOptions={primaryContactOptions}
+      onPatchCompany={onPatchCompany}
+      isSaving={isPending}
+    />
   );
 }

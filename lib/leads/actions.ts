@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { supabaseServer } from "@/lib/supabase/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
-import type { Lead, LeadConversation, LeadMessage } from "@/lib/leads/types";
+import type { Lead, Conversation, Message } from "@/lib/leads/types";
 import { Resend } from "resend";
 
 const resend = new Resend(process.env.RESEND_API_KEY!);
@@ -106,13 +106,13 @@ const LEAD_SELECT = `
 `;
 
 const CONVO_SELECT = `
-  id, lead_id, status, subject_canonical,
+  id, entity_id, status, subject_canonical,
   last_message_at, last_message_preview,
   created_at, updated_at
 `;
 
 const MESSAGE_SELECT = `
-  id, conversation_id, lead_id, direction, status,
+  id, conversation_id, entity_id, direction, status,
   from_name, from_email, to_email,
   cc_email, bcc_email,
   subject, text_body, html_body, occurred_at,
@@ -126,13 +126,13 @@ const MESSAGE_SELECT = `
 ====================== */
 
 export async function updateLeadOwner(input: {
-  lead_id: string;
+  entity_id: string;
   owner_user_id: string | null;
 }): Promise<void> {
   const supabase = await supabaseServer();
 
-  const lead_id = String(input.lead_id ?? "").trim();
-  if (isBlank(lead_id)) throw new Error("Missing lead_id");
+  const entity_id = String(input.entity_id ?? "").trim();
+  if (isBlank(entity_id)) throw new Error("Missing entity_id");
 
   const owner_user_id = isBlank(input.owner_user_id)
     ? null
@@ -141,12 +141,12 @@ export async function updateLeadOwner(input: {
   const { error } = await supabase
     .from("leads")
     .update({ owner_user_id })
-    .eq("id", lead_id);
+    .eq("id", entity_id);
 
   if (error) throw new Error(error.message);
 
   revalidatePath("/leads");
-  revalidatePath(`/leads/${lead_id}`);
+  revalidatePath(`/leads/${entity_id}`);
 }
 
 /* ======================
@@ -197,28 +197,28 @@ export async function upsertLeadByEmail(input: {
   return data as Lead;
 }
 
-export async function getOrCreateLeadConversation(
+export async function getOrCreateConversation(
   leadId: string
-): Promise<LeadConversation> {
+): Promise<Conversation> {
   const supabase = await supabaseServer();
 
   const { data: existing, error: exErr } = await supabase
-    .from("lead_conversations")
+    .from("conversations")
     .select(CONVO_SELECT)
-    .eq("lead_id", leadId)
+    .eq("entity_type", "lead").eq("entity_id", leadId)
     .maybeSingle();
 
   if (exErr) throw new Error(exErr.message);
-  if (existing) return existing as LeadConversation;
+  if (existing) return existing as Conversation;
 
   const { data, error } = await supabase
-    .from("lead_conversations")
-    .insert({ lead_id: leadId, status: "open" })
+    .from("conversations")
+    .insert({ entity_id: leadId, status: "open" })
     .select(CONVO_SELECT)
     .single();
 
   if (error) throw new Error(error.message);
-  return data as LeadConversation;
+  return data as Conversation;
 }
 
 /* ======================
@@ -249,7 +249,7 @@ export type LeadRow = Lead & {
 
 const LEAD_WITH_CONVO_SELECT = `
   ${LEAD_SELECT}
-  ,convo:lead_conversations!lead_conversations_lead_id_fkey (
+  ,convo:lead_conversations!lead_conversations_entity_id_fkey (
     id,
     last_message_at,
     last_message_preview
@@ -333,8 +333,8 @@ export async function createLead(input: CreateLeadInput): Promise<LeadRow> {
 
   // 2) insert conversation (one per lead)
   const { data: convo, error: convoErr } = await supabase
-    .from("lead_conversations")
-    .insert({ lead_id: (lead as any).id, status: "open" })
+    .from("conversations")
+    .insert({ entity_id: (lead as any).id, status: "open" })
     .select("id, last_message_at, last_message_preview")
     .single();
 
@@ -356,7 +356,7 @@ export async function createLead(input: CreateLeadInput): Promise<LeadRow> {
 ====================== */
 
 export type SendLeadEmailInput = {
-  lead_id: string;
+  entity_id: string;
   subject: string;
   text: string;
   html?: string | null;
@@ -365,14 +365,14 @@ export type SendLeadEmailInput = {
 
 export async function sendLeadEmail(
   input: SendLeadEmailInput
-): Promise<LeadMessage> {
+): Promise<Message> {
   const supabase = await supabaseServer();
 
-  const leadId = input.lead_id;
+  const leadId = input.entity_id;
   const subject = String(input.subject ?? "").trim();
   const text = String(input.text ?? "").trim();
 
-  if (isBlank(leadId)) throw new Error("Missing lead_id");
+  if (isBlank(leadId)) throw new Error("Missing entity_id");
   if (isBlank(subject)) throw new Error("Subject is required.");
   if (isBlank(text)) throw new Error("Message is required.");
 
@@ -387,7 +387,7 @@ export async function sendLeadEmail(
   if (!lead) throw new Error("Lead not found.");
 
   // 2) convo
-  const convo = await getOrCreateLeadConversation((lead as any).id);
+  const convo = await getOrCreateConversation((lead as any).id);
 
   // 3) build references
   let in_reply_to: string | null = null;
@@ -395,7 +395,7 @@ export async function sendLeadEmail(
 
   if (!isBlank(input.reply_to_message_id)) {
     const { data: replyMsg, error: repErr } = await supabase
-      .from("lead_messages")
+      .from("messages")
       .select("message_id, in_reply_to, reference_ids")
       .eq("id", input.reply_to_message_id!)
       .maybeSingle();
@@ -435,10 +435,10 @@ export async function sendLeadEmail(
 
   // 5) insert message
   const { data: msg, error } = await supabase
-    .from("lead_messages")
+    .from("messages")
     .insert({
       conversation_id: convo.id,
-      lead_id: (lead as any).id,
+      entity_id: (lead as any).id,
       direction: "outbound",
       status: "sent",
       from_email: fromAddress,
@@ -470,7 +470,7 @@ export async function sendLeadEmail(
 
   // 7) update conversation
   await supabase
-    .from("lead_conversations")
+    .from("conversations")
     .update({
       last_message_at: occurred_at,
       last_message_preview: previewFromText(input.text ?? null),
@@ -481,16 +481,16 @@ export async function sendLeadEmail(
   revalidatePath("/leads");
   revalidatePath(`/leads/${(lead as any).id}`);
 
-  return msg as LeadMessage;
+  return msg as Message;
 }
 
 /* ======================
    message list (UI)
 ====================== */
 
-export type LeadMessageRow = {
+export type MessageRow = {
   id: string;
-  lead_id: string;
+  entity_id: string;
   direction: "inbound" | "outbound" | string;
   subject: string | null;
   preview: string | null;
@@ -499,19 +499,19 @@ export type LeadMessageRow = {
   occurred_at: string | null;
 };
 
-export async function getLeadMessages(input: {
-  lead_id: string;
+export async function getMessages(input: {
+  entity_id: string;
   limit?: number;
-}): Promise<LeadMessageRow[]> {
+}): Promise<MessageRow[]> {
   const supabase = await supabaseServer();
   const limit = Math.min(Math.max(input.limit ?? 50, 1), 200);
 
   const { data, error } = await supabase
-    .from("lead_messages")
+    .from("messages")
     .select(
-      `id, lead_id, direction, subject, text_body, from_email, to_email, occurred_at`
+      `id, entity_id, direction, subject, text_body, from_email, to_email, occurred_at`
     )
-    .eq("lead_id", input.lead_id)
+    .eq("entity_id", input.entity_id)
     .order("occurred_at", { ascending: false })
     .limit(limit);
 
@@ -519,7 +519,7 @@ export async function getLeadMessages(input: {
 
   return (data ?? []).map((m: any) => ({
     id: m.id,
-    lead_id: m.lead_id,
+    entity_id: m.entity_id,
     direction: m.direction ?? "inbound",
     subject: m.subject ?? null,
     preview: previewFromText(m.text_body ?? null),
@@ -579,9 +579,9 @@ export async function adminUpsertInboundForLead(params: {
 
   // 2) conversation (one per lead)
   const { data: convoRow, error: convoErr } = await admin
-    .from("lead_conversations")
+    .from("conversations")
     .select("id")
-    .eq("lead_id", leadId)
+    .eq("entity_type", "lead").eq("entity_id", leadId)
     .maybeSingle();
 
   if (convoErr) throw new Error(convoErr.message);
@@ -590,8 +590,8 @@ export async function adminUpsertInboundForLead(params: {
 
   if (!convoId) {
     const { data: created, error: cErr } = await admin
-      .from("lead_conversations")
-      .insert({ lead_id: leadId, status: "open" })
+      .from("conversations")
+      .insert({ entity_id: leadId, status: "open" })
       .select("id")
       .single();
 
@@ -612,7 +612,7 @@ export async function adminUpsertInboundForLead(params: {
 
   if (message_id) {
     const { data: dup, error: dupErr } = await admin
-      .from("lead_messages")
+      .from("messages")
       .select("id, text_body, html_body, provider_message_id")
       .eq("message_id", message_id)
       .maybeSingle();
@@ -629,7 +629,7 @@ export async function adminUpsertInboundForLead(params: {
       if (!hasBody) {
         const body = await fetchInboundBody(params.provider_message_id);
         await admin
-          .from("lead_messages")
+          .from("messages")
           .update({
             text_body: body.text,
             html_body: body.html,
@@ -653,7 +653,7 @@ export async function adminUpsertInboundForLead(params: {
         : ((dup as any)?.text_body ?? null);
 
       await admin
-        .from("lead_conversations")
+        .from("conversations")
         .update({
           last_message_at: occurred_at,
           last_message_preview: previewFromText(previewText),
@@ -669,10 +669,10 @@ export async function adminUpsertInboundForLead(params: {
 
   // 4) insert stub message first (no bodies)
   const { data: inserted, error: insertErr } = await admin
-    .from("lead_messages")
+    .from("messages")
     .insert({
       conversation_id: convoId,
-      lead_id: leadId,
+      entity_id: leadId,
       direction: "inbound",
       status: "received",
       from_name: params.from_name ?? null,
@@ -700,7 +700,7 @@ export async function adminUpsertInboundForLead(params: {
     const body = await fetchInboundBody(params.provider_message_id);
 
     await admin
-      .from("lead_messages")
+      .from("messages")
       .update({
         text_body: body.text,
         html_body: body.html,
@@ -709,7 +709,7 @@ export async function adminUpsertInboundForLead(params: {
       .eq("id", inserted.id);
 
     await admin
-      .from("lead_conversations")
+      .from("conversations")
       .update({
         last_message_at: occurred_at,
         last_message_preview: previewFromText(body.text),
@@ -718,14 +718,14 @@ export async function adminUpsertInboundForLead(params: {
       .eq("id", convoId);
   } catch (e: any) {
     await admin
-      .from("lead_messages")
+      .from("messages")
       .update({
         provider_error: e?.message ?? "Failed to fetch inbound body",
       })
       .eq("id", inserted.id);
 
     await admin
-      .from("lead_conversations")
+      .from("conversations")
       .update({
         last_message_at: occurred_at,
         last_message_preview: null,

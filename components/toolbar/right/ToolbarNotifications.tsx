@@ -18,7 +18,7 @@ export type ToolbarNotification = {
 type Props = {
   items: ToolbarNotification[];
   unreadCount?: number;
-  onMarkAllRead?: () => void | Promise<void>;
+  onMarkAllRead?: () => Promise<void>;
 };
 
 function useOnClickOutside<T extends HTMLElement>(
@@ -54,7 +54,7 @@ function useOnClickOutside<T extends HTMLElement>(
 export function ToolbarNotifications({ items, unreadCount, onMarkAllRead }: Props) {
   const router = useRouter();
   const [open, setOpen] = React.useState(false);
-  const [optimisticCleared, setOptimisticCleared] = React.useState(false);
+  const [isMarkingRead, setIsMarkingRead] = React.useState(false);
 
   const wrapRef = React.useRef<HTMLDivElement>(null);
   const btnRef = React.useRef<HTMLButtonElement>(null);
@@ -65,31 +65,52 @@ export function ToolbarNotifications({ items, unreadCount, onMarkAllRead }: Prop
   );
 
   const badgeRaw = unreadCount ?? computedUnread;
-  const badge = optimisticCleared ? 0 : badgeRaw;
+  const badge = isMarkingRead ? 0 : badgeRaw;
 
   // Mark read automatically when opening the panel
   React.useEffect(() => {
     if (!open) return;
     if (!onMarkAllRead) return;
     if (badgeRaw <= 0) return;
+    if (isMarkingRead) return; // Prevent double-firing
 
     let cancelled = false;
 
     (async () => {
-      // optimistic UI: badge + unread styles clear instantly
-      setOptimisticCleared(true);
+      setIsMarkingRead(true);
 
       try {
         await onMarkAllRead();
-      } finally {
-        if (!cancelled) router.refresh(); // re-pull from server
+        
+        if (!cancelled) {
+          router.refresh(); // Re-fetch data from server
+        }
+      } catch (error) {
+        console.error("[ToolbarNotifications] Failed to mark notifications as read:", error);
+        
+        // Revert optimistic update on error
+        if (!cancelled) {
+          setIsMarkingRead(false);
+        }
       }
     })();
 
     return () => {
       cancelled = true;
     };
-  }, [open, onMarkAllRead, badgeRaw, router]);
+  }, [open, onMarkAllRead, badgeRaw, router, isMarkingRead]);
+
+  // Reset marking state when panel closes
+  React.useEffect(() => {
+    if (!open && isMarkingRead) {
+      // Small delay to allow refresh to complete
+      const timer = setTimeout(() => {
+        setIsMarkingRead(false);
+      }, 500);
+      
+      return () => clearTimeout(timer);
+    }
+  }, [open, isMarkingRead]);
 
   useOnClickOutside([wrapRef], () => setOpen(false), open);
 
@@ -114,10 +135,7 @@ export function ToolbarNotifications({ items, unreadCount, onMarkAllRead }: Prop
         aria-label="Notifications"
         aria-haspopup="menu"
         aria-expanded={open}
-        onClick={() => {
-          setOptimisticCleared(false); // reset between opens; server refresh handles truth
-          setOpen((v) => !v);
-        }}
+        onClick={() => setOpen((v) => !v)}
       >
         <BellIcon />
         {badge > 0 ? <span className="toolbar-notifs__badge">{badge}</span> : null}
@@ -129,34 +147,27 @@ export function ToolbarNotifications({ items, unreadCount, onMarkAllRead }: Prop
 
           <span className="toolbar-notifs__muted">
             {items.length ? `${items.length} total` : "None"}
+            {unreadCount !== undefined && unreadCount > items.length
+              ? ` • ${unreadCount - items.length} more`
+              : null}
           </span>
         </div>
 
         <div className="toolbar-notifs__list">
           {items.length === 0 ? (
-            <div className="toolbar-notifs__empty">You’re all caught up.</div>
+            <div className="toolbar-notifs__empty">You're all caught up.</div>
           ) : (
             items.slice(0, 12).map((n) => (
               <NotificationRow
                 key={n.id}
                 n={{
                   ...n,
-                  unread: optimisticCleared ? false : n.unread,
+                  unread: isMarkingRead ? false : n.unread,
                 }}
                 onPick={() => setOpen(false)}
               />
             ))
           )}
-        </div>
-
-        <div className="toolbar-notifs__foot">
-          <Link
-            className="toolbar-notifs__viewall"
-            href="/notifications"
-            onClick={() => setOpen(false)}
-          >
-            View all
-          </Link>
         </div>
       </div>
     </div>
@@ -174,20 +185,19 @@ function NotificationRow({ n, onPick }: { n: ToolbarNotification; onPick: () => 
       </div>
 
       {n.subtitle ? (
-  <div className="toolbar-notifs__rowBody">{n.subtitle}</div>
-) : null}
+        <div className="toolbar-notifs__rowBody">{n.subtitle}</div>
+      ) : null}
 
-{n.meta?.length ? (
-  <div className="toolbar-notifs__rowMeta">
-    {n.meta.map((m, idx) => (
-      <span key={`${m.label}-${idx}`} className="toolbar-notifs__pill">
-        <span className="toolbar-notifs__pillLabel">{m.label}:</span>{" "}
-        <span className="toolbar-notifs__pillValue">{m.value ?? "—"}</span>
-      </span>
-    ))}
-  </div>
-) : null}
-
+      {n.meta?.length ? (
+        <div className="toolbar-notifs__rowMeta">
+          {n.meta.map((m, idx) => (
+            <span key={`${m.label}-${idx}`} className="toolbar-notifs__pill">
+              <span className="toolbar-notifs__pillLabel">{m.label}:</span>{" "}
+              <span className="toolbar-notifs__pillValue">{m.value ?? "—"}</span>
+            </span>
+          ))}
+        </div>
+      ) : null}
     </>
   );
 

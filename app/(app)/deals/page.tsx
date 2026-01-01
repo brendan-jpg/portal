@@ -41,7 +41,7 @@ export default async function DealsPage({
         website: lead.website ?? "",
         service_category_id: null,
         budget: null,
-        source_lead_id: lead.id, 
+        source_entity_id: lead.id, 
       }
     : undefined;
 

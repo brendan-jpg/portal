@@ -153,6 +153,12 @@ a { color: var(--accent); text-decoration: none; }
   padding: var(--pad-l);
 }
 
+.section-grid {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sec-pad);
+}
+
 /* Mobile */
 @media (max-width: 1024px) {
   .page-grid { grid-template-columns: 1fr; }

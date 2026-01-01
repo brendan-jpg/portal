@@ -63,7 +63,7 @@
   font-weight: var(--fw-bold);
   letter-spacing: 0.2px;
   line-height: 1;
-  color: var(--text-light);
+  color: var(--light);
   background: var(--accent);
   border: 1px solid var(--border);
   cursor: pointer;
@@ -77,7 +77,7 @@
   border-color: color-mix(in srgb, var(--accent) 35%, var(--border));
   box-shadow: var(--shadow-soft);
   transform: translateY(-0.5px);
-    color: var(--text-light) !important;
+    color: var(--light) !important;
 
 }
 
@@ -94,7 +94,7 @@
   border: 0;
   cursor: pointer;
   user-select: none;
-  color: var(--text-muted);
+  color: var(--light);
   transition: color var(--transition), transform var(--transition);
 }
 

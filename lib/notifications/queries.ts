@@ -1,4 +1,5 @@
 import { supabaseServer } from "@/lib/supabase/server";
+import { unstable_noStore as noStore } from 'next/cache';
 
 export type ToolbarNotificationRow = {
   id: string;
@@ -14,6 +15,9 @@ export async function getToolbarNotifications(): Promise<{
   items: ToolbarNotificationRow[];
   unreadCount: number;
 }> {
+  // Disable Next.js caching for this function
+  noStore();
+  
   const supabase = await supabaseServer();
 
   const {

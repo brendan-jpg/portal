@@ -14,6 +14,7 @@ type Mode = "edit" | "create";
 type Props = {
   company: Company; // in create mode this is your draft object
   primaryContactOptions?: CompanyContactOption[];
+  isSaving?: boolean;
 
   // existing edit behavior
   onPatchCompany?: (companyId: string, patch: Partial<Company>) => void;

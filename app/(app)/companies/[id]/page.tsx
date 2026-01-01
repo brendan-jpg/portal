@@ -30,7 +30,8 @@ export default async function CompanyPage({ params }: Props) {
     <>
       <div className="page-grid" data-entity="company" data-id={id}>
         {/* LEFT (2/3): everything your company page currently shows */}
-        <div className="page-main">            {/* COMPANY */}
+        <div className="page-main"> 
+          <div className="section-grid"> 
             <InlineCompanyCardClient
               company={company}
               primaryContactOptions={primaryContactOptions}
@@ -46,7 +47,7 @@ export default async function CompanyPage({ params }: Props) {
               </div>
 
               {primaryContact ? (
-                <div className="card-wrap">
+                <div className="card-grid">
                   <ContactCard contact={primaryContact} />
                 </div>
               ) : (
@@ -76,6 +77,7 @@ export default async function CompanyPage({ params }: Props) {
 
             {/* ANALYTICS */}
             <CompanyAnalyticsSectionClient companyId={id} />
+            </div>
         </div>
 
         {/* RIGHT (1/3): module slot — you decide later */}

@@ -55,7 +55,7 @@ export default function LeadEmailModal({ open, lead, onClose }: Props) {
     startTransition(async () => {
       try {
         await sendLeadEmail({
-          lead_id: lead.id,
+          entity_id: lead.id,
           subject: subject.trim(),
           text: text.trim(),
         });

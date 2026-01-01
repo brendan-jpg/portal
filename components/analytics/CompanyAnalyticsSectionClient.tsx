@@ -20,24 +20,25 @@ export default function CompanyAnalyticsSectionClient({ companyId }: { companyId
   return (
     <section data-entity="company">
         {/* Header row with filters */}
-        <div className="section-label" style={{ justifyContent: "space-between", gap: "var(--gap-s)" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: "var(--gap-s)" }}>
-            <span className="related-section-label__text">Analytics</span>
+        <div className="section-label">
+                      <span className="related-section-label__text">Analytics</span>
             <span className="divider" />
+          <div>
           </div>
 
           <div style={{ display: "flex", gap: "var(--gap-s)", flexWrap: "wrap" }}>
-            {(Object.keys(RANGE_LABELS) as RangeKey[]).map((k) => (
-              <button
-                key={k}
-                type="button"
-                className={k === range ? "btn is-active" : "btn"}
-                aria-pressed={k === range}
-                onClick={() => setRange(k)}
-              >
-                {RANGE_LABELS[k]}
-              </button>
-            ))}
+{(Object.keys(RANGE_LABELS) as RangeKey[]).map((k) => (
+  <button
+    key={k}
+    type="button"
+    className={`data-cycle ${k === range ? "is-active" : ""}`}
+    aria-pressed={k === range}
+    onClick={() => setRange(k)}
+  >
+    {RANGE_LABELS[k]}
+  </button>
+))}
+
           </div>
         </div>
 

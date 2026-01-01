@@ -20,7 +20,7 @@ const DEAL_SELECT = `
   created_at,
   updated_at,
 
-  source_lead_id,
+  source_entity_id,
   is_locked,
   locked_at,
   locked_reason,
@@ -46,7 +46,7 @@ export async function createDeal(input: CreateDealInput): Promise<Deal> {
     website: input.website ?? null,
 
     // ✅ lead linkage (for conversion)
-    source_lead_id: input.source_lead_id ?? null,
+    source_entity_id: input.source_entity_id ?? null,
   };
 
   const { data, error } = await supabase
@@ -58,7 +58,7 @@ export async function createDeal(input: CreateDealInput): Promise<Deal> {
   if (error) throw new Error(error.message);
 
   // ✅ If this deal was created from a lead, mark that lead converted
-  if (input.source_lead_id) {
+  if (input.source_entity_id) {
     const { error: leadErr } = await supabase
       .from("leads")
       .update({
@@ -66,7 +66,7 @@ export async function createDeal(input: CreateDealInput): Promise<Deal> {
         converted_at: new Date().toISOString(),
         converted_deal_id: data.id,
       })
-      .eq("id", input.source_lead_id);
+      .eq("id", input.source_entity_id);
 
     if (leadErr) throw new Error(leadErr.message);
 
