@@ -122,7 +122,10 @@ export default function LeadsListClient({ leads, ownerOptions, onEmailLead }: Pr
     setErrorByLead((m) => ({ ...m, [leadId]: "" }));
 
     try {
-      const msgs = await getMessages({ entity_id: leadId, limit: 50 });
+      const msgs = await getMessages({
+        entity_id: leadId, limit: 50,
+        entity_type: "contact"
+      });
       setMessagesByLead((m) => ({ ...m, [leadId]: msgs }));
       return msgs;
     } catch (e: any) {

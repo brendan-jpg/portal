@@ -141,6 +141,7 @@ export async function importLeadsAction(args: {
       owner_user_id:
         pickText(r.owner_user_id) ?? pickText(args.default_owner_user_id),
       notes: pickText(r.notes),
+      source: pickText(r.source),
     });
   });
 
@@ -257,7 +258,7 @@ export async function importLeadsAction(args: {
     const { data, error } = await admin
       .from("leads")
       .select(
-        "id,email,first_name,last_name,company_name,phone,website,status,owner_user_id,notes"
+        "id,email,first_name,last_name,company_name,phone,website,status,owner_user_id,notes,source"
       )
       .in("email", c);
 
@@ -265,7 +266,10 @@ export async function importLeadsAction(args: {
       throw new Error(
         `importLeadsAction: fetch existing failed: ${error.message}`
       );
-    for (const row of data ?? []) existingByEmail.set(row.email, row as LeadDBRow);
+
+    for (const row of data ?? []) {
+      existingByEmail.set((row as any).email, row as LeadDBRow);
+    }
   }
 
   // 3) build upsert rows
@@ -274,6 +278,9 @@ export async function importLeadsAction(args: {
 
   for (const r of normalized) {
     const ex = existingByEmail.get(r.email);
+
+    // per-row source: allow CSV row override, else batch source param
+    const rowSource = pickText(r.source) ?? source;
 
     if (!ex) {
       const insertRow: any = {
@@ -286,7 +293,7 @@ export async function importLeadsAction(args: {
         website: r.website ?? null,
         owner_user_id: r.owner_user_id ?? null, // FK-safe (auth id) or null
         notes: r.notes ?? null,
-        source,
+        source: rowSource,
         import_batch_id,
       };
 
@@ -313,7 +320,7 @@ export async function importLeadsAction(args: {
         website: r.website ?? null,
         owner_user_id: r.owner_user_id ?? null, // FK-safe (auth id) or null
         notes: r.notes ?? null,
-        source,
+        source: rowSource,
         import_batch_id,
       };
 
@@ -325,16 +332,25 @@ export async function importLeadsAction(args: {
     }
 
     // update_blanks: fill only DB blanks
-    const patch: any = { id: ex.id, email: r.email, source, import_batch_id };
+    const patch: any = {
+      id: ex.id,
+      email: r.email,
+      source: rowSource,
+      import_batch_id,
+    };
 
-    if (isBlank(ex.first_name) && !isBlank(r.first_name)) patch.first_name = r.first_name;
-    if (isBlank(ex.last_name) && !isBlank(r.last_name)) patch.last_name = r.last_name;
-    if (isBlank(ex.company_name) && !isBlank(r.company_name)) patch.company_name = r.company_name;
+    if (isBlank(ex.first_name) && !isBlank(r.first_name))
+      patch.first_name = r.first_name;
+    if (isBlank(ex.last_name) && !isBlank(r.last_name))
+      patch.last_name = r.last_name;
+    if (isBlank(ex.company_name) && !isBlank(r.company_name))
+      patch.company_name = r.company_name;
     if (isBlank(ex.phone) && !isBlank(r.phone)) patch.phone = r.phone;
     if (isBlank(ex.website) && !isBlank(r.website)) patch.website = r.website;
 
     // owner: only fill if DB blank and import has a valid owner
-    if (isBlank(ex.owner_user_id) && !isBlank(r.owner_user_id)) patch.owner_user_id = r.owner_user_id;
+    if (isBlank(ex.owner_user_id) && !isBlank(r.owner_user_id))
+      patch.owner_user_id = r.owner_user_id;
 
     if (isBlank(ex.notes) && !isBlank(r.notes)) patch.notes = r.notes;
 
@@ -343,7 +359,7 @@ export async function importLeadsAction(args: {
     toUpsert.push(patch);
   }
 
-  // 4) upsert in chunks
+  // 4) upsert in chunks (and ensure conversations exist for all affected leads)
   const upsertChunks = chunk(toUpsert, 200);
   let inserted_or_updated = 0;
 
@@ -353,8 +369,37 @@ export async function importLeadsAction(args: {
       .upsert(c, { onConflict: "email" })
       .select("id");
 
-    if (error) throw new Error(`importLeadsAction: upsert failed: ${error.message}`);
-    inserted_or_updated += (data ?? []).length;
+    if (error)
+      throw new Error(`importLeadsAction: upsert failed: ${error.message}`);
+
+    const ids = (data ?? [])
+      .map((r: any) => String(r?.id ?? ""))
+      .filter(Boolean);
+
+    inserted_or_updated += ids.length;
+
+    // Ensure each lead has a conversation row (polymorphic conversations)
+    // NOTE: requires a unique constraint or unique index on (entity_type, entity_id)
+    if (ids.length) {
+      const convoRows = ids.map((id) => ({
+        entity_type: "lead",
+        entity_id: id,
+        status: "open",
+      }));
+
+      const { error: convoErr } = await admin
+        .from("conversations")
+        .upsert(convoRows, {
+          onConflict: "entity_type,entity_id",
+          ignoreDuplicates: true, // do not modify existing convos
+        });
+
+      if (convoErr) {
+        throw new Error(
+          `importLeadsAction: ensure conversations failed: ${convoErr.message}`
+        );
+      }
+    }
   }
 
   return {

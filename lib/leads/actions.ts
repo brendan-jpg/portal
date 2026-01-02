@@ -106,13 +106,13 @@ const LEAD_SELECT = `
 `;
 
 const CONVO_SELECT = `
-  id, entity_id, status, subject_canonical,
+  id, entity_type, entity_id, status, subject_canonical,
   last_message_at, last_message_preview,
   created_at, updated_at
 `;
 
 const MESSAGE_SELECT = `
-  id, conversation_id, entity_id, direction, status,
+  id, conversation_id, entity_type, entity_id, direction, status,
   from_name, from_email, to_email,
   cc_email, bcc_email,
   subject, text_body, html_body, occurred_at,
@@ -197,15 +197,14 @@ export async function upsertLeadByEmail(input: {
   return data as Lead;
 }
 
-export async function getOrCreateConversation(
-  leadId: string
-): Promise<Conversation> {
+export async function getOrCreateConversation(leadId: string): Promise<Conversation> {
   const supabase = await supabaseServer();
 
   const { data: existing, error: exErr } = await supabase
     .from("conversations")
     .select(CONVO_SELECT)
-    .eq("entity_type", "lead").eq("entity_id", leadId)
+    .eq("entity_type", "lead")
+    .eq("entity_id", leadId)
     .maybeSingle();
 
   if (exErr) throw new Error(exErr.message);
@@ -213,7 +212,7 @@ export async function getOrCreateConversation(
 
   const { data, error } = await supabase
     .from("conversations")
-    .insert({ entity_id: leadId, status: "open" })
+    .insert({ entity_type: "lead", entity_id: leadId, status: "open" })
     .select(CONVO_SELECT)
     .single();
 
@@ -249,12 +248,20 @@ export type LeadRow = Lead & {
 
 const LEAD_WITH_CONVO_SELECT = `
   ${LEAD_SELECT}
-  ,convo:lead_conversations!lead_conversations_entity_id_fkey (
-    id,
-    last_message_at,
-    last_message_preview
-  )
 `;
+
+/* helper to fetch convo header for a lead */
+async function getLeadConvoHeader(supabase: any, leadId: string) {
+  const { data, error } = await supabase
+    .from("conversations")
+    .select("id, last_message_at, last_message_preview")
+    .eq("entity_type", "lead")
+    .eq("entity_id", leadId)
+    .maybeSingle();
+
+  if (error) throw new Error(error.message);
+  return data ?? null;
+}
 
 export async function createLead(input: CreateLeadInput): Promise<LeadRow> {
   const supabase = await supabaseServer();
@@ -280,9 +287,11 @@ export async function createLead(input: CreateLeadInput): Promise<LeadRow> {
     .maybeSingle();
 
   if (exErr) throw new Error(exErr.message);
+
   if (existing) {
+    const convo0 = await getLeadConvoHeader(supabase, (existing as any).id);
     revalidatePath("/leads");
-    return existing as unknown as LeadRow;
+    return { ...(existing as any), convo: convo0 };
   }
 
   // lead_status is an enum in DB; normalize to lowercase to avoid "New" / "NEW"
@@ -320,9 +329,11 @@ export async function createLead(input: CreateLeadInput): Promise<LeadRow> {
         .maybeSingle();
 
       if (ex2Err) throw new Error(ex2Err.message);
+
       if (existing2) {
+        const convo2 = await getLeadConvoHeader(supabase, (existing2 as any).id);
         revalidatePath("/leads");
-        return existing2 as unknown as LeadRow;
+        return { ...(existing2 as any), convo: convo2 };
       }
 
       throw new Error("A lead with this email already exists.");
@@ -334,7 +345,7 @@ export async function createLead(input: CreateLeadInput): Promise<LeadRow> {
   // 2) insert conversation (one per lead)
   const { data: convo, error: convoErr } = await supabase
     .from("conversations")
-    .insert({ entity_id: (lead as any).id, status: "open" })
+    .insert({ entity_type: "lead", entity_id: (lead as any).id, status: "open" })
     .select("id, last_message_at, last_message_preview")
     .single();
 
@@ -363,9 +374,7 @@ export type SendLeadEmailInput = {
   reply_to_message_id?: string | null;
 };
 
-export async function sendLeadEmail(
-  input: SendLeadEmailInput
-): Promise<Message> {
+export async function sendLeadEmail(input: SendLeadEmailInput): Promise<Message> {
   const supabase = await supabaseServer();
 
   const leadId = input.entity_id;
@@ -401,6 +410,7 @@ export async function sendLeadEmail(
       .maybeSingle();
 
     if (repErr) throw new Error(repErr.message);
+
     if (replyMsg?.message_id) {
       in_reply_to = replyMsg.message_id;
       const baseRefs = replyMsg.reference_ids ?? [];
@@ -438,6 +448,7 @@ export async function sendLeadEmail(
     .from("messages")
     .insert({
       conversation_id: convo.id,
+      entity_type: "lead",
       entity_id: (lead as any).id,
       direction: "outbound",
       status: "sent",
@@ -500,6 +511,7 @@ export type MessageRow = {
 };
 
 export async function getMessages(input: {
+  entity_type: "lead" | "contact";
   entity_id: string;
   limit?: number;
 }): Promise<MessageRow[]> {
@@ -508,9 +520,8 @@ export async function getMessages(input: {
 
   const { data, error } = await supabase
     .from("messages")
-    .select(
-      `id, entity_id, direction, subject, text_body, from_email, to_email, occurred_at`
-    )
+    .select(`id, entity_id, direction, subject, text_body, from_email, to_email, occurred_at`)
+    .eq("entity_type", input.entity_type)
     .eq("entity_id", input.entity_id)
     .order("occurred_at", { ascending: false })
     .limit(limit);
@@ -581,7 +592,8 @@ export async function adminUpsertInboundForLead(params: {
   const { data: convoRow, error: convoErr } = await admin
     .from("conversations")
     .select("id")
-    .eq("entity_type", "lead").eq("entity_id", leadId)
+    .eq("entity_type", "lead")
+    .eq("entity_id", leadId)
     .maybeSingle();
 
   if (convoErr) throw new Error(convoErr.message);
@@ -591,7 +603,7 @@ export async function adminUpsertInboundForLead(params: {
   if (!convoId) {
     const { data: created, error: cErr } = await admin
       .from("conversations")
-      .insert({ entity_id: leadId, status: "open" })
+      .insert({ entity_type: "lead", entity_id: leadId, status: "open" })
       .select("id")
       .single();
 
@@ -672,6 +684,7 @@ export async function adminUpsertInboundForLead(params: {
     .from("messages")
     .insert({
       conversation_id: convoId,
+      entity_type: "lead",
       entity_id: leadId,
       direction: "inbound",
       status: "received",

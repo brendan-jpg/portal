@@ -1,11 +1,15 @@
+// lib/leads/types.ts
+
+/* ======================
+   LEADS
+====================== */
+
 export type LeadStatus =
   | "new"
   | "outbound"
   | "inbound"
   | "converted"
   | "lost";
-
-export type ConversationStatus = "open" | "closed";
 
 export type Lead = {
   id: string;
@@ -21,16 +25,30 @@ export type Lead = {
   owner_user_id: string | null;
   notes: string | null;
 
-  last_contacted_at: string | null; // renamed to last_outbound_at in DB
+  last_contacted_at: string | null; // outbound timestamp
   last_inbound_at: string | null;
 
   created_at: string;
-  // ✅ updated_at removed
+  // updated_at intentionally omitted
 };
 
+/* ======================
+   CONVERSATIONS
+====================== */
+
+export type ConversationStatus = "open" | "closed";
+
+/**
+ * Conversations are polymorphic.
+ * entity_type + entity_id uniquely identify the owner
+ * (lead, contact, etc.)
+ */
 export type Conversation = {
   id: string;
+
+  entity_type: "lead" | "contact";
   entity_id: string;
+
   status: ConversationStatus;
 
   subject_canonical: string | null;
@@ -41,7 +59,12 @@ export type Conversation = {
   updated_at: string;
 };
 
+/* ======================
+   MESSAGES
+====================== */
+
 export type MessageDirection = "inbound" | "outbound";
+
 export type MessageStatus =
   | "queued"
   | "sent"
@@ -49,10 +72,17 @@ export type MessageStatus =
   | "failed"
   | "received";
 
+/**
+ * Messages are polymorphic and always belong to a conversation.
+ * entity_type + entity_id mirror the parent conversation
+ * for fast filtering and safety.
+ */
 export type Message = {
   id: string;
 
   conversation_id: string;
+
+  entity_type: "lead" | "contact";
   entity_id: string;
 
   direction: MessageDirection;
@@ -61,6 +91,8 @@ export type Message = {
   from_name: string | null;
   from_email: string | null;
   to_email: string | null;
+  cc_email?: string | null;
+  bcc_email?: string | null;
 
   subject: string | null;
   text_body: string | null;
