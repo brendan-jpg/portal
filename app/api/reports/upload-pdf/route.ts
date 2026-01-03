@@ -1,4 +1,6 @@
 // app/api/reports/upload-pdf/route.ts
+// ✅ CLEAN VERSION: Using reports table only
+
 import { NextRequest, NextResponse } from "next/server";
 import { supabaseServer } from "@/lib/supabase/server";
 
@@ -6,7 +8,6 @@ export async function POST(request: NextRequest) {
   try {
     const supabase = await supabaseServer();
 
-    // Check authentication
     const {
       data: { user },
       error: authError,
@@ -16,7 +17,6 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
     }
 
-    // Parse form data
     const formData = await request.formData();
     const file = formData.get("file") as File;
     const companyId = formData.get("companyId") as string;
@@ -30,7 +30,6 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Validate file type
     if (file.type !== "application/pdf") {
       return NextResponse.json(
         { error: "Only PDF files are allowed" },
@@ -38,8 +37,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Validate file size (e.g., max 50MB)
-    const maxSize = 50 * 1024 * 1024; // 50MB
+    const maxSize = 50 * 1024 * 1024;
     if (file.size > maxSize) {
       return NextResponse.json(
         { error: "File size exceeds 50MB limit" },
@@ -47,13 +45,11 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Generate unique filename
     const timestamp = new Date().toISOString().split("T")[0];
     const uniqueId = crypto.randomUUID().slice(0, 8);
     const filename = `report-${timestamp}-${uniqueId}.pdf`;
     const storagePath = `${companyId}/reports/${filename}`;
 
-    // Upload to Supabase Storage
     const { error: uploadError } = await supabase.storage
       .from("company")
       .upload(storagePath, file, {
@@ -63,13 +59,9 @@ export async function POST(request: NextRequest) {
 
     if (uploadError) {
       console.error("Upload error:", uploadError);
-      return NextResponse.json(
-        { error: uploadError.message },
-        { status: 500 }
-      );
+      return NextResponse.json({ error: uploadError.message }, { status: 500 });
     }
 
-    // Create entry in company_files table
     const { data: fileRecord, error: fileError } = await supabase
       .from("company_files")
       .insert({
@@ -87,12 +79,11 @@ export async function POST(request: NextRequest) {
 
     if (fileError) {
       console.error("Database error:", fileError);
-      // Cleanup uploaded file
       await supabase.storage.from("company").remove([storagePath]);
       return NextResponse.json({ error: fileError.message }, { status: 500 });
     }
 
-    // Update or create report record
+    // ✅ CLEAN: Use reports table
     const { error: reportError } = await supabase.from("reports").upsert(
       {
         cycle_id: cycleId,

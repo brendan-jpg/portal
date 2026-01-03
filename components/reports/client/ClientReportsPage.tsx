@@ -1,4 +1,5 @@
 // components/reports/client/ClientReportsPage.tsx
+
 import * as React from "react";
 import { supabaseServer } from "@/lib/supabase/server";
 import ClientReportsView from "./ClientReportsView";
@@ -16,8 +17,8 @@ type CycleRow = {
   project_id: string;
   company_id: string;
   cycle_index: number;
-  period_start: string; // date
-  period_end: string; // date (exclusive)
+  period_start: string;
+  period_end: string;
 };
 
 type TaskRow = {
@@ -41,7 +42,21 @@ type TaskTypeJoinRow = {
   id: string;
   name: string | null;
   task_group_id: string | null;
-  task_group: { id: string; name: string | null }[]; // supabase nested often returns array
+  task_group: { id: string; name: string | null } | null; // Changed from array to object
+};
+
+type ReportRow = {
+  id: string;
+  cycle_id: string;
+  video_url: string | null;
+  pdf_file_id: string | null;
+  summary: string | null;
+  pdf_file: {
+    id: string;
+    bucket: string;
+    path: string;
+    filename: string;
+  } | null;
 };
 
 function clean(v: string | null | undefined) {
@@ -55,7 +70,6 @@ function qtyOf(t: TaskRow) {
 }
 
 function inCycle(dateIso: string, startDate: string, endDateExclusive: string) {
-  // Compare as Date to be safe with timestamptz strings
   const d = new Date(dateIso).getTime();
   const a = new Date(startDate).getTime();
   const b = new Date(endDateExclusive).getTime();
@@ -78,8 +92,11 @@ export type CycleReportData = {
   cycleIndex: number;
   periodStart: string;
   periodEnd: string;
-  totalCompletedTasks: number; // raw completed task rows in this cycle
+  totalCompletedTasks: number;
   groups: CycleGroup[];
+  pdfUrl: string | null;
+  videoUrl: string | null;
+  summary: string | null;
 };
 
 export default async function ClientReportsPage({
@@ -89,7 +106,7 @@ export default async function ClientReportsPage({
 }) {
   const supabase = await supabaseServer();
 
-  // ===== 1) Active projects for these companies =====
+  // 1) Active projects
   const { data: projectsRaw, error: projectsErr } = await supabase
     .from("projects")
     .select("id, company_id, display_name, start_date, status")
@@ -100,8 +117,6 @@ export default async function ClientReportsPage({
 
   const projectsAll = (projectsRaw ?? []) as ProjectRow[];
   const activeProjects = projectsAll.filter((p) => (p.status ?? "active") === "active");
-
-  // For now, pick a single “primary” project for client reporting
   const project = activeProjects[0] ?? null;
 
   if (!project) {
@@ -128,7 +143,7 @@ export default async function ClientReportsPage({
     );
   }
 
-  // ===== 2) Cycles for this project =====
+  // 2) Cycles
   const { data: cyclesRaw, error: cyclesErr } = await supabase
     .from("project_cycles")
     .select("id, project_id, company_id, cycle_index, period_start, period_end")
@@ -136,24 +151,51 @@ export default async function ClientReportsPage({
     .order("cycle_index", { ascending: true });
 
   if (cyclesErr) throw new Error(`Failed to load cycles: ${cyclesErr.message}`);
-
   const cycles = (cyclesRaw ?? []) as CycleRow[];
 
-  // ===== 3) All completed tasks (typed only; no custom) for this project =====
-  // We load everything once, then bucket into cycles in JS.
-  const { data: tasksRaw, error: tasksErr } = await supabase
-    .from("tasks")
-    .select("id, project_id, task_type_id, quantity, completed, date_completed")
-    .eq("project_id", project.id)
-    .eq("completed", true)
-    .not("task_type_id", "is", null)
-    .not("date_completed", "is", null);
+  // 2b) Load reports
+  const cycleIds = cycles.map((c) => c.id);
+  let reportsById: Record<string, ReportRow> = {};
 
-  if (tasksErr) throw new Error(`Failed to load tasks: ${tasksErr.message}`);
+  if (cycleIds.length) {
+    const { data: reportsRaw, error: reportsErr } = await supabase
+      .from("reports")
+      .select(`
+        id,
+        cycle_id,
+        video_url,
+        pdf_file_id,
+        summary,
+        pdf_file:company_files!pdf_file_id (
+          id,
+          bucket,
+          path,
+          filename
+        )
+      `)
+      .in("cycle_id", cycleIds);
 
-  const tasksAll = (tasksRaw ?? []) as TaskRow[];
+    if (reportsErr) throw new Error(`Failed to load reports: ${reportsErr.message}`);
 
-  // ===== 4) Load deliverables for those tasks =====
+    const reports = (reportsRaw ?? []) as unknown as ReportRow[];
+    for (const r of reports) {
+      reportsById[r.cycle_id] = r;
+    }
+  }
+
+// 3) Tasks
+const { data: tasksRaw, error: tasksErr } = await supabase
+  .from("tasks")
+  .select("id, project_id, task_type_id, quantity, completed, date_completed")
+  .eq("project_id", project.id)
+  .eq("completed", true)
+  .not("task_type_id", "is", null)
+  .not("date_completed", "is", null);
+
+if (tasksErr) throw new Error(`Failed to load tasks: ${tasksErr.message}`);
+const tasksAll = (tasksRaw ?? []) as TaskRow[];
+
+  // 4) Deliverables
   const taskIds = tasksAll.map((t) => t.id);
   let deliverablesAll: DeliverableRow[] = [];
 
@@ -165,7 +207,6 @@ export default async function ClientReportsPage({
       .order("created_at", { ascending: false });
 
     if (delivsErr) throw new Error(`Failed to load deliverables: ${delivsErr.message}`);
-
     deliverablesAll = (delivsRaw ?? []) as DeliverableRow[];
   }
 
@@ -175,25 +216,19 @@ export default async function ClientReportsPage({
     (deliverablesByTaskId[d.task_id] ??= []).push({ label, url: d.url });
   }
 
-  // ===== 5) Load task type names + group names for all used task types =====
+  // 5) Task types
   const typeIds = Array.from(new Set(tasksAll.map((t) => t.task_type_id!).filter(Boolean)));
-
   const typesById: Record<string, { typeName: string; groupName: string }> = {};
 
   if (typeIds.length) {
     const { data: typesRaw, error: typesErr } = await supabase
       .from("task_types")
-      .select(
-        `
+      .select(`
         id,
         name,
         task_group_id,
-        task_group:task_group_id (
-          id,
-          name
-        )
-      `
-      )
+        task_group:task_group_id (id, name)
+      `)
       .in("id", typeIds);
 
     if (typesErr) throw new Error(`Failed to load task types: ${typesErr.message}`);
@@ -201,34 +236,24 @@ export default async function ClientReportsPage({
     const rows = (typesRaw ?? []) as unknown as TaskTypeJoinRow[];
     for (const r of rows) {
       const typeName = clean(r.name) ?? "Untitled task type";
-      const groupName = clean(r.task_group?.[0]?.name) ?? "Work completed";
+      const groupName = clean(r.task_group?.name) ?? "Work completed"; // Removed [0]
       typesById[r.id] = { typeName, groupName };
     }
   }
 
-  // ===== 6) Build per-cycle rollups =====
+  // 6) Build cycle data
   const cycleData: CycleReportData[] = cycles.map((c) => {
-    // tasks in this cycle window (by completion date)
     const tasksInCycle = tasksAll.filter((t) => {
       const dc = clean(t.date_completed);
       return dc ? inCycle(dc, c.period_start, c.period_end) : false;
     });
 
-    // groupName -> typeId -> aggregate
-    const agg: Record<
-      string,
-      Record<
-        string,
-        {
-          taskTypeName: string;
-          qty: number;
-          // collect links from tasks that contributed
-          links: { label: string | null; url: string }[];
-          // avoid duplicate URLs
-          seen: Set<string>;
-        }
-      >
-    > = {};
+    const agg: Record<string, Record<string, {
+      taskTypeName: string;
+      qty: number;
+      links: { label: string | null; url: string }[];
+      seen: Set<string>;
+    }>> = {};
 
     for (const t of tasksInCycle) {
       const typeId = t.task_type_id;
@@ -266,6 +291,16 @@ export default async function ClientReportsPage({
         return { groupName, items };
       });
 
+    const report = reportsById[c.id];
+    let pdfUrl: string | null = null;
+
+    if (report?.pdf_file) {
+      const { data } = supabase.storage
+        .from(report.pdf_file.bucket)
+        .getPublicUrl(report.pdf_file.path);
+      pdfUrl = data.publicUrl;
+    }
+
     return {
       cycleId: c.id,
       cycleIndex: c.cycle_index,
@@ -273,6 +308,9 @@ export default async function ClientReportsPage({
       periodEnd: c.period_end,
       totalCompletedTasks: tasksInCycle.length,
       groups,
+      pdfUrl,
+      videoUrl: report?.video_url ?? null,
+      summary: report?.summary ?? null,
     };
   });
 

@@ -2,20 +2,20 @@
 "use client";
 
 import * as React from "react";
+import { useRouter } from "next/navigation";
 
 type Props = {
   companyId: string;
   projectId: string;
   cycleId: string;
-  onUploaded?: (fileId: string) => void;
 };
 
 export default function ReportPdfUpload({
   companyId,
   projectId,
   cycleId,
-  onUploaded,
 }: Props) {
+  const router = useRouter();
   const [file, setFile] = React.useState<File | null>(null);
   const [uploading, setUploading] = React.useState(false);
   const [error, setError] = React.useState("");
@@ -46,9 +46,9 @@ export default function ReportPdfUpload({
         throw new Error(error || "Upload failed");
       }
 
-      const { fileId } = await response.json();
-      onUploaded?.(fileId);
       setFile(null);
+      // ✅ Refresh internally instead of via callback
+      router.refresh();
     } catch (e: any) {
       setError(e?.message ?? "Failed to upload PDF");
     } finally {
@@ -57,7 +57,7 @@ export default function ReportPdfUpload({
   }
 
   return (
-    <div className="field">
+    <div className="field-gap">
       <div className="label">Upload Report PDF</div>
       
       <input
@@ -90,7 +90,7 @@ export default function ReportPdfUpload({
 
       <button
         type="button"
-        className="btn"
+        className="upload-btn"
         style={{ marginTop: 10 }}
         onClick={handleUpload}
         disabled={!file || uploading}

@@ -211,3 +211,19 @@ padding: var(--pad-s);
   height: 15px;
   width: 15px;
 }
+
+
+.upload-btn {
+  font-family: inherit;
+  font-weight: 600;
+  background-color: var(--accent);
+  border-radius: var(--radius);
+  padding: var(--pad-xs);
+  color: var(--light);
+  border: 1px solid var(--border);
+  cursor: pointer;
+}
+
+.upload-btn:hover {
+  color: var(--light) !important;
+}

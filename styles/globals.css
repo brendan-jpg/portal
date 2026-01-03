@@ -293,3 +293,10 @@ html[data-bg="diagonal"] body {
 
 .card__row__1 { position: relative; }
 .card__col__2 { position: relative; }
+
+
+.field-gap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-s);
+}

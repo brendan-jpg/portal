@@ -21,10 +21,10 @@ function fmtDate(dateStr: string | null | undefined) {
 function fmtRange(startStr: string, endStr: string) {
   const a = new Date(startStr);
   const b = new Date(endStr);
-  if (Number.isNaN(a.getTime()) || Number.isNaN(b.getTime())) return `${startStr} – ${endStr}`;
+  if (Number.isNaN(a.getTime()) || Number.isNaN(b.getTime())) return `${startStr} — ${endStr}`;
   const endInclusive = new Date(b);
   endInclusive.setDate(endInclusive.getDate() - 1);
-  return `${a.toLocaleDateString("en-US", { month: "short", day: "numeric" })} – ${endInclusive.toLocaleDateString(
+  return `${a.toLocaleDateString("en-US", { month: "short", day: "numeric" })} — ${endInclusive.toLocaleDateString(
     "en-US",
     { month: "short", day: "numeric", year: "numeric" }
   )}`;
@@ -53,54 +53,48 @@ export default function ClientReportsView({
     <div className="page-grid" data-entity="base">
       <div className="page-main">
         <div className="modules-grid-2">
-          {/* ===== Top-level header (outside of the cycle card) ===== */}
+          {/* ===== Project header ===== */}
           <section className="module-card" data-entity="base">
             <div className="module-card__top">
               <div className="module-card__title">{project.displayName}</div>
               <div className="module-metric-label-value-wrap">
                 <div className="module-card-title-label">Started:</div>
                 <div className="module-metric-value">{fmtDate(project.startDate)}</div>
-                </div>
+              </div>
             </div>
 
             <div className="module-card__body">
-              <div className="module-metric-row">
-              </div>
-
               <div className="module-metric-row" style={{ alignItems: "flex-start" }}>
                 <div className="module-metric-label">Months</div>
                 <div className="module-metric-value">
-<div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-  {cycles.length ? (
-    cycles.map((c) => (
-      <button
-        key={c.cycleId}
-        type="button"
-        className={`data-cycle ${
-          c.cycleIndex === selected ? "is-active" : ""
-        }`}
-        onClick={() => setSelected(c.cycleIndex)}
-      >
-        Month {c.cycleIndex}
-      </button>
-    ))
-  ) : (
-    <span className="muted">No cycles found.</span>
-  )}
-</div>
-
+                  <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                    {cycles.length ? (
+                      cycles.map((c) => (
+                        <button
+                          key={c.cycleId}
+                          type="button"
+                          className={`data-cycle ${c.cycleIndex === selected ? "is-active" : ""}`}
+                          onClick={() => setSelected(c.cycleIndex)}
+                        >
+                          Month {c.cycleIndex}
+                        </button>
+                      ))
+                    ) : (
+                      <span className="muted">No cycles found.</span>
+                    )}
+                  </div>
                 </div>
               </div>
             </div>
           </section>
 
-          {/* ===== One card/container that holds EVERYTHING for the selected month ===== */}
+          {/* ===== Selected month details ===== */}
           <section className="module-card" data-entity="base">
             <div className="module-card__top">
               <div className="module-card__title">
                 {selectedCycle ? `Month ${selectedCycle.cycleIndex}` : "Month"}
               </div>
-              <div className="module-card__kicker">Billing cycle • Work • Assets</div>
+              <div className="module-card__kicker">{fmtRange(selectedCycle.periodStart, selectedCycle.periodEnd)}</div>
             </div>
 
             <div className="module-card__body">
@@ -108,24 +102,10 @@ export default function ClientReportsView({
                 <div className="muted">No cycle selected.</div>
               ) : (
                 <div style={{ display: "grid", gap: 18 }}>
-                  {/* Billing cycle */}
                   <div>
-                    <SectionTitle>Billing cycle</SectionTitle>
-
-                    <div className="module-metric-row">
-                      <div className="module-metric-label">Period</div>
-                      <div className="module-metric-value">
-                        {fmtRange(selectedCycle.periodStart, selectedCycle.periodEnd)}
-                      </div>
-                    </div>
-
-                    <div className="module-metric-row">
-                      <div className="module-metric-label">Tasks completed</div>
-                      <div className="module-metric-value">{selectedCycle.totalCompletedTasks}</div>
-                    </div>
                   </div>
 
-                  {/* Work completed (with links) */}
+                  {/* Work completed */}
                   <div>
                     <SectionTitle>Work completed</SectionTitle>
 
@@ -173,28 +153,46 @@ export default function ClientReportsView({
                     )}
                   </div>
 
-                  {/* PDF report */}
+                  {/* ✅ PDF report */}
                   <div>
                     <SectionTitle>PDF report</SectionTitle>
                     <div className="module-metric-row">
                       <div className="module-metric-label">PDF</div>
-                      <div className="module-metric-value muted">
-                        Next step: store PDF in <code>company_files</code> and link via{" "}
-                        <code>project_cycle_reports.pdf_file_id</code>
+                      <div className="module-metric-value">
+                        {selectedCycle.pdfUrl ? (
+                          <a href={selectedCycle.pdfUrl} target="_blank" rel="noreferrer" className="btn">
+                            📄 Download Report
+                          </a>
+                        ) : (
+                          <span className="muted">No PDF uploaded yet.</span>
+                        )}
                       </div>
                     </div>
                   </div>
 
-                  {/* Video report embed */}
+                  {/* ✅ Video report embed */}
                   <div>
                     <SectionTitle>Video report</SectionTitle>
-                    <div className="module-metric-row" style={{ alignItems: "flex-start" }}>
-                      <div className="module-metric-label">Video</div>
-                      <div className="module-metric-value muted">
-                        Next step: store Loom on <code>project_cycle_reports.video_url</code>
-                        {/* Later: render an iframe when video_url exists */}
+                    {selectedCycle.videoUrl ? (
+                      <div style={{ marginTop: 10 }}>
+                        <iframe
+                          src={selectedCycle.videoUrl} 
+                          style={{
+                            width: "100%",
+                            height: "400px",
+                            border: "none",
+                            borderRadius: "8px",
+                          }}
+                          allowFullScreen
+                          title="Video Report"
+                        />
                       </div>
-                    </div>
+                    ) : (
+                      <div className="module-metric-row">
+                        <div className="module-metric-label">Video</div>
+                        <div className="module-metric-value muted">No video uploaded yet.</div>
+                      </div>
+                    )}
                   </div>
                 </div>
               )}
