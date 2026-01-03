@@ -16,7 +16,6 @@ export type CreateTaskInput = {
   task_type_custom?: string | null;
 
   description?: string | null;
-  work_completed_links?: string | null;
 
   owner_user_id?: string | null;
 
@@ -37,7 +36,6 @@ export type CreateTaskRowInput = {
   task_group_id?: string | null;
 
   description?: string | null;
-  work_completed_links?: string | null;
 
   owner_user_id?: string | null;
   completed?: boolean | null;
@@ -56,7 +54,6 @@ const TASK_SELECT = `
   frequency,
   task_type_id,
   task_type_custom,
-  work_completed_links,
   description,
   completed,
   time_hour,
@@ -85,7 +82,6 @@ function mapRowToTask(row: any): Task {
     task_type_id: row.task_type_id ?? null,
     task_type_custom: row.task_type_custom ?? null,
 
-    work_completed_links: row.work_completed_links ?? null,
     description: row.description ?? null,
 
     completed: row.completed ?? null,
@@ -273,7 +269,6 @@ export async function createTask(input: CreateTaskInput): Promise<Task> {
     task_type_custom: input.task_type_custom ?? null,
 
     description: input.description ?? null,
-    work_completed_links: input.work_completed_links ?? null,
 
     owner_user_id: owner_user_id ?? null,
 
@@ -331,7 +326,6 @@ export async function createTasksBatchWithClient(
       task_group_id: input.task_group_id ?? null,
 
       description: input.description ?? null,
-      work_completed_links: input.work_completed_links ?? null,
 
       owner_user_id: owner_user_id ?? null,
       completed: input.completed ?? false,
@@ -361,7 +355,6 @@ export async function patchTask(
     "frequency",
     "task_type_id",
     "task_type_custom",
-    "work_completed_links",
     "description",
     "completed",
     "time_hour",

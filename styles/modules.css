@@ -10,7 +10,14 @@
   align-items: start;
 }
 
+.modules-grid-2 {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-l);
 
+  /* Keep cards aligned nicely even if heights differ */
+
+}
 
 /* =========================================================
    MODULE CARD BASE
@@ -21,7 +28,6 @@
   border: 1px solid var(--border);
   border-radius: var(--radius);
   padding: var(--pad-s);
-  min-height: 220px;
 
   display: flex;
   flex-direction: column;
@@ -59,6 +65,8 @@
   white-space: nowrap;
 }
 
+
+
 /* =========================================================
    MODULE CARD BODY
    ========================================================= */
@@ -83,7 +91,19 @@
   border-bottom: 2px dotted var(--surface-2);
   padding-bottom: 3px;
 }
+.module-metric-label-value-wrap {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 0px;
+}
 
+.module-card-title-label {
+  color: var(--text-muted);
+  font-weight: 600;
+  font-size: var(--fs-body-lg);
+  text-decoration: underline;
+}
 .module-metric-label {
     font-size: var(--fs-body-lg);
   font-weight: 400;

@@ -36,7 +36,6 @@ function makeDraftTask(): Task {
     task_type_id: null,
     task_type_custom: null,
 
-    work_completed_links: null,
     description: null,
 
     completed: false,
@@ -89,7 +88,6 @@ export default function CreateTaskInline({
         task_type_custom: draft.task_type_custom ?? null,
 
         description: draft.description ?? null,
-        work_completed_links: draft.work_completed_links ?? null,
 
         owner_user_id: draft.owner_user_id ?? null,
 

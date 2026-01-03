@@ -33,7 +33,6 @@ type Props = {
   icon?: React.ReactNode;
 };
 
-
 function defaultIcon() {
   return <Icon name="company" />;
 }
@@ -171,42 +170,41 @@ export default function InlineCompanyCard({
   });
 
   // --- looker_studio_link (text) editor ---
-const [lookerUrl, setLookerUrl] = React.useState<string>(
-  company.looker_studio_link ?? ""
-);
-const [lookerError, setLookerError] = React.useState<string>("");
+  const [lookerUrl, setLookerUrl] = React.useState<string>(
+    company.looker_studio_link ?? ""
+  );
+  const [lookerError, setLookerError] = React.useState<string>("");
 
-React.useEffect(() => {
-  setLookerUrl(company.looker_studio_link ?? "");
-  setLookerError("");
-}, [company.id, company.looker_studio_link]);
-
-function commitLookerUrl() {
-  const trimmed = (lookerUrl ?? "").trim();
-
-  if (!trimmed) {
+  React.useEffect(() => {
+    setLookerUrl(company.looker_studio_link ?? "");
     setLookerError("");
-    patch({ looker_studio_link: null });
-    return;
+  }, [company.id, company.looker_studio_link]);
+
+  function commitLookerUrl() {
+    const trimmed = (lookerUrl ?? "").trim();
+
+    if (!trimmed) {
+      setLookerError("");
+      patch({ looker_studio_link: null });
+      return;
+    }
+
+    // Optional: basic validation (remove if you want to allow any URL)
+    const ok =
+      /^https:\/\/lookerstudio\.google\.com\/(embed\/)?reporting\//.test(
+        trimmed
+      ) || /^https:\/\/lookerstudio\.google\.com\/reporting\//.test(trimmed);
+
+    if (!ok) {
+      setLookerError("Please paste a valid Looker Studio link.");
+      return;
+    }
+
+    setLookerError("");
+    patch({ looker_studio_link: trimmed });
   }
 
-  // Optional: basic validation (remove if you want to allow any URL)
-  const ok =
-    /^https:\/\/lookerstudio\.google\.com\/(embed\/)?reporting\//.test(trimmed) ||
-    /^https:\/\/lookerstudio\.google\.com\/reporting\//.test(trimmed);
-
-  if (!ok) {
-    setLookerError("Please paste a valid Looker Studio link.");
-    return;
-  }
-
-  setLookerError("");
-  patch({ looker_studio_link: trimmed });
-}
-
-
-
-  const cardIcon = icon ?? defaultIcon();
+  // const cardIcon = icon ?? defaultIcon();
 
   function loadScriptOnce(src: string) {
     return new Promise<void>((resolve, reject) => {
@@ -241,7 +239,8 @@ function commitLookerUrl() {
     const google = window.google;
     const CLIENT_ID = process.env.NEXT_PUBLIC_GOOGLE_OAUTH_CLIENT_ID;
 
-    if (!CLIENT_ID) throw new Error("Missing NEXT_PUBLIC_GOOGLE_OAUTH_CLIENT_ID");
+    if (!CLIENT_ID)
+      throw new Error("Missing NEXT_PUBLIC_GOOGLE_OAUTH_CLIENT_ID");
     if (!google?.accounts?.oauth2) {
       throw new Error("Google Identity Services not available");
     }
@@ -320,9 +319,6 @@ function commitLookerUrl() {
       data-post={company.id}
       data-mode={mode}
     >
-      {/* Optional: you can render your icon somewhere if you want */}
-      {/* <div className="card__icon">{cardIcon}</div> */}
-
       <div className="section-label">
         <span className="section-label__text">Basic Info</span>
         <span className="divider"></span>
@@ -353,7 +349,11 @@ function commitLookerUrl() {
             <Select
               className="select"
               ariaLabel="Primary contact"
-              value={company.primary_contact_id ? String(company.primary_contact_id) : null}
+              value={
+                company.primary_contact_id
+                  ? String(company.primary_contact_id)
+                  : null
+              }
               options={primaryContactSelectOptions}
               placeholder="—"
               allowNull
@@ -373,7 +373,8 @@ function commitLookerUrl() {
             value={isCreate ? (company.business_phone ?? "") : businessPhoneDraft.draft}
             placeholder="(555) 555-5555"
             onChange={(e) => {
-              if (isCreate) onDraftChange?.({ business_phone: e.target.value } as any);
+              if (isCreate)
+                onDraftChange?.({ business_phone: e.target.value } as any);
               else businessPhoneDraft.setDraft(e.target.value);
             }}
             onFocus={isCreate ? undefined : businessPhoneDraft.bind.onFocus}
@@ -390,7 +391,8 @@ function commitLookerUrl() {
             value={isCreate ? (company.street_address ?? "") : streetAddressDraft.draft}
             placeholder="123 Main St, City, ST"
             onChange={(e) => {
-              if (isCreate) onDraftChange?.({ street_address: e.target.value } as any);
+              if (isCreate)
+                onDraftChange?.({ street_address: e.target.value } as any);
               else streetAddressDraft.setDraft(e.target.value);
             }}
             onFocus={isCreate ? undefined : streetAddressDraft.bind.onFocus}
@@ -432,7 +434,9 @@ function commitLookerUrl() {
             options={websiteCmsOptions}
             placeholder="—"
             allowNull
-            onChange={(next) => patch({ website_cms: (next as WebsiteCMS | null) ?? null })}
+            onChange={(next) =>
+              patch({ website_cms: (next as WebsiteCMS | null) ?? null })
+            }
           />
         </div>
 
@@ -444,7 +448,8 @@ function commitLookerUrl() {
             value={isCreate ? (company.website_email ?? "") : websiteEmailDraft.draft}
             placeholder="admin@example.com"
             onChange={(e) => {
-              if (isCreate) onDraftChange?.({ website_email: e.target.value } as any);
+              if (isCreate)
+                onDraftChange?.({ website_email: e.target.value } as any);
               else websiteEmailDraft.setDraft(e.target.value);
             }}
             onFocus={isCreate ? undefined : websiteEmailDraft.bind.onFocus}
@@ -461,7 +466,8 @@ function commitLookerUrl() {
             value={isCreate ? (company.website_password ?? "") : websitePasswordDraft.draft}
             placeholder="••••••••"
             onChange={(e) => {
-              if (isCreate) onDraftChange?.({ website_password: e.target.value } as any);
+              if (isCreate)
+                onDraftChange?.({ website_password: e.target.value } as any);
               else websitePasswordDraft.setDraft(e.target.value);
             }}
             onFocus={isCreate ? undefined : websitePasswordDraft.bind.onFocus}
@@ -478,118 +484,119 @@ function commitLookerUrl() {
       </div>
 
       <div className="card__row__1">
-                  <div className="field">
-            <div className="label">Looker Studio link</div>
-              <input
-                type="url"
-                    className="input"
-                        value={lookerUrl}
-                    placeholder="https://lookerstudio.google.com/embed/reporting/..."
-                     onChange={(e) => {
-                     setLookerUrl(e.target.value);
-                     if (lookerError) setLookerError(""); // clear error as they edit
-                      }}
-                      onBlur={commitLookerUrl}
-                     autoCapitalize="none"
-                     autoCorrect="off"
-                     spellCheck={false}
-                      />
+        <div className="field">
+          <div className="label">Looker Studio link</div>
+          <input
+            type="url"
+            className="input"
+            value={lookerUrl}
+            placeholder="https://lookerstudio.google.com/embed/reporting/..."
+            onChange={(e) => {
+              setLookerUrl(e.target.value);
+              if (lookerError) setLookerError("");
+            }}
+            onBlur={commitLookerUrl}
+            autoCapitalize="none"
+            autoCorrect="off"
+            spellCheck={false}
+          />
 
-                      {lookerError ? (
-                       <div className="muted" style={{ marginTop: 6 }}>
-                      {lookerError}
-                     </div>
-                  ) : null}
-                  </div>
-                  
-          <div className="field">
-            <div className="label">GA4 property ID</div>
-            <input
-              className="input"
-              type="text"
-              value={isCreate ? (company.ga4_property_id ?? "") : ga4PropertyIdDraft.draft}
-              placeholder="123456789"
-              onChange={(e) => {
-                if (isCreate) onDraftChange?.({ ga4_property_id: e.target.value } as any);
-                else ga4PropertyIdDraft.setDraft(e.target.value);
+          {lookerError ? (
+            <div className="muted" style={{ marginTop: 6 }}>
+              {lookerError}
+            </div>
+          ) : null}
+        </div>
+
+        <div className="field">
+          <div className="label">GA4 property ID</div>
+          <input
+            className="input"
+            type="text"
+            value={isCreate ? (company.ga4_property_id ?? "") : ga4PropertyIdDraft.draft}
+            placeholder="123456789"
+            onChange={(e) => {
+              if (isCreate)
+                onDraftChange?.({ ga4_property_id: e.target.value } as any);
+              else ga4PropertyIdDraft.setDraft(e.target.value);
+            }}
+            onFocus={isCreate ? undefined : ga4PropertyIdDraft.bind.onFocus}
+            onBlur={isCreate ? undefined : ga4PropertyIdDraft.bind.onBlur}
+            onKeyDown={isCreate ? undefined : ga4PropertyIdDraft.bind.onKeyDown}
+          />
+        </div>
+
+        <div className="field">
+          <div className="label">GA4 property start date</div>
+          <input
+            className="input"
+            type="date"
+            value={toDateInputValue(company.ga4_property_start_date as any)}
+            onChange={(e) =>
+              patch({ ga4_property_start_date: e.target.value || null } as any)
+            }
+          />
+        </div>
+      </div>
+
+      {/* DRIVE (edit mode only) */}
+      {!isCreate ? (
+        <>
+          {/* ✅ Drive button moved INTO the section-label row */}
+          <div className="section-label">
+            <span className="section-label__text">Drive</span>
+            <span className="divider" />
+
+            {/* Button sits to the right of the label+divider */}
+            <div
+              style={{
+                marginLeft: "auto",
+                display: "flex",
+                alignItems: "center",
+                gap: 10,
               }}
-              onFocus={isCreate ? undefined : ga4PropertyIdDraft.bind.onFocus}
-              onBlur={isCreate ? undefined : ga4PropertyIdDraft.bind.onBlur}
-              onKeyDown={isCreate ? undefined : ga4PropertyIdDraft.bind.onKeyDown}
-            />
+            >
+              {company.drive_folder_id ? (
+                <a
+                  className="input drive-btn"
+                  href={
+                    (company as any).drive_folder_url ??
+                    `https://drive.google.com/drive/folders/${(company as any).drive_folder_id}`
+                  }
+                  target="_blank"
+                  rel="noreferrer"
+                  style={{
+                    width: "auto",
+                    textDecoration: "none",
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: 8,
+                  }}
+                >
+                  <Icon name="drive" />
+                  Open Drive Folder
+                </a>
+              ) : (
+                <button
+                  type="button"
+                  className="create-btn drive-btn"
+                  onClick={createDriveFolder}
+                  disabled={driveBusy || !String(company.name ?? "").trim()}
+                >
+                  {driveBusy ? "Creating…" : "Create Drive Folder"}
+                </button>
+              )}
+            </div>
           </div>
 
-          <div className="field">
-            <div className="label">GA4 property start date</div>
-            <input
-              className="input"
-              type="date"
-              value={toDateInputValue(company.ga4_property_start_date as any)}
-              onChange={(e) =>
-                patch({ ga4_property_start_date: e.target.value || null } as any)
-              }
-            />
-          </div>
-
- </div>
-
-        {/* DRIVE (edit mode only) */}
-        {!isCreate ? (
-          <>
-            <div className="section-label">
-              <span className="section-label__text">Drive</span>
-              <span className="divider"></span>
+          {/* Keep errors + any future Drive content below */}
+          {driveErr ? (
+            <div className="muted" style={{ marginTop: 8 }}>
+              <strong>Drive:</strong> {driveErr}
             </div>
-
-            <div className="card__row__2">
-              <div className="field">
-                <div className="label">Company folder</div>
-
-                <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
-                  {company.drive_folder_id ? (
-                    <>
-<a
-  className="input drive-btn"
-  href={
-    (company as any).drive_folder_url ??
-    `https://drive.google.com/drive/folders/${(company as any).drive_folder_id}`
-  }
-  target="_blank"
-  rel="noreferrer"
-  style={{
-    width: "auto",
-    textDecoration: "none",
-    display: "inline-flex",
-    alignItems: "center",
-    gap: 8,
-  }}
->
-  <Icon name="drive" />
-  Open Drive Folder
-</a>
-                    </>
-                  ) : (
-                    <button
-                      type="button"
-                      className="create-btn drive-btn"
-                      onClick={createDriveFolder}
-                      disabled={driveBusy || !String(company.name ?? "").trim()}
-                    >
-                      {driveBusy ? "Creating…" : "Create Drive Folder"}
-                    </button>
-                  )}
-                </div>
-
-                {driveErr ? (
-                  <div className="muted" style={{ marginTop: 8 }}>
-                    <strong>Drive:</strong> {driveErr}
-                  </div>
-                ) : null}
-              </div>
-            </div>
-          </>
-        ) : null}
-     
+          ) : null}
+        </>
+      ) : null}
 
       {/* Create-mode footer (Cancel removed) */}
       {isCreate ? (

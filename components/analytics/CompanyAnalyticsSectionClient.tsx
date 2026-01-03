@@ -21,7 +21,7 @@ export default function CompanyAnalyticsSectionClient({ companyId }: { companyId
     <section data-entity="company">
         {/* Header row with filters */}
         <div className="section-label">
-                      <span className="related-section-label__text">Analytics</span>
+                      <span className="related-section-label__text">Traffic Analytics</span>
             <span className="divider" />
           <div>
           </div>

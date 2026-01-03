@@ -63,7 +63,7 @@ div.card__icon { cursor: default; }
   height: 24px;
   stroke: currentColor;
   fill: none;
-  background: color-mix(in srgb, var(--accent) 7%, var(--surface-1));
+  background: var(--surface-1);
   border-radius: calc(var(--radius) - 2px);
   padding: 4px;
   transition: background var(--transition), color var(--transition), stroke var(--transition);

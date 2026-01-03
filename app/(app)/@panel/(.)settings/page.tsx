@@ -5,20 +5,61 @@ import { useRouter } from "next/navigation";
 import Icon from "@/components/ui/icons";
 import Switch from "@/components/ui/Switch";
 
-function getInitialDark(): boolean {
-  if (typeof window === "undefined") return false;
-  return document.documentElement.getAttribute("data-theme") === "dark";
+/**
+ * Appearance state lives on <html>:
+ *   data-theme = "light" | "dark"
+ *   data-bg    = "none" | "dots" | "grid" | "diagonal"
+ *
+ * Background patterns are applied to <body> via CSS.
+ */
+
+type Theme = "light" | "dark";
+type BgPattern = "none" | "dots" | "grid" | "diagonal";
+
+function getInitialTheme(): Theme {
+  if (typeof window === "undefined") return "light";
+
+  const stored = localStorage.getItem("theme");
+  if (stored === "light" || stored === "dark") return stored;
+
+  return document.documentElement.getAttribute("data-theme") === "dark"
+    ? "dark"
+    : "light";
+}
+
+function getInitialBg(): BgPattern {
+  if (typeof window === "undefined") return "none";
+
+  const stored = localStorage.getItem("bg-pattern");
+  if (stored === "none" || stored === "dots" || stored === "grid" || stored === "diagonal") {
+    return stored;
+  }
+
+  const attr = document.documentElement.getAttribute("data-bg");
+  if (attr === "none" || attr === "dots" || attr === "grid" || attr === "diagonal") {
+    return attr;
+  }
+
+  return "none";
 }
 
 export default function SettingsPanel() {
   const router = useRouter();
-  const [darkMode, setDarkMode] = React.useState(getInitialDark);
+
+  const [theme, setTheme] = React.useState<Theme>(getInitialTheme);
+  const [bgPattern, setBgPattern] = React.useState<BgPattern>(getInitialBg);
+
+  const darkMode = theme === "dark";
 
   React.useEffect(() => {
-    const theme = darkMode ? "dark" : "light";
     document.documentElement.setAttribute("data-theme", theme);
     localStorage.setItem("theme", theme);
-  }, [darkMode]);
+  }, [theme]);
+
+  React.useEffect(() => {
+    document.documentElement.setAttribute("data-bg", bgPattern);
+    localStorage.setItem("bg-pattern", bgPattern);
+  }, [bgPattern]);
 
   return (
     <div className="panel-overlay" role="dialog" aria-label="Settings">
@@ -44,6 +85,7 @@ export default function SettingsPanel() {
         </div>
 
         <div className="panel-body">
+          {/* Theme */}
           <div className="panel-setting-row">
             <div className="panel-setting-meta">
               <div className="panel-setting-label">Theme</div>
@@ -52,12 +94,39 @@ export default function SettingsPanel() {
 
             <Switch
               value={darkMode}
-              onChange={setDarkMode}
+              onChange={(val) => setTheme(val ? "dark" : "light")}
               leftLabel="Light"
               rightLabel="Dark"
               ariaLabel="Theme toggle"
             />
           </div>
+
+          {/* Background pattern */}
+          <div className="panel-setting-row">
+            <div className="panel-setting-meta">
+              <div className="panel-setting-label">Background</div>
+            </div>
+            </div>
+
+            <div className="bg-picker" role="group" aria-label="Background pattern">
+              {([
+                { id: "none", label: "None" },
+                { id: "dots", label: "Dots" },
+                { id: "grid", label: "Grid" },
+                { id: "diagonal", label: "Diagonal" },
+              ] as const).map((opt) => (
+                <button
+                  key={opt.id}
+                  type="button"
+                  className={`bg-option ${bgPattern === opt.id ? "is-active" : ""}`}
+                  onClick={() => setBgPattern(opt.id)}
+                  aria-pressed={bgPattern === opt.id}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+          
         </div>
       </div>
     </div>

@@ -15,7 +15,6 @@ const TASK_SELECT = `
   frequency,
   task_type_id,
   task_type_custom,
-  work_completed_links,
   description,
   completed,
   time_hour,
@@ -45,7 +44,7 @@ function mapTaskRow(row: any): Task {
     task_type_id: row.task_type_id ?? null,
     task_type_custom: row.task_type_custom ?? null,
 
-    work_completed_links: row.work_completed_links ?? null,
+   
     description: row.description ?? null,
 
     completed: row.completed ?? null,

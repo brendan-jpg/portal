@@ -13,7 +13,7 @@ export type Task = {
   task_type_id?: string | null;
   task_type_custom?: string | null;
 
-  work_completed_links?: string | null;
+
   description?: string | null;
 
   completed?: boolean | null;

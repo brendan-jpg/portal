@@ -74,6 +74,9 @@ height: min(
 .panel-body {
   padding: var(--pad-l);
   overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
 }
 
 .panel-close {
@@ -121,4 +124,31 @@ height: min(
 .panel-setting-label {
   font-size: var(--fs-body-lg);
   font-weight: var(--fw-semibold);
+}
+
+
+.bg-picker {
+  display: flex;
+  gap: var(--gap-s);
+  width: 100%;
+}
+
+.bg-option {
+  padding: 6px 10px;
+  border-radius: 999px;
+  font-size: var(--fs-body-sm);
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.bg-option:hover {
+  border-color: var(--accent);
+}
+
+.bg-option.is-active {
+  background: color-mix(in srgb, var(--accent) 15%, var(--surface-2));
+  border-color: var(--accent);
 }

@@ -24,14 +24,14 @@ export default function CompanyAnalyticsDashboard({ companyId }: { companyId: st
       <div className="ga4-panel">
         <div className="client-dash-data-card card" style={{ minHeight: "unset" }}>
           <div className="ga4-card-header" style={{ marginBottom: 0 }}>
-            <div className="ga4-card-title">Analytics</div>
+            <div className="ga4-card-title">Traffic Analytics</div>
 
             <div style={{ display: "flex", gap: "var(--gap-s)", flexWrap: "wrap" }}>
               {(Object.keys(RANGE_LABELS) as RangeKey[]).map((k) => (
                 <button
                   key={k}
                   type="button"
-                  className={k === range ? "btn is-active" : "btn"}
+                  className={`data-cycle ${k === range ? "is-active" : ""}`}
                   onClick={() => setRange(k)}
                 >
                   {RANGE_LABELS[k]}

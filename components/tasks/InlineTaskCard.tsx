@@ -6,6 +6,8 @@ import { useInlineDraft } from "@/components/shared/useInlineDraft";
 import type { Task } from "@/lib/tasks/types";
 import Select from "@/components/ui/Select";
 import TaskCommentsPanel from "@/components/tasks/TaskCommentsPanel";
+import TaskDeliverablesPanel from "@/components/tasks/TaskDeliverablesPanel";
+
 
 
 type Option = { id: string; label: string };
@@ -260,13 +262,6 @@ export default function InlineTaskCard({
     },
   });
 
-  const linksDraft = useInlineDraft<string>({
-    value: String(task.work_completed_links ?? ""),
-    onCommit: async (next) => {
-      if (isCreate) return;
-      patch({ work_completed_links: normOptionalText(next) } as any);
-    },
-  });
 
   const qty = task.quantity ?? 0;
   const dueShort = formatMMDD(task.due_date ?? null);
@@ -596,23 +591,7 @@ export default function InlineTaskCard({
           </div>
 
           <div className="field" style={{ marginTop: 12 }}>
-            <div className="label">Work completed links</div>
-            <textarea
-              className="input"
-              rows={5}
-              value={
-                isCreate ? String(task.work_completed_links ?? "") : linksDraft.draft
-              }
-              placeholder="One URL per line"
-              onChange={(e) => {
-                const v = e.target.value;
-                if (isCreate) patch({ work_completed_links: v || null } as any);
-                else linksDraft.setDraft(v);
-              }}
-              onFocus={isCreate ? undefined : linksDraft.bind.onFocus}
-              onBlur={isCreate ? undefined : linksDraft.bind.onBlur}
-              onKeyDown={isCreate ? undefined : linksDraft.bind.onKeyDown}
-            />
+             {!isCreate ? <TaskDeliverablesPanel taskId={task.id} /> : null}
           </div>
 
           {isCreate ? (
