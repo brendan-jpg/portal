@@ -8,7 +8,7 @@ import { generateToken, hashToken } from "@/lib/security/tokens";
 import type { DealProposal, DealProposalFile } from "./types";
 import { proposalHtmlTemplate } from "./templates/proposal.html";
 import { renderHtmlToPdfBuffer } from "@/lib/pdf/renderProposalPdf";
-
+import { detectAndStoreRegistrar } from "@/lib/companies/detectAndStoreRegistrar";
 
 const PROPOSAL_SELECT = `
   id,
@@ -331,6 +331,17 @@ async function convertSignedProposalToProject(input: {
   if (!company?.id) throw new Error("Failed to create company.");
 
   const companyId = company.id as string;
+
+  // 🔥 AUTO-DETECT REGISTRAR
+if (deal.website) {
+  detectAndStoreRegistrar(companyId, deal.website)
+    .then((result) => {
+      console.log(`✅ Auto-detected registrar: ${result.registrar} (${result.confidence})`);
+    })
+    .catch((error) => {
+      console.error("⚠️ Registrar detection failed (non-critical):", error);
+    });
+}
 
   // Create contact
   const { data: contact, error: contactErr } = await admin
@@ -1039,8 +1050,8 @@ export async function signProposal(input: {
       if (roleErr) throw new Error(roleErr.message);
 
       // Invite user; redirectTo controls where they land after confirming
-      const base = process.env.APP_BASE_URL ?? "http://localhost:3000";
-      const inviteRedirectTo = `${base}/client/dashboard`;
+      const base = process.env.APP_BASE_URL ?? "https://www.stratalogik.io/";
+      const inviteRedirectTo = `${base}/`;
 
       const { data: invited, error: invErr } =
         await admin.auth.admin.inviteUserByEmail(clientEmailTo, {

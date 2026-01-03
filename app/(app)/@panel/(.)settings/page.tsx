@@ -102,13 +102,11 @@ export default function SettingsPanel() {
           </div>
 
           {/* Background pattern */}
-          <div className="panel-setting-row">
+          <div className="panel-setting-row-2">
             <div className="panel-setting-meta">
               <div className="panel-setting-label">Background</div>
             </div>
-            </div>
-
-            <div className="bg-picker" role="group" aria-label="Background pattern">
+                                      <div className="bg-picker" role="group" aria-label="Background pattern">
               {([
                 { id: "none", label: "None" },
                 { id: "dots", label: "Dots" },
@@ -125,6 +123,7 @@ export default function SettingsPanel() {
                   {opt.label}
                 </button>
               ))}
+            </div>
             </div>
           
         </div>

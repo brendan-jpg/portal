@@ -278,7 +278,7 @@ function LockedDealSummary({
 
             <div className="field">
               <span className="label">Signed proposal</span>
-              <div className="input" style={{ display: "flex", alignItems: "center", gap: 10 }}>
+              <div className="signed-proposal" style={{ display: "flex", alignItems: "center", gap: 10 }}>
                 {loading ? (
                   <span className="muted">Loading…</span>
                 ) : err ? (
@@ -298,11 +298,6 @@ function LockedDealSummary({
               </div>
             </div>
           </div>
-
-          <div className="divider-1" role="separator" style={{ marginTop: 14 }} />
-        </div>
-
-        <div className="card__col__2">
         </div>
       </div>
     </div>

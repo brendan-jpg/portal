@@ -286,9 +286,17 @@
 
 .proposal .link:hover {
   color: var(--success);
-  border-color: var(--success);
+  border: 1px solid var(--success);
   transform: scale(1.03);
   text-decoration: none;
+}
+
+.signed-proposal {
+  display: flex;
+  flex-direction: column;
+  background-color: var(--surface-2);
+  border: 1px solid var(--success);
+  border-radius: var(--radius);
 }
 
 .deal-action__text {

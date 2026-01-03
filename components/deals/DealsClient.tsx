@@ -291,7 +291,7 @@ export default function DealsClient({
             actions={actionsByDealId[selectedDeal.id] ?? []}
           />
         ) : (
-          <div className="muted">Select a deal to view details.</div>
+          <div className="muted"> Select a deal to view details.</div>
         )}
       </aside>
     </div>

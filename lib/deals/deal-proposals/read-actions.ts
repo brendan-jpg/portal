@@ -2,6 +2,7 @@
 import "server-only";
 
 import { supabaseServer } from "@/lib/supabase/server";
+import { supabaseAdmin } from "@/lib/supabase/admin";
 
 export async function getLatestSignedProposalDownload(dealId: string): Promise<{
   storage_path: string | null;
@@ -41,10 +42,11 @@ export async function getLatestSignedProposalDownload(dealId: string): Promise<{
     return { storage_path: null, signed_url: null, created_at: fileRow?.created_at ?? null };
   }
 
-  // signed URL to private storage (proposal-pdfs)
-  const { data: signed, error: urlErr } = await supabase.storage
-    .from("proposal-pdfs")
-    .createSignedUrl(storage_path, 60 * 10); // 10 minutes
+const admin = supabaseAdmin();
+
+const { data: signed, error: urlErr } = await admin.storage
+  .from("proposal-pdfs")
+  .createSignedUrl(storage_path, 60 * 10);
 
   if (urlErr) throw new Error(urlErr.message);
 
