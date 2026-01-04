@@ -1,0 +1,480 @@
+/* =========================================================
+   KANBAN GRID
+========================================================= */
+.deals__grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(120px, 1fr));
+  height: 100%;
+  align-items: start;
+
+  border-radius: var(--radius);
+  overflow: hidden;
+
+  background: color-mix(in srgb, var(--surface-2) 35%, transparent);
+  border: 1px solid var(--divider);
+}
+
+/* Column */
+.deals-col {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: var(--pad-s);
+  gap: var(--pad-s);
+  background: color-mix(in srgb, var(--surface-2) 65%, transparent);
+  border-right: 1px solid var(--divider);
+}
+
+.deals-col:last-child {
+  border-right: none;
+}
+
+.deals-col__head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pad-s);
+  align-items: center;
+  height: 8%;
+  padding: var(--pad-m);
+  border-radius: calc(var(--radius) - 6px);
+
+  background: color-mix(in srgb, var(--well) 75%, transparent);
+  border: 1px solid color-mix(in srgb, var(--border) 85%, transparent);
+  box-shadow: var(--shadow-soft), var(--inset-highlight);
+  backdrop-filter: var(--glass-blur);
+}
+
+.deals-col__title {
+  font-weight: var(--fw-bold);
+  color: var(--text);
+  font-size: var(--fs-body);
+  text-align: center;
+}
+
+.deals-col__count {
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.deals-col__list {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--pad-m);
+
+  padding: var(--pad-s);
+  border-radius: calc(var(--radius) - 6px);
+
+  background: color-mix(in srgb, var(--surface-3) 60%, transparent);
+  border: 1px solid var(--divider);
+  height: 87%;
+  min-height: 520px;
+}
+
+.deals-col__foot {
+  height: 8%;
+}
+
+.deals-col__foot h3 {
+  display: flex;
+  justify-content: center;
+  font-size: var(--fs-body);
+  font-weight: var(--fw-bold);
+  color: var(--text);
+  margin: var(--pad-m) 0 0;
+}
+
+/* =========================================================
+   STAGE TAG (compact)
+========================================================= */
+.deal-tag {
+  position: relative;
+  padding: 8px 10px;
+  border-radius: calc(var(--radius) - 6px);
+
+  background: var(--well);
+  border: 1px solid color-mix(in srgb, var(--border) 85%, transparent);
+
+  cursor: pointer;
+  transition: transform var(--transition-fast), box-shadow var(--transition),
+    filter var(--transition);
+}
+
+.deal-tag:hover {
+  filter: brightness(1.05);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-soft);
+}
+
+.deal-tag__name {
+  font-size: var(--fs-body-sm);
+  font-weight: var(--fw-bold);
+  line-height: 1.1;
+}
+
+.deal-tag__value {
+  font-size: 11px;
+  color: var(--text-muted);
+  font-weight: var(--fw-medium);
+}
+
+/* =========================================================
+   DEAL CARD
+========================================================= */
+.deal-card {
+  border-radius: var(--radius);
+  padding: var(--pad-m);
+  border: 1px solid color-mix(in srgb, var(--border) 85%, transparent);
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--pad-m);
+
+  background: var(--panel-bg);
+  box-shadow: var(--shadow-out), var(--inset-highlight);
+  backdrop-filter: var(--glass-blur);
+
+  transition: transform var(--transition-fast), border-color var(--transition),
+    box-shadow var(--transition);
+}
+
+.deal-card:hover {
+  transform: translateY(-1px);
+  border-color: color-mix(in srgb, var(--accent) 25%, var(--border));
+  box-shadow: var(--shadow-lg), var(--inset-highlight), var(--focus-ring);
+}
+
+/* Stage tint overlays */
+.deal-card[data-stage="discovery"],
+.deal-card[data-stage="demo"],
+.deal-card[data-stage="negotiation"] {
+  border-color: color-mix(in srgb, var(--accent) 35%, var(--border));
+  background: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--accent) 10%, rgba(255, 255, 255, 0.06)),
+      rgba(255, 255, 255, 0.02)
+    );
+}
+
+.deal-card[data-stage="awaiting"] {
+  border-color: color-mix(in srgb, var(--warning) 35%, var(--border));
+  background: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--warning) 10%, rgba(255, 255, 255, 0.06)),
+      rgba(255, 255, 255, 0.02)
+    );
+}
+
+.deal-card[data-stage="won"] {
+  border-color: color-mix(in srgb, var(--success) 35%, var(--border));
+  background: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--success) 10%, rgba(255, 255, 255, 0.06)),
+      rgba(255, 255, 255, 0.02)
+    );
+}
+
+.deal-card[data-stage="lost"] {
+  border-color: color-mix(in srgb, var(--danger) 35%, var(--border));
+  background: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--danger) 10%, rgba(255, 255, 255, 0.06)),
+      rgba(255, 255, 255, 0.02)
+    );
+}
+
+/* internal rows */
+.deal-card .card__row__1 {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: var(--pad-m);
+}
+
+.deal-card .card__row__2 {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pad-m);
+}
+
+.deal-card .card__row__3 {
+  display: grid;
+  grid-template-columns: 5fr 2fr 1fr;
+  gap: var(--pad-m);
+}
+
+.deal-card .card__row__4 {
+  display: block;
+}
+
+/* small link pill inside deal card */
+.deal-card .link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+
+  font-size: var(--fs-body-sm);
+  font-weight: var(--fw-bold);
+  padding: 6px 10px;
+  border-radius: 999px;
+
+  border: 1px solid color-mix(in srgb, var(--border) 85%, transparent);
+  background: color-mix(in srgb, var(--well) 75%, transparent);
+  color: var(--text-muted);
+
+  box-shadow: var(--inset-highlight);
+  backdrop-filter: var(--glass-blur);
+}
+
+.deal-card .link:hover {
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 35%, var(--border));
+  box-shadow: var(--focus-ring);
+  text-decoration: none;
+}
+
+/* Budget icon container */
+.icon-budget {
+  background: color-mix(in srgb, var(--well) 75%, transparent);
+  border: 1px solid color-mix(in srgb, var(--border) 85%, transparent);
+  border-radius: calc(var(--radius) - 6px);
+  height: 34px;
+  width: 34px;
+  align-self: center;
+  box-shadow: var(--inset-highlight);
+  backdrop-filter: var(--glass-blur);
+}
+
+/* Shared utility */
+.grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--pad-m);
+}
+@media (max-width: 600px) {
+  .grid-2 {
+    grid-template-columns: 1fr;
+  }
+}
+
+.divider-1 {
+  height: 1px;
+  background: var(--divider);
+  margin: var(--pad-l) 0;
+  opacity: 0.9;
+}
+
+/* Action group layouts */
+.action-group-wrap .card__row__1 {
+  display: grid;
+  gap: var(--pad-m);
+  grid-template-columns: 5fr 2fr 1fr;
+}
+
+.action-status-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  justify-content: start;
+}
+
+/* Actions list */
+.deal-actionsList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pad-m);
+}
+
+.deal-action {
+  position: relative;
+  height: 42px;
+  padding: 8px 10px;
+
+  display: grid;
+  grid-template-columns: 1fr 4fr 1fr;
+  align-items: center;
+  gap: var(--pad-s);
+
+  border-radius: calc(var(--radius) - 6px);
+  border: 1px solid color-mix(in srgb, var(--border) 85%, transparent);
+  background: color-mix(in srgb, var(--well) 75%, transparent);
+  box-shadow: var(--shadow-soft), var(--inset-highlight);
+  backdrop-filter: var(--glass-blur);
+}
+
+.deal-action__title {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  justify-content: center;
+  min-width: 0;
+}
+
+.deal-action__text {
+  font-size: var(--fs-body-sm);
+  font-weight: var(--fw-medium);
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.deal-action__date {
+  display: flex;
+  justify-content: end;
+  font-size: 11px;
+  font-weight: var(--fw-medium);
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+/* Badges */
+.badge {
+  font-size: 11px;
+  font-weight: 800;
+  padding: 2px 6px;
+  border-radius: calc(var(--radius) - 6px) 0 calc(var(--radius) - 6px);
+  white-space: nowrap;
+  line-height: 1;
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.badge.is-done {
+  background: color-mix(in srgb, var(--success) 18%, rgba(0, 0, 0, 0.55));
+  color: var(--success);
+}
+
+.badge.is-open {
+  background: color-mix(in srgb, var(--warning) 18%, rgba(0, 0, 0, 0.55));
+  color: var(--warning);
+}
+
+/* Proposal pills */
+.proposal .link {
+  appearance: none;
+  text-decoration: none;
+
+  border: 1px solid color-mix(in srgb, var(--border) 85%, transparent);
+  color: var(--text-muted);
+  background: color-mix(in srgb, var(--well) 75%, transparent);
+
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1;
+
+  box-shadow: var(--inset-highlight);
+  backdrop-filter: var(--glass-blur);
+
+  transition: transform var(--transition-fast), border-color var(--transition),
+    box-shadow var(--transition), color var(--transition);
+}
+
+.proposal .link:hover {
+  color: var(--success);
+  border-color: color-mix(in srgb, var(--success) 45%, var(--border));
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--success) 18%, transparent);
+  transform: translateY(-1px);
+}
+
+/* Signed proposal block */
+.signed-proposal {
+  display: flex;
+  flex-direction: column;
+
+  background: var(--panel-bg);
+  border: 1px solid color-mix(in srgb, var(--success) 45%, var(--border));
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-out), var(--inset-highlight);
+  backdrop-filter: var(--glass-blur);
+  overflow: hidden;
+}
+
+/* Screen-reader utility */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+
+[data-stage="discovery"]:not(.deal-tag):not(.deal-card),
+[data-stage="demo"]:not(.deal-tag):not(.deal-card),
+[data-stage="negotiation"]:not(.deal-tag):not(.deal-card) {
+  background-color: var(--accent-tran-50);
+  border-color: var(--accent-tran-50);
+}
+
+[data-stage="discovery"]:not(.deal-tag):not(.deal-card) i,
+[data-stage="demo"]:not(.deal-tag):not(.deal-card) i,
+[data-stage="negotiation"]:not(.deal-tag):not(.deal-card) i,
+[data-stage="discovery"]:not(.deal-tag):not(.deal-card) svg,
+[data-stage="demo"]:not(.deal-tag):not(.deal-card) svg,
+[data-stage="negotiation"]:not(.deal-tag):not(.deal-card) svg {
+  color: var(--accent);
+  stroke: var(--accent);
+}
+
+[data-stage="awaiting"]:not(.deal-tag):not(.deal-card) {
+  background-color: var(--warning-tran-50);
+  border-color: var(--warning-tran-50);
+}
+
+[data-stage="awaiting"]:not(.deal-tag):not(.deal-card) i,
+[data-stage="awaiting"]:not(.deal-tag):not(.deal-card) svg {
+  color: var(--warning);
+  stroke: var(--warning);
+}
+
+[data-stage="won"]:not(.deal-tag):not(.deal-card) {
+  background-color: var(--success-tran-50);
+  border-color: var(--success-tran-50);
+}
+
+[data-stage="won"]:not(.deal-tag):not(.deal-card) i,
+[data-stage="won"]:not(.deal-tag):not(.deal-card) svg {
+  color: var(--success);
+  stroke: var(--success);
+}
+
+[data-stage="lost"]:not(.deal-tag):not(.deal-card) {
+  background-color: var(--danger-tran-50);
+  border-color: var(--danger-tran-50);
+}
+
+[data-stage="lost"]:not(.deal-tag):not(.deal-card) i,
+[data-stage="lost"]:not(.deal-tag):not(.deal-card) svg {
+  color: var(--danger);
+  stroke: var(--danger);
+}
+
+
+
+.deal-tag[data-stage="discovery"],
+.deal-tag[data-stage="demo"],
+.deal-tag[data-stage="negotiation"] {
+  color: var(--accent);
+  border-color: var(--accent-tran-50);
+}
+
+.deal-tag[data-stage="awaiting"] {
+  color: var(--warning);
+  border-color: var(--warning-tran-50);
+}
+
+.deal-tag[data-stage="won"] {
+  color: var(--success);
+  border-color: var(--success-tran-50);
+}
+
+.deal-tag[data-stage="lost"] {
+  color: var(--danger);
+  border-color: var(--danger-tran-50);
+}

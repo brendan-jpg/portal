@@ -1,0 +1,48 @@
+/* Project card grid layout (kept; token-aligned) */
+.project-card .card__row__1 {
+  display: grid;
+  grid-template-columns: 2fr 3fr;
+  gap: var(--pad-l);
+  width: 100%;
+  min-width: 0;
+}
+
+.project-card .card__col__1 {
+  display: flex;
+  min-width: 0;
+}
+
+.project-card .card__col__2 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--pad-m);
+  min-width: 0;
+}
+
+/* Inline editor block */
+.inline-project-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pad-l);
+}
+
+.inline-project-card .card__row__1 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) 0.6fr;
+  gap: var(--pad-m);
+  width: 100%;
+  min-width: 0;
+}
+
+/* Tasks header inside projects page */
+.tasks-header {
+  display: flex;
+  align-items: center;
+  gap: var(--gap);
+  min-width: 0;
+}
+
+/* Optional: make project cards feel more “featured” when used as headers */
+.project-card .card__title_kicker {
+  color: var(--accent);
+}

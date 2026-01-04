@@ -149,17 +149,6 @@ export default function TeamClient({
 
       {/* SIDE (data only) */}
       <aside className="page-side" id="team-rail">
-        {selectedMember ? (
-          <InlineTeamCard
-            member={selectedMember}
-            departmentOptions={departmentOptions as any}
-            roleOptions={roleOptions as any}
-            mode="edit"
-            onPatchMember={onPatchMember}
-          />
-        ) : (
-          <div className="muted">Select a team member to view details.</div>
-        )}
       </aside>
     </div>
   );

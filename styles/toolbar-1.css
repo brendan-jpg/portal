@@ -1,0 +1,423 @@
+/* =========================================================
+   TOOLBAR (glass bar)
+========================================================= */
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sec-pad);
+  padding: var(--pad-l);
+  z-index: 100;
+  background: var(--panel-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-out), var(--inset-highlight);
+  backdrop-filter: var(--glass-blur);
+}
+
+.toolbar__left,
+.toolbar__right {
+  display: flex;
+  align-items: center;
+  gap: var(--gap);
+  min-width: 0;
+}
+
+.toolbar__left { flex: 1 1 auto; }
+.toolbar__right { flex: 0 0 auto; }
+
+/* Right group */
+.toolbar__extras {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gap);
+}
+
+/* =========================================================
+   Title block
+========================================================= */
+.toolbar-title {
+  display: flex;
+  align-items: center;
+  gap: var(--gap);
+  min-width: 0;
+  color: var(--accent);
+}
+
+.toolbar-title__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+
+  border-radius: 14px;
+  background: rgba(0, 0, 0, 0.22);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+
+  box-shadow: var(--inset-highlight);
+  color: var(--accent);
+  flex: 0 0 auto;
+
+  transition: border-color var(--transition), box-shadow var(--transition),
+    transform var(--transition-fast), background var(--transition);
+}
+
+.toolbar-title__icon svg {
+  display: flex;
+  width: 22px;
+  height: 22px;
+  stroke: currentColor;
+}
+
+.toolbar-title__main {
+  margin: 0;
+  font-size: var(--fs-h1);
+  font-weight: var(--fw-bold);
+  line-height: var(--lh-heading);
+
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.toolbar-title__icon:hover,
+.toolbar-title__icon:focus-visible {
+  border-color: color-mix(in srgb, var(--accent) 45%, rgba(255, 255, 255, 0.18));
+  box-shadow: var(--inset-highlight), var(--focus-ring);
+  transform: translateY(-1px);
+}
+
+/* =========================================================
+   Profile chip (glass)
+========================================================= */
+.toolbar-profile {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--gap);
+  padding: 0.5rem 0.65rem;
+
+  border-radius: 14px;
+  background: var(--btn-bg);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+
+  box-shadow: var(--shadow-soft), var(--inset-highlight);
+  backdrop-filter: var(--glass-blur);
+
+  transition: border-color var(--transition), box-shadow var(--transition),
+    transform var(--transition-fast), background var(--transition);
+}
+
+.toolbar-profile:hover,
+.toolbar-profile:focus-within {
+  background: var(--btn-bg-hover);
+  border-color: color-mix(in srgb, var(--accent) 40%, rgba(255, 255, 255, 0.18));
+  box-shadow: var(--shadow-out), var(--inset-highlight), var(--focus-ring);
+  transform: translateY(-1px);
+}
+
+.toolbar-profile__avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  overflow: hidden;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  background: rgba(0, 0, 0, 0.28);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: var(--inset-highlight);
+}
+
+.toolbar-profile__initials {
+  font-size: var(--fs-body-sm);
+  font-weight: var(--fw-bold);
+  color: var(--accent);
+  letter-spacing: 0.2px;
+}
+
+.toolbar-profile__meta {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.1;
+  min-width: 0;
+}
+
+.toolbar-profile__name {
+  font-size: var(--fs-body-sm);
+  font-weight: var(--fw-bold);
+  color: var(--text);
+
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 180px;
+}
+
+.toolbar-profile__email {
+  font-size: var(--fs-body-sm);
+  color: var(--text-muted);
+
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 180px;
+}
+
+/* =========================================================
+   Notifications
+========================================================= */
+.toolbar-notifs {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.toolbar-notifs__btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 38px;
+  height: 38px;
+  border-radius: 14px;
+
+  background: var(--btn-bg);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: rgba(255, 255, 255, 0.88);
+
+  box-shadow: var(--shadow-soft), var(--inset-highlight);
+  backdrop-filter: var(--glass-blur);
+
+  cursor: pointer;
+
+  transition: color var(--transition), border-color var(--transition),
+    box-shadow var(--transition), transform var(--transition-fast),
+    background var(--transition);
+}
+
+.toolbar-notifs__btn:hover,
+.toolbar-notifs__btn:focus-visible {
+  background: var(--btn-bg-hover);
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 40%, rgba(255, 255, 255, 0.18));
+  box-shadow: var(--shadow-out), var(--inset-highlight), var(--focus-ring);
+  transform: translateY(-1px);
+}
+
+.toolbar-notifs__btn:active {
+  transform: translateY(1px);
+}
+
+.toolbar-notifs__badge {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+
+  min-width: 18px;
+  height: 21px;
+  padding: 0 6px;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 999px;
+  background: var(--danger);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+
+  border: 2px solid rgba(0, 0, 0, 0.35);
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.35);
+}
+
+/* Dropdown panel */
+.toolbar-notifs__panel {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+
+  width: min(360px, calc(100vw - 24px));
+  max-height: 520px;
+
+  /* FIX: removed non-existent --glass-grad-soft */
+  background: var(--menu-bg);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 16px;
+
+  box-shadow: var(--shadow-lg);
+  backdrop-filter: blur(12px);
+
+  opacity: 0;
+  transform: translateY(8px);
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 100;
+
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.toolbar-notifs__panel::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  pointer-events: none;
+  background: var(--accent-bloom);
+  opacity: 0.75;
+}
+
+.toolbar-notifs__panel.is-open {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.toolbar-notifs__head {
+  position: relative;
+  z-index: 1;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap);
+  padding: 0.8rem 0.95rem;
+
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  background: var(--well);
+}
+
+.toolbar-notifs__title {
+  font-weight: var(--fw-bold);
+  color: rgba(255, 255, 255, 0.9);
+  font-size: var(--fs-body);
+}
+
+.toolbar-notifs__action {
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+
+  font-weight: var(--fw-bold);
+  font-size: var(--fs-body-sm);
+  cursor: pointer;
+
+  transition: filter var(--transition), transform var(--transition-fast);
+}
+
+.toolbar-notifs__action:hover {
+  filter: brightness(1.05);
+}
+
+.toolbar-notifs__action:active {
+  transform: translateY(1px);
+}
+
+.toolbar-notifs__muted {
+  color: rgba(255, 255, 255, 0.6);
+  font-size: var(--fs-body-sm);
+}
+
+.toolbar-notifs__list {
+  position: relative;
+  z-index: 1;
+
+  overflow: auto;
+  max-height: 420px;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.toolbar-notifs__list::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+  display: none;
+}
+
+.toolbar-notifs__empty {
+  padding: 1rem;
+  color: rgba(255, 255, 255, 0.62);
+  font-size: var(--fs-body);
+}
+
+.toolbar-notifs__row {
+  width: 100%;
+  text-align: left;
+  display: block;
+
+  padding: 0.75rem 0.95rem;
+  border: 0;
+  background: transparent;
+
+  color: rgba(255, 255, 255, 0.9);
+  cursor: pointer;
+  text-decoration: none;
+
+  transition: background var(--transition);
+}
+
+.toolbar-notifs__row:hover,
+.toolbar-notifs__row:focus-visible {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.toolbar-notifs__row.is-unread {
+  background: color-mix(in srgb, var(--accent) 10%, rgba(255, 255, 255, 0.02));
+}
+
+.toolbar-notifs__rowTop {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.toolbar-notifs__rowTitle {
+  font-size: var(--fs-body);
+  font-weight: var(--fw-bold);
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.toolbar-notifs__rowTime {
+  font-size: var(--fs-body-sm);
+  color: rgba(255, 255, 255, 0.6);
+  white-space: nowrap;
+}
+
+.toolbar-notifs__rowBody {
+  margin-top: 0.25rem;
+  font-size: var(--fs-body-sm);
+  color: rgba(255, 255, 255, 0.62);
+  white-space: pre-line;
+
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+
+  line-clamp: 2;
+  overflow: hidden;
+}
+
+.toolbar-notifs__foot {
+  position: relative;
+  z-index: 1;
+
+  padding: 0.7rem 0.95rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(0, 0, 0, 0.22);
+}
+
+.toolbar-notifs__viewall {
+  display: inline-flex;
+  color: var(--accent);
+  font-weight: var(--fw-bold);
+  text-decoration: none;
+}
+
+.toolbar-notifs__viewall:hover {
+  text-decoration: underline;
+}

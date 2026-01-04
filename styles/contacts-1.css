@@ -1,0 +1,27 @@
+.contact-card .card__row__1 {
+  display: grid;
+  grid-template-columns: 2fr 3fr;
+  gap: var(--pad-l);
+  width: 100%;
+  min-width: 0;
+}
+
+.contact-card .card__col__1 {
+  display: flex;
+  min-width: 0;
+}
+
+.contact-card .card__col__2 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--pad-m);
+  min-width: 0;
+}
+
+.inline-contact-card .card__row__1 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--pad-l);
+  width: 100%;
+  min-width: 0;
+}

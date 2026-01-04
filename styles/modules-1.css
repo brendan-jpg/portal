@@ -1,0 +1,208 @@
+/* =========================================================
+   MODULES GRID (token-aligned)
+   FULL REPLACE of modules-1.css
+========================================================= */
+
+.modules-grid {
+  display: grid;
+  gap: var(--pad-l);
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  align-items: start;
+}
+
+.modules-grid-2 {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pad-l);
+}
+
+/* =========================================================
+   MODULE CARD (glassy panel)
+========================================================= */
+.module-card {
+  position: relative;
+
+  background: var(--panel-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: var(--pad-l);
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--pad-m);
+
+  box-shadow: var(--shadow-out), var(--inset-highlight);
+  backdrop-filter: var(--glass-blur);
+
+  overflow: hidden;
+}
+
+.module-card::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  pointer-events: none;
+
+  /* subtle accent bloom to match your login vibe */
+  background: radial-gradient(
+    900px 280px at 20% 10%,
+    color-mix(in srgb, var(--accent) 14%, transparent),
+    transparent 60%
+  );
+  opacity: 0.55;
+}
+
+/* =========================================================
+   HEADER (raised strip)
+========================================================= */
+.module-card__top,
+.module-card-header {
+  position: relative;
+  z-index: 1;
+
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--pad-m);
+
+  padding: var(--pad-m);
+  border-radius: calc(var(--radius) - 6px);
+
+  background: color-mix(in srgb, var(--surface-2) 80%, transparent);
+  border: 1px solid var(--border);
+
+  box-shadow: var(--shadow-soft), var(--inset-highlight);
+  backdrop-filter: var(--glass-blur);
+}
+
+.module-card__title,
+.module-card-title {
+  font-size: var(--fs-h3);
+  font-weight: var(--fw-bold);
+  letter-spacing: -0.01em;
+  color: var(--text);
+  min-width: 0;
+}
+
+.module-card__kicker {
+  font-size: var(--fs-body-sm);
+  font-weight: var(--fw-bold);
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+/* =========================================================
+   BODY (inner well)
+========================================================= */
+.module-card__body,
+.module-card-body {
+  position: relative;
+  z-index: 1;
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--pad-m);
+
+  padding: var(--pad-m);
+  border-radius: calc(var(--radius) - 6px);
+
+  background: color-mix(in srgb, var(--well) 82%, transparent);
+  border: 1px solid color-mix(in srgb, var(--border) 85%, transparent);
+
+  box-shadow: var(--inset-highlight);
+  backdrop-filter: var(--glass-blur);
+}
+
+/* =========================================================
+   METRICS
+========================================================= */
+.module-metric-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: var(--pad-s);
+
+  padding: var(--pad-s) 0;
+  border-bottom: 1px dashed color-mix(in srgb, var(--divider) 90%, transparent);
+}
+
+.module-metric-label-value-wrap {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--gap);
+  min-width: 0;
+}
+
+.module-card-title-label {
+  color: var(--text-muted);
+  font-weight: var(--fw-bold);
+  font-size: var(--fs-body-sm);
+  text-decoration: none;
+}
+
+.module-metric-label {
+  font-size: var(--fs-body-sm);
+  font-weight: var(--fw-medium);
+  color: var(--text-muted);
+
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.module-metric-value {
+  font-size: var(--fs-h4);
+  font-weight: var(--fw-bold);
+  color: var(--accent);
+  white-space: nowrap;
+
+  padding: 6px 10px;
+  border-radius: 999px;
+
+  background: color-mix(in srgb, var(--accent) 14%, rgba(0, 0, 0, 0.55));
+  border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--border));
+
+}
+
+/* =========================================================
+   DIVIDERS / MUTED
+========================================================= */
+.module-divider {
+  height: 1px;
+  background: var(--divider);
+  margin: var(--pad-s) 0;
+  opacity: 0.9;
+}
+
+.module-muted {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+/* =========================================================
+   MINI LIST
+========================================================= */
+.module-mini-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pad-xs);
+}
+
+.module-mini-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+
+  font-size: var(--fs-body-sm);
+  color: color-mix(in srgb, var(--text) 90%, transparent);
+}
+
+.module-mini-label {
+  color: var(--text-muted);
+}
+
+.module-mini-value {
+  font-weight: var(--fw-bold);
+  color: var(--text);
+}

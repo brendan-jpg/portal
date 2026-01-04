@@ -3,29 +3,29 @@ import { Geist, Geist_Mono } from "next/font/google";
 
 /* ===== Global CSS buckets ===== */
 
-import "../styles/globals.css";
-import "../styles/inputs.css";
-import "../styles/buttons.css";
-import "../styles/data.css";
-import "../styles/cards.css";
-import "../styles/modules.css";
-import "../styles/sidebar.css";
-import "../styles/pages.css";
-import "../styles/singles.css";
-import "../styles/filters.css";
-import "../styles/analytics.css";
-import "../styles/deals.css";
-import "../styles/companies.css";
-import "../styles/contacts.css";
-import "../styles/projects.css";
-import "../styles/tasks.css";
-import "../styles/team.css";
-import "../styles/payroll.css";
-import "../styles/revenue.css";
-import "../styles/proposals.css";
-import "../styles/leads.css";
-import "../styles/toolbar.css";
-import "../styles/settings.css";
+import "../styles/globals-1.css";
+import "../styles/inputs-1.css";
+import "../styles/buttons-1.css";
+import "../styles/data-1.css";
+import "../styles/cards-1.css";
+import "../styles/modules-1.css";
+import "../styles/sidebar-1.css";
+import "../styles/pages-1.css";
+import "../styles/singles-1.css";
+import "../styles/filters-1.css";
+import "../styles/analytics-1.css";
+import "../styles/deals-1.css";
+import "../styles/companies-1.css";
+import "../styles/contacts-1.css";
+import "../styles/projects-1.css";
+import "../styles/tasks-1.css";
+import "../styles/team-1.css";
+import "../styles/payroll-1.css";
+import "../styles/revenue-1.css";
+import "../styles/proposals-1.css";
+import "../styles/leads-1.css";
+import "../styles/toolbar-1.css";
+import "../styles/settings-1.css";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",

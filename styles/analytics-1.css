@@ -1,0 +1,196 @@
+
+.ga4-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pad-l);
+}
+
+.ga4-panel .ga4-summary-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pad-m);
+}
+
+/* =========================================================
+   Header
+========================================================= */
+.ga4-panel .ga4-card-header {
+  display: flex;
+  flex-direction: row;
+  align-items: baseline;
+  justify-content: space-between;
+
+  gap: var(--pad-m);
+  min-width: 0;
+
+}
+
+.ga4-panel .ga4-card-title {
+  font-size: var(--fs-h4);
+  font-weight: var(--fw-bold);
+  color: var(--accent);
+
+  border-bottom: 1px solid var(--divider);
+  padding-bottom: 4px;
+}
+
+.ga4-panel .ga4-date-value {
+  font-size: var(--fs-body-lg);
+  font-weight: var(--fw-bold);
+  color: var(--text-muted);
+  align-self: center;
+  border-bottom: 1px solid var(--divider);
+  padding-bottom: 4px;
+}
+
+.date-value-wrap {
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  gap: var(--pad-m);
+}
+
+/* =========================================================
+   Summary chips
+========================================================= */
+.ga4-panel .ga4-summary {
+
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--pad-m);
+}
+
+.ga4-panel .ga4-summary > * {
+  background: color-mix(in srgb, var(--accent) 14%, rgba(0, 0, 0, 0.55));
+  border: 1px solid color-mix(in srgb, var(--accent) 38%, var(--border));
+  border-radius: var(--radius-m);
+  padding: var(--pad-s);
+  min-width: 80px;
+  justify-self: flex-end;
+  box-shadow: var(--shadow-soft), var(--inset-highlight);
+  backdrop-filter: var(--glass-blur);
+}
+
+.ga4-panel .ga4-label {
+  font-size: var(--fs-body-sm);
+  font-weight: var(--fw-bold);
+  color: var(--text-muted);
+  text-decoration: none;
+}
+
+.ga4-panel .ga4-value {
+  font-weight: var(--fw-bold);
+  color: var(--accent);
+  font-size: var(--fs-h4);
+}
+
+/* =========================================================
+   Chart wrapper
+========================================================= */
+.ga4-panel .ga4-chart-wrapper {
+  height: 400px;
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  padding: var(--pad-s);
+  background: var(--panel-bg);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-out), var(--inset-highlight);
+  backdrop-filter: var(--glass-blur);
+}
+
+/* =========================================================
+   Tables (readable, non-transparent)
+========================================================= */
+.ga4-panel .ga4-table {
+  width: 100%;
+  border-collapse: collapse;
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+
+  background: var(--panel-bg);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-out), var(--inset-highlight);
+  backdrop-filter: var(--glass-blur);
+}
+
+.ga4-panel .ga4-table thead th {
+  text-align: left;
+  font-size: var(--fs-body-sm);
+  color: var(--text-muted);
+  font-weight: var(--fw-bold);
+
+  padding: 10px 12px;
+
+  /* solid dark header so it's never "see-through" */
+  background: var(--dropdown-bg, rgba(8, 12, 18, 0.96));
+  border-bottom: 1px solid var(--divider);
+}
+
+.ga4-panel .ga4-table tbody td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--divider);
+
+  color: color-mix(in srgb, var(--text) 92%, transparent);
+  font-size: var(--fs-body-sm);
+
+  background: transparent;
+}
+
+/* Stronger hover contrast */
+.ga4-panel .ga4-table tbody tr:hover td {
+  background: rgba(0, 0, 0, 0.50);
+}
+
+/* Optional: zebra stripe for readability (very subtle) */
+.ga4-panel .ga4-table tbody tr:nth-child(even) td {
+  background: rgba(0, 0, 0, 0.18);
+}
+
+/* =========================================================
+   Data cycle pills
+========================================================= */
+.data-cycle {
+  appearance: none;
+  border: 1px solid var(--border);
+  font-size: 12px;
+  font-weight: var(--fw-bold);
+  color: color-mix(in srgb, var(--text) 88%, transparent);
+  cursor: pointer;
+
+  background: color-mix(in srgb, var(--well) 85%, transparent);
+  border-radius: var(--radius-pill);
+  padding: 6px 12px;
+  line-height: 1;
+
+  box-shadow: var(--shadow-soft), var(--inset-highlight);
+  backdrop-filter: var(--glass-blur);
+
+  transition: transform var(--transition-fast), box-shadow var(--transition),
+    border-color var(--transition), color var(--transition), background var(--transition);
+}
+
+.data-cycle:hover:not(:disabled) {
+  transform: translateY(-1px);
+  border-color: color-mix(in srgb, var(--accent) 35%, var(--border));
+  box-shadow: var(--shadow-out), var(--focus-ring);
+  color: var(--text);
+  background: rgba(0, 0, 0, 0.55);
+}
+
+.data-cycle.is-active {
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
+  background: color-mix(in srgb, var(--accent) 16%, rgba(0, 0, 0, 0.55));
+}
+
+/* =========================================================
+   Container card used on client dash
+========================================================= */
+.client-dash-data-card {
+  min-height: 200px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--pad-m);
+}

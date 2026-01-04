@@ -1,0 +1,231 @@
+.proposal__group {
+  margin-top: var(--gap-l);
+  margin-bottom: var(--gap-l);
+}
+
+.proposal__top {
+  margin-top: var(--gap-l);
+}
+
+/* =========================================================
+   Proposal list/title
+========================================================= */
+.proposal__title {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  min-width: 0;
+  font-weight: var(--fw-medium);
+  color: var(--text);
+}
+
+.proposal-card .section-label__text {
+  font-weight: 800;
+}
+
+/* =========================================================
+   Proposal row (glassy pill-row)
+========================================================= */
+.proposal-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 5fr 8fr 1fr;
+  gap: var(--gap-l);
+  padding: 10px 12px;
+
+  align-items: center;
+  min-width: 0;
+
+  border-radius: var(--radius);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--surface-2) 70%, transparent),
+    color-mix(in srgb, var(--surface-1) 70%, transparent)
+  );
+
+  box-shadow: var(--shadow-soft), var(--inset-highlight);
+  backdrop-filter: blur(10px);
+
+  transition: transform 0.05s ease, border-color var(--transition),
+    box-shadow var(--transition), background var(--transition);
+}
+
+.proposal-row:hover {
+  transform: translateY(-1px);
+  border-color: color-mix(in srgb, var(--accent) 30%, rgba(255, 255, 255, 0.10));
+  box-shadow: var(--shadow-out, var(--shadow-soft)), var(--inset-highlight), var(--focus-ring);
+}
+
+.proposal-row:focus-within {
+  border-color: color-mix(in srgb, var(--accent) 45%, rgba(255, 255, 255, 0.10));
+  box-shadow: var(--shadow-out, var(--shadow-soft)), var(--inset-highlight), var(--focus-ring);
+}
+
+.proposal-row::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  pointer-events: none;
+  background: radial-gradient(
+    900px 220px at 20% 0%,
+    color-mix(in srgb, var(--accent) 12%, transparent),
+    transparent 60%
+  );
+  opacity: 0.75;
+  border-radius: inherit;
+}
+
+.proposal_text {
+  position: relative;
+  z-index: 1;
+
+  font-size: var(--fs-body);
+  color: var(--text);
+  font-weight: var(--fw-medium);
+
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+  min-width: 0;
+
+  margin-left: 5px;
+}
+
+/* If you have “muted” info inside a row */
+.proposal_text .muted,
+.proposal-row .muted {
+  color: var(--text-muted);
+  opacity: 1;
+}
+
+/* =========================================================
+   Proposal stack view (PDF + signing) — fix bad var name
+========================================================= */
+.proposalStack {
+  height: 100vh;
+  max-height: 100vh;
+  overflow: hidden;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-content: center;
+
+  /* was var(----surface-1) which is broken */
+  background:
+    radial-gradient(
+      1200px 600px at 10% 10%,
+      color-mix(in srgb, var(--accent) 8%, transparent),
+      transparent
+    ),
+    radial-gradient(
+      800px 400px at 90% 90%,
+      color-mix(in srgb, var(--accent) 6%, transparent),
+      transparent
+    ),
+    var(--app-bg);
+
+  padding: var(--pad-l);
+}
+
+.proposalStack__pdf {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+
+  max-width: 1100px;
+  width: 100%;
+  align-self: center;
+
+  border-radius: var(--radius) var(--radius) 0 0;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.06),
+    rgba(255, 255, 255, 0.02)
+  );
+
+  box-shadow: var(--shadow-lg);
+  backdrop-filter: blur(10px);
+}
+
+.proposalStack__pdfFrame {
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.proposalStack__iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+}
+
+/* Signing panel */
+.proposalStack__sign {
+  flex: 0 0 auto;
+  min-height: 0;
+  max-height: 30vh;
+  overflow: auto;
+
+  max-width: 1100px;
+  width: 100%;
+  align-self: center;
+
+  padding: 14px;
+
+  border-radius: 0 0 var(--radius) var(--radius);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-top: 0;
+
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--surface-2) 70%, transparent),
+    color-mix(in srgb, var(--surface-1) 70%, transparent)
+  );
+
+  box-shadow: var(--shadow-out, var(--shadow-soft)), var(--inset-highlight);
+  backdrop-filter: blur(10px);
+
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.proposalStack__sign::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+  display: none;
+}
+
+/* Final ack row */
+.proposal__final__ack {
+  display: flex !important;
+  gap: var(--gap);
+  align-items: center;
+  padding: 10px 12px;
+
+  border-radius: calc(var(--radius) - 6px);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  background: rgba(0, 0, 0, 0.18);
+  box-shadow: var(--inset-highlight);
+}
+
+/* Terms block */
+.terms {
+  font-size: var(--fs-body-sm);
+  color: var(--text-muted);
+
+  width: 100%;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+
+  padding: 10px 12px;
+  border-radius: calc(var(--radius) - 6px);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  background: rgba(0, 0, 0, 0.18);
+}

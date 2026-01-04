@@ -1,0 +1,304 @@
+/* =========================================================
+   TASK CARD (glassy, responsive, clear hierarchy)
+   NEW TOKENS SYSTEM (pad/gap/radius/surfaces/shadows)
+========================================================= */
+.task-card {
+  cursor: pointer;
+  position: relative;
+
+  background: var(--panel-bg);
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  padding: var(--pad-m);
+
+  box-shadow: var(--shadow-soft), var(--inset-highlight);
+  backdrop-filter: var(--glass-blur);
+
+  transition:
+    transform var(--transition-fast),
+    border-color var(--transition),
+    box-shadow var(--transition),
+    background var(--transition);
+}
+
+/* subtle accent bloom like login vibe */
+.task-card::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  pointer-events: none;
+  background: var(--accent-bloom);
+  opacity: 0.55;
+  border-radius: inherit;
+}
+
+.task-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+.is-saving .task-card {
+  opacity: 0.9;
+}
+
+.task-card:hover {
+  border-color: color-mix(in srgb, var(--accent) 35%, var(--border));
+  box-shadow: var(--shadow-out), var(--inset-highlight), var(--focus-ring);
+}
+
+/* Header bar */
+.task-card__bar {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  background: transparent;
+  border: 0;
+  padding: 0;
+  margin: 0;
+
+  text-align: left;
+  cursor: pointer;
+}
+
+.task-card__bar-left,
+.task-card__bar-right {
+  display: flex;
+  align-items: center;
+}
+
+.task-card__bar-left {
+  gap: var(--gap);
+  min-width: 0;
+}
+
+.task-card__bar-right {
+  gap: var(--gap);
+  flex-shrink: 0;
+}
+
+/* hours/mins inputs sizing */
+.task-time__minutes,
+.task-time__hours {
+  max-width: 64px;
+}
+
+/* Chevron icon treatment */
+.task-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  color: rgba(255, 255, 255, 0.7);
+  stroke: currentColor;
+  transform-origin: center;
+
+  transition: transform var(--transition), color var(--transition);
+}
+
+.task-card:hover .task-icon,
+.task-card:focus-visible .task-icon {
+  color: var(--accent);
+}
+
+.task-card[aria-expanded="true"] .task-icon {
+  transform: rotate(90deg);
+  color: var(--text);
+}
+
+/* Title row */
+.task-card__bar-title {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-s);
+  min-width: 0;
+}
+
+/* Typography (map old fs/ink to new system) */
+.task-card__qty,
+.task-card__task,
+.expander-text,
+.task-card__due {
+  font-size: var(--fs-body);
+  font-weight: var(--fw-bold);
+  color: var(--text);
+}
+
+.task-card__dash,
+.task-card__pipe {
+  opacity: 0.6;
+  color: var(--text-muted);
+}
+
+.task-card__task {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.task-card__project {
+  font-size: var(--fs-body-sm);
+  font-weight: var(--fw-bold);
+  color: var(--accent);
+  
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Completed: strike label */
+.inline-editor:has(.completed:checked) .expander-text {
+  text-decoration: line-through;
+  text-decoration-thickness: 2px;
+  text-decoration-color: rgba(255, 255, 255, 0.18);
+}
+
+/* =========================================================
+   COMPLETED CHECKBOX (glossy)
+========================================================= */
+input.completed[type="checkbox"] {
+  appearance: none;
+  width: 20px;
+  height: 20px;
+
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--surface-2) 65%, transparent);
+
+  cursor: pointer;
+  transition:
+    transform var(--transition-fast),
+    box-shadow var(--transition),
+    border-color var(--transition),
+    background var(--transition);
+}
+
+input.completed[type="checkbox"]:hover {
+  border-color: color-mix(in srgb, var(--success) 55%, var(--border));
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--success) 22%, transparent);
+}
+
+input.completed[type="checkbox"]:focus-visible {
+  outline: none;
+  border-color: var(--success);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--success) 22%, transparent);
+}
+
+input.completed[type="checkbox"]:checked {
+  border-color: color-mix(in srgb, var(--success) 65%, var(--border));
+  background: color-mix(in srgb, var(--success) 30%, rgba(0, 0, 0, 0.25));
+  background-image: url("/check.svg");
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 60%;
+  transform: scale(1.06);
+}
+
+input.completed[type="checkbox"]:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+/* Card background hint when completed */
+.task-card:has(.completed:checked) {
+  border-color: color-mix(in srgb, var(--success) 40%, var(--border));
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--success) 10%, var(--surface-1)),
+    color-mix(in srgb, var(--success) 6%, var(--surface-3))
+  );
+}
+
+/* =========================================================
+   EXPANDED BODY
+========================================================= */
+.task-card__body {
+  width: 100%;
+  margin-top: var(--pad-m);
+}
+
+.task-card .card__row__1 {
+  display: grid;
+  grid-template-columns: 0.25fr 1fr 1fr 0.35fr 0.4fr 0.6fr;
+  gap: var(--gap);
+  min-width: 0;
+}
+
+.task-card .field {
+  min-width: 0;
+}
+
+.task-card .field textarea.input {
+  width: 100%;
+  resize: vertical;
+}
+
+/* Meta row */
+.task-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--pad-xl);
+  align-items: flex-end;
+  justify-content: space-between;
+}
+
+/* Selected state */
+.task-row.is-selected .task-card {
+  outline: 2px solid color-mix(in srgb, var(--accent) 35%, transparent);
+  box-shadow: var(--shadow-out), var(--inset-highlight), var(--focus-ring);
+}
+
+/* =========================================================
+   COMMENTS (glassy panel)
+========================================================= */
+.task-comments__toggle {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--gap);
+
+  padding: var(--pad-m);
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius) - 4px);
+
+  background: color-mix(in srgb, var(--surface-2) 65%, transparent);
+  box-shadow: var(--shadow-soft), var(--inset-highlight);
+  backdrop-filter: var(--glass-blur);
+}
+
+.task-comments__panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-l);
+
+  margin-top: var(--pad-m);
+  padding: var(--pad-m);
+
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius) - 4px);
+
+  background: var(--panel-bg);
+  box-shadow: var(--shadow-soft), var(--inset-highlight);
+  backdrop-filter: var(--glass-blur);
+}
+
+.task-comment + .task-comment {
+  margin-top: var(--pad-m);
+  padding-top: var(--pad-m);
+  border-top: 1px solid var(--divider);
+}
+
+.task-comment__meta {
+  font-size: var(--fs-body-sm);
+  color: var(--text-muted);
+}
+
+.task-comment__body {
+  font-size: var(--fs-body);
+  color: var(--text);
+}

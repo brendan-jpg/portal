@@ -82,12 +82,11 @@ return (
     <div className="ga4-summary-wrapper">
       <div className="ga4-card-header">
         <div className="ga4-card-title">Users & Sessions</div>
+        <div className="date-value-wrap">
         <div className="ga4-date-value">
           {data.startDate} → {data.endDate}
         </div>
-      </div>
-
-      <div className="ga4-summary">
+          <div className="ga4-summary">
         <div>
           <div className="ga4-label">Sessions</div>
           <div className="ga4-value">{sessionsTotal}</div>
@@ -97,7 +96,8 @@ return (
           <div className="ga4-value">{usersTotal}</div>
         </div>
       </div>
-
+      </div>
+</div>
       <div className="ga4-chart-wrapper">
         <canvas ref={canvasRef} />
       </div>

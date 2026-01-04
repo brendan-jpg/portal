@@ -112,6 +112,7 @@ export default function SettingsPanel() {
                 { id: "dots", label: "Dots" },
                 { id: "grid", label: "Grid" },
                 { id: "diagonal", label: "Diagonal" },
+                
               ] as const).map((opt) => (
                 <button
                   key={opt.id}

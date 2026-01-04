@@ -315,11 +315,13 @@ async function convertSignedProposalToProject(input: {
 
   const { first, last } = splitName(fullName);
 
-  // Create company
+  // Create company (companies.name is NOT NULL)
+  const companyNameSafe = (deal.company_name ?? "").trim() || "New Company";
+
   const { data: company, error: compErr } = await admin
     .from("companies")
     .insert({
-      name: deal.company_name ?? null,
+      name: companyNameSafe,
       website: deal.website ?? null,
       business_phone: deal.phone ?? null,
       primary_contact_id: null,
@@ -332,16 +334,18 @@ async function convertSignedProposalToProject(input: {
 
   const companyId = company.id as string;
 
-  // 🔥 AUTO-DETECT REGISTRAR
-if (deal.website) {
-  detectAndStoreRegistrar(companyId, deal.website)
-    .then((result) => {
-      console.log(`✅ Auto-detected registrar: ${result.registrar} (${result.confidence})`);
-    })
-    .catch((error) => {
-      console.error("⚠️ Registrar detection failed (non-critical):", error);
-    });
-}
+  // 🔥 AUTO-DETECT REGISTRAR (non-blocking)
+  if (deal.website) {
+    detectAndStoreRegistrar(companyId, deal.website)
+      .then((result) => {
+        console.log(
+          `✅ Auto-detected registrar: ${result.registrar} (${result.confidence})`
+        );
+      })
+      .catch((error) => {
+        console.error("⚠️ Registrar detection failed (non-critical):", error);
+      });
+  }
 
   // Create contact
   const { data: contact, error: contactErr } = await admin
@@ -385,7 +389,8 @@ if (deal.website) {
       service_category_id: deal.service_category_id ?? null,
       start_date: startDate,
       budget: deal.budget ?? null,
-      display_name: null, // allow trigger to compute if you have one
+      display_name: null,
+      status: "active",
     })
     .select(`id`)
     .single();
@@ -394,23 +399,22 @@ if (deal.website) {
   if (!project?.id) throw new Error("Failed to create project.");
 
   function addDaysYmd(startYmd: string, days: number) {
-  const [y, m, d] = startYmd.split("-").map(Number);
-  const dt = new Date(Date.UTC(y, m - 1, d));
-  dt.setUTCDate(dt.getUTCDate() + days);
-  return dt.toISOString().slice(0, 10);
-}
+    const [y, m, d] = startYmd.split("-").map(Number);
+    const dt = new Date(Date.UTC(y, m - 1, d));
+    dt.setUTCDate(dt.getUTCDate() + days);
+    return dt.toISOString().slice(0, 10);
+  }
 
-function dueDateForPhase(startYmd: string, phaseTitle?: string) {
-  const t = (phaseTitle ?? "").toLowerCase();
+  function dueDateForPhase(startYmd: string, phaseTitle?: string) {
+    const t = (phaseTitle ?? "").toLowerCase();
 
-  if (t.includes("month 1")) return addDaysYmd(startYmd, 7);
-  if (t.includes("month 2")) return addDaysYmd(startYmd, 37);
-  if (t.includes("month 3")) return addDaysYmd(startYmd, 67);
-  if (t.includes("+")) return addDaysYmd(startYmd, 67); // treat Month N+ as Month 3+
+    if (t.includes("month 1")) return addDaysYmd(startYmd, 7);
+    if (t.includes("month 2")) return addDaysYmd(startYmd, 37);
+    if (t.includes("month 3")) return addDaysYmd(startYmd, 67);
+    if (t.includes("+")) return addDaysYmd(startYmd, 67); // treat Month N+ as Month 3+
 
-  return addDaysYmd(startYmd, 7); // fallback
-}
-
+    return addDaysYmd(startYmd, 7); // fallback
+  }
 
   const projectId = project.id as string;
 
@@ -447,7 +451,6 @@ function dueDateForPhase(startYmd: string, phaseTitle?: string) {
 
   // Create tasks from editor_json (new: phases, old: groups)
   const editor: any = input.proposal.editor_json ?? {};
-
   const phases = Array.isArray(editor?.phases) ? editor.phases : null;
   const legacyGroups = safeArr(editor?.groups);
 
@@ -474,7 +477,10 @@ function dueDateForPhase(startYmd: string, phaseTitle?: string) {
 
         const notes = safeStr(it?.notes ?? it?.description ?? "").trim() || null;
 
-        const groupIdFromSlug = groupKey ? groupBySlug.get(groupKey) ?? null : null;
+        const groupIdFromSlug = groupKey
+          ? groupBySlug.get(groupKey) ?? null
+          : null;
+
         const typeRec = typeByName.get(label.toLowerCase()) ?? null;
 
         // Preserve phase info in description
@@ -483,8 +489,14 @@ function dueDateForPhase(startYmd: string, phaseTitle?: string) {
             ? [`[${phaseTitle.trim()}]`, notes].filter(Boolean).join(" ")
             : notes;
 
-            const due_date = dueDateForPhase(startDate, phaseTitle);
+        const due_date = dueDateForPhase(startDate, phaseTitle);
 
+        // frequency must be task_frequency enum; fallback to "none"
+        const frequency =
+          typeof it?.frequency === "string" &&
+          ["none", "daily", "weekly", "monthly"].includes(it.frequency)
+            ? it.frequency
+            : "none";
 
         taskRows.push({
           name: label,
@@ -492,7 +504,7 @@ function dueDateForPhase(startYmd: string, phaseTitle?: string) {
           quantity: qty,
           description: finalDescription,
           due_date,
-          frequency: it.frequency ?? null,
+          frequency,
           completed: false,
           task_type_id: typeRec?.id ?? null,
           task_type_custom: typeRec ? null : label,
@@ -773,7 +785,7 @@ export async function submitProposal(
 
   if (linkErr) throw new Error(linkErr.message);
 
-  const base = process.env.APP_BASE_URL ?? "http://localhost:3000";
+  const base = process.env.APP_BASE_URL ?? "https://www.stratalogik.io/";
   const signingUrl = `${base}/proposal/${rawToken}`;
 
   // ---- EMAILS (non-blocking) ----
@@ -881,22 +893,25 @@ export async function signProposal(input: {
   const admin = supabaseAdmin();
   const tokenHash = hashToken(input.token);
 
-  const { data: link, error: linkErr } = await admin
+  // 🔒 Atomically claim link (single-use) so double-clicks can't duplicate work
+  const { data: claimed, error: claimErr } = await admin
     .from("deal_proposal_links")
-    .select(`proposal_id, expires_at, revoked_at`)
+    .update({ revoked_at: nowIso() })
     .eq("token_hash", tokenHash)
+    .is("revoked_at", null)
+    .select(`proposal_id, expires_at`)
     .maybeSingle();
 
-  if (linkErr) throw new Error(linkErr.message);
-  if (!link) throw new Error("Invalid link.");
-  if (link.revoked_at) throw new Error("Link revoked.");
-  if (new Date(link.expires_at).getTime() < Date.now())
+  if (claimErr) throw new Error(claimErr.message);
+  if (!claimed) throw new Error("Link already used or revoked.");
+  if (new Date(claimed.expires_at).getTime() < Date.now())
     throw new Error("Link expired.");
 
+  // Load proposal
   const { data: proposal, error: propErr } = await admin
     .from("deal_proposals")
     .select(PROPOSAL_SELECT)
-    .eq("id", link.proposal_id)
+    .eq("id", claimed.proposal_id)
     .single();
 
   if (propErr) throw new Error(propErr.message);
@@ -914,18 +929,16 @@ export async function signProposal(input: {
   // Save signature row
   const signedAtIso = nowIso();
 
-  const { error: sigRowErr } = await admin
-    .from("deal_proposal_signatures")
-    .insert({
-      proposal_id: proposal.id,
-      role: "prospect",
-      name: input.signerName,
-      email: input.signerEmail ?? null,
-      signed_at: signedAtIso,
-      signature_path: sigPath,
-      ip: input.ip ?? null,
-      user_agent: input.userAgent ?? null,
-    });
+  const { error: sigRowErr } = await admin.from("deal_proposal_signatures").insert({
+    proposal_id: proposal.id,
+    role: "prospect",
+    name: input.signerName,
+    email: input.signerEmail ?? null,
+    signed_at: signedAtIso,
+    signature_path: sigPath,
+    ip: input.ip ?? null,
+    user_agent: input.userAgent ?? null,
+  });
 
   if (sigRowErr) throw new Error(sigRowErr.message);
 
@@ -986,10 +999,7 @@ export async function signProposal(input: {
 
   if (fileErr) throw new Error(fileErr.message);
 
-  // ✅ Store signed proposal metadata directly on the deal (for easy UI rendering)
-  // NOTE: Ensure your `deals` table has these nullable columns:
-  // - signed_proposal_path text
-  // - signed_proposal_at timestamptz
+  // Store signed proposal metadata directly on the deal (for easy UI rendering)
   const { error: dealSigErr } = await admin
     .from("deals")
     .update({
@@ -1013,16 +1023,39 @@ export async function signProposal(input: {
   let clientEmailTo: string | null = null;
 
   try {
-    const res = await convertSignedProposalToProject({
-      admin,
-      proposal: proposal as DealProposal,
-      signerName: input.signerName,
-      signerEmail: input.signerEmail ?? null,
-    });
+    // ✅ optional: use RPC if you have it; if not, fallback to JS converter.
+    // If you have NOT created the SQL function yet, this will throw and you'll hit the fallback.
+    try {
+      const { data: conv, error: convErr } = await admin.rpc(
+        "convert_signed_proposal_to_project",
+        {
+          p_proposal_id: proposal.id,
+          p_signer_name: input.signerName,
+          p_signer_email: input.signerEmail ?? null,
+        }
+      );
 
-    convertedProjectId = res.projectId ?? null;
+      if (convErr) throw convErr;
 
-    // ✅ Set deal to Closed Won + lock it + store conversion link
+      const row = Array.isArray(conv) ? conv[0] : conv;
+      convertedProjectId = row?.project_id ?? null;
+    } catch (rpcErr) {
+      console.warn(
+        "convert_signed_proposal_to_project RPC not available or failed; falling back to JS conversion.",
+        rpcErr
+      );
+
+      const res = await convertSignedProposalToProject({
+        admin,
+        proposal: proposal as DealProposal,
+        signerName: input.signerName,
+        signerEmail: input.signerEmail ?? null,
+      });
+
+      convertedProjectId = res.projectId ?? null;
+    }
+
+    // Set deal to Closed Won + lock it + store conversion link
     await admin
       .from("deals")
       .update({
@@ -1035,8 +1068,7 @@ export async function signProposal(input: {
       })
       .eq("id", proposal.deal_id);
 
-    // ✅ Invite client user (if we have an email) and send them straight to dashboard after auth
-    // NOTE: This does NOT auto-log them in. It sends an auth email link.
+    // Invite client user (if we have an email) and send them straight to dashboard after auth
     clientEmailTo = contactEmail?.trim() || null;
 
     if (clientEmailTo && looksLikeEmail(clientEmailTo)) {
@@ -1049,41 +1081,96 @@ export async function signProposal(input: {
 
       if (roleErr) throw new Error(roleErr.message);
 
-      // Invite user; redirectTo controls where they land after confirming
       const base = process.env.APP_BASE_URL ?? "https://www.stratalogik.io/";
-      const inviteRedirectTo = `${base}/`;
 
-// Create user account (email confirmed, but no password yet)
-const { data: authData, error: createErr } = await admin.auth.admin.createUser({
-  email: clientEmailTo,
-  email_confirm: true, // Skip email verification
-  user_metadata: {
-    role: "client",
-    deal_id: proposal.deal_id,
-    proposal_id: proposal.id,
-    project_id: convertedProjectId,
-    name: input.signerName,
-  },
-});
+      // Create user account (email confirmed, but no password yet)
+      const { data: authData, error: createErr } =
+        await admin.auth.admin.createUser({
+          email: clientEmailTo,
+          email_confirm: true,
+          user_metadata: {
+            role: "client",
+            deal_id: proposal.deal_id,
+            proposal_id: proposal.id,
+            project_id: convertedProjectId,
+            name: input.signerName,
+          },
+        });
 
-if (createErr) throw new Error(createErr.message);
+      if (createErr) throw new Error(createErr.message);
 
-const authUserId = authData.user?.id ?? null;
+      const authUserId = authData.user?.id ?? null;
 
-// Send password setup email
-const { error: resetError } = await admin.auth.resetPasswordForEmail(
-  clientEmailTo,
-  {
-    redirectTo: `${process.env.APP_BASE_URL}/auth/callback?next=/`,
-  }
-);
+      try {
+        // Generate magic link token
+        const { data: magicLinkData, error: magicError } =
+          await admin.auth.admin.generateLink({
+            type: "magiclink",
+            email: clientEmailTo,
+            options: {
+              redirectTo: `${base}/`,
+            },
+          });
 
-if (resetError) {
-  console.error("Password reset email failed:", resetError);
-  // Don't throw - account still created
-}
+        if (magicError) {
+          console.error("Magic link generation failed:", magicError);
+          throw magicError;
+        }
 
-      // If invite returns a user id, ensure user_profiles row exists + is client
+        // Send via your Resend API
+        if (magicLinkData?.properties?.action_link) {
+          await sendResendEmail({
+            to: [clientEmailTo],
+            subject: "Welcome to Peak Marketing Portal",
+            html: `
+              <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 600px; margin: 0 auto; padding: 40px 20px;">
+                <div style="text-align: center; margin-bottom: 40px;">
+                  <h1 style="color: #111; font-size: 28px; font-weight: 700; margin: 0 0 10px 0;">
+                    Welcome to Peak Marketing!
+                  </h1>
+                  <p style="color: #666; font-size: 16px; margin: 0;">
+                    Your proposal has been signed. Let's get started.
+                  </p>
+                </div>
+
+                <div style="background: #f8f9fa; border-radius: 12px; padding: 30px; margin-bottom: 30px;">
+                  <p style="color: #333; font-size: 15px; line-height: 1.6; margin: 0 0 20px 0;">
+                    Click the button below to access your client dashboard:
+                  </p>
+
+                  <div style="text-align: center; margin: 30px 0;">
+                    <a href="${magicLinkData.properties.action_link}"
+                      style="display: inline-block; background: #4f9eff; color: white; padding: 14px 32px; text-decoration: none; border-radius: 8px; font-weight: 600; font-size: 16px;">
+                      Access Dashboard
+                    </a>
+                  </div>
+
+                  <p style="color: #666; font-size: 13px; line-height: 1.5; margin: 20px 0 0 0;">
+                    Or copy and paste this link into your browser:<br>
+                    <span style="color: #4f9eff; word-break: break-all;">${magicLinkData.properties.action_link}</span>
+                  </p>
+                </div>
+
+                <div style="border-top: 1px solid #e5e7eb; padding-top: 20px;">
+                  <p style="color: #999; font-size: 13px; line-height: 1.5; margin: 0;">
+                    <strong>Note:</strong> This link expires in 24 hours and can only be used once.
+                  </p>
+                  <p style="color: #999; font-size: 12px; line-height: 1.5; margin: 10px 0 0 0;">
+                    If you didn't request this, you can safely ignore this email.
+                  </p>
+                </div>
+              </div>
+            `,
+          });
+
+          console.log(`✅ Magic link sent to ${clientEmailTo} via Resend API`);
+        }
+      } catch (error) {
+        console.error("⚠️ Magic link email failed:", error);
+        // Don't throw - account still created, user can use "forgot password" later
+      }
+
+      // Ensure user_profiles row exists + is client
       if (authUserId) {
         await admin.from("user_profiles").upsert(
           {
@@ -1096,14 +1183,8 @@ if (resetError) {
     }
   } catch (e) {
     console.error("Conversion failed:", e);
-    // Do NOT lock/win if conversion fails.
+    // Don't throw - signing already persisted; you can retry conversion later
   }
-
-  // revoke link after signing (always)
-  await admin
-    .from("deal_proposal_links")
-    .update({ revoked_at: nowIso() })
-    .eq("token_hash", tokenHash);
 
   // Email internal (signed)
   const internalTo =
@@ -1114,18 +1195,18 @@ if (resetError) {
     to: [internalTo],
     subject: `Proposal signed: ${deal.company_name ?? "Deal"}`,
     html: `
-    <h2>Proposal signed</h2>
-    <p><strong>Company:</strong> ${escapeHtml(deal.company_name ?? "—")}</p>
-    <p><strong>Signed by:</strong> ${escapeHtml(contactName)}</p>
-    <p><strong>Email:</strong> ${escapeHtml(contactEmail)}</p>
-    <p><strong>Signed at:</strong> ${escapeHtml(toMDY(signedAtIso))}</p>
-    <p><strong>Proposal:</strong> v${proposal.version}</p>
-    ${
-      convertedProjectId
-        ? `<p><strong>Project created:</strong> ${escapeHtml(convertedProjectId)}</p>`
-        : ""
-    }
-  `,
+      <h2>Proposal signed</h2>
+      <p><strong>Company:</strong> ${escapeHtml(deal.company_name ?? "—")}</p>
+      <p><strong>Signed by:</strong> ${escapeHtml(contactName)}</p>
+      <p><strong>Email:</strong> ${escapeHtml(contactEmail)}</p>
+      <p><strong>Signed at:</strong> ${escapeHtml(toMDY(signedAtIso))}</p>
+      <p><strong>Proposal:</strong> v${proposal.version}</p>
+      ${
+        convertedProjectId
+          ? `<p><strong>Project created:</strong> ${escapeHtml(convertedProjectId)}</p>`
+          : ""
+      }
+    `,
     attachments: [
       {
         filename: `proposal_SIGNED_v${proposal.version}.pdf`,
@@ -1141,11 +1222,11 @@ if (resetError) {
       to: [prospectTo],
       subject: "Thanks — we received your signed proposal",
       html: `
-      <p>Hi ${escapeHtml(contactName)},</p>
-      <p>Thanks — we received your signed proposal.</p>
-      <p>You’ll receive next steps shortly.</p>
-      <p><strong>Next:</strong> Check your email for a secure link to access your dashboard.</p>
-    `,
+        <p>Hi ${escapeHtml(contactName)},</p>
+        <p>Thanks — we received your signed proposal.</p>
+        <p>You’ll receive next steps shortly.</p>
+        <p><strong>Next:</strong> Check your email for a secure link to access your dashboard.</p>
+      `,
       attachments: [
         {
           filename: `proposal_SIGNED_v${proposal.version}.pdf`,
@@ -1157,9 +1238,11 @@ if (resetError) {
 
   revalidatePath(`/deals/${proposal.deal_id}`);
 
-return {
-  proposalId: proposal.id,
-  signedPdfPath,
-  redirectTo: `/check-email?email=${encodeURIComponent(clientEmailTo || contactEmail)}`,
-};
+  return {
+    proposalId: proposal.id,
+    signedPdfPath,
+    redirectTo: `/check-email?email=${encodeURIComponent(
+      clientEmailTo || contactEmail
+    )}`,
+  };
 }

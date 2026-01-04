@@ -1,0 +1,316 @@
+@import "./tokens-1.css";
+
+/* =========================================================
+   Global reset + base
+========================================================= */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+}
+
+/* =========================================================
+   Theme tokens (glossy dark baseline)
+   NOTE: uses your existing --accent as the brand driver
+========================================================= */
+html[data-theme="dark"] {
+  /* Deep app background (login vibe) */
+  --app-bg: #0b0f14;
+
+  /* Glass surfaces */
+  --surface-1: rgba(255, 255, 255, 0.05);
+  --surface-2: rgba(255, 255, 255, 0.08);
+
+  /* Borders + text */
+  --border: rgba(255, 255, 255, 0.14);
+  --border-strong: rgba(255, 255, 255, 0.18);
+
+  --text: rgba(255, 255, 255, 0.92);
+  --text-muted: rgba(255, 255, 255, 0.6);
+
+  /* Shadows tuned for dark glass */
+  --shadow-soft: 0 16px 40px rgba(0, 0, 0, 0.35);
+  --shadow-out: 0 18px 44px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 28px 70px rgba(0, 0, 0, 0.55);
+
+  /* Accent shadow - FIXED: Using color-mix for better browser support */
+  --shadow-accent: 0 14px 34px color-mix(in srgb, var(--accent) 35%, transparent);
+  --shadow-accent-in: 0 10px 22px color-mix(in srgb, var(--accent) 22%, transparent);
+
+  /* Focus ring */
+  --focus-ring: 0 0 0 2px color-mix(in srgb, var(--accent) 28%, transparent);
+
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+html[data-theme="light"] {
+  /* Keep functional if you flip to light later */
+  --app-bg: #f6f7fb;
+  --surface-1: #ffffff;
+  --surface-2: #f3f4f6;
+  --border: rgba(15, 23, 42, 0.12);
+  --border-strong: rgba(15, 23, 42, 0.16);
+  --text: rgba(15, 23, 42, 0.92);
+  --text-muted: rgba(15, 23, 42, 0.6);
+  --shadow-soft: 0 10px 24px rgba(15, 23, 42, 0.08);
+  --shadow-out: 0 18px 40px rgba(15, 23, 42, 0.12);
+  --shadow-lg: 0 28px 70px rgba(15, 23, 42, 0.16);
+  --shadow-accent: 0 14px 34px color-mix(in srgb, var(--accent) 25%, transparent);
+  --shadow-accent-in: 0 10px 22px color-mix(in srgb, var(--accent) 18%, transparent);
+  --focus-ring: 0 0 0 2px color-mix(in srgb, var(--accent) 22%, transparent);
+}
+
+/* =========================================================
+   Body + typography
+========================================================= */
+body {
+  color: var(--text);
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+
+  /* Allow your shell to control scrolling; still safe on mobile */
+  overflow: hidden;
+
+  /* Glossy background (login theme) */
+  background:
+    radial-gradient(
+      1200px 600px at 10% 10%,
+      color-mix(in srgb, var(--accent) 8%, transparent),
+      transparent
+    ),
+    radial-gradient(
+      800px 400px at 90% 90%,
+      color-mix(in srgb, var(--accent) 6%, transparent),
+      transparent
+    ),
+    var(--app-bg);
+
+  transition: background-color 0.15s ease, background-image 0.2s ease;
+}
+
+h1,
+.h1 {
+  font-size: var(--fs-h1);
+  line-height: var(--lh-heading);
+  font-weight: var(--fw-bold);
+}
+h2,
+.h2 {
+  font-size: var(--fs-h2);
+  line-height: var(--lh-heading);
+  font-weight: var(--fw-bold);
+}
+h3,
+.h3 {
+  font-size: var(--fs-h3);
+  line-height: var(--lh-heading);
+  font-weight: var(--fw-bold);
+}
+h4,
+.h4 {
+  font-size: var(--fs-h4);
+  line-height: var(--lh-heading);
+  font-weight: var(--fw-medium);
+}
+h5,
+.h5 {
+  font-size: var(--fs-body);
+  line-height: var(--lh-heading);
+  font-weight: var(--fw-medium);
+}
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.link {
+  text-decoration: none;
+  color: var(--accent, #7aa7ff);
+}
+
+.muted {
+  opacity: 0.7;
+  font-size: var(--fs-body-sm);
+  color: var(--text-muted);
+}
+
+/* =========================================================
+   App shell layout
+========================================================= */
+.shell {
+  display: grid;
+  grid-template-columns: var(--left-sidebar-w) minmax(0, 1fr);
+  height: 100dvh;
+  width: 100%;
+  gap: var(--sec-pad);
+  padding: var(--sec-pad);
+}
+
+.shell-main {
+  min-width: 0;
+  height: calc(100dvh - (var(--sec-pad) * 2));
+  overflow: hidden;
+  display: grid;
+  grid-template-rows: var(--toolbar-h, 64px) 1fr;
+  gap: var(--pad-l);
+  border-radius: var(--radius);
+}
+
+.shell-content {
+  min-height: 0;
+  overflow: auto;
+  border-radius: var(--radius);
+
+  /* hide scrollbars like you had */
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.shell-content::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+  display: none;
+}
+
+/* Page grid */
+.page-grid {
+  display: grid;
+  grid-template-columns: 3fr 1fr;
+  gap: var(--pad-l);
+  height: 100%;
+  min-height: 0;
+  align-items: stretch;
+}
+.page-grid > * {
+  min-width: 0;
+}
+
+.page-main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-l);
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  overflow: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.page-main::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+  display: none;
+}
+
+/* Right column becomes a glass panel */
+.page-side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-l);
+  height: 100%;
+  overflow: hidden;
+  align-self: stretch;
+
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.06),
+    rgba(255, 255, 255, 0.03)
+  );
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: var(--pad-l);
+  box-shadow: var(--shadow-out);
+  backdrop-filter: blur(10px);
+}
+
+.section-label {
+  margin-top: var(--pad-s);
+  margin-bottom: var(--pad-s);
+}
+
+.section-grid {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sec-pad);
+}
+
+/* Mobile */
+@media (max-width: 1024px) {
+  .page-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 767.98px) {
+  body {
+    overflow: auto;
+  }
+
+  .shell {
+    grid-template-columns: 1fr;
+    padding: 0;
+    gap: 0;
+  }
+
+  .left-sidebar {
+    display: none;
+  }
+
+  .shell-main {
+    height: auto;
+    overflow: visible;
+    border-radius: 0;
+  }
+
+  .shell-content {
+    overflow: visible;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .page-main {
+    overflow: visible;
+  }
+
+  .page-side {
+    overflow: visible;
+    height: auto;
+  }
+}
+
+.card__row__1 {
+  position: relative;
+}
+.card__col__2 {
+  position: relative;
+}
+
+.field-gap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-s);
+}
+
+/* =========================================================
+   DROPDOWN / MENU BASE
+========================================================= */
+.dropdown,
+.menu,
+.select-menu,
+.popover,
+.context-menu {
+  background: var(--dropdown-bg);
+  border: 1px solid var(--dropdown-border);
+  border-radius: calc(var(--radius) - 4px);
+
+  box-shadow: var(--dropdown-shadow), var(--inset-highlight);
+  backdrop-filter: var(--glass-blur);
+
+  color: var(--text);
+}

@@ -1,0 +1,71 @@
+/* =========================================================
+   Entity accents + per-entity focus ring (explicit)
+   (No nested/indirect variables)
+========================================================= */
+
+[data-entity="base"],
+[data-entity] {
+  --accent: #3b82f6;
+  --focus-ring: 0 0 0 2px color-mix(in srgb, #3b82f6 28%, transparent);
+}
+
+[data-entity="task"] {
+  --accent: #22c55e;
+  --focus-ring: 0 0 0 2px color-mix(in srgb, #22c55e 28%, transparent);
+}
+
+[data-entity="company"] {
+  --accent: #db2777;
+  --focus-ring: 0 0 0 2px color-mix(in srgb, #db2777 28%, transparent);
+}
+
+[data-entity="project"] {
+  --accent: #7c3aed;
+  --focus-ring: 0 0 0 2px color-mix(in srgb, #7c3aed 28%, transparent);
+}
+
+[data-entity="contact"] {
+  --accent: #f59e0b;
+  --focus-ring: 0 0 0 2px color-mix(in srgb, #f59e0b 28%, transparent);
+}
+
+/* ---------------------------------------------------------
+   Tasteful hover behavior
+--------------------------------------------------------- */
+[data-entity] a:hover,
+[data-entity] button:hover {
+  color: var(--accent);
+}
+
+/* ---------------------------------------------------------
+   Sidebar active state overrides (explicit, no indirection)
+--------------------------------------------------------- */
+.sidebar-link[aria-current="page"],
+.sidebar-link.is-active {
+  color: #3b82f6;
+}
+
+.sidebar-link[aria-current="page"][data-entity="task"],
+.sidebar-link.is-active[data-entity="task"] {
+  color: #22c55e;
+}
+
+.sidebar-link[aria-current="page"][data-entity="company"],
+.sidebar-link.is-active[data-entity="company"] {
+  color: #db2777;
+}
+
+.sidebar-link[aria-current="page"][data-entity="project"],
+.sidebar-link.is-active[data-entity="project"] {
+  color: #7c3aed;
+}
+
+.sidebar-link[aria-current="page"][data-entity="contact"],
+.sidebar-link.is-active[data-entity="contact"] {
+  color: #f59e0b;
+}
+
+.sidebar-link[aria-current="page"][data-entity="base"],
+.sidebar-link.is-active[data-entity="base"] {
+  color: #3b82f6;
+}

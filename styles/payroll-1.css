@@ -1,0 +1,226 @@
+/* =========================================================
+   PAYROLL CARD (glassy + readable tables)
+========================================================= */
+.payroll-card {
+  display: flex;
+  flex-direction: column;
+  row-gap: var(--gap);
+  font-size: var(--fs-body);
+  color: var(--text);
+}
+
+/* Toggle row */
+.payroll-card .card__row__1--toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-l);
+
+  padding: var(--pad-s) var(--pad-l);
+  border-radius: calc(var(--radius) - 4px);
+
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--surface-2) 70%, transparent),
+    color-mix(in srgb, var(--surface-1) 70%, transparent)
+  );
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  box-shadow: var(--shadow-soft), var(--inset-highlight);
+  backdrop-filter: blur(10px);
+}
+
+.payroll-card .card__title_icon_wrap {
+  display: inline-flex;
+  gap: var(--gap);
+  align-items: center;
+  width: fit-content;
+  padding-bottom: 4px;
+
+  border-bottom: 1px solid color-mix(in srgb, var(--accent) 55%, rgba(255, 255, 255, 0.10));
+}
+
+.payroll-card .card__title_icon_wrap svg {
+  height: 15px;
+  width: 15px;
+  color: var(--accent);
+}
+
+.payroll-card .caret-btn.is-disabled {
+  opacity: 0.45;
+  cursor: default;
+  filter: none;
+  box-shadow: none;
+}
+
+/* Collapsible body */
+.payroll-card .collapse {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+
+  padding: var(--pad-l);
+  border-radius: var(--radius);
+
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--surface-1) 70%, transparent),
+    color-mix(in srgb, var(--surface-2) 70%, transparent)
+  );
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  box-shadow: var(--shadow-soft), var(--inset-highlight);
+  backdrop-filter: blur(10px);
+}
+
+/* =========================================================
+   Table-like grid rows
+========================================================= */
+.payroll-card .data-label-row-1,
+.payroll-card .data-row-1 {
+  display: grid;
+  grid-template-columns:
+    minmax(0, 0.5fr)
+    minmax(0, 2fr)
+    minmax(0, 2fr)
+    minmax(0, 1fr)
+    minmax(0, 0.7fr)
+    minmax(0, 0.5fr)
+    minmax(0, 0.5fr);
+  column-gap: var(--gap-l);
+  width: 100%;
+}
+
+.payroll-card .data-label-row-1 {
+  border: none;
+  padding: 8px 10px;
+  border-radius: calc(var(--radius) - 6px);
+  background: rgba(0, 0, 0, 0.22);
+  color: var(--text-muted);
+  font-weight: var(--fw-bold);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  font-size: var(--fs-body-sm);
+}
+
+.payroll-card .data-row-1 {
+  padding: 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.10);
+  border-radius: calc(var(--radius) - 6px);
+  background: rgba(0, 0, 0, 0.12);
+  transition: background var(--transition), border-color var(--transition);
+}
+
+.payroll-card .data-row-1:hover {
+  background: rgba(255, 255, 255, 0.04);
+  border-bottom-color: color-mix(in srgb, var(--accent) 20%, rgba(255, 255, 255, 0.10));
+}
+
+.payroll-card .bottom-white {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.10);
+}
+
+/* time cell */
+.payroll-card .time-total {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+/* =========================================================
+   Summary (total stack)
+========================================================= */
+.payroll-card .sum {
+  margin-top: var(--gap);
+  padding-top: var(--gap-l);
+  border-top: 1px solid color-mix(in srgb, var(--accent) 45%, rgba(255, 255, 255, 0.12));
+
+  display: flex;
+  align-items: flex-end;
+  gap: 0.75rem;
+  min-height: 56px;
+}
+
+.payroll-card .sum__stack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1.15;
+}
+
+.payroll-card .sum__label {
+  font-size: var(--fs-body-sm);
+  color: var(--text-muted);
+  font-weight: var(--fw-medium);
+}
+
+.payroll-card .sum__value {
+  font-size: var(--fs-body);
+  font-weight: var(--fw-bold);
+  color: var(--text);
+}
+
+.payroll-card .sum__value--muted {
+  color: var(--text-muted);
+  font-weight: var(--fw-medium);
+}
+
+.payroll-card .sum__op {
+  width: 25px;
+  display: flex;
+  justify-content: center;
+  align-self: flex-end;
+  font-weight: var(--fw-bold);
+  color: rgba(255, 255, 255, 0.7);
+}
+
+/* Total callout */
+.payroll-card .sum--total {
+  margin-left: auto;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+
+  padding: 10px 12px;
+  border-radius: calc(var(--radius) - 6px);
+
+  background: color-mix(in srgb, var(--accent) 10%, rgba(0, 0, 0, 0.25));
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, rgba(255, 255, 255, 0.12));
+
+}
+
+.payroll-card .sum--total .sum__stack { align-items: center; }
+.payroll-card .sum--total .sum__value { font-weight: var(--fw-bold); color: var(--accent); }
+
+/* Employee variant column grid */
+.payroll-card.employee .data-label-row-1 {
+  grid-template-columns:
+    minmax(0, 0.5fr)
+    minmax(0, 2fr)
+    minmax(0, 2fr)
+    minmax(0, 1fr)
+    minmax(0, 0.7fr)
+    minmax(0, 0.5fr)
+    minmax(0, 0.5fr)
+    minmax(0, 0.9fr);
+}
+
+.payroll-card.employee .sum__value { white-space: nowrap; }
+
+/* Misc legacy helper */
+.employee-card-row {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+}
+
+.data-label-row-9 {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  column-gap: var(--gap-l);
+  width: 60%;
+
+  padding: 8px 10px;
+  border-radius: calc(var(--radius) - 6px);
+  background: rgba(0, 0, 0, 0.22);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+}

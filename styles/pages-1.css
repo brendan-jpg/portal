@@ -1,0 +1,82 @@
+/* =========================================================
+   Sticky intro panel (glass) — NEW TOKENS SYSTEM
+   Keeps same structure/classes, fixes old token references
+========================================================= */
+.page-introWrap {
+  width: 100%;
+  position: sticky;
+  top: 0;
+  z-index: 50; /* was var(--z-dropdown); use safe constant */
+
+  padding: var(--pad-s);
+  border-radius: var(--radius);
+
+  background: var(--panel-bg);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-out), var(--inset-highlight);
+  backdrop-filter: var(--glass-blur);
+
+  /* keeps it from "sticking" under translucent content weirdly */
+  isolation: isolate;
+}
+
+/* subtle accent bloom like your login vibe */
+.page-introWrap::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  pointer-events: none;
+  background: var(--accent-bloom);
+  opacity: 0.65;
+  border-radius: inherit;
+}
+
+.page-intro {
+  position: relative;
+  z-index: 1;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-l);
+}
+
+.page-intro.is-compact {
+  padding: var(--pad-s) 0;
+}
+
+.page-intro__left {
+  display: flex;
+  align-items: center;
+  gap: var(--gap);
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.page-intro__left > * {
+  min-width: 0;
+}
+
+.page-intro__right {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--gap);
+  flex: 0 0 auto;
+}
+
+.new-toggle-panel {
+  margin-top: var(--gap-l);
+}
+
+/* If your plus button rotates on open */
+.page-introWrap .new-toggle-btn[aria-expanded="true"] svg {
+  transform: rotate(45deg);
+  filter: drop-shadow(0 10px 24px color-mix(in srgb, var(--accent) 70%, transparent));
+}
+
+/* Optional: if that toggle button is focusable, make it pop in this theme */
+.page-introWrap .new-toggle-btn:focus-visible {
+  box-shadow: var(--focus-ring);
+  border-color: color-mix(in srgb, var(--accent) 45%, rgba(255, 255, 255, 0.18));
+}
