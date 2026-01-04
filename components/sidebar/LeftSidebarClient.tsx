@@ -76,7 +76,7 @@ export function LeftSidebarClient({ roleSlug }: Props) {
       <div className="sidebar-head">
         <Link href="/" className="sidebar-logo" aria-label="Dashboard">
           <Image
-            src="/icons/Peak Logo Icon.png"
+            src="/Peak Logo Icon.png"
             alt="Peak"
             width={140}
             height={56}

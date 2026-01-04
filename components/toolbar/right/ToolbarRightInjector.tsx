@@ -61,7 +61,7 @@ export default async function ToolbarRightInjector() {
           id: n.id,
           title: n.title,
           subtitle: n.body ?? null,
-          href: n.url ?? "/dashboard",
+          href: n.url ?? "/",
           createdAtLabel: formatRelativeTime(n.created_at),
           unread: !n.read_at,
           // You can add meta information based on notification type/severity if needed
