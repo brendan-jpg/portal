@@ -1,3 +1,5 @@
+// middleware.ts - Updated version
+
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
@@ -35,8 +37,6 @@ export async function middleware(req: NextRequest) {
   );
 
   // ✅ CHANGED: Use getUser() instead of getSession()
-  // getUser() validates the JWT and refreshes if needed
-  // getSession() just reads cached data
   const {
     data: { user },
     error,
@@ -46,16 +46,16 @@ export async function middleware(req: NextRequest) {
 
   const isLogin = pathname === "/login";
   const isPostSignIn = pathname === "/post-sign-in";
+  const isCheckEmail = pathname === "/check-email"; // ✅ NEW
 
   // ✅ Handle auth errors by clearing bad cookies
   if (error) {
     console.error("Middleware auth error:", error.message);
-    // Clear invalid auth cookies
     res.cookies.delete("sb-access-token");
     res.cookies.delete("sb-refresh-token");
     
-    // Redirect to login if not already there
-    if (!isLogin) {
+    // Allow public pages even with auth errors
+    if (!isLogin && !isCheckEmail && !isPostSignIn) {
       const url = req.nextUrl.clone();
       url.pathname = "/login";
       url.searchParams.set("next", pathname + (search || ""));
@@ -71,8 +71,8 @@ export async function middleware(req: NextRequest) {
     return NextResponse.redirect(url);
   }
 
-  // Not logged in -> block protected routes (except /login and /post-sign-in)
-  if (!user && !isLogin && !isPostSignIn) {
+  // Not logged in -> block protected routes (except public pages)
+  if (!user && !isLogin && !isPostSignIn && !isCheckEmail) { // ✅ ADDED isCheckEmail
     const url = req.nextUrl.clone();
     url.pathname = "/login";
     url.searchParams.set("next", pathname + (search || ""));
@@ -84,11 +84,9 @@ export async function middleware(req: NextRequest) {
 
 export const config = {
   matcher: [
-    // Auth pages
     "/login",
     "/post-sign-in",
-
-    // Protected pages (everything users should need auth for)
+    "/check-email", // ✅ ADD THIS
     "/",
     "/leads/:path*",
     "/deals/:path*",

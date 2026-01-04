@@ -26,7 +26,9 @@ export default function LoginForm({ next }: { next: string }) {
     setLoading(false);
     if (error) return setError(error.message);
 
-    router.replace(`/post-sign-in?next=${encodeURIComponent(next)}`);
+    // ✅ CHANGED: Go directly to the next page instead of /post-sign-in
+    router.replace(next);
+    router.refresh(); // Refresh to update server components with new auth state
   }
 
   return (
@@ -85,12 +87,12 @@ export default function LoginForm({ next }: { next: string }) {
           justify-content: center;
           background: radial-gradient(
               1200px 600px at 10% 10%,
-              rgba(255, 140, 0, 0.08),
+              color-mix(in srgb, var(--accent) 8%, transparent),
               transparent
             ),
             radial-gradient(
               800px 400px at 90% 90%,
-              rgba(255, 140, 0, 0.06),
+              color-mix(in srgb, var(--accent) 6%, transparent),
               transparent
             ),
             #0b0f14;
@@ -164,42 +166,41 @@ export default function LoginForm({ next }: { next: string }) {
         }
 
         input:focus {
-          border-color: #ff8c00;
-          box-shadow: 0 0 0 2px rgba(255, 140, 0, 0.25);
+          border-color: var(--accent);
+          box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 25%, transparent);
         }
 
-button {
-  margin-top: 6px;
-  padding: 12px 16px;
-  border-radius: 10px;
-  font-weight: 600;
-  font-size: 0.95rem;
-  color: #fff;
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--accent) 85%, white),
-    var(--accent)
-  );
-  border: none;
-  cursor: pointer;
-  transition: transform 0.05s ease, box-shadow 0.15s ease;
-  box-shadow:
-    0 8px 20px rgb(from var(--accent) r g b / 35%),
-    inset 0 1px 0 rgb(255 255 255 / 35%);
-}
+        button {
+          margin-top: 6px;
+          padding: 12px 16px;
+          border-radius: 10px;
+          font-weight: 600;
+          font-size: 0.95rem;
+          color: #fff;
+          background: linear-gradient(
+            180deg,
+            color-mix(in srgb, var(--accent) 85%, white),
+            var(--accent)
+          );
+          border: none;
+          cursor: pointer;
+          transition: transform 0.05s ease, box-shadow 0.15s ease;
+          box-shadow:
+            0 8px 20px rgb(from var(--accent) r g b / 35%),
+            inset 0 1px 0 rgb(255 255 255 / 35%);
+        }
 
-button:hover:not(:disabled) {
-  transform: translateY(-1px);
-  box-shadow:
-    0 12px 28px rgb(from var(--accent) r g b / 45%),
-    inset 0 1px 0 rgb(255 255 255 / 45%);
-}
+        button:hover:not(:disabled) {
+          transform: translateY(-1px);
+          box-shadow:
+            0 12px 28px rgb(from var(--accent) r g b / 45%),
+            inset 0 1px 0 rgb(255 255 255 / 45%);
+        }
 
-button:disabled {
-  opacity: 0.65;
-  cursor: not-allowed;
-}
-
+        button:disabled {
+          opacity: 0.65;
+          cursor: not-allowed;
+        }
 
         .login-error {
           margin-top: 6px;
