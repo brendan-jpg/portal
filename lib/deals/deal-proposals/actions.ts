@@ -1053,20 +1053,35 @@ export async function signProposal(input: {
       const base = process.env.APP_BASE_URL ?? "https://www.stratalogik.io/";
       const inviteRedirectTo = `${base}/`;
 
-      const { data: invited, error: invErr } =
-        await admin.auth.admin.inviteUserByEmail(clientEmailTo, {
-          redirectTo: inviteRedirectTo,
-          data: {
-            role: "client",
-            deal_id: proposal.deal_id,
-            proposal_id: proposal.id,
-            project_id: convertedProjectId,
-          },
-        });
+// Create user account (email confirmed, but no password yet)
+const { data: authData, error: createErr } = await admin.auth.admin.createUser({
+  email: clientEmailTo,
+  email_confirm: true, // Skip email verification
+  user_metadata: {
+    role: "client",
+    deal_id: proposal.deal_id,
+    proposal_id: proposal.id,
+    project_id: convertedProjectId,
+    name: input.signerName,
+  },
+});
 
-      if (invErr) throw new Error(invErr.message);
+if (createErr) throw new Error(createErr.message);
 
-      const authUserId = invited.user?.id ?? null;
+const authUserId = authData.user?.id ?? null;
+
+// Send password setup email
+const { error: resetError } = await admin.auth.resetPasswordForEmail(
+  clientEmailTo,
+  {
+    redirectTo: `${process.env.APP_BASE_URL}/auth/callback?next=/`,
+  }
+);
+
+if (resetError) {
+  console.error("Password reset email failed:", resetError);
+  // Don't throw - account still created
+}
 
       // If invite returns a user id, ensure user_profiles row exists + is client
       if (authUserId) {
@@ -1142,9 +1157,9 @@ export async function signProposal(input: {
 
   revalidatePath(`/deals/${proposal.deal_id}`);
 
-  return {
-    proposalId: proposal.id,
-    signedPdfPath,
-    redirectTo: "/post-sign-in",
-  };
+return {
+  proposalId: proposal.id,
+  signedPdfPath,
+  redirectTo: `/check-email?email=${encodeURIComponent(clientEmailTo || contactEmail)}`,
+};
 }

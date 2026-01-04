@@ -3,7 +3,12 @@ import type { NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 
 export async function middleware(req: NextRequest) {
-  const res = NextResponse.next();
+  // ✅ Create response that we'll modify
+  let res = NextResponse.next({
+    request: {
+      headers: req.headers,
+    },
+  });
 
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -14,6 +19,13 @@ export async function middleware(req: NextRequest) {
           return req.cookies.getAll();
         },
         setAll(cookiesToSet) {
+          // ✅ Set cookies on both request and response
+          cookiesToSet.forEach(({ name, value, options }) => {
+            req.cookies.set(name, value);
+          });
+          res = NextResponse.next({
+            request: req,
+          });
           cookiesToSet.forEach(({ name, value, options }) => {
             res.cookies.set(name, value, options);
           });
@@ -22,37 +34,48 @@ export async function middleware(req: NextRequest) {
     }
   );
 
+  // ✅ CHANGED: Use getUser() instead of getSession()
+  // getUser() validates the JWT and refreshes if needed
+  // getSession() just reads cached data
   const {
-    data: { session },
-  } = await supabase.auth.getSession();
+    data: { user },
+    error,
+  } = await supabase.auth.getUser();
 
   const { pathname, search } = req.nextUrl;
 
   const isLogin = pathname === "/login";
   const isPostSignIn = pathname === "/post-sign-in";
 
+  // ✅ Handle auth errors by clearing bad cookies
+  if (error) {
+    console.error("Middleware auth error:", error.message);
+    // Clear invalid auth cookies
+    res.cookies.delete("sb-access-token");
+    res.cookies.delete("sb-refresh-token");
+    
+    // Redirect to login if not already there
+    if (!isLogin) {
+      const url = req.nextUrl.clone();
+      url.pathname = "/login";
+      url.searchParams.set("next", pathname + (search || ""));
+      return NextResponse.redirect(url);
+    }
+  }
+
   // Logged in -> block /login
-  if (session && isLogin) {
+  if (user && isLogin) {
     const url = req.nextUrl.clone();
     url.pathname = "/";
     url.search = "";
     return NextResponse.redirect(url);
   }
 
-  // Not logged in -> block anything matched EXCEPT /login itself
-  // (matcher decides what is protected)
-  if (!session && !isLogin) {
+  // Not logged in -> block protected routes (except /login and /post-sign-in)
+  if (!user && !isLogin && !isPostSignIn) {
     const url = req.nextUrl.clone();
     url.pathname = "/login";
     url.searchParams.set("next", pathname + (search || ""));
-    return NextResponse.redirect(url);
-  }
-
-  // Not logged in -> don't allow post-sign-in
-  if (!session && isPostSignIn) {
-    const url = req.nextUrl.clone();
-    url.pathname = "/login";
-    url.search = "";
     return NextResponse.redirect(url);
   }
 
