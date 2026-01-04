@@ -1,13 +1,15 @@
 // app/check-email/page.tsx
+"use client";
 
 import Image from "next/image";
+import { use } from "react";
 
-export default async function CheckEmailPage({
+export default function CheckEmailPage({
   searchParams,
 }: {
   searchParams: Promise<{ email?: string }>;
 }) {
-  const params = await searchParams;
+  const params = use(searchParams);
   const email = params.email || "";
 
   return (
@@ -46,7 +48,9 @@ export default async function CheckEmailPage({
 
         <div className="help-text">
           Didn't receive the email? Check your spam folder or{" "}
-          <a href="mailto:support@peakmarketing.io">contact support</a>
+          <a href={`mailto:${process.env.NEXT_PUBLIC_SUPPORT_EMAIL || 'support@yourdomain.com'}`}>
+            contact support
+          </a>
         </div>
       </div>
 
