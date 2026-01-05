@@ -25,7 +25,7 @@ export type UserProfile = {
   handle: string | null;
   
   // Role & Department
-  role_id: number;
+  role_id: string | null;
   role_name?: string | null;
   role_slug?: string | null;
   department_id: string | null;

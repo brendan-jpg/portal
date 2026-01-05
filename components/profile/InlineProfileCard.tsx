@@ -195,7 +195,7 @@ export default function InlineProfileCard({
             {isEditable && canEditRole ? (
               <Select
                 ariaLabel="Role"
-                value={profile.role_id || null}
+                value={profile.role_id ?? null}
                 options={roleOptions.map((r) => ({ value: r.id, label: r.label }))}
                 onChange={(next) => patch({ role_id: next })}
               />
@@ -211,7 +211,7 @@ export default function InlineProfileCard({
               {isEditable ? (
                 <Select
                   ariaLabel="Department"
-                  value={profile.department_id || null}
+                  value={profile.department_id ?? null}
                   options={departmentOptions.map((d) => ({ value: d.id, label: d.label }))}
                   placeholder="—"
                   onChange={(next) => patch({ department_id: next })}
