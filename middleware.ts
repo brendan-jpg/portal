@@ -1,4 +1,4 @@
-// middleware.ts - Updated version
+// middleware.ts - Updated version with profile route
 
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
@@ -86,7 +86,7 @@ export const config = {
   matcher: [
     "/login",
     "/post-sign-in",
-    "/check-email", // ✅ ADD THIS
+    "/check-email",
     "/",
     "/leads/:path*",
     "/deals/:path*",
@@ -95,6 +95,8 @@ export const config = {
     "/companies/:path*",
     "/contacts/:path*",
     "/team/:path*",
+    "/profile", // ✅ Own profile page
+    "/profile/:path*", // ✅ View other team member profiles
     "/payroll/:path*",
     "/revenue/:path*",
     "/proposals/:path*",

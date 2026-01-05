@@ -181,7 +181,7 @@ a {
 /* Page grid */
 .page-grid {
   display: grid;
-  grid-template-columns: 3fr 1fr;
+  grid-template-columns: 7fr 3fr;
   gap: var(--pad-l);
   height: 100%;
   min-height: 0;

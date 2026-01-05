@@ -5,7 +5,7 @@ import * as React from "react";
 import PageIntro from "@/components/page/PageIntro";
 import RevenueFilters, { type RangeKey } from "@/components/revenue/RevenueFilters";
 import RevenueCard from "@/components/revenue/RevenueCard";
-import RevenueTotalsModule from "@/components/revenue/RevenueTotalsModule";
+import RevenueTotalsModule from "@/components/revenue/modules/RevenueTotalsModule";
 import type { RevenueProjectRow, RevenueTaskRow } from "@/lib/revenue/types";
 
 function today0() {

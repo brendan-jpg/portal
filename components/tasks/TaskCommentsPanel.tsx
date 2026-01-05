@@ -209,7 +209,6 @@ export default function TaskCommentsPanel({ taskId }: { taskId: string }) {
         onClick={() => setOpen((v) => !v)}
       >
         <span style={{ display: "inline-flex", gap: 8, alignItems: "center" }}>
-          <span style={{ opacity: 0.8 }}>💬</span>
           <span>Comments</span>
           <span className="muted">({comments.length})</span>
         </span>
@@ -310,9 +309,6 @@ if (mentionOpen && e.key === "Enter" && !e.shiftKey) {
             {submitting ? "Adding…" : "Add comment"}
           </button>
 
-          <div className="muted" style={{ marginTop: 6, fontSize: 12 }}>
-            Tip: <kbd>Ctrl</kbd>/<kbd>Cmd</kbd> + <kbd>Enter</kbd> to submit.
-          </div>
         </div>
       ) : null}
     </div>

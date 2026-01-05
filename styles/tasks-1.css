@@ -139,7 +139,7 @@
 }
 
 .task-card__project {
-  font-size: var(--fs-body-sm);
+  font-size: var(--fs-body);
   font-weight: var(--fw-bold);
   color: var(--accent);
   
@@ -223,7 +223,7 @@ input.completed[type="checkbox"]:disabled {
 
 .task-card .card__row__1 {
   display: grid;
-  grid-template-columns: 0.25fr 1fr 1fr 0.35fr 0.4fr 0.6fr;
+  grid-template-columns: 0.2fr .7fr .7fr 0.35fr 0.3fr 0.5fr;
   gap: var(--gap);
   min-width: 0;
 }
@@ -261,7 +261,7 @@ input.completed[type="checkbox"]:disabled {
   justify-content: space-between;
   align-items: center;
   gap: var(--gap);
-
+  color: var(--text);
   padding: var(--pad-m);
   border: 1px solid var(--border);
   border-radius: calc(var(--radius) - 4px);

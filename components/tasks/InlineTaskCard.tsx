@@ -332,7 +332,7 @@ export default function InlineTaskCard({
             {projectLabel ? (
               <>
                 <span className="task-card__pipe"> | </span>
-                <span data-entity="project" className="task-card__project">
+                <span className="task-card__project">
                   {projectLabel}
                 </span>
               </>
@@ -577,7 +577,7 @@ export default function InlineTaskCard({
             <div className="label">Description</div>
             <textarea
               className="input"
-              rows={5}
+              rows={2}
               value={isCreate ? String(task.description ?? "") : descDraft.draft}
               onChange={(e) => {
                 const v = e.target.value;

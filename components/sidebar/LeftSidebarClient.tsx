@@ -12,7 +12,7 @@ import { SidebarDropdownLink } from "./SidebarDropdownLink";
 import { useOutsideClick } from "@/components/shared/useOutsideClick";
 import Icon from "@/components/ui/icons";
 
-type DropdownKey = "accounting" | "sales" | null;
+type DropdownKey = "accounting" | "sales" | "client-success" | null;
 
 type Props = {
   roleSlug: string | null;
@@ -122,6 +122,21 @@ export function LeftSidebarClient({ roleSlug }: Props) {
       {/* Dropdowns (founder only) */}
       {isClient ? null : (
         <div className="sidebar-section" aria-label="Sections">
+                    <SidebarDropdown
+            id="client-success"
+            label="Client Success"
+            open={openKey === "client-success"}
+            onToggle={handleToggle}
+            entity="base"
+          >
+            <SidebarDropdownLink href="/retention">
+              <span className="sidebar-link-txt">Retention</span>
+            </SidebarDropdownLink>
+
+            <SidebarDropdownLink href="/reports">
+              <span className="sidebar-link-txt">Reports</span>
+            </SidebarDropdownLink>
+          </SidebarDropdown>
           <SidebarDropdown
             id="accounting"
             label="Accounting"
@@ -162,6 +177,11 @@ export function LeftSidebarClient({ roleSlug }: Props) {
 
       {/* Footer */}
       <div className="sidebar-footer">
+                <Link className="footer-chip settings" href="/settings">
+          <Icon name="settings" className="footer-icon" />
+          <span>Settings</span>
+        </Link>
+        
         <button
           type="button"
           className="footer-chip logout-btn"
@@ -172,10 +192,6 @@ export function LeftSidebarClient({ roleSlug }: Props) {
           <span>Logout</span>
         </button>
 
-        <Link className="footer-chip settings" href="/settings">
-          <Icon name="settings" className="footer-icon" />
-          <span>Settings</span>
-        </Link>
       </div>
     </aside>
   );

@@ -5,6 +5,7 @@ import FounderSalesModule from "@/components/dashboard/founder/FounderSalesModul
 import FounderServiceModule from "@/components/dashboard/founder/FounderServiceModule";
 import FounderFinanceModule from "@/components/dashboard/founder/FounderFinanceModule";
 import FounderHRModule from "@/components/dashboard/founder/FounderHRModule";
+import NotificationsModule from "../NotificationsModule";
 
 export default async function FounderDashboard() {
   return (
@@ -21,7 +22,8 @@ export default async function FounderDashboard() {
 
       {/* RIGHT COLUMN */}
       <div className="page-side">
-        </div>
+        <NotificationsModule />
+      </div>
     </div>
   );
 }

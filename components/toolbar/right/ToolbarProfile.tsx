@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 
 type ToolbarProfileProps = {
   firstName: string;
@@ -16,7 +17,11 @@ export function ToolbarProfile({
   avatarUrl,
 }: ToolbarProfileProps) {
   return (
-    <div className="toolbar-profile">
+    <Link
+      href="/profile"
+      className="toolbar-profile"
+      aria-label="Go to profile"
+    >
       <div className="toolbar-profile__avatar">
         {avatarUrl ? (
           <Image
@@ -39,6 +44,6 @@ export function ToolbarProfile({
         </span>
         <span className="toolbar-profile__email">{email}</span>
       </div>
-    </div>
+    </Link>
   );
 }

@@ -26,6 +26,7 @@ import "../styles/proposals-1.css";
 import "../styles/leads-1.css";
 import "../styles/toolbar-1.css";
 import "../styles/settings-1.css";
+import "../styles/profile-1.css";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
