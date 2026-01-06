@@ -1,5 +1,8 @@
 // ========================================
 // FILE PATH: components/profile/InlineProfileCard.tsx
+// FULL REPLACE
+// - UserProfile no longer contains department/comp fields
+// - department_id + wage/salary/rev_share live on team_members
 // ========================================
 
 "use client";
@@ -13,22 +16,40 @@ import type { UserProfile } from "@/lib/profile/types";
 export type DepartmentOption = { id: string; label: string };
 export type RoleOption = { id: string; label: string };
 
+// Minimal shape for the team_members row this card cares about
+export type TeamMember = {
+  profile_id: string;
+  department_id: string | null;
+  wage: number | null;
+  salary: number | null;
+  rev_share: number | null;
+
+  // optional convenience (if your query joins departments)
+  department_name?: string | null;
+};
+
 type Mode = "edit" | "view";
 
 type Props = {
   profile: UserProfile;
+
+  // Team member info is optional (clients may not have a row)
+  teamMember?: TeamMember | null;
+
   departmentOptions?: DepartmentOption[];
   roleOptions?: RoleOption[];
-  
+
   // Permissions
   canEdit: boolean;
   canEditRole: boolean;
   canEditCompensation: boolean;
-  
+
   // Edit behavior
   onPatchProfile?: (profileId: string, patch: Partial<UserProfile>) => void;
+  onPatchTeamMember?: (profileId: string, patch: Partial<TeamMember>) => void;
+
   isSaving?: boolean;
-  
+
   icon?: React.ReactNode;
 };
 
@@ -56,82 +77,109 @@ function fmtMoney(n: number) {
   });
 }
 
+function findDeptLabel(options: DepartmentOption[], id: string | null | undefined) {
+  if (!id) return null;
+  return options.find((o) => o.id === id)?.label ?? null;
+}
+
 export default function InlineProfileCard({
   profile,
+  teamMember = null,
   departmentOptions = [],
   roleOptions = [],
   canEdit,
   canEditRole,
   canEditCompensation,
   onPatchProfile,
+  onPatchTeamMember,
   isSaving,
   icon,
 }: Props) {
-  const isEditable = canEdit && onPatchProfile;
+  const isEditableProfile = canEdit && !!onPatchProfile;
+  const isEditableTeam = canEdit && !!onPatchTeamMember;
+
   const profileRole = profile.role_slug?.toLowerCase() || "";
   const isContractor = profileRole === "contractor";
   const isDirector = profileRole === "director";
   const isClient = profileRole === "client";
-  
+
+  // Department is team-member specific; only show for directors
   const hasDepartment = isDirector;
   const hasRevShare = isDirector;
+
+  // Only show comp section for non-clients, and only if caller says the viewer can see/edit comp
   const showCompensation = !isClient && canEditCompensation;
 
-  function patch(p: Partial<UserProfile>) {
+  function patchProfile(p: Partial<UserProfile>) {
     if (onPatchProfile && profile.id) {
       onPatchProfile(profile.id, p);
     }
   }
 
-  // Inline drafts for text fields
+  function patchTeam(p: Partial<TeamMember>) {
+    if (onPatchTeamMember && profile.id) {
+      onPatchTeamMember(profile.id, p);
+    }
+  }
+
+  // Inline drafts (profile fields)
   const displayNameDraft = useInlineDraft<string>({
     value: String(profile.display_name ?? ""),
     onCommit: async (next) => {
-      if (isEditable) patch({ display_name: normOptionalText(next) });
+      if (isEditableProfile) patchProfile({ display_name: normOptionalText(next) });
     },
   });
 
   const handleDraft = useInlineDraft<string>({
     value: String(profile.handle ?? ""),
     onCommit: async (next) => {
-      if (isEditable) patch({ handle: normOptionalText(next) });
+      if (isEditableProfile) patchProfile({ handle: normOptionalText(next) });
     },
   });
 
+  // Inline drafts (team fields)
   const wageDraft = useInlineDraft<string>({
-    value: profile.wage == null ? "" : String(profile.wage),
+    value: teamMember?.wage == null ? "" : String(teamMember.wage),
     onCommit: async (next) => {
-      if (isEditable && canEditCompensation) {
-        patch({ wage: normOptionalNumber(next) });
+      if (isEditableTeam && canEditCompensation) {
+        patchTeam({ wage: normOptionalNumber(next) });
       }
     },
   });
 
   const salaryDraft = useInlineDraft<string>({
-    value: profile.salary == null ? "" : String(profile.salary),
+    value: teamMember?.salary == null ? "" : String(teamMember.salary),
     onCommit: async (next) => {
-      if (isEditable && canEditCompensation) {
-        patch({ salary: normOptionalNumber(next) });
+      if (isEditableTeam && canEditCompensation) {
+        patchTeam({ salary: normOptionalNumber(next) });
       }
     },
   });
 
   const revShareDraft = useInlineDraft<string>({
-    value: profile.rev_share == null ? "" : String(profile.rev_share),
+    value: teamMember?.rev_share == null ? "" : String(teamMember.rev_share),
     onCommit: async (next) => {
-      if (isEditable && canEditCompensation) {
-        patch({ rev_share: normOptionalNumber(next) });
+      if (isEditableTeam && canEditCompensation) {
+        patchTeam({ rev_share: normOptionalNumber(next) });
       }
     },
   });
 
-  // Display values for read-only mode
-  const wageDisplay = profile.wage ? `${fmtMoney(Number(profile.wage))}/hr` : "—";
-  const salaryDisplay = profile.salary ? `${fmtMoney(Number(profile.salary))}/yr` : "—";
-  const revShareDisplay = profile.rev_share ? `${profile.rev_share}%` : "—";
+  // Display values (team)
+  const wageDisplay =
+    teamMember?.wage != null ? `${fmtMoney(Number(teamMember.wage))}/hr` : "—";
+  const salaryDisplay =
+    teamMember?.salary != null ? `${fmtMoney(Number(teamMember.salary))}/yr` : "—";
+  const revShareDisplay =
+    teamMember?.rev_share != null ? `${teamMember.rev_share}%` : "—";
+
+  const deptNameDisplay =
+    teamMember?.department_name ??
+    findDeptLabel(departmentOptions, teamMember?.department_id ?? null) ??
+    "—";
 
   return (
-    <div 
+    <div
       className={`card profile-card ${isSaving ? " is-saving" : ""}`}
       data-entity="profile"
       data-id={profile.id}
@@ -143,9 +191,7 @@ export default function InlineProfileCard({
               {icon ?? defaultIcon()}
               <div className="card__title">
                 <span className="card__title_kicker">Profile</span>
-                <span className="card__title_value">
-                  {profile.display_name || "Unnamed"}
-                </span>
+                <span className="card__title_value">{profile.display_name || "Unnamed"}</span>
               </div>
             </div>
           </div>
@@ -155,7 +201,7 @@ export default function InlineProfileCard({
           {/* Display Name */}
           <div className="field">
             <div className="label">Display name</div>
-            {isEditable ? (
+            {isEditableProfile ? (
               <input
                 className="input"
                 type="text"
@@ -173,7 +219,7 @@ export default function InlineProfileCard({
           {/* Handle */}
           <div className="field">
             <div className="label">Handle</div>
-            {isEditable ? (
+            {isEditableProfile ? (
               <input
                 className="input"
                 type="text"
@@ -192,39 +238,39 @@ export default function InlineProfileCard({
           {/* Role */}
           <div className="field">
             <div className="label">Role</div>
-            {isEditable && canEditRole ? (
+            {isEditableProfile && canEditRole ? (
               <Select
                 ariaLabel="Role"
                 value={profile.role_id ?? null}
                 options={roleOptions.map((r) => ({ value: r.id, label: r.label }))}
-                onChange={(next) => patch({ role_id: next })}
+                onChange={(next) => patchProfile({ role_id: next })}
               />
             ) : (
               <div className="input">{profile.role_name || "—"}</div>
             )}
           </div>
 
-          {/* Department (only for directors) */}
+          {/* Department (only for directors) - from team_members */}
           {hasDepartment && (
             <div className="field">
               <div className="label">Department</div>
-              {isEditable ? (
+              {isEditableTeam ? (
                 <Select
                   ariaLabel="Department"
-                  value={profile.department_id ?? null}
+                  value={teamMember?.department_id ?? null}
                   options={departmentOptions.map((d) => ({ value: d.id, label: d.label }))}
                   placeholder="—"
-                  onChange={(next) => patch({ department_id: next })}
+                  onChange={(next) => patchTeam({ department_id: next })}
                 />
               ) : (
-                <div className="input">{profile.department_name || "—"}</div>
+                <div className="input">{deptNameDisplay}</div>
               )}
             </div>
           )}
         </div>
       </div>
 
-      {/* Compensation Section - Only for non-clients */}
+      {/* Compensation Section - team_members */}
       {showCompensation && (
         <>
           <div className="section-label">
@@ -239,7 +285,7 @@ export default function InlineProfileCard({
               {isContractor && (
                 <div className="field">
                   <div className="label">Hourly wage</div>
-                  {isEditable && canEditCompensation ? (
+                  {isEditableTeam && canEditCompensation ? (
                     <input
                       className="input"
                       type="number"
@@ -255,11 +301,11 @@ export default function InlineProfileCard({
                 </div>
               )}
 
-              {/* Salary (directors/founders) */}
+              {/* Salary (non-contractors) */}
               {!isContractor && (
                 <div className="field">
                   <div className="label">Annual salary</div>
-                  {isEditable && canEditCompensation ? (
+                  {isEditableTeam && canEditCompensation ? (
                     <input
                       className="input"
                       type="number"
@@ -275,11 +321,11 @@ export default function InlineProfileCard({
                 </div>
               )}
 
-              {/* Rev Share (directors/founders) */}
+              {/* Rev Share (directors) */}
               {hasRevShare && (
                 <div className="field">
                   <div className="label">Revenue share (%)</div>
-                  {isEditable && canEditCompensation ? (
+                  {isEditableTeam && canEditCompensation ? (
                     <input
                       className="input"
                       type="number"
