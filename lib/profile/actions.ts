@@ -1,7 +1,4 @@
-// ========================================
-// FILE PATH: lib/profile/actions.ts
-// ========================================
-
+// lib/profile/actions.ts
 "use server";
 
 import { supabaseServer } from "@/lib/supabase/server";
@@ -11,15 +8,12 @@ import { revalidatePath } from "next/cache";
 const PROFILE_SELECT = `
   profile_id,
   auth_user_id,
+  first_name,
+  last_name,
   display_name,
   handle,
   role_id,
   roles:role_id ( id, name, slug ),
-  department_id,
-  departments:department_id ( id, name, slug ),
-  wage,
-  salary,
-  rev_share,
   created_at,
   updated_at
 `;
@@ -29,19 +23,15 @@ function mapRowToProfile(row: any): UserProfile {
     id: row.profile_id,
     auth_user_id: row.auth_user_id,
     profile_id: row.profile_id,
+    
+    first_name: row.first_name ?? null,
+    last_name: row.last_name ?? null,
     display_name: row.display_name ?? null,
     handle: row.handle ?? null,
     
-    role_id: row.role_id,
+    role_id: row.role_id ?? null,
     role_name: row.roles?.name ?? null,
     role_slug: row.roles?.slug ?? null,
-    
-    department_id: row.department_id ?? null,
-    department_name: row.departments?.name ?? null,
-    
-    wage: row.wage ?? null,
-    salary: row.salary ?? null,
-    rev_share: row.rev_share ?? null,
     
     created_at: row.created_at,
     updated_at: row.updated_at,
@@ -55,13 +45,11 @@ export async function patchProfile(
   const supabase = await supabaseServer();
 
   const allowed: (keyof UserProfile)[] = [
+    "first_name",
+    "last_name",
     "display_name",
     "handle",
     "role_id",
-    "department_id",
-    "wage",
-    "salary",
-    "rev_share",
   ];
 
   const safePatch: Partial<UserProfile> = {};

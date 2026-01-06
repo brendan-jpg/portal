@@ -79,11 +79,19 @@ export default function InlineTeamCard({
    * Typing fields: keep local while typing, commit on blur/Enter in edit mode.
    * In create mode: update draft via patch() and commits are no-ops.
    */
-  const displayNameDraft = useInlineDraft<string>({
-    value: String(member.display_name ?? ""),
+  const firstNameDraft = useInlineDraft<string>({
+    value: String((member as any).first_name ?? ""),
     onCommit: async (next) => {
       if (isCreate) return;
-      patch({ display_name: normOptionalText(next) } as any);
+      patch({ first_name: normOptionalText(next) } as any);
+    },
+  });
+
+  const lastNameDraft = useInlineDraft<string>({
+    value: String((member as any).last_name ?? ""),
+    onCommit: async (next) => {
+      if (isCreate) return;
+      patch({ last_name: normOptionalText(next) } as any);
     },
   });
 
@@ -113,11 +121,7 @@ export default function InlineTeamCard({
   });
 
   return (
-    <div
-      className="card inline-team-card inline-editor"
-      data-post={member.id}
-      data-mode={mode}
-    >
+    <div className="card inline-team-card " data-post={member.id} data-mode={mode}>
       <div className="section-label">
         <span className="section-label__text">Profile</span>
         <span className="divider" />
@@ -153,20 +157,37 @@ export default function InlineTeamCard({
         ) : null}
 
         <div className="field">
-          <div className="label">Display name</div>
+          <div className="label">First name</div>
           <input
             className="input"
             type="text"
-            value={isCreate ? (member.display_name ?? "") : displayNameDraft.draft}
+            value={isCreate ? ((member as any).first_name ?? "") : firstNameDraft.draft}
             onChange={(e) => {
               const v = e.target.value;
-              if (isCreate) patch({ display_name: v || null } as any);
-              else displayNameDraft.setDraft(v);
+              if (isCreate) patch({ first_name: v ? v : null } as any);
+              else firstNameDraft.setDraft(v);
             }}
-            onFocus={isCreate ? undefined : displayNameDraft.bind.onFocus}
-            onBlur={isCreate ? undefined : displayNameDraft.bind.onBlur}
-            onKeyDown={isCreate ? undefined : displayNameDraft.bind.onKeyDown}
-            autoFocus={!isCreate} // keep your old autofocus behavior if you want
+            onFocus={isCreate ? undefined : firstNameDraft.bind.onFocus}
+            onBlur={isCreate ? undefined : firstNameDraft.bind.onBlur}
+            onKeyDown={isCreate ? undefined : firstNameDraft.bind.onKeyDown}
+            autoFocus={!isCreate}
+          />
+        </div>
+
+        <div className="field">
+          <div className="label">Last name</div>
+          <input
+            className="input"
+            type="text"
+            value={isCreate ? ((member as any).last_name ?? "") : lastNameDraft.draft}
+            onChange={(e) => {
+              const v = e.target.value;
+              if (isCreate) patch({ last_name: v ? v : null } as any);
+              else lastNameDraft.setDraft(v);
+            }}
+            onFocus={isCreate ? undefined : lastNameDraft.bind.onFocus}
+            onBlur={isCreate ? undefined : lastNameDraft.bind.onBlur}
+            onKeyDown={isCreate ? undefined : lastNameDraft.bind.onKeyDown}
           />
         </div>
 
@@ -245,8 +266,8 @@ export default function InlineTeamCard({
 
       {/* Create-mode footer (Cancel removed) */}
       {isCreate ? (
-        <div className="inline-editor__footer">
-          <div className="inline-editor__footer__right">
+        <div className="__footer">
+          <div className="__footer__right">
             <button
               type="button"
               className="create-btn"

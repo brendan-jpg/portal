@@ -315,7 +315,7 @@ export default function InlineCompanyCard({
 
   return (
     <div
-      className="card inline-company-card inline-editor"
+      className="card inline-company-card "
       data-post={company.id}
       data-mode={mode}
     >
@@ -600,14 +600,14 @@ export default function InlineCompanyCard({
 
       {/* Create-mode footer (Cancel removed) */}
       {isCreate ? (
-        <div className="inline-editor__footer">
-          <div className="inline-editor__footer__left">
+        <div className="__footer">
+          <div className="__footer__left">
             <div className="muted">
               {company.name?.trim() ? "" : "Add a company name to create."}
             </div>
           </div>
 
-          <div className="inline-editor__footer__right">
+          <div className="__footer__right">
             <button
               type="button"
               className="create-btn"

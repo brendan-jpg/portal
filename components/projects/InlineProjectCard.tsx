@@ -103,7 +103,7 @@ export default function InlineProjectCard({
 
   return (
     <div
-      className="card inline-project-card inline-editor"
+      className="card inline-project-card "
       data-post={project.id}
       data-mode={mode}
       aria-readonly={isView ? true : undefined}
@@ -208,8 +208,8 @@ export default function InlineProjectCard({
       </div>
 
       {isCreate ? (
-        <div className="inline-editor__footer">
-          <div className="inline-editor__footer__right">
+        <div className="__footer">
+          <div className="__footer__right">
             <button type="button" className="create-btn" onClick={onCreate}>
               Create
             </button>

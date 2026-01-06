@@ -19,44 +19,42 @@ export async function getViewerContext(): Promise<ViewerContext | null> {
 
   if (userErr || !user) return null;
 
+  // Get user profile with role
   const { data: up, error: upErr } = await supabase
     .from("user_profiles")
     .select("profile_id, roles:role_id(slug)")
     .eq("auth_user_id", user.id)
     .single();
 
-  const roleSlug = (up as any)?.roles?.slug ?? null;
-  let profileId: string | null = (up as any)?.profile_id ?? null;
-
-  // Fallback: if profileId is wrong/missing, derive it from contacts.linked_user_id
-  if (profileId) {
-    const { data: contactCheck } = await supabase
-      .from("contacts")
-      .select("id")
-      .eq("id", profileId)
-      .maybeSingle();
-
-    if (!contactCheck) profileId = null;
+  if (upErr || !up) {
+    console.error("getViewerContext: No user_profiles found for auth_user_id:", user.id);
+    return null;
   }
 
-  if (!profileId) {
+  const roleSlug = (up as any)?.roles?.slug ?? null;
+  const profileId: string = (up as any)?.profile_id ?? null;
+
+  // If user is a client, get their company associations
+  let companyIds: string[] = [];
+  if (roleSlug === 'client') {
+    // For clients, check if they have a contact record
     const { data: contact } = await supabase
       .from("contacts")
       .select("id")
       .eq("linked_user_id", user.id)
       .maybeSingle();
 
-    profileId = (contact as any)?.id ?? null;
-  }
+    const contactId = (contact as any)?.id;
 
-  let companyIds: string[] = [];
-  if (profileId) {
-    const { data: links } = await supabase
-      .from("contact_companies")
-      .select("company_id")
-      .eq("contact_id", profileId);
+    if (contactId) {
+      // Get companies linked to this contact
+      const { data: links } = await supabase
+        .from("contact_companies")
+        .select("company_id")
+        .eq("contact_id", contactId);
 
-    companyIds = (links ?? []).map((r: any) => r.company_id).filter(Boolean);
+      companyIds = (links ?? []).map((r: any) => r.company_id).filter(Boolean);
+    }
   }
 
   return {

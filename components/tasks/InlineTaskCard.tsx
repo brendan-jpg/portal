@@ -304,7 +304,7 @@ export default function InlineTaskCard({
 
   return (
     <div
-      className="card task-card inline-editor"
+      className="card task-card "
       data-post={isCreate ? "draft" : task.id}
       aria-expanded={expanded ? "true" : "false"}
       data-mode={mode}
@@ -370,6 +370,8 @@ export default function InlineTaskCard({
               style={{ display: "inline-flex", gap: 6, alignItems: "center" }}
               title={showTimeDanger ? "Time is required before completing." : ""}
             >
+
+              <span className="muted">Hrs</span>
               <select
                 className="input task-time__hours"
                 value={hour}
@@ -395,7 +397,8 @@ export default function InlineTaskCard({
                   </option>
                 ))}
               </select>
-
+              
+              <span className="muted">Mins</span>
               <select
                 className="input task-time__minutes"
                 value={minute}

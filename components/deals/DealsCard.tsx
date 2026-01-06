@@ -486,7 +486,7 @@ export default function DealCard({
 
   return (
     <div
-      className="card deal-card inline-editor"
+      className="card deal-card "
       data-post={isCreate ? "draft" : deal.id}
       data-stage={draft.stage ?? ""}
       data-mode={isCreate ? "create" : "edit"}
@@ -663,8 +663,8 @@ export default function DealCard({
           </div>
 
           {isCreate ? (
-            <div className="inline-editor__footer" style={{ marginTop: 12 }}>
-              <div className="inline-editor__footer__right">
+            <div className="__footer" style={{ marginTop: 12 }}>
+              <div className="__footer__right">
                 <button
                   className="create-btn"
                   type="button"

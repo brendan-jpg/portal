@@ -150,7 +150,7 @@
 }
 
 /* Completed: strike label */
-.inline-editor:has(.completed:checked) .expander-text {
+.task-card:has(.completed:checked) .expander-text {
   text-decoration: line-through;
   text-decoration-thickness: 2px;
   text-decoration-color: rgba(255, 255, 255, 0.18);

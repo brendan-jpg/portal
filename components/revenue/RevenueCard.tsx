@@ -103,7 +103,7 @@ export default function RevenueCard({
 
   return (
     <div
-      className="card inline-editor revenue-card"
+      className="card  revenue-card"
       data-entity="project"
       data-has-tasks={hasTasks ? "1" : "0"}
       data-open={isOpen ? "1" : "0"}

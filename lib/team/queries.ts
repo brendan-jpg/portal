@@ -1,51 +1,69 @@
+// lib/team/queries.ts
 import { supabaseServer } from "@/lib/supabase/server";
 import type { TeamMember } from "./types";
 
-const CLIENT_ROLE_NAME = "Client"; // <-- change if your role is named differently
+const CLIENT_ROLE_NAME = "Client";
+
+const TEAM_SELECT = `
+  profile_id,
+  auth_user_id,
+  first_name,
+  last_name,
+  display_name,
+  role_id,
+  roles:role_id!inner ( id, name, slug ),
+  created_at,
+  updated_at,
+  team_members!inner (
+    department_id,
+    departments:department_id ( id, name ),
+    wage,
+    salary,
+    rev_share
+  )
+`;
+
+function mapRowToTeamMember(row: any): TeamMember {
+  const tm = row.team_members?.[0] || row.team_members || {};
+  
+  return {
+    id: row.profile_id,
+    auth_user_id: row.auth_user_id ?? null,
+    
+    first_name: row.first_name ?? null,
+    last_name: row.last_name ?? null,
+    display_name: row.display_name ?? null,
+    
+    role_id: row.role_id ?? null,
+    role_name: row.roles?.name ?? null,
+    role_slug: row.roles?.slug ?? null,
+    
+    department_id: tm.department_id ?? null,
+    department_name: tm.departments?.name ?? null,
+    
+    wage: tm.wage ?? null,
+    salary: tm.salary ?? null,
+    rev_share: tm.rev_share ?? null,
+    
+    created_at: row.created_at,
+    updated_at: row.updated_at,
+    
+    project_ids: Array.isArray((row as any).project_ids) ? (row as any).project_ids : undefined,
+  } as TeamMember;
+}
 
 export async function getTeamMembers(): Promise<TeamMember[]> {
   const supabase = await supabaseServer();
 
   const { data, error } = await supabase
     .from("user_profiles")
-    .select(`
-      profile_id,
-      auth_user_id,
-      display_name,
-      role_id,
-      department_id,
-      wage,
-      salary,
-      rev_share,
-      created_at,
-      updated_at,
-      roles:role_id!inner ( id, name ),
-      departments:department_id ( id, name )
-    `)
-    .neq("roles.name", CLIENT_ROLE_NAME) // ✅ exclude clients
+    .select(TEAM_SELECT)
+    .neq("roles.name", CLIENT_ROLE_NAME)
     .order("created_at", { ascending: false });
 
   if (error) throw new Error(error.message);
 
-  return (data ?? []).map((row: any) => ({
-    id: row.profile_id,
-    auth_user_id: row.auth_user_id ?? null,
-
-    display_name: row.display_name ?? null,
-
-    role_id: row.role_id ?? null,
-    role_name: row.roles?.name ?? null,
-
-    department_id: row.department_id ?? null,
-    department_name: row.departments?.name ?? null,
-
-    wage: row.wage ?? null,
-    salary: row.salary ?? null,
-    rev_share: row.rev_share ?? null,
-
-    created_at: row.created_at,
-    updated_at: row.updated_at,
-  })) as TeamMember[];
+  return (data ?? []).map(mapRowToTeamMember);
 }
 
 export async function getTeamPageData() {
@@ -54,26 +72,12 @@ export async function getTeamPageData() {
   const [teamRes, deptRes, roleRes, projectRes, linkRes] = await Promise.all([
     supabase
       .from("user_profiles")
-      .select(`
-        profile_id,
-        auth_user_id,
-        display_name,
-        role_id,
-        department_id,
-        wage,
-        salary,
-        rev_share,
-        created_at,
-        updated_at,
-        roles:role_id!inner ( name ),
-        departments:department_id ( name )
-      `)
-      .neq("roles.name", CLIENT_ROLE_NAME) // ✅ exclude clients
+      .select(TEAM_SELECT)
+      .neq("roles.name", CLIENT_ROLE_NAME)
       .order("created_at", { ascending: false }),
 
     supabase.from("departments").select(`id, name`).order("name"),
 
-    // ✅ exclude client role from dropdown options too
     supabase
       .from("roles")
       .select(`id, name`)
@@ -100,29 +104,15 @@ export async function getTeamPageData() {
     projectsByUser.set(uid, arr);
   }
 
-  const team = (teamRes.data ?? []).map((row: any) => ({
-    id: row.profile_id,
-    auth_user_id: row.auth_user_id ?? null,
-
-    display_name: row.display_name ?? null,
-
-    role_id: row.role_id ?? null,
-    role_name: row.roles?.name ?? null,
-
-    department_id: row.department_id ?? null,
-    department_name: row.departments?.name ?? null,
-
-    wage: row.wage ?? null,
-    salary: row.salary ?? null,
-    rev_share: row.rev_share ?? null,
-
-    created_at: row.created_at,
-    updated_at: row.updated_at,
-
-    project_ids: row.auth_user_id
-      ? projectsByUser.get(String(row.auth_user_id)) ?? []
-      : [],
-  }));
+  const team = (teamRes.data ?? []).map((row: any) => {
+    const member = mapRowToTeamMember(row);
+    return {
+      ...member,
+      project_ids: row.auth_user_id
+        ? projectsByUser.get(String(row.auth_user_id)) ?? []
+        : [],
+    };
+  });
 
   return {
     team,
@@ -152,46 +142,13 @@ export async function getTeamMemberById(profileId: string): Promise<TeamMember> 
 
   const { data, error } = await supabase
     .from("user_profiles")
-    .select(`
-      profile_id,
-      auth_user_id,
-      display_name,
-      role_id,
-      department_id,
-      wage,
-      salary,
-      rev_share,
-      created_at,
-      updated_at,
-      roles:role_id!inner ( id, name ),
-      departments:department_id ( id, name )
-    `)
+    .select(TEAM_SELECT)
     .eq("profile_id", profileId)
-    .neq("roles.name", CLIENT_ROLE_NAME) // ✅ prevent fetching clients by id on team routes
+    .neq("roles.name", CLIENT_ROLE_NAME)
     .maybeSingle();
 
   if (error) throw new Error(error.message);
   if (!data) throw new Error(`Team member not found for id=${profileId}`);
 
-  const row: any = data;
-
-  return {
-    id: row.profile_id,
-    auth_user_id: row.auth_user_id ?? null,
-
-    display_name: row.display_name ?? null,
-
-    role_id: row.role_id ?? null,
-    role_name: row.roles?.name ?? null,
-
-    department_id: row.department_id ?? null,
-    department_name: row.departments?.name ?? null,
-
-    wage: row.wage ?? null,
-    salary: row.salary ?? null,
-    rev_share: row.rev_share ?? null,
-
-    created_at: row.created_at,
-    updated_at: row.updated_at,
-  } as TeamMember;
+  return mapRowToTeamMember(data);
 }

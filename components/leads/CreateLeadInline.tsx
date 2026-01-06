@@ -98,7 +98,7 @@ export default function CreateLeadInline({
 
   return (
     <div className={isPending ? "is-saving" : undefined}>
-      <div className="card inline-company-card inline-editor">
+      <div className="card inline-company-card ">
         <div className="inline-form__header">
           <h3>New Lead</h3>
         </div>

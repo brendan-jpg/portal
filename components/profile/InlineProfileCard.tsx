@@ -132,7 +132,7 @@ export default function InlineProfileCard({
 
   return (
     <div 
-      className={`card profile-card inline-editor${isSaving ? " is-saving" : ""}`}
+      className={`card profile-card ${isSaving ? " is-saving" : ""}`}
       data-entity="profile"
       data-id={profile.id}
     >

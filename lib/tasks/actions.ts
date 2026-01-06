@@ -19,7 +19,7 @@ export type CreateTaskInput = {
 
   owner_user_id?: string | null;
 
-    time_hour?: string | null;
+  time_hour?: string | null;
   time_minute?: string | null;
 };
 
@@ -40,7 +40,7 @@ export type CreateTaskRowInput = {
   owner_user_id?: string | null;
   completed?: boolean | null;
 
-    time_hour?: string | null;
+  time_hour?: string | null;
   time_minute?: string | null;
 };
 
@@ -137,7 +137,7 @@ async function getCurrentRoleSlug(
  * Rule:
  * - If owner_user_id is empty on create
  * - Derive department from task_type (task_type -> task_group -> department, fallback task_type -> service_category -> department)
- * - Find director in that department (user_profiles.role_id -> roles.slug === "director")
+ * - Find director in that department (user_profiles.role_id -> roles.slug === "director" AND team_members.department_id = derived dept)
  * - Assign tasks.owner_user_id = director.auth_user_id
  */
 
@@ -208,17 +208,25 @@ async function getDirectorAuthUserIdForDepartmentWithClient(
   const directorRoleId = await getDirectorRoleIdWithClient(supabase);
   if (!directorRoleId) return null;
 
+  // ✅ UPDATED: Query team_members for department, join to user_profiles for role
   const { data, error } = await supabase
-    .from("user_profiles")
-    .select("auth_user_id")
+    .from("team_members")
+    .select(`
+      user_profiles!inner (
+        auth_user_id,
+        role_id
+      )
+    `)
     .eq("department_id", departmentId)
-    .eq("role_id", directorRoleId)
-    .not("auth_user_id", "is", null)
+    .eq("user_profiles.role_id", directorRoleId)
+    .not("user_profiles.auth_user_id", "is", null)
     .limit(1)
     .maybeSingle();
 
   if (error) return null;
-  return (data as any)?.auth_user_id ?? null;
+  
+  const userProfiles = (data as any)?.user_profiles;
+  return userProfiles?.auth_user_id ?? null;
 }
 
 async function resolveDefaultOwnerUserIdForTaskTypeWithClient(
@@ -329,7 +337,7 @@ export async function createTasksBatchWithClient(
 
       owner_user_id: owner_user_id ?? null,
       completed: input.completed ?? false,
-            time_hour: isBlank(input.time_hour) ? "0" : String(input.time_hour),
+      time_hour: isBlank(input.time_hour) ? "0" : String(input.time_hour),
       time_minute: isBlank(input.time_minute) ? "0" : String(input.time_minute),
     });
   }

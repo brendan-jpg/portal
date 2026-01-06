@@ -1,21 +1,20 @@
 // ========================================
 // FILE PATH: app/(app)/profile/page.tsx
+// FULL REPLACE (aligned to lib/profile/types.ts)
 // ========================================
 
 import { notFound, redirect } from "next/navigation";
 import { getViewerContext } from "@/lib/auth/getViewerContext";
 import { supabaseServer } from "@/lib/supabase/server";
 import InlineProfileCardClient from "@/components/profile/InlineProfileCardClient";
-import {
-  getDepartments,
-  getRoles,
-} from "@/lib/profile/queries";
+import type { UserProfile } from "@/lib/profile/types";
+import { getDepartments, getRoles } from "@/lib/profile/queries";
 
-export const dynamic = 'force-dynamic';
+export const dynamic = "force-dynamic";
 
 export default async function CurrentUserProfilePage() {
   const viewer = await getViewerContext();
-  
+
   if (!viewer) {
     redirect("/login");
   }
@@ -24,23 +23,26 @@ export default async function CurrentUserProfilePage() {
 
   // Query user_profiles directly by auth_user_id
   // This works for BOTH internal team members AND external clients
-  const { data: profileData, error } = await supabase
+  // NOTE: department + comp are team_members now, and are intentionally NOT fetched here
+  const { data, error } = await supabase
     .from("user_profiles")
-    .select(`
+    .select(
+      `
       profile_id,
       auth_user_id,
+
+      first_name,
+      last_name,
       display_name,
       handle,
+
       role_id,
       roles:role_id ( id, name, slug ),
-      department_id,
-      departments:department_id ( id, name, slug ),
-      wage,
-      salary,
-      rev_share,
+
       created_at,
       updated_at
-    `)
+    `
+    )
     .eq("auth_user_id", viewer.authUserId)
     .single();
 
@@ -49,46 +51,42 @@ export default async function CurrentUserProfilePage() {
     notFound();
   }
 
-  if (!profileData) {
+  if (!data) {
     console.error("No profile found for user:", viewer.authUserId);
     notFound();
   }
 
-  const row: any = profileData;
-  
-  const profile = {
-    id: row.profile_id,
+  const row: any = data;
+
+  const profile: UserProfile = {
+    id: row.profile_id, // for your UI, id === profile_id
     auth_user_id: row.auth_user_id,
     profile_id: row.profile_id,
+
+    first_name: row.first_name ?? null,
+    last_name: row.last_name ?? null,
     display_name: row.display_name ?? null,
     handle: row.handle ?? null,
-    
-    role_id: row.role_id,
+
+    role_id: row.role_id ?? null,
     role_name: row.roles?.name ?? null,
     role_slug: row.roles?.slug ?? null,
-    
-    department_id: row.department_id ?? null,
-    department_name: row.departments?.name ?? null,
-    
-    wage: row.wage ?? null,
-    salary: row.salary ?? null,
-    rev_share: row.rev_share ?? null,
-    
+
     created_at: row.created_at,
     updated_at: row.updated_at,
   };
 
   // Fetch departments and roles for dropdowns
-  const [departmentOptions, roleOptions] = await Promise.all([
-    getDepartments(),
-    getRoles(),
-  ]);
+  // (departments may still be used elsewhere on the profile UI, even though profile itself has no department_id now)
+  const [departments, roles] = await Promise.all([getDepartments(), getRoles()]);
 
-  // Determine permissions - own profile
-  const isFounder = viewer.roleSlug?.toLowerCase() === "founder";
-  const canEdit = true; // Always true for own profile
-  const canEditRole = isFounder; // Only founders can change roles
-  const canEditCompensation = isFounder; // Only founders can edit compensation
+  const currentUserRole = viewer.roleSlug ?? "client";
+  const currentUserAuthId = viewer.authUserId;
+
+  // Permissions - own profile page
+  const isFounder = currentUserRole.toLowerCase() === "founder";
+  const canEdit = true;
+  const canEditRole = isFounder;
 
   return (
     <div className="page-grid" data-entity="profile" data-id={profile.id}>
@@ -97,20 +95,23 @@ export default async function CurrentUserProfilePage() {
         <div className="section-grid">
           <InlineProfileCardClient
             profile={profile}
-            departmentOptions={departmentOptions.map((d) => ({ id: d.id, label: d.name }))}
-            roleOptions={roleOptions.map((r) => ({ id: r.id, label: r.name }))}
+            // InlineProfileCardClient currently expects options arrays.
+            // Provide them from the canonical lists.
+            departmentOptions={departments.map((d) => ({
+              id: d.id,
+              label: d.name,
+            }))}
+            roleOptions={roles.map((r) => ({ id: r.id, label: r.name }))}
             canEdit={canEdit}
             canEditRole={canEditRole}
-            canEditCompensation={canEditCompensation}
+            // department/comp edit is now team_members; keep false here unless your component supports it
+            canEditCompensation={isFounder}
           />
         </div>
       </div>
 
       {/* RIGHT (1/3): rail slot */}
-      <aside className="page-side" id="profile-rail">
-        {/* Future: Add profile-related modules here */}
-        {/* Examples: Activity log, Recent tasks, Projects assigned, etc. */}
-      </aside>
+      <aside className="page-side" id="profile-rail" />
     </div>
   );
 }

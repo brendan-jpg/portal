@@ -112,7 +112,7 @@ export default function InlineContactCard({
 
   return (
     <div
-      className="card inline-contact-card inline-editor"
+      className="card inline-contact-card "
       data-post={contact.id}
       data-mode={mode}
     >
@@ -213,8 +213,8 @@ export default function InlineContactCard({
       </div>
 
       {isCreate ? (
-        <div className="inline-editor__footer">
-          <div className="inline-editor__footer__right">
+        <div className="__footer">
+          <div className="__footer__right">
             <button
               type="button"
               className="create-btn"

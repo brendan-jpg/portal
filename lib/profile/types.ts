@@ -21,20 +21,15 @@ export type UserProfile = {
   profile_id: string;
   
   // Personal info
+  first_name: string | null;
+  last_name: string | null;
   display_name: string | null;
   handle: string | null;
   
-  // Role & Department
+  // Role (no department - that's team-specific)
   role_id: string | null;
   role_name?: string | null;
   role_slug?: string | null;
-  department_id: string | null;
-  department_name?: string | null;
-  
-  // Compensation (stored as numeric in database)
-  wage: number | null; // Contractors
-  salary: number | null; // Employees
-  rev_share: number | null; // Directors
   
   // Metadata
   created_at: string;
@@ -42,13 +37,11 @@ export type UserProfile = {
 };
 
 export type ProfileUpdatePayload = {
+  first_name?: string | null;
+  last_name?: string | null;
   display_name?: string | null;
   handle?: string | null;
   role_id?: string | null;
-  department_id?: string | null;
-  wage?: number | null;
-  salary?: number | null;
-  rev_share?: number | null;
 };
 
 export type ProfilePageProps = {

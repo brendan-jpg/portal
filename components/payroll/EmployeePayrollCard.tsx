@@ -33,7 +33,7 @@ export default function EmployeePayrollCard({
 
   return (
     <div
-      className="card inline-editor payroll-card employee"
+      className="card  payroll-card employee"
       data-user={member.auth_user_id ?? ""}
       data-salary={member.salary ?? ""}
       data-role={(member.role_name ?? "").toLowerCase()}

@@ -312,11 +312,7 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 
 .mention-overlay .select-menu {
   position: relative;
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.08),
-    rgba(255, 255, 255, 0.03)
-  );
+  background: var(--menu-bg);
   border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: 14px;
   box-shadow: 0 28px 70px rgba(0, 0, 0, 0.55);

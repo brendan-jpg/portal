@@ -76,7 +76,7 @@ export default function ContractorPayrollCard({
 
   return (
     <div
-      className="card inline-editor payroll-card contractor"
+      className="card  payroll-card contractor"
       data-user={member.auth_user_id ?? ""}
       data-wage={member.wage ?? ""}
       data-role={(member.role_name ?? "").toLowerCase()}

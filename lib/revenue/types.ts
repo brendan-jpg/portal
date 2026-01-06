@@ -1,4 +1,17 @@
-// lib/revenue/types.ts
+// ========================================
+// FILE PATH: lib/revenue/types.ts
+// FULL REPLACE
+// ========================================
+
+export type RevenueTaskType = {
+  name: string | null;
+  parts_cost: number | null;
+};
+
+export type RevenueCompletedByProfile = {
+  display_name: string | null;
+  wage: number | null;
+};
 
 export type RevenueTaskRow = {
   id: string;
@@ -10,29 +23,28 @@ export type RevenueTaskRow = {
 
   task_type_custom: string | null;
 
-  task_types: null | {
-    name: string;
-    parts_cost: number | null;
-  };
+  // auth.users.id
+  completed_by_user_id: string | null;
 
-  completed_by_profile: null | {
-    display_name: string | null;
-    wage: number | null;
-  };
+  // aliased in query as task_type:task_types(...)
+  task_type: RevenueTaskType | null;
+
+  // hydrated in queries.ts
+  completed_by_profile: RevenueCompletedByProfile | null;
 };
 
 export type RevenueProjectRow = {
   id: string;
+
   start_date: string | null;
   budget: string | null;
   display_name: string | null;
 
-  companies: null | { name: string | null };
-  service_categories: null | { id: string; name: string | null };
+  companies: { name: string | null } | null;
+  service_categories: { id: string; name: string | null } | null;
 
   tasks: RevenueTaskRow[];
 };
-
 
 export type RevenuePageData = {
   projects: RevenueProjectRow[];

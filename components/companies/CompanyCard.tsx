@@ -88,7 +88,7 @@ export default function CompanyCard({
     : "";
 
   return (
-    <div className="card company-card inline-editor" data-entity="company">
+    <div className="card company-card " data-entity="company">
       <div className="card__row__1">
         <div className="card__col__1">
           <div className="card__title_icon_wrap">
