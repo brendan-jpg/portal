@@ -47,12 +47,12 @@ function projectCycleLabel(startDate: string | null) {
 
 /** Task TYPE (category) */
 function taskTypeLabel(t: RevenueTaskRow) {
-  return t.task_types?.name ?? "";
+  return t.task_type?.name ?? "";
 }
 
 /** Task DISPLAY (best available “name”) */
 function taskDisplayLabel(t: RevenueTaskRow) {
-  return t.task_type_custom?.trim() || t.task_types?.name;
+  return t.task_type_custom?.trim() || t.task_type?.name;
 }
 
 function laborHours(t: RevenueTaskRow) {
@@ -65,7 +65,7 @@ function taskLaborCost(t: RevenueTaskRow) {
 }
 
 function taskPartsCost(t: RevenueTaskRow) {
-  return toNum(t.task_types?.parts_cost ?? 0);
+  return toNum(t.task_type?.parts_cost ?? 0);
 }
 
 function taskCost(t: RevenueTaskRow) {

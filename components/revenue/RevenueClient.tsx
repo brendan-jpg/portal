@@ -96,7 +96,7 @@ function laborHours(t: RevenueTaskRow) {
 function taskCost(t: RevenueTaskRow) {
   const qty = toNum(t.quantity ?? 1) || 1;
   const wage = toNum(t.completed_by_profile?.wage ?? 0);
-  const parts = toNum(t.task_types?.parts_cost ?? 0);
+  const parts = toNum(t.task_type?.parts_cost ?? 0);
 
   const labor = laborHours(t) * wage;
   return (labor + parts) * qty;
