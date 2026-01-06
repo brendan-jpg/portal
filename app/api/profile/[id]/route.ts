@@ -1,42 +1,88 @@
 // ========================================
 // FILE PATH: app/api/profile/[id]/route.ts
+// FULL REPLACE (aligned to lib/profile/types.ts + dept/comp moved to team_members)
 // ========================================
 
 import { NextRequest, NextResponse } from "next/server";
 import { getViewerContext } from "@/lib/auth/getViewerContext";
-import { updateProfile, getProfileById, getProfileByAuthId } from "@/lib/profile/queries";
+import { getProfileById, updateProfile } from "@/lib/profile/queries";
 import type { ProfileUpdatePayload } from "@/lib/profile/types";
+import { supabaseServer } from "@/lib/supabase/server";
+
+type TeamMemberPatch = {
+  department_id?: string | null;
+  wage?: number | null;
+  salary?: number | null;
+  rev_share?: number | null;
+};
+
+async function patchTeamMemberByProfileId(profileId: string, patch: TeamMemberPatch) {
+  const supabase = await supabaseServer();
+
+  // Ensure a team_members row exists, then update.
+  // Clients may not have a team_members row.
+  const { data: existing, error: selErr } = await supabase
+    .from("team_members")
+    .select("id, profile_id")
+    .eq("profile_id", profileId)
+    .maybeSingle();
+
+  if (selErr) return { success: false as const, error: selErr.message };
+
+  if (!existing) {
+    // Create if we have anything meaningful to store
+    const shouldCreate =
+      patch.department_id !== undefined ||
+      patch.wage !== undefined ||
+      patch.salary !== undefined ||
+      patch.rev_share !== undefined;
+
+    if (!shouldCreate) return { success: true as const };
+
+    const { error: insErr } = await supabase.from("team_members").insert({
+      profile_id: profileId,
+      department_id: patch.department_id ?? null,
+      wage: patch.wage ?? null,
+      salary: patch.salary ?? null,
+      rev_share: patch.rev_share ?? null,
+    });
+
+    if (insErr) return { success: false as const, error: insErr.message };
+    return { success: true as const };
+  }
+
+  const { error: updErr } = await supabase
+    .from("team_members")
+    .update(patch)
+    .eq("profile_id", profileId);
+
+  if (updErr) return { success: false as const, error: updErr.message };
+  return { success: true as const };
+}
 
 /**
  * PATCH /api/profile/[id]
- * Update a user profile
+ * Update a user profile (+ team_members fields when present)
  */
 export async function PATCH(
   request: NextRequest,
   { params }: { params: { id: string } }
 ) {
   try {
-    // Get current user context using your existing auth helper
     const viewer = await getViewerContext();
-    
+
     if (!viewer) {
-      return NextResponse.json(
-        { error: "Unauthorized" },
-        { status: 401 }
-      );
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    // Get the profile being updated
+    // The profile being updated (by profile_id)
     const profile = await getProfileById(params.id);
-    
+
     if (!profile) {
-      return NextResponse.json(
-        { error: "Profile not found" },
-        { status: 404 }
-      );
+      return NextResponse.json({ error: "Profile not found" }, { status: 404 });
     }
 
-    // Check permissions
+    // Permissions
     const isOwnProfile = viewer.authUserId === profile.auth_user_id;
     const isFounder = viewer.roleSlug?.toLowerCase() === "founder";
 
@@ -47,72 +93,88 @@ export async function PATCH(
       );
     }
 
-    // Parse request body
     const body = await request.json();
+
+    // =========================
+    // user_profiles updates
+    // =========================
     const updates: ProfileUpdatePayload = {};
 
-    // Personal info - can be updated by owner or founder
-    if (body.display_name !== undefined) {
-      updates.display_name = body.display_name;
-    }
-    if (body.handle !== undefined) {
-      updates.handle = body.handle;
-    }
+    // personal info (owner or founder)
+    if (body.first_name !== undefined) updates.first_name = body.first_name;
+    if (body.last_name !== undefined) updates.last_name = body.last_name;
+    if (body.display_name !== undefined) updates.display_name = body.display_name;
+    if (body.handle !== undefined) updates.handle = body.handle;
 
-    // Role - only founder can update
+    // role (founder only)
     if (body.role_id !== undefined) {
       if (!isFounder) {
-        return NextResponse.json(
-          { error: "Only founders can update roles" },
-          { status: 403 }
-        );
+        return NextResponse.json({ error: "Only founders can update roles" }, { status: 403 });
       }
       updates.role_id = body.role_id;
     }
 
-    // Department - can be updated by owner or founder
+    // =========================
+    // team_members updates
+    // =========================
+    const tmPatch: TeamMemberPatch = {};
+
+    // department (owner or founder) -> TEAM MEMBERS NOW
     if (body.department_id !== undefined) {
-      updates.department_id = body.department_id;
+      tmPatch.department_id = body.department_id;
     }
 
-    // Compensation - only founder can update
-    if (body.wage !== undefined || body.salary !== undefined || body.rev_share !== undefined) {
+    // comp (founder only) -> TEAM MEMBERS NOW
+    if (
+      body.wage !== undefined ||
+      body.salary !== undefined ||
+      body.rev_share !== undefined
+    ) {
       if (!isFounder) {
         return NextResponse.json(
           { error: "Only founders can update compensation" },
           { status: 403 }
         );
       }
-      
-      if (body.wage !== undefined) updates.wage = body.wage;
-      if (body.salary !== undefined) updates.salary = body.salary;
-      if (body.rev_share !== undefined) updates.rev_share = body.rev_share;
+      if (body.wage !== undefined) tmPatch.wage = body.wage;
+      if (body.salary !== undefined) tmPatch.salary = body.salary;
+      if (body.rev_share !== undefined) tmPatch.rev_share = body.rev_share;
     }
 
-    // Perform the update
-    const result = await updateProfile(params.id, updates);
-
-    if (!result.success) {
-      return NextResponse.json(
-        { error: result.error || "Failed to update profile" },
-        { status: 500 }
-      );
+    // 1) Update user_profiles if needed
+    const hasProfileUpdates = Object.keys(updates).length > 0;
+    if (hasProfileUpdates) {
+      const result = await updateProfile(params.id, updates);
+      if (!result.success) {
+        return NextResponse.json(
+          { error: result.error || "Failed to update profile" },
+          { status: 500 }
+        );
+      }
     }
 
-    // Fetch and return the updated profile
+    // 2) Update team_members if needed
+    const hasTeamUpdates = Object.keys(tmPatch).length > 0;
+    if (hasTeamUpdates) {
+      const tmRes = await patchTeamMemberByProfileId(params.id, tmPatch);
+      if (!tmRes.success) {
+        return NextResponse.json(
+          { error: tmRes.error || "Failed to update team member record" },
+          { status: 500 }
+        );
+      }
+    }
+
+    // Return the updated profile view (whatever getProfileById returns)
     const updatedProfile = await getProfileById(params.id);
 
     return NextResponse.json({
       success: true,
       profile: updatedProfile,
     });
-
   } catch (error) {
     console.error("Profile update error:", error);
-    return NextResponse.json(
-      { error: "Internal server error" },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }
 
@@ -125,46 +187,32 @@ export async function GET(
   { params }: { params: { id: string } }
 ) {
   try {
-    // Get current user context using your existing auth helper
     const viewer = await getViewerContext();
-    
+
     if (!viewer) {
-      return NextResponse.json(
-        { error: "Unauthorized" },
-        { status: 401 }
-      );
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
     const profile = await getProfileById(params.id);
-    
+
     if (!profile) {
-      return NextResponse.json(
-        { error: "Profile not found" },
-        { status: 404 }
-      );
+      return NextResponse.json({ error: "Profile not found" }, { status: 404 });
     }
 
-    // Check permissions for viewing compensation
+    // Check permissions for viewing compensation (team_members fields may be present in getProfileById output)
     const isOwnProfile = viewer.authUserId === profile.auth_user_id;
     const isFounder = viewer.roleSlug?.toLowerCase() === "founder";
 
-    // Hide compensation unless viewing own profile or is founder
+    // Hide comp unless own or founder (only if these props exist on the returned object)
     if (!isOwnProfile && !isFounder) {
-      profile.wage = null;
-      profile.salary = null;
-      profile.rev_share = null;
+      (profile as any).wage = null;
+      (profile as any).salary = null;
+      (profile as any).rev_share = null;
     }
 
-    return NextResponse.json({
-      success: true,
-      profile,
-    });
-
+    return NextResponse.json({ success: true, profile });
   } catch (error) {
     console.error("Profile fetch error:", error);
-    return NextResponse.json(
-      { error: "Internal server error" },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
   }
 }

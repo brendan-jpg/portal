@@ -1,17 +1,14 @@
 // ========================================
 // FILE PATH: app/(app)/profile/[id]/page.tsx
+// FULL REPLACE (aligned to lib/profile/types.ts + new team_members dept/comp)
 // ========================================
 
 import { notFound, redirect } from "next/navigation";
 import { getViewerContext } from "@/lib/auth/getViewerContext";
 import InlineProfileCardClient from "@/components/profile/InlineProfileCardClient";
-import {
-  getProfileById,
-  getDepartments,
-  getRoles,
-} from "@/lib/profile/queries";
+import { getProfileById, getDepartments, getRoles } from "@/lib/profile/queries";
 
-export const dynamic = 'force-dynamic';
+export const dynamic = "force-dynamic";
 
 type PageProps = {
   params: Promise<{ id: string }>;
@@ -19,22 +16,22 @@ type PageProps = {
 
 export default async function ProfilePageRoute({ params }: PageProps) {
   const { id } = await params;
-  
+
   if (!id || id === "undefined") notFound();
-  
+
   const viewer = await getViewerContext();
-  
+
   if (!viewer) {
     redirect("/login");
   }
 
   // Fetch the profile being viewed by profile_id
-  const [profile, departmentOptions, roleOptions] = await Promise.all([
+  const [profile, departments, roles] = await Promise.all([
     getProfileById(id),
     getDepartments(),
     getRoles(),
   ]);
-  
+
   if (!profile) {
     notFound();
   }
@@ -58,6 +55,8 @@ export default async function ProfilePageRoute({ params }: PageProps) {
   // Determine permissions
   const canEdit = isOwnProfile || isFounder;
   const canEditRole = isFounder;
+
+  // Compensation + department are now team_members; founders can edit, others cannot
   const canEditCompensation = isFounder;
 
   return (
@@ -67,8 +66,8 @@ export default async function ProfilePageRoute({ params }: PageProps) {
         <div className="section-grid">
           <InlineProfileCardClient
             profile={profile}
-            departmentOptions={departmentOptions.map((d) => ({ id: d.id, label: d.name }))}
-            roleOptions={roleOptions.map((r) => ({ id: r.id, label: r.name }))}
+            departmentOptions={departments.map((d) => ({ id: d.id, label: d.name }))}
+            roleOptions={roles.map((r) => ({ id: r.id, label: r.name }))}
             canEdit={canEdit}
             canEditRole={canEditRole}
             canEditCompensation={canEditCompensation}
@@ -77,10 +76,7 @@ export default async function ProfilePageRoute({ params }: PageProps) {
       </div>
 
       {/* RIGHT (1/3): rail slot */}
-      <aside className="page-side" id="profile-rail">
-        {/* Future: Add profile-related modules here */}
-        {/* Examples: Activity log, Recent tasks, Projects assigned, etc. */}
-      </aside>
+      <aside className="page-side" id="profile-rail" />
     </div>
   );
 }
