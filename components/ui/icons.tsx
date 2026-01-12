@@ -19,6 +19,9 @@ type IconName =
   | "drive"
   | "report"
   | "upload"
+  | "edit"
+  | "more"
+  | "duplicate"
   | "caret";
 
 type Props = {
@@ -43,6 +46,9 @@ const ICON_PATHS: Record<IconName, string> = {
   drive: "/drive.svg",
   report: "/report.svg",
   upload: "/upload.svg",
+  more: "/more.svg",
+  edit: "/edit.svg",
+  duplicate: "/duplicate.svg",
   logout: "/logout.svg",
 };
 

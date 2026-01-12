@@ -7,8 +7,9 @@ import type { Task } from "@/lib/tasks/types";
 import Select from "@/components/ui/Select";
 import TaskCommentsPanel from "@/components/tasks/TaskCommentsPanel";
 import TaskDeliverablesPanel from "@/components/tasks/TaskDeliverablesPanel";
-
-
+import ComboBox from "@/components/ui/ComboBox";
+import NumberInput from "../ui/NumberInput";
+import { CompactDateField } from "../ui/DatePicker";
 
 type Option = { id: string; label: string };
 
@@ -19,10 +20,15 @@ type BaseProps = {
   ownerOptions: Option[];
   taskTypeOptions: Option[];
 
+  // create mode opens by default (kept)
   defaultExpanded?: boolean;
 
   // pass from server (tasks/page.tsx) -> TasksClient -> TasksList -> InlineTaskCard
   roleSlug?: string | null;
+
+  // ✅ right-rail selection + open handler (edit mode)
+  isActive?: boolean;
+  onOpen?: (task: Task) => void;
 };
 
 type EditProps = {
@@ -52,20 +58,16 @@ type CreateProps = {
 
 type Props = BaseProps & (EditProps | CreateProps);
 
-function formatMMDD(d: string | null | undefined) {
-  if (!d) return "";
-  const s = String(d).slice(0, 10);
-  const [yyyy, mm, dd] = s.split("-");
-  if (!yyyy || !mm || !dd) return s;
-  return `${mm}/${dd}`;
+function startOfDay(d: Date) {
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate());
 }
 
-function toDateInputValue(d: unknown): string {
-  if (!d) return "";
-  if (typeof d === "string") return d.slice(0, 10);
-  if (d instanceof Date && !Number.isNaN(d.getTime()))
-    return d.toISOString().slice(0, 10);
-  return "";
+// ✅ avoids “one day behind” by treating YYYY-MM-DD as a local date, not UTC
+function parseDateOnlyLocal(d: string) {
+  const s = String(d).slice(0, 10);
+  const [yyyy, mm, dd] = s.split("-").map((x) => parseInt(x, 10));
+  if (!yyyy || !mm || !dd) return null;
+  return new Date(yyyy, mm - 1, dd); // local midnight
 }
 
 function findOptionById(options: Option[], id?: string | null) {
@@ -121,7 +123,6 @@ function normalizeFrequency(v: unknown): TaskFrequency {
   const s = String(v ?? "").trim().toLowerCase();
   if (s === "daily" || s === "weekly" || s === "monthly" || s === "none")
     return s;
-  // If you have old rows w/ null/empty, coerce to none
   return "none";
 }
 
@@ -132,6 +133,8 @@ export default function InlineTaskCard({
   taskTypeOptions,
   defaultExpanded = false,
   roleSlug,
+  onOpen,
+  isActive,
 
   mode = "edit",
 
@@ -145,6 +148,8 @@ export default function InlineTaskCard({
   onCancel,
 }: Props) {
   const isCreate = mode === "create";
+
+  // ✅ only create mode uses expansion now
   const [expanded, setExpanded] = React.useState(
     Boolean(defaultExpanded) || isCreate
   );
@@ -160,7 +165,6 @@ export default function InlineTaskCard({
   const showTimeDanger = isContractor && barErrorVisible;
 
   function showBarError(msg: string) {
-    // clear any prior timer
     if (barErrorTimerRef.current) {
       window.clearTimeout(barErrorTimerRef.current);
       barErrorTimerRef.current = null;
@@ -169,10 +173,8 @@ export default function InlineTaskCard({
     setBarError(msg);
     setBarErrorVisible(true);
 
-    // fade out after a few seconds
     barErrorTimerRef.current = window.setTimeout(() => {
       setBarErrorVisible(false);
-      // clear text after fade window, so you can animate opacity in CSS if you want
       window.setTimeout(() => setBarError(""), 250);
     }, 2600);
   }
@@ -187,7 +189,6 @@ export default function InlineTaskCard({
   }, []);
 
   function patch(p: Partial<Task>) {
-    // any successful interaction clears the bar message immediately
     if (barError) {
       setBarErrorVisible(false);
       setBarError("");
@@ -202,34 +203,44 @@ export default function InlineTaskCard({
     findOptionById(projectOptions, task.project_id)?.label ??
     "";
 
+  // ✅ canonical “task name” in your system:
+  // task_types.name (via task_type_id) OR task_type_custom
   const canonicalTaskTypeLabel =
-    task.task_type_name ??
+    (task as any).task_type_name ??
     findOptionById(taskTypeOptions, task.task_type_id)?.label ??
     "";
 
-  const taskLabel = (canonicalTaskTypeLabel || task.task_type_custom || "").trim();
+  const canonicalTaskName = (
+    canonicalTaskTypeLabel ||
+    task.task_type_custom ||
+    ""
+  ).trim();
 
-  /**
-   * Typing fields: keep local while typing, commit on blur/Enter in edit mode.
-   * In create mode: update draft via patch() and commits are no-ops.
-   */
+  // Optional fallback (since tasks.name exists in schema)
+  const fallbackTaskName = String(task.name ?? "").trim();
+
+  // This is the text we want on the BAR, even immediately after create.
+  // Draft should only override while user is typing.
+  const canonicalBarName = canonicalTaskName || fallbackTaskName || "";
+
   const taskInputDraft = useInlineDraft<string>({
-    value: String(taskLabel ?? ""),
+    value: String(canonicalTaskName ?? ""),
     onCommit: async (next) => {
       if (isCreate) return;
       commitTaskTypeFromInput(next);
     },
   });
 
-  // Keep the inline-draft value synced when taskLabel changes due to selects/DB
+  // Keep draft synced to canonical task type/custom (not tasks.name)
   React.useEffect(() => {
+    const next = String(canonicalTaskName ?? "");
     if (isCreate) {
-      taskInputDraft.setDraft(String(taskLabel ?? ""));
-    } else if (String(taskLabel ?? "") !== String(taskInputDraft.draft ?? "")) {
-      taskInputDraft.setDraft(String(taskLabel ?? ""));
+      taskInputDraft.setDraft(next);
+    } else if (next !== String(taskInputDraft.draft ?? "")) {
+      taskInputDraft.setDraft(next);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [task.task_type_id, task.task_type_custom, task.task_type_name]);
+  }, [task.task_type_id, task.task_type_custom, (task as any).task_type_name]);
 
   function commitTaskTypeFromInput(value: string) {
     const raw = (value ?? "").trim();
@@ -262,9 +273,33 @@ export default function InlineTaskCard({
     },
   });
 
-
   const qty = task.quantity ?? 0;
-  const dueShort = formatMMDD(task.due_date ?? null);
+
+  // ✅ Jan 23 + warning/danger + no “day behind”
+  const dueDate = task.due_date ? parseDateOnlyLocal(task.due_date) : null;
+
+  let dueShort = "";
+  let dueStatus: "normal" | "warning" | "danger" = "normal";
+
+  if (dueDate && !Number.isNaN(dueDate.getTime())) {
+    const today = startOfDay(new Date());
+    const due = startOfDay(dueDate);
+
+    dueShort = new Intl.DateTimeFormat("en-US", {
+      month: "short",
+      day: "numeric",
+    }).format(due);
+
+    if (due.getTime() < today.getTime()) dueStatus = "danger";
+    else if (due.getTime() === today.getTime()) dueStatus = "warning";
+  }
+
+  const dueColor =
+    dueStatus === "danger"
+      ? "var(--danger)"
+      : dueStatus === "warning"
+      ? "var(--warning)"
+      : undefined;
 
   const canCreate =
     isCreate &&
@@ -291,64 +326,62 @@ export default function InlineTaskCard({
       showBarError("Enter time before completing.");
       return;
     }
-
-    // Let server stamp date_completed + completed_by_user_id
     patch({ completed: next });
   }
 
-  function stopBarToggle(e: React.SyntheticEvent) {
+  function stopBarClick(e: React.SyntheticEvent) {
     e.stopPropagation();
   }
 
   const freqValue = normalizeFrequency(task.frequency);
 
+  function handleBarClick() {
+    if (isCreate) setExpanded((v) => !v);
+    else onOpen?.(task);
+  }
+
+  // ✅ Bar title should not go blank just because draft state is empty.
+  // Draft overrides only if it has something meaningful.
+  const barTaskText =
+    String(taskInputDraft.draft ?? "").trim() ||
+    canonicalBarName ||
+    "—";
+
   return (
     <div
-      className="card task-card "
+      className="task-card"
       data-post={isCreate ? "draft" : task.id}
       aria-expanded={expanded ? "true" : "false"}
       data-mode={mode}
+      data-active={isActive ? "true" : "false"}
     >
-      {/* NOTE: bar is ONE button so clicking empty bar toggles.
-          We stopPropagation on time + checkbox so those don't toggle. */}
-      <button
-        type="button"
-        className="task-card__bar"
-        onClick={() => setExpanded((v) => !v)}
-      >
+      <button type="button" className="task-card__bar" onClick={handleBarClick}>
         <span className="task-card__bar-left">
-          <span className="task-card__icon task-icon">
-            <Icon name="task" />
-          </span>
+          <span className="task-card__icon task-icon"></span>
 
           <span className="task-card__bar-title">
             <span className="task-card__qty">({qty})</span>
             <span className="task-card__dash"> - </span>
 
-            <span className="task-card__task expander-text">
-              {taskInputDraft.draft || "—"}
-            </span>
+            <span className="task-card__task expander-text">{barTaskText}</span>
 
             {projectLabel ? (
               <>
                 <span className="task-card__pipe"> | </span>
-                <span className="task-card__project">
-                  {projectLabel}
-                </span>
+                <span className="task-card__project">{projectLabel}</span>
               </>
             ) : null}
           </span>
         </span>
 
         <span className="task-card__bar-right">
-          {/* Error message lives in the BAR and fades */}
           {barError ? (
             <span
               className="task-card__bar-error"
               role="alert"
               aria-live="polite"
-              onClick={stopBarToggle}
-              onMouseDown={stopBarToggle}
+              onClick={stopBarClick}
+              onMouseDown={stopBarClick}
               style={{
                 marginRight: 10,
                 color: "var(--danger)",
@@ -361,16 +394,14 @@ export default function InlineTaskCard({
             </span>
           ) : null}
 
-          {/* Contractor-only time fields in the top bar */}
           {isContractor ? (
             <span
               className="task-card__time"
-              onClick={stopBarToggle}
-              onMouseDown={stopBarToggle}
+              onClick={stopBarClick}
+              onMouseDown={stopBarClick}
               style={{ display: "inline-flex", gap: 6, alignItems: "center" }}
               title={showTimeDanger ? "Time is required before completing." : ""}
             >
-
               <span className="muted">Hrs</span>
               <select
                 className="input task-time__hours"
@@ -397,7 +428,7 @@ export default function InlineTaskCard({
                   </option>
                 ))}
               </select>
-              
+
               <span className="muted">Mins</span>
               <select
                 className="input task-time__minutes"
@@ -427,13 +458,15 @@ export default function InlineTaskCard({
             </span>
           ) : null}
 
-          <span className="task-card__due">{dueShort}</span>
+          <span className="task-card__due" style={{ color: dueColor }}>
+            {dueShort}
+          </span>
 
           {!isCreate ? (
             <span
               className="task-card__done"
-              onClick={stopBarToggle}
-              onMouseDown={stopBarToggle}
+              onClick={stopBarClick}
+              onMouseDown={stopBarClick}
             >
               <input
                 className="completed"
@@ -447,80 +480,55 @@ export default function InlineTaskCard({
         </span>
       </button>
 
-      {expanded ? (
+      {/* ✅ Only create mode still has the inline “expanded” editor */}
+      {isCreate && expanded ? (
         <div className="task-card__body">
           <div className="card__row__1">
             <div className="field">
               <div className="label">Qty</div>
-              <input
-                className="input"
-                type="number"
-                value={isCreate ? String(task.quantity ?? "") : qtyDraft.draft}
-                onChange={(e) => {
-                  const v = e.target.value;
-                  if (isCreate) patch({ quantity: v ? Number(v) : null } as any);
-                  else qtyDraft.setDraft(v);
-                }}
-                onFocus={isCreate ? undefined : qtyDraft.bind.onFocus}
-                onBlur={isCreate ? undefined : qtyDraft.bind.onBlur}
-                onKeyDown={isCreate ? undefined : qtyDraft.bind.onKeyDown}
+
+              <NumberInput
+                value={task.quantity}
+                min={0}
+                step={1}
+                className="number"
+                onCommit={(n) => patch({ quantity: n })}
               />
             </div>
 
             <div className="field">
               <div className="label">Task</div>
-              <input
-                className="input"
-                list={`task-types-${isCreate ? "draft" : task.id}`}
-                value={String(taskInputDraft.draft ?? "")}
-                onChange={(e) => {
-                  const v = e.target.value;
-                  taskInputDraft.setDraft(v);
-                }}
-                onFocus={isCreate ? undefined : taskInputDraft.bind.onFocus}
-                onBlur={() => {
-                  if (isCreate) {
-                    const raw = (taskInputDraft.draft ?? "").trim();
-                    if (!raw)
-                      patch({
-                        task_type_id: null,
-                        task_type_custom: null,
-                      } as any);
-                    else {
-                      const match = findOptionByLabel(taskTypeOptions, raw);
-                      if (match)
-                        patch({
-                          task_type_id: match.id,
-                          task_type_custom: null,
-                        } as any);
-                      else
-                        patch({
-                          task_type_id: null,
-                          task_type_custom: raw,
-                        } as any);
-                    }
-                    return;
-                  }
-                  taskInputDraft.bind.onBlur();
-                }}
-                onKeyDown={(e) => {
-                  if (isCreate) {
-                    if (e.key === "Enter") (e.target as HTMLElement).blur();
-                    if (e.key === "Escape") {
-                      taskInputDraft.setDraft(String(taskLabel ?? ""));
-                      (e.target as HTMLElement).blur();
-                    }
-                    return;
-                  }
-                  taskInputDraft.bind.onKeyDown(e);
-                }}
+
+              <ComboBox
                 placeholder="Pick or type…"
+                value={String(taskInputDraft.draft ?? "")}
+                options={taskTypeOptions.map((o) => ({
+                  value: o.id,
+                  label: o.label,
+                }))}
+                onChange={(text) => {
+                  taskInputDraft.setDraft(text);
+                }}
+                onSelect={(opt) => {
+                  taskInputDraft.setDraft(opt.label);
+                  patch({ task_type_id: opt.value, task_type_custom: null } as any);
+                }}
+                onCommit={(text) => {
+                  const raw = text.trim();
+                  if (!raw) {
+                    patch({ task_type_id: null, task_type_custom: null } as any);
+                    return;
+                  }
+
+                  const match = findOptionByLabel(taskTypeOptions, raw);
+                  if (match) {
+                    taskInputDraft.setDraft(match.label);
+                    patch({ task_type_id: match.id, task_type_custom: null } as any);
+                  } else {
+                    patch({ task_type_id: null, task_type_custom: raw } as any);
+                  }
+                }}
               />
-              <datalist id={`task-types-${isCreate ? "draft" : task.id}`}>
-                {taskTypeOptions.map((o) => (
-                  <option key={o.id} value={o.label} />
-                ))}
-              </datalist>
             </div>
 
             <div className="field">
@@ -538,11 +546,13 @@ export default function InlineTaskCard({
 
             <div className="field">
               <div className="label">Due</div>
-              <input
-                className="input"
-                type="date"
-                value={toDateInputValue(task.due_date)}
-                onChange={(e) => patch({ due_date: e.target.value || null })}
+              <CompactDateField
+                value={task.due_date ? new Date(task.due_date) : null}
+                onChange={(date) =>
+                  patch({
+                    due_date: date ? date.toISOString().slice(0, 10) : null,
+                  })
+                }
               />
             </div>
 
@@ -581,37 +591,28 @@ export default function InlineTaskCard({
             <textarea
               className="input"
               rows={2}
-              value={isCreate ? String(task.description ?? "") : descDraft.draft}
+              value={String(task.description ?? "")}
               onChange={(e) => {
                 const v = e.target.value;
-                if (isCreate) patch({ description: v || null } as any);
-                else descDraft.setDraft(v);
+                patch({ description: v || null } as any);
               }}
-              onFocus={isCreate ? undefined : descDraft.bind.onFocus}
-              onBlur={isCreate ? undefined : descDraft.bind.onBlur}
-              onKeyDown={isCreate ? undefined : descDraft.bind.onKeyDown}
             />
           </div>
 
           <div className="field" style={{ marginTop: 12 }}>
-             {!isCreate ? <TaskDeliverablesPanel taskId={task.id} /> : null}
+            {/* create mode: no deliverables/comments */}
           </div>
 
-          {isCreate ? (
-            <div style={{ marginTop: 12, display: "flex", gap: 8 }}>
-              <button
-                type="button"
-                className="create-btn"
-                disabled={!canCreate}
-                onClick={() => onCreate?.()}
-              >
-                Create
-              </button>
-            </div>
-          ) : (
-<TaskCommentsPanel taskId={task.id} />
-
-          )}
+          <div style={{ marginTop: 12, display: "flex", gap: 8 }}>
+            <button
+              type="button"
+              className="create-btn"
+              disabled={!canCreate}
+              onClick={() => onCreate?.()}
+            >
+              Create
+            </button>
+          </div>
         </div>
       ) : null}
     </div>

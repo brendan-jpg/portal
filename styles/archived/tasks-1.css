@@ -6,7 +6,7 @@
   cursor: pointer;
   position: relative;
 
-  background: var(--panel-bg);
+  background: #15181a;
   border-radius: var(--radius);
   border: 1px solid var(--border);
   padding: var(--pad-m);
@@ -125,6 +125,17 @@
   color: var(--text);
 }
 
+.expander-text {
+  font-size: var(--fs-body-lg);
+}
+
+.task-card__qty {
+  background-color: var(--surface-1);
+  padding: 6px;
+  border-radius: var(--radius-s);
+  color: #3b82f6;
+}
+
 .task-card__dash,
 .task-card__pipe {
   opacity: 0.6;
@@ -166,7 +177,7 @@ input.completed[type="checkbox"] {
 
   border-radius: 8px;
   border: 1px solid var(--border);
-  background: color-mix(in srgb, var(--surface-2) 65%, transparent);
+  background: white;
 
   cursor: pointer;
   transition:
@@ -301,4 +312,40 @@ input.completed[type="checkbox"]:disabled {
 .task-comment__body {
   font-size: var(--fs-body);
   color: var(--text);
+}
+
+
+.task-card__body .combobox {
+  width: 180px;
+}
+
+
+.module-task-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+}
+
+.module-task-card__row__1 {
+  display: grid;
+  grid-template-columns: 1fr 6fr 2fr 2fr;
+  gap: var(--gap);
+}
+
+.module-task-card__row__2 {
+    display: grid;
+  grid-template-columns: 3fr 1fr;
+  gap: var(--gap);
+}
+
+.module-task-card__row__3 {
+
+}
+
+
+.task-card[data-active="true"] {
+  outline: 2px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  box-shadow:
+    0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent),
+    0 14px 40px rgba(0, 0, 0, 0.45);
 }

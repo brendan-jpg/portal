@@ -14,6 +14,12 @@ type Props = {
   // Optional: allow clearing to null
   allowNull?: boolean;
 
+  // ✅ NEW: override the default caret (right side)
+  icon?: React.ReactNode;
+
+  // ✅ OPTIONAL: if you want to keep caret but add a left icon later
+  leftIcon?: React.ReactNode;
+
   // Styling + accessibility
   className?: string;
   ariaLabel?: string;
@@ -26,13 +32,15 @@ export default function Select({
   placeholder = "—",
   onChange,
   allowNull = true,
+  icon, // ✅ overrides caret
+  leftIcon,
   className,
   ariaLabel,
   disabled = false,
 }: Props) {
   const [open, setOpen] = React.useState(false);
   const [focusedIndex, setFocusedIndex] = React.useState(-1);
-  
+
   const containerRef = React.useRef<HTMLDivElement>(null);
   const triggerRef = React.useRef<HTMLButtonElement>(null);
   const menuRef = React.useRef<HTMLDivElement>(null);
@@ -42,7 +50,7 @@ export default function Select({
   // All selectable items (null option + regular options)
   const allItems = React.useMemo(() => {
     const items = allowNull ? [{ value: null, label: placeholder }] : [];
-    return [...items, ...options.map(o => ({ value: o.value, label: o.label }))];
+    return [...items, ...options.map((o) => ({ value: o.value, label: o.label }))];
   }, [allowNull, placeholder, options]);
 
   // Close on outside click
@@ -61,10 +69,7 @@ export default function Select({
   // Reset focused index when opening
   React.useEffect(() => {
     if (open) {
-      // Find current value's index
-      const currentIndex = allItems.findIndex(
-        (item) => item.value === value
-      );
+      const currentIndex = allItems.findIndex((item) => item.value === value);
       setFocusedIndex(currentIndex >= 0 ? currentIndex : 0);
     } else {
       setFocusedIndex(-1);
@@ -76,7 +81,6 @@ export default function Select({
     if (disabled) return;
 
     if (!open) {
-      // Open on Enter, Space, or Arrow keys
       if (["Enter", " ", "ArrowDown", "ArrowUp"].includes(e.key)) {
         e.preventDefault();
         setOpen(true);
@@ -104,9 +108,7 @@ export default function Select({
 
       case "ArrowDown":
         e.preventDefault();
-        setFocusedIndex((prev) =>
-          prev < allItems.length - 1 ? prev + 1 : prev
-        );
+        setFocusedIndex((prev) => (prev < allItems.length - 1 ? prev + 1 : prev));
         break;
 
       case "ArrowUp":
@@ -125,7 +127,6 @@ export default function Select({
         break;
 
       case "Tab":
-        // Allow natural tab behavior but close dropdown
         setOpen(false);
         break;
     }
@@ -136,10 +137,7 @@ export default function Select({
     if (open && focusedIndex >= 0 && menuRef.current) {
       const focusedElement = menuRef.current.children[focusedIndex] as HTMLElement;
       if (focusedElement) {
-        focusedElement.scrollIntoView({
-          block: "nearest",
-          behavior: "smooth",
-        });
+        focusedElement.scrollIntoView({ block: "nearest", behavior: "smooth" });
       }
     }
   }, [focusedIndex, open]);
@@ -151,6 +149,8 @@ export default function Select({
   }
 
   const selectId = React.useId();
+
+  const RightIcon = icon ?? <Icon name="caret" />;
 
   return (
     <div
@@ -171,8 +171,13 @@ export default function Select({
         disabled={disabled}
         onClick={() => setOpen((v) => !v)}
       >
+        {leftIcon ? <span className="select-left-icon">{leftIcon}</span> : null}
+
         <span className="select-text">{selected?.label ?? placeholder}</span>
-        <Icon name="caret" />
+
+        <span className="select-right-icon" aria-hidden="true">
+          {RightIcon}
+        </span>
       </button>
 
       {open && (

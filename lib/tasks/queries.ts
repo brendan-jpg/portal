@@ -1,14 +1,13 @@
 // lib/tasks/queries.ts (FULL REPLACE)
 
 import { supabaseServer } from "@/lib/supabase/server";
-import type { Task } from "./types";
-
-export type Option = { id: string; label: string };
+import type { Option, Task, TaskSection } from "./types";
 
 const TASK_SELECT = `
   id,
   name,
   project_id,
+  section_id,
   quantity,
   due_date,
   date_completed,
@@ -23,17 +22,20 @@ const TASK_SELECT = `
   completed_by_user_id,
   created_at,
   updated_at,
-
   projects:project_id ( display_name ),
-  task_types:task_type_id ( name )
+  task_types:task_type_id ( name ),
+  task_sections:section_id ( name )
 `;
 
-function mapTaskRow(row: any): Task {
+type TaskRow = any;
+
+function mapTaskRow(row: TaskRow): Task {
   return {
     id: row.id,
 
     name: row.name ?? null,
     project_id: row.project_id ?? null,
+    section_id: row.section_id ?? null,
 
     quantity: row.quantity ?? null,
     due_date: row.due_date ?? null,
@@ -44,7 +46,6 @@ function mapTaskRow(row: any): Task {
     task_type_id: row.task_type_id ?? null,
     task_type_custom: row.task_type_custom ?? null,
 
-   
     description: row.description ?? null,
 
     completed: row.completed ?? null,
@@ -55,17 +56,33 @@ function mapTaskRow(row: any): Task {
     owner_user_id: row.owner_user_id ?? null,
     completed_by_user_id: row.completed_by_user_id ?? null,
 
-    created_at: row.created_at,
-    updated_at: row.updated_at,
+    created_at: row.created_at ?? undefined,
+    updated_at: row.updated_at ?? undefined,
 
-    // UI helpers
     project_name: row.projects?.display_name ?? null,
     task_type_name: row.task_types?.name ?? null,
-  } as Task;
+    section_name: row.task_sections?.name ?? null,
+
+    href: row.id ? `/tasks/${row.id}` : null,
+  };
+}
+
+type TaskSectionRow = any;
+
+function mapSectionRow(row: TaskSectionRow): TaskSection {
+  return {
+    id: row.id,
+    name: row.name ?? null,
+    project_id: row.project_id ?? null,
+    sort_order: Number.isFinite(row.sort_order) ? row.sort_order : 0,
+    created_at: row.created_at ?? undefined,
+    updated_at: row.updated_at ?? undefined,
+  };
 }
 
 /**
- * Tasks archive query (Revenue-style: fetch once, filter in client)
+ * Tasks list for /tasks (and reusable elsewhere).
+ * You can client-filter by status/project/assignee as you already do.
  */
 export async function getTasks(): Promise<Task[]> {
   const supabase = await supabaseServer();
@@ -77,72 +94,99 @@ export async function getTasks(): Promise<Task[]> {
 
   if (error) throw new Error(error.message);
 
-  return (data ?? []).map(mapTaskRow) as Task[];
-}
-
-export async function getTasksByProjectId(projectId: string): Promise<Task[]> {
-  const supabase = await supabaseServer();
-
-  if (!projectId || projectId === "undefined") return [];
-
-  const { data, error } = await supabase
-    .from("tasks")
-    .select(TASK_SELECT)
-    .eq("project_id", projectId)
-    .order("created_at", { ascending: false });
-
-  if (error) throw new Error(error.message);
-
-  return (data ?? []).map(mapTaskRow) as Task[];
+  return (data ?? []).map(mapTaskRow);
 }
 
 /**
- * Options for the Task "Task type" combobox
+ * Sections:
+ * - global sections (project_id is null)
+ * - optional project sections (project_id = provided)
+ *
+ * By default returns BOTH global + project-scoped when a projectId is provided.
  */
-export async function getTaskTypeOptions(): Promise<Option[]> {
+export async function getTaskSections(opts?: {
+  projectId?: string | null;
+  includeGlobal?: boolean;
+}): Promise<TaskSection[]> {
   const supabase = await supabaseServer();
 
-  const { data, error } = await supabase
-    .from("task_types")
-    .select(`id, name`)
-    .eq("active", true)
-    .order("name", { ascending: true });
+  const projectId = opts?.projectId ?? null;
+  const includeGlobal = opts?.includeGlobal ?? true;
+
+  // If no projectId: only global
+  if (!projectId) {
+    const { data, error } = await supabase
+      .from("task_sections")
+      .select("id, name, project_id, sort_order, created_at, updated_at")
+      .order("sort_order", { ascending: true })
+      .order("created_at", { ascending: true });
+
+    if (error) throw new Error(error.message);
+    return (data ?? []).map(mapSectionRow);
+  }
+
+  // With projectId: global + project sections (unless includeGlobal=false)
+  let q = supabase
+    .from("task_sections")
+    .select("id, name, project_id, sort_order, created_at, updated_at");
+
+  if (includeGlobal) {
+    q = q.or(`project_id.is.null,project_id.eq.${projectId}`);
+  } else {
+    q = q.eq("project_id", projectId);
+  }
+
+  const { data, error } = await q
+    .order("sort_order", { ascending: true })
+    .order("created_at", { ascending: true });
 
   if (error) throw new Error(error.message);
 
-  return (data ?? []).map((t: any) => ({ id: t.id, label: t.name }));
+  return (data ?? []).map(mapSectionRow);
 }
 
-/**
- * Options for the Project select
- */
 export async function getProjectOptions(): Promise<Option[]> {
   const supabase = await supabaseServer();
 
   const { data, error } = await supabase
     .from("projects")
-    .select(`id, display_name`)
+    .select("id, display_name")
     .order("created_at", { ascending: false });
 
   if (error) throw new Error(error.message);
 
   return (data ?? []).map((p: any) => ({
     id: p.id,
-    label: p.display_name ?? p.id,
+    label: p.display_name ?? "Untitled project",
+  }));
+}
+
+export async function getTaskTypeOptions(): Promise<Option[]> {
+  const supabase = await supabaseServer();
+
+  const { data, error } = await supabase
+    .from("task_types")
+    .select("id, name")
+    .order("name", { ascending: true });
+
+  if (error) throw new Error(error.message);
+
+  return (data ?? []).map((t: any) => ({
+    id: t.id,
+    label: t.name ?? "Untitled",
   }));
 }
 
 /**
- * Options for Owner select
- * NOTE: You’re storing auth.users ids in tasks.owner_user_id
- * The clean label source is user_profiles (display_name) keyed by auth_user_id.
+ * Owner options (assignees) — using your user_profiles table.
+ * (auth_user_id must exist for assignment to work)
  */
 export async function getOwnerOptions(): Promise<Option[]> {
   const supabase = await supabaseServer();
 
   const { data, error } = await supabase
     .from("user_profiles")
-    .select(`auth_user_id, display_name`)
+    .select("auth_user_id, display_name, created_at")
     .not("auth_user_id", "is", null)
     .order("created_at", { ascending: false });
 

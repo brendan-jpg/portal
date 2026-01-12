@@ -6,133 +6,246 @@ import Icon from "@/components/ui/icons";
 export type SearchableOption = { value: string; label: string };
 
 type Props = {
-  value: string | null;
+  // ===== shared =====
   options: SearchableOption[];
-  placeholder?: string;
-  onChange: (next: string | null) => void;
-
-  allowNull?: boolean;
-
   className?: string;
   ariaLabel?: string;
   disabled?: boolean;
+  placeholder?: string;
+
+  // ===== legacy select mode =====
+  value?: string | null;
+  onChange?: (next: string | null) => void;
+  allowNull?: boolean;
 
   searchable?: boolean;
   searchPlaceholder?: string;
 
-  /** force the menu open (no click) */
+  /** ✅ legacy: keep menu open (used by @mention overlay) */
   forceOpen?: boolean;
 
-  /** hide the trigger button (menu-only mode) */
+  /** ✅ legacy: hide the trigger button (menu-only mode) */
   hideTrigger?: boolean;
 
-  /** set query from parent (e.g. typed @token) */
+  /** ✅ legacy: prefill query (e.g. what user typed after @) */
   initialQuery?: string;
 
-  /** get query changes back if you want */
+  /** ✅ legacy: report query changes */
   onQueryChange?: (q: string) => void;
+
+  // ===== combobox mode =====
+  variant?: "select" | "combobox";
+
+  /** combobox: controlled input text */
+  inputValue?: string;
+
+  /** combobox: called on each keystroke */
+  onInputChange?: (next: string) => void;
+
+  /** combobox: commit typed text on blur / Enter */
+  onCommitText?: (text: string) => void;
+
+  openOnFocus?: boolean;
+  showAllOnEmpty?: boolean;
+  menuMaxHeight?: number;
 };
 
 export default function SearchableSelect({
-  value,
   options,
-  placeholder = "—",
-  onChange,
-  allowNull = true,
   className,
   ariaLabel,
   disabled = false,
+  placeholder = "—",
+
+  // select
+  value = null,
+  onChange,
+  allowNull = true,
   searchable = true,
   searchPlaceholder = "Search…",
   forceOpen = false,
   hideTrigger = false,
   initialQuery = "",
   onQueryChange,
+
+  // combobox
+  variant = "select",
+  inputValue,
+  onInputChange,
+  onCommitText,
+  openOnFocus,
+  showAllOnEmpty,
+  menuMaxHeight = 260,
 }: Props) {
+  const isCombo = variant === "combobox";
+
   const [openState, setOpenState] = React.useState(false);
   const open = forceOpen ? true : openState;
 
   const [focusedIndex, setFocusedIndex] = React.useState(-1);
-  const [q, setQ] = React.useState(initialQuery ?? "");
 
   const containerRef = React.useRef<HTMLDivElement>(null);
   const triggerRef = React.useRef<HTMLButtonElement>(null);
   const menuRef = React.useRef<HTMLDivElement>(null);
   const searchRef = React.useRef<HTMLInputElement>(null);
+  const comboInputRef = React.useRef<HTMLInputElement>(null);
 
+  // internal query for select mode; combobox uses inputValue
+  const [qInternal, setQInternal] = React.useState(initialQuery ?? "");
   React.useEffect(() => {
-    setQ(initialQuery ?? "");
+    setQInternal(initialQuery ?? "");
   }, [initialQuery]);
+
+  const q = isCombo ? String(inputValue ?? "") : qInternal;
 
   const selected = options.find((o) => o.value === value) ?? null;
 
-  // Build selectable items. IMPORTANT:
-  // - allowNull defaults true, but we do NOT add a "Pick a user" item here.
-  // - placeholder is only used for the trigger text when no value is selected.
-  const allItems = React.useMemo(() => {
-    return options.map((o) => ({ value: o.value, label: o.label }));
-  }, [options]);
+  const allItems = React.useMemo(
+    () => options.map((o) => ({ value: o.value, label: o.label })),
+    [options]
+  );
 
   const filtered = React.useMemo(() => {
     if (!searchable) return allItems;
+
     const needle = q.trim().toLowerCase();
-    if (!needle) return allItems;
+    const showAll =
+      needle.length === 0 && (showAllOnEmpty ?? (isCombo ? true : false));
+
+    if (showAll) return allItems;
+    if (!needle) return [];
 
     return allItems.filter((item) =>
       String(item.label).toLowerCase().includes(needle)
     );
-  }, [allItems, q, searchable]);
+  }, [allItems, q, searchable, showAllOnEmpty, isCombo]);
 
-  // Close on outside click (only if not forceOpen)
-  React.useEffect(() => {
-    if (!open || forceOpen) return;
+  const effectiveOpenOnFocus = openOnFocus ?? (isCombo ? true : false);
 
-    function handleClickOutside(e: MouseEvent) {
-      if (!containerRef.current?.contains(e.target as Node)) {
-        setOpenState(false);
-      }
+// click-outside close (skip when forceOpen)
+React.useEffect(() => {
+  if (!open || forceOpen) return;
+
+  function onPointerDownCapture(e: PointerEvent) {
+    const el = e.target as Node | null;
+    if (!el) return;
+
+    if (!containerRef.current?.contains(el)) {
+      setOpenState(false);
     }
+  }
 
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, [open, forceOpen]);
+  // capture = true so we still see it even if something stops propagation later
+  window.addEventListener("pointerdown", onPointerDownCapture, true);
+  return () =>
+    window.removeEventListener("pointerdown", onPointerDownCapture, true);
+}, [open, forceOpen]);
 
-  // Focus search when opened
+
   React.useEffect(() => {
     if (!open) {
       setFocusedIndex(-1);
       return;
     }
 
-    requestAnimationFrame(() => {
-      if (searchable) searchRef.current?.focus();
-    });
+    // focus search box in select mode
+    if (!isCombo && searchable) {
+      requestAnimationFrame(() => searchRef.current?.focus());
+    }
 
     setFocusedIndex(filtered.length ? 0 : -1);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
-  // If filter changes while open, keep focus on first match
   React.useEffect(() => {
     if (!open) return;
     setFocusedIndex(filtered.length ? 0 : -1);
   }, [q, open, filtered.length]);
 
-  function handleSelect(itemValue: string | null) {
-    onChange(itemValue);
-    if (!forceOpen) {
-      setOpenState(false);
-      triggerRef.current?.focus();
+  React.useEffect(() => {
+    if (!open || focusedIndex < 0 || !menuRef.current) return;
+    const children = menuRef.current.querySelectorAll<HTMLElement>(".select-option");
+    const el = children[focusedIndex];
+    el?.scrollIntoView({ block: "nearest" });
+  }, [focusedIndex, open]);
+
+  function openMenu() {
+    if (disabled) return;
+    if (!forceOpen) setOpenState(true);
+  }
+
+  function closeMenu() {
+    if (!forceOpen) setOpenState(false);
+    setFocusedIndex(-1);
+  }
+
+  function handleSelectValue(nextValue: string | null) {
+    if (disabled) return;
+
+    // combobox: selecting an option should set input text too
+    if (isCombo && nextValue) {
+      const opt = options.find((o) => o.value === nextValue) ?? null;
+      const label = opt?.label ?? "";
+      onInputChange?.(label);
+      onCommitText?.(label);
     }
+
+    onChange?.(nextValue);
+    closeMenu();
+
+    if (!isCombo) triggerRef.current?.focus();
+    else comboInputRef.current?.focus();
+  }
+
+  function commitComboText() {
+    if (!isCombo) return;
+    const text = String(inputValue ?? "").trim();
+    onCommitText?.(text);
+    closeMenu();
   }
 
   function handleKeyDown(e: React.KeyboardEvent) {
     if (disabled) return;
 
+    // combobox keys (handled on input)
+    if (isCombo) {
+      switch (e.key) {
+        case "ArrowDown":
+          e.preventDefault();
+          if (!open) openMenu();
+          setFocusedIndex((prev) =>
+            prev < filtered.length - 1 ? prev + 1 : prev
+          );
+          return;
+
+        case "ArrowUp":
+          e.preventDefault();
+          if (!open) openMenu();
+          setFocusedIndex((prev) => (prev > 0 ? prev - 1 : prev));
+          return;
+
+        case "Enter":
+          e.preventDefault();
+          if (open && focusedIndex >= 0 && focusedIndex < filtered.length) {
+            handleSelectValue(filtered[focusedIndex].value);
+          } else {
+            commitComboText();
+          }
+          return;
+
+        case "Escape":
+          e.preventDefault();
+          closeMenu();
+          return;
+      }
+      return;
+    }
+
+    // select keys (handled on trigger/container)
     if (!open) {
       if (["Enter", " ", "ArrowDown", "ArrowUp"].includes(e.key)) {
         e.preventDefault();
-        setOpenState(true);
+        openMenu();
       }
       return;
     }
@@ -140,17 +253,14 @@ export default function SearchableSelect({
     switch (e.key) {
       case "Escape":
         e.preventDefault();
-        if (!forceOpen) {
-          setOpenState(false);
-          triggerRef.current?.focus();
-        }
+        closeMenu();
+        triggerRef.current?.focus();
         break;
 
       case "Enter":
         e.preventDefault();
         if (focusedIndex >= 0 && focusedIndex < filtered.length) {
-          const item = filtered[focusedIndex];
-          handleSelect(item.value ?? null);
+          handleSelectValue(filtered[focusedIndex].value);
         }
         break;
 
@@ -177,20 +287,10 @@ export default function SearchableSelect({
         break;
 
       case "Tab":
-        if (!forceOpen) setOpenState(false);
+        closeMenu();
         break;
     }
   }
-
-  // Scroll focused into view
-  React.useEffect(() => {
-    if (!open || focusedIndex < 0 || !menuRef.current) return;
-    const children = menuRef.current.querySelectorAll<HTMLElement>(
-      ".select-option"
-    );
-    const el = children[focusedIndex];
-    el?.scrollIntoView({ block: "nearest" });
-  }, [focusedIndex, open]);
 
   const selectId = React.useId();
 
@@ -200,91 +300,177 @@ export default function SearchableSelect({
       className={`select${open ? " is-open" : ""}${disabled ? " is-disabled" : ""}${
         className ? ` ${className}` : ""
       }`}
-      onKeyDown={handleKeyDown}
+      onKeyDown={!isCombo ? handleKeyDown : undefined}
     >
-      {!hideTrigger ? (
-        <button
-          ref={triggerRef}
-          type="button"
-          className="select-trigger"
-          aria-label={ariaLabel}
-          aria-haspopup="listbox"
-          aria-expanded={open}
-          aria-controls={`${selectId}-listbox`}
-          disabled={disabled}
-          onClick={() => setOpenState((v) => !v)}
-        >
-          <span className="select-text">{selected?.label ?? placeholder}</span>
-          <Icon name="caret" />
-        </button>
-      ) : null}
+      {isCombo ? (
+        <>
+          <div className="select-trigger">
+            <input
+              ref={comboInputRef}
 
-      {open && (
-        <div
-          id={`${selectId}-listbox`}
-          className="select-menu"
-          role="listbox"
-          aria-label={ariaLabel}
-        >
-          {/* options first */}
-          <div ref={menuRef} style={{ maxHeight: 260, overflow: "auto" }}>
-            {filtered.length ? (
-              filtered.map((item, index) => {
-                const isActive = item.value === value;
-                const isFocused = index === focusedIndex;
-
-                return (
-                  <button
-                    key={`${selectId}-item-${index}`}
-                    type="button"
-                    role="option"
-                    aria-selected={isActive}
-                    className={`select-option${isActive ? " is-active" : ""}${
-                      isFocused ? " is-focused" : ""
-                    }`}
-                    onClick={() => handleSelect(item.value ?? null)}
-                    onMouseEnter={() => setFocusedIndex(index)}
-                  >
-                    {item.label}
-                  </button>
-                );
-              })
-            ) : (
-              <div className="muted" style={{ padding: 10 }}>
-                No matches
-              </div>
-            )}
-          </div>
-
-          {/* search last (sticky) */}
-          {searchable ? (
-            <div
+              value={String(inputValue ?? "")}
+              placeholder={placeholder}
+              disabled={disabled}
+              aria-label={ariaLabel}
+              onFocus={() => {
+                if (effectiveOpenOnFocus) openMenu();
+              }}
+              onChange={(e) => {
+                const next = e.target.value;
+                onInputChange?.(next);
+                openMenu();
+              }}
+              onKeyDown={handleKeyDown}
+              onBlur={() => {
+                // if user clicks a menu item, it prevents blur via onMouseDown
+                setTimeout(() => {
+                  if (!containerRef.current?.contains(document.activeElement)) {
+                    commitComboText();
+                  }
+                }, 0);
+              }}
+            />
+            <button
+              type="button"
+              aria-label="Toggle suggestions"
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => (open ? closeMenu() : openMenu())}
+              disabled={disabled}
               style={{
-
-                borderTop: "1px solid var(--border)",
-                position: "sticky",
-                bottom: 0,
-                zIndex: 2,
-                background: "var(--surface-2)",
+                background: "transparent",
+                border: 0,
+                padding: 0,
+                display: "inline-flex",
+                alignItems: "center",
+                justifyContent: "center",
+                opacity: 0.9,
               }}
             >
-              <input
-                ref={searchRef}
-                className="input"
-                value={q}
-                onChange={(e) => {
-                  setQ(e.target.value);
-                  onQueryChange?.(e.target.value);
-                }}
-                placeholder={searchPlaceholder}
-                onKeyDown={(e) => {
-                  // allow normal typing without bubbling
-                  if (e.key.length === 1) e.stopPropagation();
-                }}
-              />
+              <Icon name="caret" />
+            </button>
+          </div>
+
+          {open ? (
+            <div
+              id={`${selectId}-listbox`}
+              className="select-menu"
+              role="listbox"
+              aria-label={ariaLabel}
+            >
+              <div
+                ref={menuRef}
+              >
+                {filtered.length ? (
+                  filtered.map((item, index) => (
+                    <button
+                      key={`${selectId}-item-${item.value}`}
+                      type="button"
+                      role="option"
+                      className={`select-option${
+                        index === focusedIndex ? " is-focused" : ""
+                      }`}
+                      onMouseEnter={() => setFocusedIndex(index)}
+                      onMouseDown={(e) => e.preventDefault()} // keep input focus
+                      onClick={() => handleSelectValue(item.value)}
+                    >
+                      {item.label}
+                    </button>
+                  ))
+                ) : (
+                  <div className="muted" style={{ padding: 10 }}>
+                    No matches (you can keep what you typed)
+                  </div>
+                )}
+              </div>
             </div>
           ) : null}
-        </div>
+        </>
+      ) : (
+        <>
+          {!hideTrigger ? (
+            <button
+              ref={triggerRef}
+              type="button"
+              className="select-trigger"
+              aria-label={ariaLabel}
+              aria-haspopup="listbox"
+              aria-expanded={open}
+              aria-controls={`${selectId}-listbox`}
+              disabled={disabled}
+              onClick={() => (open ? closeMenu() : openMenu())}
+            >
+              <span className="select-text">{selected?.label ?? placeholder}</span>
+              <Icon name="caret" />
+            </button>
+          ) : null}
+
+          {open ? (
+            <div
+              id={`${selectId}-listbox`}
+              className="select-menu"
+              role="listbox"
+              aria-label={ariaLabel}
+            >
+              <div
+                ref={menuRef}
+              >
+                {filtered.length ? (
+                  filtered.map((item, index) => {
+                    const isActive = item.value === value;
+                    const isFocused = index === focusedIndex;
+
+                    return (
+                      <button
+                        key={`${selectId}-item-${item.value}`}
+                        type="button"
+                        role="option"
+                        aria-selected={isActive}
+                        className={`select-option${isActive ? " is-active" : ""}${
+                          isFocused ? " is-focused" : ""
+                        }`}
+                        onClick={() => handleSelectValue(item.value)}
+                        onMouseEnter={() => setFocusedIndex(index)}
+                      >
+                        {item.label}
+                      </button>
+                    );
+                  })
+                ) : (
+                  <div className="muted" style={{ padding: 10 }}>
+                    No matches
+                  </div>
+                )}
+              </div>
+
+              {searchable ? (
+                <div
+                  style={{
+                    borderTop: "1px solid var(--border)",
+                    position: "sticky",
+                    bottom: 0,
+                    zIndex: 2,
+                    background: "var(--surface-2)",
+                  }}
+                >
+                  <input
+                    ref={searchRef}
+                    className="input"
+                    value={qInternal}
+                    onChange={(e) => {
+                      setQInternal(e.target.value);
+                      onQueryChange?.(e.target.value);
+                    }}
+                    placeholder={searchPlaceholder}
+                    onKeyDown={(e) => {
+                      if (e.key.length === 1) e.stopPropagation();
+                    }}
+                  />
+                </div>
+              ) : null}
+
+            </div>
+          ) : null}
+        </>
       )}
     </div>
   );

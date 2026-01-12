@@ -421,3 +421,31 @@
 .toolbar-notifs__viewall:hover {
   text-decoration: underline;
 }
+
+.toolbar__left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+}
+
+.toolbar-left-col-1 {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.toolbar-left-col-2 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+
+
+.toolbar-tasksControls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}

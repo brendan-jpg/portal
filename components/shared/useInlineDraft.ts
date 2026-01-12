@@ -1,57 +1,45 @@
-"use client";
-
 import * as React from "react";
 
-type Opts<T> = {
+type DraftOpts<T> = {
   value: T;
-  onCommit: (next: T) => void | Promise<void>;
-  equals?: (a: T, b: T) => boolean;
+  onCommit: (value: T) => void | Promise<void>;
 };
 
-export function useInlineDraft<T>({ value, onCommit, equals }: Opts<T>) {
-  const eq = equals ?? Object.is;
-
+export function useInlineDraft<T>({ value, onCommit }: DraftOpts<T>) {
   const [draft, setDraft] = React.useState<T>(value);
-  const [isEditing, setIsEditing] = React.useState(false);
-  const lastCommittedRef = React.useRef<T>(value);
 
-  // Only sync draft from props when NOT editing (prevents cursor jumps)
+  const committedRef = React.useRef(value);
+  const onCommitRef = React.useRef(onCommit);
+
   React.useEffect(() => {
-    if (!isEditing && !eq(value, lastCommittedRef.current)) {
-      lastCommittedRef.current = value;
-      setDraft(value);
+    onCommitRef.current = onCommit;
+  }, [onCommit]);
+
+  // sync external value → draft
+  React.useEffect(() => {
+    setDraft(value);
+    committedRef.current = value;
+  }, [value]);
+
+  const commit = React.useCallback(() => {
+    if (draft !== committedRef.current) {
+      committedRef.current = draft;
+      onCommitRef.current(draft);
     }
-  }, [value, isEditing, eq]);
+  }, [draft]);
 
-  async function commit(next?: T) {
-    const v = next ?? draft;
-    if (eq(v, lastCommittedRef.current)) return;
+  // auto-commit on blur
+  const bind = {
+    value: draft as any,
+    onChange: (e: any) => setDraft(e.target.value),
+    onBlur: commit,
+  };
 
-    lastCommittedRef.current = v; // optimistic local commit to stop re-sync churn
-    await onCommit(v);
-  }
-
+  // 🔑 NEW: allow parent to force a commit
   return {
     draft,
     setDraft,
-    isEditing,
-    bind: {
-      value: draft as any,
-      onFocus: () => setIsEditing(true),
-      onBlur: async () => {
-        setIsEditing(false);
-        await commit();
-      },
-      onKeyDown: async (e: React.KeyboardEvent) => {
-        if (e.key === "Enter") {
-          (e.target as HTMLElement).blur(); // triggers commit via onBlur
-        }
-        if (e.key === "Escape") {
-          setDraft(lastCommittedRef.current);
-          (e.target as HTMLElement).blur();
-        }
-      },
-    },
     commit,
+    bind,
   };
 }

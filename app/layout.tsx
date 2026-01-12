@@ -18,7 +18,7 @@ import "../styles/deals-1.css";
 import "../styles/companies-1.css";
 import "../styles/contacts-1.css";
 import "../styles/projects-1.css";
-import "../styles/tasks-1.css";
+import "../styles/tasks-2.css";
 import "../styles/team-1.css";
 import "../styles/payroll-1.css";
 import "../styles/revenue-1.css";

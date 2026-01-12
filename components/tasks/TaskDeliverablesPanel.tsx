@@ -11,7 +11,6 @@ import {
 type Deliverable = {
   id: string;
   task_id: string;
-  label: string | null;
   url: string;
   created_at: string;
 };
@@ -23,7 +22,6 @@ function clean(v: string | null | undefined) {
 
 export default function TaskDeliverablesPanel({ taskId }: { taskId: string }) {
   const [items, setItems] = React.useState<Deliverable[]>([]);
-  const [label, setLabel] = React.useState("");
   const [url, setUrl] = React.useState("");
   const [err, setErr] = React.useState<string>("");
   const [busy, setBusy] = React.useState(false);
@@ -55,13 +53,11 @@ export default function TaskDeliverablesPanel({ taskId }: { taskId: string }) {
     try {
       const created = (await createTaskDeliverable({
         taskId,
-        label: clean(label),
         url: u,
       })) as Deliverable;
 
       // optimistic add to top
       setItems((prev) => [created, ...prev]);
-      setLabel("");
       setUrl("");
     } catch (e: any) {
       setErr(e?.message ?? "Failed to add link.");
@@ -91,13 +87,6 @@ export default function TaskDeliverablesPanel({ taskId }: { taskId: string }) {
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
         <input
           className="input"
-          value={label}
-          onChange={(e) => setLabel(e.target.value)}
-          placeholder="Label (optional)"
-          style={{ flex: "1 1 180px" }}
-        />
-        <input
-          className="input"
           value={url}
           onChange={(e) => setUrl(e.target.value)}
           placeholder="https://…"
@@ -105,7 +94,7 @@ export default function TaskDeliverablesPanel({ taskId }: { taskId: string }) {
         />
         <button
           type="button"
-          className="btn"
+          className="upload-btn"
           disabled={busy}
           onClick={onAdd}
         >
@@ -134,7 +123,6 @@ export default function TaskDeliverablesPanel({ taskId }: { taskId: string }) {
             >
               <div style={{ minWidth: 0 }}>
                 <div style={{ fontWeight: 700, lineHeight: 1.2 }}>
-                  {clean(d.label) ?? "Link"}
                 </div>
                 <div className="muted" style={{ overflow: "hidden", textOverflow: "ellipsis" }}>
                   <a href={d.url} target="_blank" rel="noreferrer">
