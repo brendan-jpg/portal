@@ -9,8 +9,10 @@ import TasksList from "@/components/tasks/TasksList";
 
 import type { Task, Option, TaskSection } from "@/lib/tasks/types";
 import { createTask, patchTask, createTaskSection, patchTaskSection } from "@/lib/tasks/actions";
+import { saveSectionTemplate } from "@/lib/tasks/templates/actions";
 
 import TaskDetailsModule from "./TaskDetailsModule";
+import TemplatesModal from "./TemplatesModal";
 import { useOutsideClick } from "@/components/shared/useOutsideClick";
 import { ToolbarLeftInline } from "../toolbar/left/ToolbarLeftInline";
 import ButtonSwitch from "../ui/ButtonSwitch";
@@ -103,6 +105,9 @@ export default function TasksClient({
     null
   );
   const [creating, setCreating] = React.useState(false);
+
+  // templates modal
+  const [templatesModalOpen, setTemplatesModalOpen] = React.useState(false);
 
   // refs MUST be declared before any hook uses them
   const createBarRef = React.useRef<HTMLDivElement | null>(null);
@@ -292,6 +297,35 @@ export default function TasksClient({
     }
   }, [sections]);
 
+  // ✅ Save section as template
+  const handleSaveAsTemplate = React.useCallback(async (sectionId: string) => {
+    const section = sections.find((s) => s.id === sectionId);
+    if (!section) return;
+
+    const sectionTasks = tasks.filter((t) => t.section_id === sectionId);
+    
+    const templateName = prompt(
+      "Name this template:",
+      `${section.name} Template`
+    );
+    
+    if (!templateName || templateName.trim() === "") return;
+
+    try {
+      await saveSectionTemplate({
+        sectionId,
+        templateName: templateName.trim(),
+        tasks,
+        section,
+      });
+      
+      alert("Template saved successfully!");
+    } catch (e) {
+      console.error("Failed to save template", e);
+      alert("Failed to save template");
+    }
+  }, [sections, tasks]);
+
   // Outside click closes the rail ONLY when viewing a selected task (not while creating)
   // and ignore clicks on the create bar so it doesn't fight with create flow.
   useOutsideClick(
@@ -348,6 +382,11 @@ export default function TasksClient({
     setSelectedTaskId(null);
   }, [createName, createMode]);
 
+  const handleTemplateLoaded = React.useCallback(() => {
+    // Refresh the page to show newly created section and tasks
+    window.location.reload();
+  }, []);
+
   return (
     <div className="page-grid" data-entity="task">
       <ToolbarLeftInline>{toolbarFilters}</ToolbarLeftInline>
@@ -381,6 +420,14 @@ export default function TasksClient({
               onBlur={() => commitCreateBar()}
             />
           </div>
+
+          <button
+            type="button"
+            className="btn btn--outline"
+            onClick={() => setTemplatesModalOpen(true)}
+          >
+            Load Template
+          </button>
         </div>
 
         <div className="task-card-grid">
@@ -400,6 +447,7 @@ export default function TasksClient({
             onAddTaskToSection={handleAddTaskToSection}
             onDuplicateSection={handleDuplicateSection}
             onRenameSection={handleRenameSection}
+            onSaveAsTemplate={handleSaveAsTemplate}
           />
         </div>
       </div>
@@ -437,6 +485,12 @@ export default function TasksClient({
           />
         )}
       </aside>
+
+      <TemplatesModal
+        isOpen={templatesModalOpen}
+        onClose={() => setTemplatesModalOpen(false)}
+        onTemplateLoaded={handleTemplateLoaded}
+      />
     </div>
   );
 }

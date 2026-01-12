@@ -11,6 +11,7 @@ type Props = {
   onAddTask?: (sectionId: string | null) => void;
   onDuplicateSection?: (sectionId: string) => void;
   onRenameSection?: (sectionId: string) => void;
+  onSaveAsTemplate?: (sectionId: string) => void;
 };
 
 export default function TaskSection({
@@ -20,6 +21,7 @@ export default function TaskSection({
   onAddTask,
   onDuplicateSection,
   onRenameSection,
+  onSaveAsTemplate,
 }: Props) {
   const [isExpanded, setIsExpanded] = React.useState(true);
   const [menuOpen, setMenuOpen] = React.useState(false);
@@ -68,6 +70,13 @@ export default function TaskSection({
     setMenuOpen(false);
   };
 
+  const handleSaveTemplate = () => {
+    if (section?.id) {
+      onSaveAsTemplate?.(section.id);
+    }
+    setMenuOpen(false);
+  };
+
   // Don't show menu for Unsectioned
   const showMenu = section !== null;
 
@@ -86,7 +95,7 @@ export default function TaskSection({
 
         <div className="task-section__title">
           <span className="task-section__name">
-            {section?.name ?? "Tasks"}
+            {section?.name ?? "Unsectioned"}
           </span>
           <span className="task-section__count">({count})</span>
         </div>
@@ -132,6 +141,15 @@ export default function TaskSection({
                   >
                     <PmIcon name="duplicate" />
                     <span>Duplicate</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    className="task-section__menu-item"
+                    onClick={handleSaveTemplate}
+                  >
+                    <PmIcon name="save" />
+                    <span>Save as Template</span>
                   </button>
                 </div>
               )}
