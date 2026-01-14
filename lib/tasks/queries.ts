@@ -1,4 +1,4 @@
-// lib/tasks/queries.ts - UPDATED VERSION
+// lib/tasks/queries.ts - COMPLETE REPLACEMENT WITH SCOPE SUPPORT
 
 import { supabaseServer } from "@/lib/supabase/server";
 import type { Option, Task, TaskSection } from "./types";
@@ -73,6 +73,7 @@ function mapSectionRow(row: TaskSectionRow): TaskSection {
   return {
     id: row.id,
     name: row.name ?? null,
+    scope: row.scope ?? "global", // ✅ ADD SCOPE with default fallback
     project_id: row.project_id ?? null,
     sort_order: Number.isFinite(row.sort_order) ? row.sort_order : 0,
     created_at: row.created_at ?? undefined,
@@ -99,15 +100,14 @@ export async function getTasks(): Promise<Task[]> {
 
 /**
  * Get all task sections - for the main /tasks page
- * This may include both global (project_id = null) and project-scoped sections
- * depending on your database constraints
+ * Returns both global sections and all project-scoped sections
  */
 export async function getTaskSections(): Promise<TaskSection[]> {
   const supabase = await supabaseServer();
 
   const { data, error } = await supabase
     .from("task_sections")
-    .select("id, name, project_id, sort_order, created_at, updated_at")
+    .select("id, name, scope, project_id, sort_order, created_at, updated_at") // ✅ SELECT SCOPE
     .order("sort_order", { ascending: true })
     .order("created_at", { ascending: true });
 
@@ -117,15 +117,17 @@ export async function getTaskSections(): Promise<TaskSection[]> {
 
 /**
  * Get sections for a specific project
- * Only returns sections where project_id matches
+ * Returns BOTH:
+ * - Global sections (scope='global', available to all projects)
+ * - Project-specific sections (scope='project' AND project_id matches)
  */
 export async function getSectionsByProjectId(projectId: string): Promise<TaskSection[]> {
   const supabase = await supabaseServer();
   
   const { data, error } = await supabase
     .from("task_sections")
-    .select("id, name, project_id, sort_order, created_at, updated_at")
-    .eq("project_id", projectId)
+    .select("id, name, scope, project_id, sort_order, created_at, updated_at") // ✅ SELECT SCOPE
+    .or(`scope.eq.global,and(scope.eq.project,project_id.eq.${projectId})`) // ✅ GET GLOBAL + PROJECT SECTIONS
     .order("sort_order", { ascending: true })
     .order("created_at", { ascending: true });
 

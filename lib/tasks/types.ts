@@ -1,8 +1,11 @@
-// lib/tasks/types.ts (FULL REPLACE)
+// lib/tasks/types.ts - UPDATED with scope field
 
 export type Option = { id: string; label: string };
 
 export type TaskFrequency = "none" | "daily" | "weekly" | "monthly";
+
+// ✅ Add scope type
+export type TaskSectionScope = "global" | "project";
 
 export type Task = {
   id: string;
@@ -51,8 +54,15 @@ export type TaskSection = {
   name: string | null;
 
   /**
-   * NULL = global section (usable on /tasks and anywhere)
-   * non-NULL = project-scoped section
+   * ✅ NEW: Scope determines if section is global or project-specific
+   * - 'global': section available across all projects (project_id must be null)
+   * - 'project': section belongs to specific project (project_id must be set)
+   */
+  scope: TaskSectionScope;
+
+  /**
+   * NULL = global section (when scope='global')
+   * non-NULL = project-scoped section (when scope='project')
    */
   project_id: string | null;
 
@@ -87,6 +97,18 @@ export type CreateTaskInput = {
 
 export type CreateTaskSectionInput = {
   name: string;
-  project_id?: string | null; // null = global
+  
+  /**
+   * ✅ NEW: Must specify scope
+   * - 'global': creates global section (project_id will be ignored/set to null)
+   * - 'project': creates project section (project_id is required)
+   */
+  scope?: TaskSectionScope;
+  
+  /**
+   * Required when scope='project', must be null when scope='global'
+   */
+  project_id?: string | null;
+  
   sort_order?: number; // optional, defaults to 0
 };

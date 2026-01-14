@@ -117,6 +117,7 @@
   padding-left: var(--pad-s);
   padding-right: var(--pad-l);
   border-radius: 0px var(--radius) var(--radius) 0px;
+  border: .5px solid var(--border);
   transition: border-color var(--transition), box-shadow var(--transition),
     transform var(--transition-fast), background var(--transition);
 }
@@ -125,6 +126,7 @@
 .toolbar-profile:focus-within {
   background: var(--btn-bg-hover);
   border-color: color-mix(in srgb, var(--accent) 40%, rgba(255, 255, 255, 0.18));
+  border: .5px solid;
   box-shadow: var(--shadow), var(--inset-highlight), var(--focus-ring);
  
 }

@@ -1,10 +1,10 @@
 "use server";
 
-// lib/tasks/actions.ts (FULL REPLACE)
+// lib/tasks/actions.ts - COMPLETE REPLACEMENT WITH SCOPE SUPPORT
 
 import { supabaseServer } from "@/lib/supabase/server";
 import { revalidatePath } from "next/cache";
-import type { CreateTaskInput, CreateTaskSectionInput, Task, TaskSection } from "@/lib/tasks/types";
+import type { CreateTaskInput, CreateTaskSectionInput, Task, TaskSection, TaskSectionScope } from "@/lib/tasks/types";
 
 const TASK_SELECT = `
   id,
@@ -72,6 +72,7 @@ function mapRowToSection(row: any): TaskSection {
   return {
     id: row.id,
     name: row.name ?? null,
+    scope: row.scope ?? "global", // ✅ ADD SCOPE with default fallback
     project_id: row.project_id ?? null,
     sort_order: Number.isFinite(row.sort_order) ? row.sort_order : 0,
     created_at: row.created_at ?? undefined,
@@ -234,52 +235,94 @@ export async function patchTask(
 
 /**
  * Create Task Section
- * project_id can be null (global section) or set (project-scoped section)
+ * ✅ UPDATED: Now handles 'scope' field to satisfy constraint
+ * 
+ * Constraint rule: task_sections_scope_project_req
+ * - If scope='project': project_id MUST be provided
+ * - If scope='global': project_id MUST be null
  */
 export async function createTaskSection(input: CreateTaskSectionInput): Promise<TaskSection> {
   const supabase = await supabaseServer();
 
+  // ✅ Determine scope based on project_id
+  const hasProjectId = input.project_id && String(input.project_id).trim() !== "";
+  const scope: TaskSectionScope = hasProjectId ? "project" : "global";
+
+  // ✅ Validate scope + project_id combination
+  if (scope === "project" && !hasProjectId) {
+    throw new Error("project_id is required when creating project-scoped sections");
+  }
+
   const payload = {
     name: String(input.name ?? "").trim() || null,
-    project_id: input.project_id ?? null,
+    scope: scope,  // ✅ Set scope
+    project_id: scope === "project" ? String(input.project_id).trim() : null,  // ✅ Enforce null for global
     sort_order: Number.isFinite(input.sort_order as any) ? (input.sort_order as number) : 0,
   };
 
-  if (!payload.name) throw new Error("Section name is required.");
+  if (!payload.name) {
+    throw new Error("Section name is required.");
+  }
+
+  console.log("Creating section with payload:", payload);
 
   const { data, error } = await supabase
     .from("task_sections")
     .insert(payload)
-    .select("id, name, project_id, sort_order, created_at, updated_at")
+    .select("id, name, scope, project_id, sort_order, created_at, updated_at")  // ✅ Select scope
     .single();
 
-  if (error) throw new Error(error.message);
+  if (error) {
+    console.error("createTaskSection error:", error);
+    throw new Error(error.message);
+  }
 
   revalidatePath("/tasks");
   return mapRowToSection(data);
 }
 
 /**
- * Patch Task Section (optional helper)
+ * Patch Task Section
+ * ✅ UPDATED: Includes scope
  */
 export async function patchTaskSection(
   sectionId: string,
-  patch: Partial<Pick<TaskSection, "name" | "sort_order" | "project_id">>
+  patch: Partial<Pick<TaskSection, "name" | "sort_order" | "project_id" | "scope">>
 ): Promise<TaskSection> {
   const supabase = await supabaseServer();
 
-  const allowed = new Set(["name", "sort_order", "project_id"]);
+  const allowed = new Set(["name", "sort_order", "project_id", "scope"]);
   const safePatch: Record<string, any> = {};
 
   for (const [k, v] of Object.entries(patch ?? {})) {
     if (allowed.has(k)) safePatch[k] = v;
   }
 
+  // ✅ Validate scope + project_id consistency if both are being updated
+  if ("scope" in safePatch || "project_id" in safePatch) {
+    // If updating, fetch current values
+    const { data: current } = await supabase
+      .from("task_sections")
+      .select("scope, project_id")
+      .eq("id", sectionId)
+      .single();
+
+    const newScope = safePatch.scope ?? current?.scope;
+    const newProjectId = safePatch.project_id ?? current?.project_id;
+
+    if (newScope === "project" && !newProjectId) {
+      throw new Error("Cannot set scope to 'project' without a project_id");
+    }
+    if (newScope === "global" && newProjectId) {
+      throw new Error("Cannot set scope to 'global' with a project_id");
+    }
+  }
+
   const { data, error } = await supabase
     .from("task_sections")
     .update(safePatch)
     .eq("id", sectionId)
-    .select("id, name, project_id, sort_order, created_at, updated_at")
+    .select("id, name, scope, project_id, sort_order, created_at, updated_at")  // ✅ Select scope
     .single();
 
   if (error) throw new Error(error.message);
