@@ -26,14 +26,13 @@ export default function CompaniesList({
   return (
     <div className="card-grid">
       {companies.map((c) => (
-        <div key={c.id} className="card-wrap">
           <CompanyCard
+          key={c.id}
             company={c}
             primaryContactOptions={primaryContactOptions}
             onPatchCompany={onPatchCompany}
             titleHref={`/companies/${c.id}`}
           />
-        </div>
       ))}
     </div>
   );

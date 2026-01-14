@@ -4,10 +4,10 @@ import * as React from "react";
 import type { Contact } from "@/lib/contacts/types";
 import { patchContact, setContactCompanies } from "@/lib/contacts/actions";
 
-import PageIntro from "@/components/page/PageIntro";
 import ContactsList from "@/components/contacts/ContactsList";
 import CreateContactInline from "@/components/contacts/CreateContactInline";
 import Icon from "@/components/ui/icons";
+import { ToolbarLeftInline } from "@/components/toolbar/left/ToolbarLeftInline";
 
 import ContactFilters, {
   type ContactSortKey,
@@ -47,6 +47,9 @@ export default function ContactsClient({
   const [selectedId, setSelectedId] = React.useState<string | null>(
     initialContacts[0]?.id ?? null
   );
+
+  // create panel
+  const [createPanelOpen, setCreatePanelOpen] = React.useState(false);
 
   React.useEffect(() => setContacts(initialContacts), [initialContacts]);
 
@@ -148,57 +151,78 @@ export default function ContactsClient({
     return filteredContacts.find((c) => c.id === selectedId) ?? null;
   }, [filteredContacts, selectedId]);
 
+  // Memoize the toolbar content (filters + new button)
+  const toolbarContent = React.useMemo(
+    () => (
+      <>
+        <ContactFilters
+          sortKey={sortKey}
+          onSortChange={setSortKey}
+          status={status}
+          onStatusChange={setStatus}
+          companyId={companyId}
+          onCompanyChange={setCompanyId}
+          companyOptions={companyOptions}
+          ownerId={ownerId}
+          onOwnerChange={setOwnerId}
+          ownerOptions={ownerOptions}
+          onClear={clearFilters}
+        />
+        <button
+          type="button"
+          className="new-toggle-btn"
+          onClick={() => setCreatePanelOpen(true)}
+          aria-label="New contact"
+        >
+          <Icon name="plus" />
+        </button>
+      </>
+    ),
+    [
+      sortKey,
+      status,
+      companyId,
+      companyOptions,
+      ownerId,
+      ownerOptions,
+    ]
+  );
+
   return (
-    <div
-      className={`page-grid${pending ? " is-saving" : ""}`}
-      data-entity="contact"
-    >
-      {/* MAIN */}
-      <div className="page-main">
-        <PageIntro
-          entity="contact"
-          left={
-            <ContactFilters
-              sortKey={sortKey}
-              onSortChange={setSortKey}
-              status={status}
-              onStatusChange={setStatus}
-              companyId={companyId}
-              onCompanyChange={setCompanyId}
-              companyOptions={companyOptions}
-              ownerId={ownerId}
-              onOwnerChange={setOwnerId}
-              ownerOptions={ownerOptions}
-              onClear={clearFilters}
-            />
-          }
-          create={{
-            icon: <Icon name="plus" />,
-            ariaLabel: "New contact",
-            panel: ({ close }) => (
-              <CreateContactInline
-                companyOptions={companyOptions}
-                onCreated={(created) => {
-                  setContacts((prev) => [created, ...prev]);
-                  setSelectedId(created.id);
-                  close();
-                }}
-                onClose={close}
-              />
-            ),
+    <>
+      {/* Inject filters + new button into the toolbar */}
+      <ToolbarLeftInline>{toolbarContent}</ToolbarLeftInline>
+
+      {/* Create panel modal/overlay */}
+      {createPanelOpen && (
+        <CreateContactInline
+          companyOptions={companyOptions}
+          onCreated={(created) => {
+            setContacts((prev) => [created, ...prev]);
+            setSelectedId(created.id);
+            setCreatePanelOpen(false);
           }}
+          onClose={() => setCreatePanelOpen(false)}
         />
+      )}
 
-        <ContactsList
-          contacts={filteredContacts}
-          onPatchContact={onPatchContact}
-        />
-      </div>
+      <div
+        className={`page-grid${pending ? " is-saving" : ""}`}
+        data-entity="contact"
+      >
+        {/* MAIN */}
+        <div className="page-main">
+          <ContactsList
+            contacts={filteredContacts}
+            onPatchContact={onPatchContact}
+          />
+        </div>
 
-      {/* SIDE (data only) */}
-      <aside className="page-side" id="contacts-rail">
+        {/* SIDE (data only) */}
+        <aside className="page-side" id="contacts-rail">
           <div className="muted">Select a contact to view details.</div>
-      </aside>
-    </div>
+        </aside>
+      </div>
+    </>
   );
 }

@@ -9,8 +9,7 @@ export default function ToolbarRenderer() {
   return (
     <div className="toolbar" role="banner">
       <div className="toolbar__left">{left}</div>
-      <div className="toolbar__spacer" />
-      <div className="toolbar__extras">{right}</div>
+      <div className="toolbar__right">{right}</div>
     </div>
   );
 }

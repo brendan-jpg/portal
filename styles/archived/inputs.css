@@ -145,7 +145,7 @@ input[type="date"]::-webkit-calendar-picker-indicator {
   background: var(--surface-2);
   border: 1px solid rgb(from var(--accent) r g b / 50%);
   border-radius: var(--radius);
-  box-shadow: var(--shadow-lg);
+  box-shadow: var(--shadow);
   z-index: 500;
   max-height: 260px;
   overflow-y: auto;
@@ -257,7 +257,7 @@ input[type="date"]::-webkit-calendar-picker-indicator {
   border-radius: 50%;
   left: 3px;
   background: var(--surface-2);
-  box-shadow: var(--shadow-out);
+  box-shadow: var(--shadow);
   transition: left 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
 }
 
@@ -290,7 +290,7 @@ input[type="date"]::-webkit-calendar-picker-indicator {
   background: var(--surface-2);
   border: 1px solid rgb(from var(--accent) r g b / 60%);
   border-radius: calc(var(--radius) + 2px);
-  box-shadow: var(--shadow-lg);
+  box-shadow: var(--shadow);
   overflow: hidden;
 }
 

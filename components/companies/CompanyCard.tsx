@@ -87,100 +87,107 @@ export default function CompanyCard({
     ? `tel:${normalizeTel(company.business_phone)}`
     : "";
 
+  const Wrapper: React.ElementType = href ? Link : "div";
+  const wrapperProps = href
+    ? {
+        href,
+        className: "card company-card card-link",
+        "data-entity": "company",
+        "data-post": company.id,
+        "aria-label": `Open company ${company.name || "Untitled company"}`,
+      }
+    : {
+        className: "card company-card",
+        "data-entity": "company",
+        "data-post": company.id,
+      };
+
+  const cardIsLink = Boolean(href);
+
   return (
-    <div className="card company-card " data-entity="company">
-      <div className="card__row__1">
-        <div className="card__col__1">
-          <div className="card__title_icon_wrap">
-            {href ? (
-              <Link className="card__icon" href={href}>
-                {icon ?? defaultIcon()}
-                <div className="card__title">
-                  <span className="card__title_kicker">Company</span>
-                  <span className="card__title_value">{company.name}</span>
-                </div>
-              </Link>
-            ) : (
-              <div className="card__icon">
-                {icon ?? defaultIcon()}
-                <div className="card__title">
-                  <span className="card__title_kicker">Company</span>
-                  <span className="card__title_value">{company.name}</span>
-                </div>
-              </div>
-            )}
-          </div>
-        </div>
+    <Wrapper {...wrapperProps}>
+      <div className="card-icon">{icon ?? defaultIcon()}</div>
 
-        <div className="card__col__2">
-          {/* Primary contact */}
-          <div className="field">
-            <div className="label">Primary contact</div>
-
-            {!canEdit ? (
-              <div className="input">{primaryContactLabel}</div>
-            ) : canSelectContact ? (
-              <Select
-                ariaLabel="Primary contact"
-                value={company.primary_contact_id ?? null}
-                placeholder="—"
-                options={(primaryContactOptions ?? []).map((o) => ({
-                  value: String(o.id),
-                  label: o.label,
-                }))}
-                onChange={(next) => patch({ primary_contact_id: next })}
-              />
-            ) : (
-              <div className="input">{primaryContactLabel}</div>
-            )}
-          </div>
-
-          {/* Website */}
-          <div className="field">
-            <div className="label">Website</div>
-
-            {company.website ? (
-              <a
-                className="input"
-                href={websiteHref}
-                target="_blank"
-                rel="noreferrer"
-              >
-                {company.website}
-              </a>
-            ) : canEdit ? (
-              <input
-                className="input"
-                type="url"
-                value={company.website ?? ""}
-                onChange={(e) => patch({ website: e.target.value })}
-              />
-            ) : (
-              <div className="input" />
-            )}
-          </div>
-
-          {/* Business phone */}
-          <div className="field">
-            <div className="label">Business phone</div>
-
-            {company.business_phone ? (
-              <a className="input" href={telHref}>
-                {company.business_phone}
-              </a>
-            ) : canEdit ? (
-              <input
-                className="input"
-                type="text"
-                value={company.business_phone ?? ""}
-                onChange={(e) => patch({ business_phone: e.target.value })}
-              />
-            ) : (
-              <div className="input" />
-            )}
-          </div>
-        </div>
+      {/* Title */}
+      <div className="card__title">
+        <span className="card__title_kicker">Company</span>
+        <span className="card__title_value">{company.name}</span>
       </div>
-    </div>
+
+      {/* Primary contact */}
+      <div className="field">
+        <div className="label">Primary contact</div>
+
+        {!canEdit ? (
+          <div className="input">{primaryContactLabel}</div>
+        ) : canSelectContact ? (
+          <Select
+            ariaLabel="Primary contact"
+            value={company.primary_contact_id ?? null}
+            placeholder="—"
+            options={(primaryContactOptions ?? []).map((o) => ({
+              value: String(o.id),
+              label: o.label,
+            }))}
+            onChange={(next) => patch({ primary_contact_id: next })}
+          />
+        ) : (
+          <div className="input">{primaryContactLabel}</div>
+        )}
+      </div>
+
+      {/* Website */}
+      <div className="field">
+        <div className="label">Website</div>
+
+        {company.website ? (
+          cardIsLink ? (
+            <div className="input">{company.website}</div>
+          ) : (
+            <a
+              className="input"
+              href={websiteHref}
+              target="_blank"
+              rel="noreferrer"
+            >
+              {company.website}
+            </a>
+          )
+        ) : canEdit ? (
+          <input
+            className="input"
+            type="url"
+            value={company.website ?? ""}
+            onChange={(e) => patch({ website: e.target.value })}
+          />
+        ) : (
+          <div className="input" />
+        )}
+      </div>
+
+      {/* Business phone */}
+      <div className="field">
+        <div className="label">Business phone</div>
+
+        {company.business_phone ? (
+          cardIsLink ? (
+            <div className="input">{company.business_phone}</div>
+          ) : (
+            <a className="input" href={telHref}>
+              {company.business_phone}
+            </a>
+          )
+        ) : canEdit ? (
+          <input
+            className="input"
+            type="text"
+            value={company.business_phone ?? ""}
+            onChange={(e) => patch({ business_phone: e.target.value })}
+          />
+        ) : (
+          <div className="input" />
+        )}
+      </div>
+    </Wrapper>
   );
 }

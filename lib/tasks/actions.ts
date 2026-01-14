@@ -126,8 +126,15 @@ export async function createTask(input: CreateTaskInput): Promise<Task> {
 
 /**
  * Patch Task (whitelisted fields only)
+ * @param taskId - The task to update
+ * @param patch - The fields to update
+ * @param roleSlug - Optional role slug to enforce contractor time validation
  */
-export async function patchTask(taskId: string, patch: Partial<Task>): Promise<Task> {
+export async function patchTask(
+  taskId: string,
+  patch: Partial<Task>,
+  roleSlug?: string | null
+): Promise<Task> {
   const supabase = await supabaseServer();
 
   const allowed = new Set([
@@ -164,43 +171,46 @@ export async function patchTask(taskId: string, patch: Partial<Task>): Promise<T
     const nextCompleted = Boolean(safePatch.completed);
 
     if (nextCompleted) {
-      // ensure time exists (contractor rule) — we validate using merged time
-      // pull existing if not provided in patch
-      const needsTimeHour = !("time_hour" in safePatch);
-      const needsTimeMinute = !("time_minute" in safePatch);
+      // Only enforce time validation for contractors
+      const isContractor = roleSlug === "contractor";
 
-      let current: any = null;
-      if (needsTimeHour || needsTimeMinute) {
-        const { data: cur, error: curErr } = await supabase
-          .from("tasks")
-          .select("time_hour, time_minute")
-          .eq("id", taskId)
-          .single();
+      if (isContractor) {
+        // ensure time exists (contractor rule) – we validate using merged time
+        // pull existing if not provided in patch
+        const needsTimeHour = !("time_hour" in safePatch);
+        const needsTimeMinute = !("time_minute" in safePatch);
 
-        if (curErr) throw new Error(curErr.message);
-        current = cur;
-      }
+        let current: any = null;
+        if (needsTimeHour || needsTimeMinute) {
+          const { data: cur, error: curErr } = await supabase
+            .from("tasks")
+            .select("time_hour, time_minute")
+            .eq("id", taskId)
+            .single();
 
-      const hour = String(
-        ("time_hour" in safePatch ? safePatch.time_hour : current?.time_hour) ?? "0"
-      ).trim();
+          if (curErr) throw new Error(curErr.message);
+          current = cur;
+        }
 
-      const minute = String(
-        ("time_minute" in safePatch ? safePatch.time_minute : current?.time_minute) ?? "0"
-      ).trim();
+        const hour = String(
+          ("time_hour" in safePatch ? safePatch.time_hour : current?.time_hour) ?? "0"
+        ).trim();
 
-      const hourNum = parseInt(hour === "" ? "0" : hour, 10);
-      const minuteNum = parseInt(minute === "" ? "0" : minute, 10);
+        const minute = String(
+          ("time_minute" in safePatch ? safePatch.time_minute : current?.time_minute) ?? "0"
+        ).trim();
 
-      const invalidTime =
-        !Number.isFinite(hourNum) ||
-        !Number.isFinite(minuteNum) ||
-        (hourNum === 0 && minuteNum === 0);
+        const hourNum = parseInt(hour === "" ? "0" : hour, 10);
+        const minuteNum = parseInt(minute === "" ? "0" : minute, 10);
 
-      // NOTE: if you only want this enforced for contractors, enforce via RLS/policy
-      // or add roleSlug to patchTask action. For now, we enforce universally.
-      if (invalidTime) {
-        throw new Error("Enter time before completing.");
+        const invalidTime =
+          !Number.isFinite(hourNum) ||
+          !Number.isFinite(minuteNum) ||
+          (hourNum === 0 && minuteNum === 0);
+
+        if (invalidTime) {
+          throw new Error("Enter time before completing.");
+        }
       }
 
       if (!("date_completed" in safePatch)) safePatch.date_completed = new Date().toISOString();
@@ -276,4 +286,44 @@ export async function patchTaskSection(
 
   revalidatePath("/tasks");
   return mapRowToSection(data);
+}
+
+/**
+ * Delete Task Section
+ * @param sectionId - The section to delete
+ * @param deleteTasks - If true, deletes tasks in the section. If false, just unlinks them (sets section_id to null)
+ */
+export async function deleteTaskSection(
+  sectionId: string,
+  deleteTasks: boolean = false
+): Promise<void> {
+  const supabase = await supabaseServer();
+
+  if (deleteTasks) {
+    // Delete all tasks in this section
+    const { error: deleteTasksError } = await supabase
+      .from("tasks")
+      .delete()
+      .eq("section_id", sectionId);
+
+    if (deleteTasksError) throw new Error(deleteTasksError.message);
+  } else {
+    // Just unlink tasks from this section
+    const { error: unlinkError } = await supabase
+      .from("tasks")
+      .update({ section_id: null })
+      .eq("section_id", sectionId);
+
+    if (unlinkError) throw new Error(unlinkError.message);
+  }
+
+  // Then delete the section
+  const { error: deleteError } = await supabase
+    .from("task_sections")
+    .delete()
+    .eq("id", sectionId);
+
+  if (deleteError) throw new Error(deleteError.message);
+
+  revalidatePath("/tasks");
 }

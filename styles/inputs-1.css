@@ -6,7 +6,7 @@
 
 .field a {
   text-decoration: none;
-  color: rgba(255, 255, 255, 0.88);
+    color: var(--text);
 }
 .field a:hover {
   color: var(--accent);
@@ -17,8 +17,8 @@
   display: flex;
   font-size: var(--fs-body-sm);
   letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.6);
+
+   color: var(--text-muted);
   padding-left: 2px;
 }
 
@@ -27,11 +27,11 @@
   min-height: 80px;
   padding: 0.6rem 0.8rem;
 
-  background: rgba(0, 0, 0, 0.35);
-  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
 
-  border-radius: 12px;
-  color: rgba(255, 255, 255, 0.92);
+  border-radius: var(--radius-s);
+  color: var(--text);
 
   font: inherit;
   font-size: var(--fs-body);
@@ -42,7 +42,7 @@
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
-input:not([type="checkbox"]):not([type="radio"]):not(.combobox-input),
+input:not([type="checkbox"]):not([type="radio"]):not(.combobox-input):not(.input-raw):not(.combobox-trigger),
 textarea,
 .input {
   
@@ -50,11 +50,11 @@ textarea,
   display: flex;
   align-items: center;
 
-  background: rgba(0, 0, 0, 0.35);
-  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
 
-  border-radius: 12px;
-  color: rgba(255, 255, 255, 0.92);
+  border-radius: var(--radius-s);
+  color: var(--text);
 
   font: inherit;
   font-size: var(--fs-body);
@@ -67,37 +67,33 @@ textarea,
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
-input:not([type="checkbox"]):not([type="radio"])::placeholder,
+input:not([type="checkbox"]):not([type="radio"]):not(.input-raw)::placeholder,
 textarea::placeholder,
 .input::placeholder {
-  color: rgba(255, 255, 255, 0.45);
+  color: var(--text-muted);
 }
 
-input:not([type="checkbox"]):not([type="radio"]):hover,
-textarea:hover,
-.input:hover {
-  border-color: rgba(255, 255, 255, 0.22);
-}
 
-input:not([type="checkbox"]):not([type="radio"]):focus,
-textarea:focus,
+input:not([type="checkbox"]):not([type="radio"]):not(.combobox-input):not(.input-raw):focus,
+textarea:not(.input-raw):focus,
 .input:focus {
   border-color: var(--accent);
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 25%, transparent);
 }
 
+
 input[type="date"],
-.input[type="date"] {
+.input[type="date"]:not(.input-raw):not(.combobox-input) {
   padding: 0.55rem 0.7rem;
-  background: rgba(0, 0, 0, 0.35);
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  border-radius: 12px;
-  color: rgba(255, 255, 255, 0.92);
+ 
+  border: 1px solid var(--border);
+  border-radius: var(--radius-s);
+  color: var(--text);
   font: inherit;
   max-width: 140px;
 }
 
-input[type="date"]:focus {
+input[type="date"]:not(.input-raw):focus {
   border-color: var(--accent);
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 25%, transparent);
 }
@@ -127,11 +123,11 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 
   padding: 0.45rem 0.6rem;
 
-  background: rgba(0, 0, 0, 0.35);
-  color: rgba(255, 255, 255, 0.92);
+  background: var(--surface-2);
+  color: var(--text);
 
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  border-radius: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-s);
 
   font: inherit;
   cursor: pointer;
@@ -360,7 +356,6 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 .combobox {
   position: relative;
   width: 100%;
-  height: 40px;
 
 }
 
@@ -377,17 +372,43 @@ input[type="date"]::-webkit-calendar-picker-indicator {
   display: flex;
   align-items: center;
   background-color: var(--surface);
-  color: rgba(255, 255, 255, 0.92);
-  border: none;
+  color: var(--text);
+  border: 0;
   font: inherit;
   font-size: var(--fs-body);
   font-weight: var(--fw-medium);
   
   white-space: nowrap;
+  appearance: none;
+  -webkit-appearance: none;
+  border-radius: 0;
 
-
-  outline: none;
+  outline: 0;
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+
+.combobox-input:focus,
+.combobox-input:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+.combobox-input::placeholder {
+  color: var(--text-muted);
+  opacity: 1; /* Firefox */
+}
+
+.combobox-input::-webkit-input-placeholder {
+  color: var(--text-muted);
+}
+
+.combobox-input::-moz-placeholder {
+  color: var(--text-muted);
+}
+
+.combobox-input:-ms-input-placeholder {
+  color: var(--text-muted);
 }
 
 
@@ -405,7 +426,7 @@ input[type="date"]::-webkit-calendar-picker-indicator {
   z-index: 2000;
 }
 
-.combobox .is-open {
+.combobox.is-open {
   padding: 0px;
 }
 
@@ -464,6 +485,7 @@ input[type="number"] {
   position: relative;
   display: inline-flex;
   align-items: center;
+  border: 1px solid var(--accent);
   gap: 0.6rem;
   width: 90px;
   cursor: pointer;
@@ -484,6 +506,7 @@ input[type="number"] {
 
 .compact-date__text {
   font-weight: 600;
+  font-size: var(--fs-body);
   letter-spacing: 0.02em;
   color: var(--text, rgba(255, 255, 255, 0.92));
   font-variant-numeric: tabular-nums;
@@ -495,10 +518,18 @@ input[type="number"] {
 }
 
 .compact-date__icon {
-  display: inline-flex;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.compact-date__icon svg {
+  display: flex;
   align-items: center;
   justify-content: center;
   color: color-mix(in srgb, var(--text, rgba(255,255,255,0.92)) 75%, transparent);
+  height: 18px;
+  width: 18px;
 }
 
 /* The real input is present (so the native picker works),
@@ -511,3 +542,29 @@ input[type="number"] {
   opacity: 0;
   cursor: pointer;
 }
+
+
+/* Bare input: no chrome, no focus ring */
+.input-raw {
+  background: transparent;
+  border: 0;
+  outline: 0;
+  box-shadow: none;
+
+    font: inherit;
+  color: inherit;
+
+  padding: 0;
+  margin: 0;
+
+  appearance: none;
+  -webkit-appearance: none;
+  border-radius: 0;
+}
+
+.input-raw:focus,
+.input-raw:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+

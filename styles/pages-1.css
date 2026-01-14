@@ -13,7 +13,7 @@
 
   background: var(--panel-bg);
   border: 1px solid var(--border);
-  box-shadow: var(--shadow-out), var(--inset-highlight);
+  box-shadow: var(--shadow), var(--inset-highlight);
   backdrop-filter: var(--glass-blur);
 
   /* keeps it from "sticking" under translucent content weirdly */

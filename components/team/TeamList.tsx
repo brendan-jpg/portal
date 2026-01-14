@@ -15,14 +15,12 @@ export default function TeamList({ team, onPatchMember }: Props) {
   return (
     <div className="card-grid">
       {team.map((m) => (
-        <div key={m.id} className="card-wrap">
           <TeamMemberCard
+          key={m.id}
             member={m}
             onPatchMember={onPatchMember}
             titleHref={`/team/${m.id}`}
-          />
-        </div>
-      ))}
+          />      ))}
     </div>
   );
 }

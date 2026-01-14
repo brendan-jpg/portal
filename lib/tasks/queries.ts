@@ -1,4 +1,4 @@
-// lib/tasks/queries.ts (FULL REPLACE)
+// lib/tasks/queries.ts - UPDATED VERSION
 
 import { supabaseServer } from "@/lib/supabase/server";
 import type { Option, Task, TaskSection } from "./types";
@@ -98,49 +98,41 @@ export async function getTasks(): Promise<Task[]> {
 }
 
 /**
- * Sections:
- * - global sections (project_id is null)
- * - optional project sections (project_id = provided)
- *
- * By default returns BOTH global + project-scoped when a projectId is provided.
+ * Get all task sections - for the main /tasks page
+ * This may include both global (project_id = null) and project-scoped sections
+ * depending on your database constraints
  */
-export async function getTaskSections(opts?: {
-  projectId?: string | null;
-  includeGlobal?: boolean;
-}): Promise<TaskSection[]> {
+export async function getTaskSections(): Promise<TaskSection[]> {
   const supabase = await supabaseServer();
 
-  const projectId = opts?.projectId ?? null;
-  const includeGlobal = opts?.includeGlobal ?? true;
-
-  // If no projectId: only global
-  if (!projectId) {
-    const { data, error } = await supabase
-      .from("task_sections")
-      .select("id, name, project_id, sort_order, created_at, updated_at")
-      .order("sort_order", { ascending: true })
-      .order("created_at", { ascending: true });
-
-    if (error) throw new Error(error.message);
-    return (data ?? []).map(mapSectionRow);
-  }
-
-  // With projectId: global + project sections (unless includeGlobal=false)
-  let q = supabase
+  const { data, error } = await supabase
     .from("task_sections")
-    .select("id, name, project_id, sort_order, created_at, updated_at");
-
-  if (includeGlobal) {
-    q = q.or(`project_id.is.null,project_id.eq.${projectId}`);
-  } else {
-    q = q.eq("project_id", projectId);
-  }
-
-  const { data, error } = await q
+    .select("id, name, project_id, sort_order, created_at, updated_at")
     .order("sort_order", { ascending: true })
     .order("created_at", { ascending: true });
 
   if (error) throw new Error(error.message);
+  return (data ?? []).map(mapSectionRow);
+}
+
+/**
+ * Get sections for a specific project
+ * Only returns sections where project_id matches
+ */
+export async function getSectionsByProjectId(projectId: string): Promise<TaskSection[]> {
+  const supabase = await supabaseServer();
+  
+  const { data, error } = await supabase
+    .from("task_sections")
+    .select("id, name, project_id, sort_order, created_at, updated_at")
+    .eq("project_id", projectId)
+    .order("sort_order", { ascending: true })
+    .order("created_at", { ascending: true });
+
+  if (error) {
+    console.error("getSectionsByProjectId error:", error);
+    throw new Error(error.message);
+  }
 
   return (data ?? []).map(mapSectionRow);
 }
@@ -178,7 +170,7 @@ export async function getTaskTypeOptions(): Promise<Option[]> {
 }
 
 /**
- * Owner options (assignees) — using your user_profiles table.
+ * Owner options (assignees) – using your user_profiles table.
  * (auth_user_id must exist for assignment to work)
  */
 export async function getOwnerOptions(): Promise<Option[]> {
@@ -196,4 +188,18 @@ export async function getOwnerOptions(): Promise<Option[]> {
     id: u.auth_user_id,
     label: u.display_name ?? u.auth_user_id,
   }));
+}
+
+export async function getTasksByProjectId(projectId: string): Promise<Task[]> {
+  const supabase = await supabaseServer();
+
+  const { data, error } = await supabase
+    .from("tasks")
+    .select(TASK_SELECT)
+    .eq("project_id", projectId)
+    .order("created_at", { ascending: false });
+
+  if (error) throw new Error(error.message);
+
+  return (data ?? []).map(mapTaskRow);
 }

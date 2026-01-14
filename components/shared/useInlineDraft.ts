@@ -33,6 +33,8 @@ export function useInlineDraft<T>({ value, onCommit }: DraftOpts<T>) {
     value: draft as any,
     onChange: (e: any) => setDraft(e.target.value),
     onBlur: commit,
+    onFocus: () => {}, // noop, allows spreading
+    onKeyDown: () => {}, // noop, allows spreading
   };
 
   // 🔑 NEW: allow parent to force a commit

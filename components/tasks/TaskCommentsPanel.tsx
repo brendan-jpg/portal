@@ -98,7 +98,6 @@ export default function TaskCommentsPanel({ taskId }: { taskId: string }) {
     }
   }
 
-  // ✅ always-open panel: load immediately + when taskId changes
   React.useEffect(() => {
     refreshComments();
     ensureMentionUsers();
@@ -139,7 +138,9 @@ export default function TaskCommentsPanel({ taskId }: { taskId: string }) {
 
     return filtered.slice(0, 25).map((u) => ({
       value: u.id,
-      label: u.display_name ? `${u.display_name} (@${u.handle})` : `@${u.handle}`,
+      label: u.display_name
+        ? `${u.display_name} (@${u.handle})`
+        : `@${u.handle}`,
     }));
   }, [mentionUsers, mentionQ]);
 
@@ -199,93 +200,89 @@ export default function TaskCommentsPanel({ taskId }: { taskId: string }) {
 
   return (
     <div className="task-comments" onClick={(e) => e.stopPropagation()}>
-        {loadingComments ? (
-          <div className="muted" style={{ marginBottom: 10 }}>
-            Loading…
-          </div>
-        ) : comments.length ? (
-          <div className="task-comments__list">
-            {comments.map((c) => (
-              <div key={c.id} className="task-comment">
-                <div className="task-comment__meta">
-                  <strong>{c.author?.display_name || c.author?.handle || "User"}</strong>
-                  <span className="muted" style={{ marginLeft: 8 }}>
-                    {fmtWhen(c.created_at)}
-                  </span>
-                </div>
-                <div className="task-comment__body">{highlightMentions(c.body)}</div>
+      {loadingComments && (
+        <div className="muted" style={{ marginBottom: 10 }}>
+          Loading…
+        </div>
+      )}
+
+      {!loadingComments && comments.length > 0 && (
+        <div className="task-comments__list">
+          {comments.map((c) => (
+            <div key={c.id} className="task-comment">
+              <div className="task-comment__meta">
+                <strong>
+                  {c.author?.display_name || c.author?.handle || "User"}
+                </strong>
+                <span className="muted" style={{ marginLeft: 8 }}>
+                  {fmtWhen(c.created_at)}
+                </span>
               </div>
-            ))}
-          </div>
-        ) : (
-          <div className="muted" style={{ marginBottom: 10 }}>
-            No comments yet.
+              <div className="task-comment__body">
+                {highlightMentions(c.body)}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      <div className="field task-comments__composer">
+        <textarea
+          ref={taRef}
+          className="input"
+          rows={3}
+          placeholder="Add a comment… Use @handle"
+          value={body}
+          onChange={(e) => onBodyChange(e.target.value)}
+          onKeyDown={(e) => {
+            if (mentionOpen && e.key === "Enter" && !e.shiftKey) {
+              if (document.activeElement === taRef.current) e.preventDefault();
+            }
+
+            if (e.key === "Escape" && mentionOpen) {
+              setMentionOpen(false);
+              return;
+            }
+
+            if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
+              e.preventDefault();
+              submit();
+            }
+          }}
+        />
+
+        {mentionOpen && (
+          <div
+            className="mention-overlay"
+            onMouseDown={(e) => e.preventDefault()}
+          >
+            <SearchableSelect
+              value={null}
+              options={mentionOptions}
+              placeholder={loadingUsers ? "Loading…" : "Pick a user…"}
+              onChange={applyMention}
+              allowNull={true}
+              ariaLabel="Mention user"
+              disabled={loadingUsers}
+              searchable={true}
+              searchPlaceholder="Search people…"
+              forceOpen={true}
+              hideTrigger={true}
+              initialQuery={mentionQ}
+            />
           </div>
         )}
+      </div>
 
-        <div className="field task-comments__composer">
-          <textarea
-            ref={taRef}
-            className="input"
-            rows={3}
-            placeholder="Add a comment… Use @handle"
-            value={body}
-            onChange={(e) => onBodyChange(e.target.value)}
-            onKeyDown={(e) => {
-              if (mentionOpen && e.key === "Enter" && !e.shiftKey) {
-                // only block Enter when textarea has focus; if search input has focus,
-                // SearchableSelect should handle Enter selection.
-                if (document.activeElement === taRef.current) e.preventDefault();
-              }
-
-              if (e.key === "Escape" && mentionOpen) {
-                setMentionOpen(false);
-                return;
-              }
-
-              if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
-                e.preventDefault();
-                submit();
-              }
-            }}
-          />
-
-          {mentionOpen ? (
-            <div
-              className="mention-overlay"
-              onMouseDown={(e) => {
-                // keep textarea focus stable
-                e.preventDefault();
-              }}
-            >
-              <SearchableSelect
-                value={null}
-                options={mentionOptions}
-                placeholder={loadingUsers ? "Loading…" : "Pick a user…"}
-                onChange={applyMention}
-                allowNull={true}
-                ariaLabel="Mention user"
-                disabled={loadingUsers}
-                searchable={true}
-                searchPlaceholder="Search people…"
-                forceOpen={true}
-                hideTrigger={true}
-                initialQuery={mentionQ}
-              />
-            </div>
-          ) : null}
-        </div>
-
-        <button
-          type="button"
-          className="create-btn btn--wide"
-          style={{ marginTop: 10 }}
-          disabled={submitting || !body.trim()}
-          onClick={submit}
-        >
-          {submitting ? "Adding…" : "Add comment"}
-        </button>
-
+      <button
+        type="button"
+        className="create-btn btn--wide"
+        style={{ marginTop: 10 }}
+        disabled={submitting || !body.trim()}
+        onClick={submit}
+      >
+        {submitting ? "Adding…" : "Add comment"}
+      </button>
     </div>
   );
 }

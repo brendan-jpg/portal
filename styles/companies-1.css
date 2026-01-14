@@ -1,8 +1,10 @@
-.company-card .card__row__1 {
-  display: grid;
-  grid-template-columns: 2fr 3fr;
+.company-card {
+    display: grid;
+  grid-template-columns: .25fr 4fr 2fr 2fr 2fr;
   gap: var(--gap-l);
   width: 100%;
+  min-width: 0;
+  align-items: center;
 }
 
 .company-card .card__col__1 {

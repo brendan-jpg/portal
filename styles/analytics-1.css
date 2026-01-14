@@ -95,7 +95,7 @@
   padding: var(--pad-s);
   background: var(--panel-bg);
   border: 1px solid var(--border);
-  box-shadow: var(--shadow-out), var(--inset-highlight);
+  box-shadow: var(--shadow), var(--inset-highlight);
   backdrop-filter: var(--glass-blur);
 }
 
@@ -110,7 +110,7 @@
 
   background: var(--panel-bg);
   border: 1px solid var(--border);
-  box-shadow: var(--shadow-out), var(--inset-highlight);
+  box-shadow: var(--shadow), var(--inset-highlight);
   backdrop-filter: var(--glass-blur);
 }
 
@@ -173,7 +173,7 @@
 .data-cycle:hover:not(:disabled) {
   transform: translateY(-1px);
   border-color: color-mix(in srgb, var(--accent) 35%, var(--border));
-  box-shadow: var(--shadow-out), var(--focus-ring);
+  box-shadow: var(--shadow), var(--focus-ring);
   color: var(--text);
   background: rgba(0, 0, 0, 0.55);
 }

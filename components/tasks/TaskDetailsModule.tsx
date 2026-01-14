@@ -254,7 +254,8 @@ export default function TaskDetailsModule({
 
   return (
     <div ref={rootRef} onKeyDownCapture={onKeyDownCapture} onBlurCapture={onBlurCapture}>
-      <div className="module-task-card__body" style={{ padding: 0 }}>
+      <div data-entity="task" className="module-card">
+      <div className="module-task-card__body">
         <div className="field">
           <div className="label">Section</div>
           <Select
@@ -353,35 +354,6 @@ export default function TaskDetailsModule({
               onChange={(next) => patch({ owner_user_id: next })}
             />
           </div>
-
-          {isContractor ? (
-            <div className="field">
-              <div className="label">Time</div>
-              <div style={{ display: "flex", gap: 8 }}>
-                <input
-                  className="input"
-                  style={{ width: 90 }}
-                  value={String(task.time_hour ?? "0")}
-                  onChange={(e) => patch({ time_hour: e.target.value } as any)}
-                  placeholder="Hrs"
-                />
-                <input
-                  className="input"
-                  style={{ width: 90 }}
-                  value={String(task.time_minute ?? "0")}
-                  onChange={(e) => patch({ time_minute: e.target.value } as any)}
-                  placeholder="Mins"
-                />
-              </div>
-            </div>
-          ) : (
-            <div className="field" style={{ opacity: 0.7 }}>
-              <div className="label">Time</div>
-              <div className="input" style={{ display: "flex", alignItems: "center" }}>
-                —
-              </div>
-            </div>
-          )}
         </div>
 
         <div className="module-task-card__row__3">
@@ -428,6 +400,7 @@ export default function TaskDetailsModule({
           </div>
         ) : null}
       </div>
+    </div>
     </div>
   );
 }

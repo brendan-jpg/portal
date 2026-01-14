@@ -3,11 +3,7 @@
 import * as React from "react";
 import TasksList from "@/components/tasks/TasksList";
 import Switch from "@/components/ui/Switch";
-
-type Task = {
-  id: string;
-  completed?: boolean | null;
-};
+import type { Task } from "@/lib/tasks/types";
 
 type Option = { id: string; label: string };
 
@@ -17,6 +13,11 @@ type Props = {
   projectOptions: Option[];
   ownerOptions: Option[];
   taskTypeOptions: Option[];
+  
+  // Task selection props
+  selectedTaskId?: string | null;
+  onSelectTask?: (taskId: string) => void;
+  onPatchTask?: (taskId: string, patch: Partial<Task>) => void;
 };
 
 export default function TasksSectionClient({
@@ -25,10 +26,17 @@ export default function TasksSectionClient({
   projectOptions,
   ownerOptions,
   taskTypeOptions,
+  selectedTaskId,
+  onSelectTask,
+  onPatchTask,
 }: Props) {
   const [showClosed, setShowClosed] = React.useState(false);
 
   const tasks = showClosed ? closedTasks : openTasks;
+
+  // Default no-op handlers if not provided
+  const handleSelectTask = onSelectTask || (() => {});
+  const handlePatchTask = onPatchTask || (() => {});
 
   return (
     <>
@@ -54,6 +62,9 @@ export default function TasksSectionClient({
             projectOptions={projectOptions}
             ownerOptions={ownerOptions}
             taskTypeOptions={taskTypeOptions}
+            selectedTaskId={selectedTaskId}
+            onSelectTask={handleSelectTask}
+            onPatchTask={handlePatchTask}
           />
         ) : (
           <div className="muted">No {showClosed ? "closed" : "open"} tasks.</div>

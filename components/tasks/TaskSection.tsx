@@ -12,6 +12,7 @@ type Props = {
   onDuplicateSection?: (sectionId: string) => void;
   onRenameSection?: (sectionId: string) => void;
   onSaveAsTemplate?: (sectionId: string) => void;
+  onDeleteSection?: (sectionId: string) => void;
 };
 
 export default function TaskSection({
@@ -22,6 +23,7 @@ export default function TaskSection({
   onDuplicateSection,
   onRenameSection,
   onSaveAsTemplate,
+  onDeleteSection,
 }: Props) {
   const [isExpanded, setIsExpanded] = React.useState(true);
   const [menuOpen, setMenuOpen] = React.useState(false);
@@ -73,6 +75,13 @@ export default function TaskSection({
   const handleSaveTemplate = () => {
     if (section?.id) {
       onSaveAsTemplate?.(section.id);
+    }
+    setMenuOpen(false);
+  };
+
+  const handleDelete = () => {
+    if (section?.id) {
+      onDeleteSection?.(section.id);
     }
     setMenuOpen(false);
   };
@@ -150,6 +159,17 @@ export default function TaskSection({
                   >
                     <PmIcon name="save" />
                     <span>Save as Template</span>
+                  </button>
+
+                  <div className="task-section__menu-divider" />
+
+                  <button
+                    type="button"
+                    className="task-section__menu-item task-section__menu-item--danger"
+                    onClick={handleDelete}
+                  >
+                    <PmIcon name="delete" />
+                    <span>Delete Section</span>
                   </button>
                 </div>
               )}

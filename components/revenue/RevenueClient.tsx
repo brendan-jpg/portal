@@ -228,13 +228,12 @@ export default function RevenueClient({ projects }: { projects: RevenueProjectRo
         <div className="card-grid">
           {filteredProjects.length ? (
             filteredProjects.map((p) => (
-              <div key={p.id} className="card-wrap">
                 <RevenueCard
+                key={p.id}
                   project={p}
                   rangeLabel={currentRangeLabel}
                   tasksInRange={tasksCompletedInRangeForProject(p)}
                 />
-              </div>
             ))
           ) : (
             <div className="muted">No projects match the current filters.</div>

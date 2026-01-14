@@ -1,4 +1,4 @@
-@import "./tokens-1.css";
+@import "./tokens-2.css";
 
 /* =========================================================
    Global reset + base
@@ -16,56 +16,6 @@ body {
   height: 100%;
 }
 
-/* =========================================================
-   Theme tokens (glossy dark baseline)
-   NOTE: uses your existing --accent as the brand driver
-========================================================= */
-html[data-theme="dark"] {
-  /* Deep app background (login vibe) */
-  --app-bg: #0b0f14;
-
-  /* Glass surfaces */
-  --surface-1: rgba(255, 255, 255, 0.05);
-  --surface-2: rgba(255, 255, 255, 0.08);
-
-  /* Borders + text */
-  --border: rgba(255, 255, 255, 0.14);
-  --border-strong: rgba(255, 255, 255, 0.18);
-
-  --text: rgba(255, 255, 255, 0.92);
-  --text-muted: rgba(255, 255, 255, 0.6);
-
-  /* Shadows tuned for dark glass */
-  --shadow-soft: 0 16px 40px rgba(0, 0, 0, 0.35);
-  --shadow-out: 0 18px 44px rgba(0, 0, 0, 0.45);
-  --shadow-lg: 0 28px 70px rgba(0, 0, 0, 0.55);
-
-  /* Accent shadow - FIXED: Using color-mix for better browser support */
-  --shadow-accent: 0 14px 34px color-mix(in srgb, var(--accent) 35%, transparent);
-  --shadow-accent-in: 0 10px 22px color-mix(in srgb, var(--accent) 22%, transparent);
-
-  /* Focus ring */
-  --focus-ring: 0 0 0 2px color-mix(in srgb, var(--accent) 28%, transparent);
-
-  transition: background-color 0.15s ease, color 0.15s ease;
-}
-
-html[data-theme="light"] {
-  /* Keep functional if you flip to light later */
-  --app-bg: #f6f7fb;
-  --surface-1: #ffffff;
-  --surface-2: #f3f4f6;
-  --border: rgba(15, 23, 42, 0.12);
-  --border-strong: rgba(15, 23, 42, 0.16);
-  --text: rgba(15, 23, 42, 0.92);
-  --text-muted: rgba(15, 23, 42, 0.6);
-  --shadow-soft: 0 10px 24px rgba(15, 23, 42, 0.08);
-  --shadow-out: 0 18px 40px rgba(15, 23, 42, 0.12);
-  --shadow-lg: 0 28px 70px rgba(15, 23, 42, 0.16);
-  --shadow-accent: 0 14px 34px color-mix(in srgb, var(--accent) 25%, transparent);
-  --shadow-accent-in: 0 10px 22px color-mix(in srgb, var(--accent) 18%, transparent);
-  --focus-ring: 0 0 0 2px color-mix(in srgb, var(--accent) 22%, transparent);
-}
 
 /* =========================================================
    Body + typography
@@ -73,25 +23,8 @@ html[data-theme="light"] {
 body {
   color: var(--text);
   font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
-
-  /* Allow your shell to control scrolling; still safe on mobile */
   overflow: hidden;
-
-  /* Glossy background (login theme) */
-  background:
-    radial-gradient(
-      1200px 600px at 10% 10%,
-      color-mix(in srgb, var(--accent) 8%, transparent),
-      transparent
-    ),
-    radial-gradient(
-      800px 400px at 90% 90%,
-      color-mix(in srgb, var(--accent) 6%, transparent),
-      transparent
-    ),
-    var(--app-bg);
-
-  transition: background-color 0.15s ease, background-image 0.2s ease;
+  background-color: var(--app-bg);
 }
 
 h1,
@@ -149,14 +82,12 @@ a {
   grid-template-columns: var(--left-sidebar-w) minmax(0, 1fr);
   height: 100dvh;
   width: 100%;
-  gap: var(--sec-pad);
   padding: var(--sec-pad);
 }
 
 .shell-main {
   min-width: 0;
   height: calc(100dvh - (var(--sec-pad) * 2));
-  overflow: hidden;
   display: grid;
   grid-template-rows: var(--toolbar-h, 64px) 1fr;
   gap: var(--pad-l);
@@ -167,7 +98,7 @@ a {
   min-height: 0;
   overflow: auto;
   border-radius: var(--radius);
-
+  padding-left: var(--sec-pad);
   /* hide scrollbars like you had */
   scrollbar-width: none;
   -ms-overflow-style: none;
@@ -200,9 +131,8 @@ a {
   height: 100%;
   overflow: auto;
   scrollbar-width: none;
-  -ms-overflow-style: none;
-  padding-left: 6px;
-  padding-right: 6px;
+
+  padding: 6px;
 }
 .page-main::-webkit-scrollbar {
   width: 0;
@@ -219,15 +149,11 @@ a {
   overflow: hidden;
   align-self: stretch;
 
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.06),
-    rgba(255, 255, 255, 0.03)
-  );
+  background: var(--surface-1);
   border: 1px solid var(--border);
   border-radius: var(--radius);
   padding: var(--pad-l);
-  box-shadow: var(--shadow-out);
+  box-shadow: var(--shadow);
   backdrop-filter: blur(10px);
 }
 

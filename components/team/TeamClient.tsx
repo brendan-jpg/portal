@@ -1,12 +1,11 @@
 "use client";
 
 import * as React from "react";
-import PageIntro from "@/components/page/PageIntro";
 import TeamList from "@/components/team/TeamList";
 import TeamFilters from "@/components/team/TeamFilters";
 import CreateTeamInline from "@/components/team/CreateTeamInline";
-import InlineTeamCard from "@/components/team/InlineTeamCard";
 import Icon from "@/components/ui/icons";
+import { ToolbarLeftInline } from "@/components/toolbar/left/ToolbarLeftInline";
 
 import type { TeamMember } from "@/lib/team/types";
 import { patchTeamMember } from "@/lib/team/actions";
@@ -38,6 +37,9 @@ export default function TeamClient({
   const [selectedId, setSelectedId] = React.useState<string | null>(
     initialTeam?.[0]?.id ?? null
   );
+
+  // create panel
+  const [createPanelOpen, setCreatePanelOpen] = React.useState(false);
 
   const filtered = React.useMemo(() => {
     let list = [...team];
@@ -101,55 +103,74 @@ export default function TeamClient({
     });
   }
 
+  // Memoize the toolbar content (filters + new button)
+  const toolbarContent = React.useMemo(
+    () => (
+      <>
+        <TeamFilters
+          departmentId={departmentId}
+          onDepartmentChange={setDepartmentId}
+          departmentOptions={departmentOptions}
+          roleId={roleId}
+          onRoleChange={setRoleId}
+          roleOptions={roleOptions}
+          projectId={projectId}
+          onProjectChange={setProjectId}
+          projectOptions={projectOptions}
+          onClear={clearFilters}
+        />
+        <button
+          type="button"
+          className="new-toggle-btn"
+          onClick={() => setCreatePanelOpen(true)}
+          aria-label="New team member"
+        >
+          <Icon name="plus" />
+        </button>
+      </>
+    ),
+    [
+      departmentId,
+      departmentOptions,
+      roleId,
+      roleOptions,
+      projectId,
+      projectOptions,
+    ]
+  );
+
   return (
-    <div
-      className={`page-grid${isPending ? " is-saving" : ""}`}
-      data-entity="base"
-    >
-      {/* MAIN */}
-      <div className="page-main">
-        <PageIntro
-          entity="base"
-          left={
-            <TeamFilters
-              departmentId={departmentId}
-              onDepartmentChange={setDepartmentId}
-              departmentOptions={departmentOptions}
-              roleId={roleId}
-              onRoleChange={setRoleId}
-              roleOptions={roleOptions}
-              projectId={projectId}
-              onProjectChange={setProjectId}
-              projectOptions={projectOptions}
-              onClear={clearFilters}
-            />
-          }
-          create={{
-            icon: <Icon name="plus" />,
-            ariaLabel: "New team member",
-            panel: ({ close }) => (
-              <CreateTeamInline
-                departmentOptions={departmentOptions as any}
-                roleOptions={roleOptions as any}
-                onCreated={(created) => {
-                  setTeam((prev) => [created, ...prev]);
-                  setSelectedId(created.id);
-                  close();
-                }}
-                onClose={close}
-              />
-            ),
+    <>
+      {/* Inject filters + new button into the toolbar */}
+      <ToolbarLeftInline>{toolbarContent}</ToolbarLeftInline>
+
+      {/* Create panel modal/overlay */}
+      {createPanelOpen && (
+        <CreateTeamInline
+          departmentOptions={departmentOptions as any}
+          roleOptions={roleOptions as any}
+          onCreated={(created) => {
+            setTeam((prev) => [created, ...prev]);
+            setSelectedId(created.id);
+            setCreatePanelOpen(false);
           }}
+          onClose={() => setCreatePanelOpen(false)}
         />
+      )}
 
-        <TeamList
-          team={filtered}
-        />
+      <div
+        className={`page-grid${isPending ? " is-saving" : ""}`}
+        data-entity="base"
+      >
+        {/* MAIN */}
+        <div className="page-main">
+          <TeamList team={filtered} />
+        </div>
+
+        {/* SIDE (data only) */}
+        <aside className="page-side" id="team-rail">
+        </aside>
       </div>
-
-      {/* SIDE (data only) */}
-      <aside className="page-side" id="team-rail">
-      </aside>
-    </div>
+    </>
   );
 }

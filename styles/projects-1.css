@@ -1,11 +1,13 @@
-/* Project card grid layout (kept; token-aligned) */
-.project-card .card__row__1 {
-  display: grid;
-  grid-template-columns: 2fr 3fr;
-  gap: var(--pad-l);
+.project-card {
+    display: grid;
+  grid-template-columns: .25fr 4fr 2fr 2fr 2fr;
+  gap: var(--gap-l);
   width: 100%;
   min-width: 0;
+  align-items: center;
 }
+
+
 
 .project-card .card__col__1 {
   display: flex;
@@ -22,7 +24,7 @@
 /* Inline editor block */
 .inline-project-card {
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   gap: var(--pad-l);
 }
 
@@ -39,7 +41,7 @@
   display: flex;
   align-items: center;
   gap: var(--gap);
-  min-width: 0;
+width: 100%;
 }
 
 /* Optional: make project cards feel more “featured” when used as headers */

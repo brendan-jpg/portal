@@ -15,13 +15,12 @@ export default function ContactsList({ contacts, onPatchContact }: Props) {
   return (
     <div className="card-grid">
       {contacts.map((c) => (
-        <div key={c.id} className="card-wrap">
           <ContactCard
+          key={c.id}
             contact={c}
             onPatchContact={onPatchContact}
             titleHref={`/contacts/${c.id}`}
           />
-        </div>
       ))}
     </div>
   );

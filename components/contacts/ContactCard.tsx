@@ -57,88 +57,94 @@ export default function ContactCard({
   const telHref = contact.phone ? `tel:${normalizeTel(contact.phone)}` : "";
   const mailHref = contact.email ? `mailto:${contact.email}` : "";
 
-return (
-  <div
-    className="card contact-card"
-    data-post={contact.id}
-  >
-    <div className="card__row__1">
-      <div className="card__col__1">
-        <div className="card__title_icon_wrap">
-          <Link
-            className="card__icon"
-            href={`/contacts/${contact.id}`}
-          >
-            {icon ?? defaultIcon()}
-            <div className="card__title">
-              <span className="card__title_kicker">Contact</span>
-              <span className="card__title_value">{name}</span>
-            </div>
-          </Link>
-        </div>
+  const Wrapper: React.ElementType = href ? Link : "div";
+  const wrapperProps = href
+    ? {
+        href,
+        className: "card contact-card card-link",
+        "data-post": contact.id,
+        "aria-label": `Open contact ${name}`,
+      }
+    : {
+        className: "card contact-card",
+        "data-post": contact.id,
+      };
+
+  const cardIsLink = Boolean(href);
+
+  return (
+    <Wrapper {...wrapperProps}>
+      <div className="card-icon">{icon ?? defaultIcon()}</div>
+
+      {/* Title */}
+      <div className="card__title">
+        <span className="card__title_kicker">Contact</span>
+        <span className="card__title_value">{name}</span>
       </div>
 
+      {/* Email */}
+      <div className="field">
+        <div className="label">Email</div>
 
-        <div className="card__col__2">
-          {/* Email */}
-          <div className="field">
-            <div className="label">Email</div>
-
-            {contact.email ? (
-              <a className="input" href={mailHref}>
-                {contact.email}
-              </a>
-            ) : canEdit ? (
-              <input
-                className="input"
-                type="email"
-                value={contact.email ?? ""}
-                onChange={(e) => patch({ email: e.target.value })}
-              />
-            ) : (
-              <div className="input" />
-            )}
-          </div>
-
-          {/* Phone */}
-          <div className="field">
-            <div className="label">Phone</div>
-
-            {contact.phone ? (
-              <a className="input" href={telHref}>
-                {contact.phone}
-              </a>
-            ) : canEdit ? (
-              <input
-                className="input"
-                type="text"
-                value={contact.phone ?? ""}
-                onChange={(e) => patch({ phone: e.target.value })}
-              />
-            ) : (
-              <div className="input" />
-            )}
-          </div>
-
-          {/* Linked user */}
-          <div className="field">
-            <div className="label">Linked user</div>
-
-            {!canEdit ? (
-              <div className="input">{contact.linked_user_id ?? ""}</div>
-            ) : (
-              <input
-                className="input"
-                type="text"
-                value={contact.linked_user_id ?? ""}
-                onChange={(e) =>
-                  patch({ linked_user_id: e.target.value || null })
-                }
-              />
-            )}
-          </div>
-        </div>
+        {contact.email ? (
+          cardIsLink ? (
+            <div className="input">{contact.email}</div>
+          ) : (
+            <a className="input" href={mailHref}>
+              {contact.email}
+            </a>
+          )
+        ) : canEdit ? (
+          <input
+            className="input"
+            type="email"
+            value={contact.email ?? ""}
+            onChange={(e) => patch({ email: e.target.value })}
+          />
+        ) : (
+          <div className="input" />
+        )}
       </div>
-    </div>
+
+      {/* Phone */}
+      <div className="field">
+        <div className="label">Phone</div>
+
+        {contact.phone ? (
+          cardIsLink ? (
+            <div className="input">{contact.phone}</div>
+          ) : (
+            <a className="input" href={telHref}>
+              {contact.phone}
+            </a>
+          )
+        ) : canEdit ? (
+          <input
+            className="input"
+            type="text"
+            value={contact.phone ?? ""}
+            onChange={(e) => patch({ phone: e.target.value })}
+          />
+        ) : (
+          <div className="input" />
+        )}
+      </div>
+
+      {/* Linked user */}
+      <div className="field">
+        <div className="label">Linked user</div>
+
+        {!canEdit ? (
+          <div className="input">{contact.linked_user_id ?? ""}</div>
+        ) : (
+          <input
+            className="input"
+            type="text"
+            value={contact.linked_user_id ?? ""}
+            onChange={(e) => patch({ linked_user_id: e.target.value || null })}
+          />
+        )}
+      </div>
+    </Wrapper>
   );
 }

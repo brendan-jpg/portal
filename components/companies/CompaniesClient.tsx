@@ -4,9 +4,9 @@ import * as React from "react";
 import type { Company } from "@/lib/companies/types";
 
 import CompaniesList from "@/components/companies/CompaniesList";
-import PageIntro from "@/components/page/PageIntro";
 import CreateCompanyInline from "@/components/companies/CreateCompanyInline";
 import Icon from "@/components/ui/icons";
+import { ToolbarLeftInline } from "@/components/toolbar/left/ToolbarLeftInline";
 
 import CompanyFilters, {
   type CompanySortKey,
@@ -32,11 +32,14 @@ export default function CompaniesClient({
 }: Props) {
   const [companies, setCompanies] = React.useState<Company[]>(initialCompanies);
 
-  // Placeholder filter state
+  // Filter state
   const [sortKey, setSortKey] = React.useState<CompanySortKey>("name_asc");
   const [status, setStatus] = React.useState<CompanyStatusKey>("all");
   const [ownerId, setOwnerId] = React.useState("all");
   const [tagId, setTagId] = React.useState("all");
+
+  // Create panel state
+  const [createPanelOpen, setCreatePanelOpen] = React.useState(false);
 
   React.useEffect(() => {
     setCompanies(initialCompanies);
@@ -49,50 +52,75 @@ export default function CompaniesClient({
     setTagId("all");
   }
 
-  return (
-    <div className="page-grid" data-entity="company">
-      {/* MAIN */}
-      <div className="page-main">
-      <PageIntro
-        entity="company"
-        left={
-          <CompanyFilters
-            sortKey={sortKey}
-            onSortChange={setSortKey}
-            status={status}
-            onStatusChange={setStatus}
-            ownerId={ownerId}
-            onOwnerChange={setOwnerId}
-            ownerOptions={ownerOptions}
-            tagId={tagId}
-            onTagChange={setTagId}
-            tagOptions={tagOptions}
-            onClear={clearFilters}
-          />
-        }
-        create={{
-          icon: <Icon name="plus" />,
-          ariaLabel: "New company",
-          panel: ({ close }) => (
-            <CreateCompanyInline
-              primaryContactOptions={primaryContactOptions}
-              onCreated={(created) => setCompanies((prev) => [created, ...prev])}
-              onClose={close}
-            />
-          ),
-        }}
-      />
+  // Memoize the toolbar content (filters + new button)
+  const toolbarContent = React.useMemo(
+    () => (
+      <>
+        <CompanyFilters
+          sortKey={sortKey}
+          onSortChange={setSortKey}
+          status={status}
+          onStatusChange={setStatus}
+          ownerId={ownerId}
+          onOwnerChange={setOwnerId}
+          ownerOptions={ownerOptions}
+          tagId={tagId}
+          onTagChange={setTagId}
+          tagOptions={tagOptions}
+          onClear={clearFilters}
+        />
+        <button
+          type="button"
+          className="new-toggle-btn"
+          onClick={() => setCreatePanelOpen(true)}
+          aria-label="New company"
+        >
+          <Icon name="plus" />
+        </button>
+      </>
+    ),
+    [
+      sortKey,
+      status,
+      ownerId,
+      ownerOptions,
+      tagId,
+      tagOptions,
+    ]
+  );
 
-      <CompaniesList
-        companies={companies}
-        // READ-ONLY archive: no onPatchCompany
-        primaryContactOptions={primaryContactOptions}
-      />
-    </div>
-      {/* SIDE (read-only details) */}
-      <aside className="page-side" id="companies-rail">
+  return (
+    <>
+      {/* Inject filters + new button into the toolbar */}
+      <ToolbarLeftInline>{toolbarContent}</ToolbarLeftInline>
+
+      {/* Create panel modal/overlay */}
+      {createPanelOpen && (
+        <CreateCompanyInline
+          primaryContactOptions={primaryContactOptions}
+          onCreated={(created) => {
+            setCompanies((prev) => [created, ...prev]);
+            setCreatePanelOpen(false);
+          }}
+          onClose={() => setCreatePanelOpen(false)}
+        />
+      )}
+
+      <div className="page-grid" data-entity="company">
+        {/* MAIN */}
+        <div className="page-main">
+          <CompaniesList
+            companies={companies}
+            // READ-ONLY archive: no onPatchCompany
+            primaryContactOptions={primaryContactOptions}
+          />
+        </div>
+
+        {/* SIDE (read-only details) */}
+        <aside className="page-side" id="companies-rail">
           <div className="muted">Select a company to view details.</div>
-      </aside>
-    </div>
+        </aside>
+      </div>
+    </>
   );
 }

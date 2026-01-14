@@ -5,7 +5,6 @@ import ReportPdfUpload from "@/components/reports/ReportPdfUpload";
 import ReportVideoUpload from "@/components/reports/ReportVideoUpload";
 import GenerateReportPdfButton from "@/components/reports/GenerateReportPdfButton";
 
-
 import {
   getProjectById,
   getCompanyOptions,
@@ -17,10 +16,12 @@ import {
   getProjectOptions,
   getOwnerOptions,
   getTaskTypeOptions,
+  getSectionsByProjectId,
 } from "@/lib/tasks/queries";
 
-import TasksSectionClient from "../../../../components/projects/TasksSectionClient";
+import ProjectTasksPageClient from "../../../../components/projects/ProjectTasksPageClient";
 import { supabaseServer } from "@/lib/supabase/server";
+import { getViewerContext } from "@/lib/auth/getViewerContext";
 
 type Props = { params: Promise<{ id?: string }> };
 
@@ -28,11 +29,14 @@ export default async function ProjectPage({ params }: Props) {
   const { id } = await params;
   if (!id || id === "undefined") notFound();
 
+  const viewer = await getViewerContext();
+
   const [
     project,
     companyOptions,
     serviceCategoryOptions,
     tasks,
+    sections,
     projectOptions,
     ownerOptions,
     taskTypeOptions,
@@ -41,6 +45,7 @@ export default async function ProjectPage({ params }: Props) {
     getCompanyOptions(),
     getServiceCategoryOptions(),
     getTasksByProjectId(id),
+    getSectionsByProjectId(id),
     getProjectOptions(),
     getOwnerOptions(),
     getTaskTypeOptions(),
@@ -71,65 +76,19 @@ export default async function ProjectPage({ params }: Props) {
   const closedTasks = tasks.filter((t) => Boolean(t.completed));
 
   return (
-    <>
-      <div className="page-grid" data-entity="project" data-id={id}>
-        {/* LEFT (2/3): existing project page content */}
-        <div className="page-main">
-          <InlineProjectCardClient
-            project={project}
-            companyOptions={companyOptions}
-            serviceCategoryOptions={serviceCategoryOptions}
-          />
-
-          <TasksSectionClient
-            openTasks={openTasks}
-            closedTasks={closedTasks}
-            projectOptions={projectOptions}
-            ownerOptions={ownerOptions}
-            taskTypeOptions={taskTypeOptions}
-          />
-        </div>
-
-        {/* RIGHT (1/3): Report uploads */}
-        <aside className="page-side" id="project-rail">
-          {latestCycle ? (
-            <div className="module-card" data-entity="base">
-              <div className="module-card__top">
-                <div className="module-card__title">Month {latestCycle.cycle_index}</div>
-                <div className="module-card__kicker">Report Assets</div>
-              </div>
-              <div className="module-card__body">
-<div style={{ marginTop: 20 }}>
-  <GenerateReportPdfButton cycleId={latestCycle.id} />
-</div>
-
-<div style={{ marginTop: 20 }}>
-  <ReportPdfUpload
-    companyId={latestCycle.company_id}
-    projectId={latestCycle.project_id}
-    cycleId={latestCycle.id}
-  />
-</div>
-
-                <div className="module-card__body">                  
-                  <ReportVideoUpload
-                  companyId={latestCycle.company_id}
-                  projectId={latestCycle.project_id}
-                  cycleId={latestCycle.id}
-                  currentVideoUrl={currentVideoUrl}
-                />
-                </div>
-              </div>
-            </div>
-          ) : (
-            <div className="module-card" data-entity="base">
-              <div className="module-card__body">
-                <p className="muted">No billing cycles found for this project.</p>
-              </div>
-            </div>
-          )}
-        </aside>
-      </div>
-    </>
+    <ProjectTasksPageClient
+      project={project}
+      companyOptions={companyOptions}
+      serviceCategoryOptions={serviceCategoryOptions}
+      openTasks={openTasks}
+      closedTasks={closedTasks}
+      sections={sections}
+      projectOptions={projectOptions}
+      ownerOptions={ownerOptions}
+      taskTypeOptions={taskTypeOptions}
+      roleSlug={viewer?.roleSlug ?? null}
+      latestCycle={latestCycle}
+      currentVideoUrl={currentVideoUrl}
+    />
   );
 }

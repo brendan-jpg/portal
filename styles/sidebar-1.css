@@ -10,11 +10,11 @@
   padding: var(--pad-l);
   border-radius: var(--radius);
 
-  background: var(--panel-bg);
+  background-color: var(--surface-1);
   border: 1px solid var(--border);
 
-  box-shadow: var(--shadow-out), var(--inset-highlight);
-  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--shadow), var(--inset-highlight);
+
   z-index: 0;
 }
 
@@ -36,7 +36,7 @@
 }
 
 .sidebar-divider {
-  border-top: 1px solid color-mix(in srgb, var(--accent) 35%, var(--divider));
+  border-top: 1px solid color-mix(in srgb, var(--accent) 35%, var(--surface-1));
   opacity: 0.85;
 }
 
@@ -49,7 +49,7 @@
   width: 100%;
 
   padding: var(--pad-m) var(--pad-l);
-  border-radius: calc(var(--radius) - 2px);
+  border-radius: var(--radius-s);
 
   font-size: var(--fs-h4);
   font-weight: var(--fw-bold);

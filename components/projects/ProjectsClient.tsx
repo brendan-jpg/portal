@@ -7,6 +7,7 @@ import ProjectsList from "@/components/projects/ProjectsList";
 import type { Project } from "@/lib/projects/types";
 import CreateProjectInline from "@/components/projects/CreateProjectInline";
 import Icon from "@/components/ui/icons";
+import { ToolbarLeftInline } from "../toolbar/left/ToolbarLeftInline";
 
 type Option = { id: string; label: string };
 
@@ -113,53 +114,79 @@ export default function ProjectsClient({
     return list;
   }, [projects, budgetVal, serviceId, startKey, teamMemberId]);
 
-  return (
-    <div className="page-grid" data-entity="project">
-      {/* MAIN */}
-      <div className="page-main">
-        <PageIntro
-          entity="project"
-          left={
-            <ProjectFilters
-              budgetVal={budgetVal}
-              onBudgetChange={setBudgetVal}
-              budgetOptions={budgetOptions}
-              serviceId={serviceId}
-              onServiceChange={setServiceId}
-              serviceOptions={serviceOptions}
-              startKey={startKey}
-              onStartChange={setStartKey}
-              teamMemberId={teamMemberId}
-              onTeamMemberChange={setTeamMemberId}
-              teamMemberOptions={teamMemberOptions}
-              onClear={clearFilters}
-            />
-          }
-          create={{
-            icon: <Icon name="plus" />,
-            ariaLabel: "New project",
-            panel: ({ close }) => (
-              <CreateProjectInline
-                companyOptions={companyOptions}
-                serviceCategoryOptions={serviceOptions}
-                onCreated={(created) => {
-                  setProjects((prev) => [created, ...prev]);
-                  close();
-                }}
-                onClose={close}
-              />
-            ),
-          }}
+  // State for the create panel
+  const [createPanelOpen, setCreatePanelOpen] = React.useState(false);
+
+  // Memoize the toolbar content (filters + new button) to avoid unnecessary re-injections
+  const toolbarContent = React.useMemo(
+    () => (
+      <>
+        <ProjectFilters
+          budgetVal={budgetVal}
+          onBudgetChange={setBudgetVal}
+          budgetOptions={budgetOptions}
+          serviceId={serviceId}
+          onServiceChange={setServiceId}
+          serviceOptions={serviceOptions}
+          startKey={startKey}
+          onStartChange={setStartKey}
+          teamMemberId={teamMemberId}
+          onTeamMemberChange={setTeamMemberId}
+          teamMemberOptions={teamMemberOptions}
+          onClear={clearFilters}
         />
+        <button
+          type="button"
+          className="new-toggle-btn"
+          onClick={() => setCreatePanelOpen(true)}
+          aria-label="New project"
+        >
+          <Icon name="plus" />
+        </button>
+      </>
+    ),
+    [
+      budgetVal,
+      budgetOptions,
+      serviceId,
+      serviceOptions,
+      startKey,
+      teamMemberId,
+      teamMemberOptions,
+    ]
+  );
 
-        {/* READ-ONLY archive: no onPatchProject */}
-        <ProjectsList projects={filtered} />
+  return (
+    <>
+      {/* Inject filters + new button into the toolbar */}
+      <ToolbarLeftInline>{toolbarContent}</ToolbarLeftInline>
+
+      {/* Create panel modal/overlay */}
+      {createPanelOpen && (
+        <CreateProjectInline
+          companyOptions={companyOptions}
+          serviceCategoryOptions={serviceOptions}
+          onCreated={(created) => {
+            setProjects((prev) => [created, ...prev]);
+            setCreatePanelOpen(false);
+          }}
+          onClose={() => setCreatePanelOpen(false)}
+        />
+      )}
+
+      <div className="page-grid" data-entity="project">
+        {/* MAIN */}
+        <div className="page-main">
+
+          {/* READ-ONLY archive: no onPatchProject */}
+          <ProjectsList projects={filtered} />
+        </div>
+
+        {/* SIDE (read-only details) */}
+        <aside className="page-side" id="projects-rail">
+          <div className="muted">Select a project to view details.</div>
+        </aside>
       </div>
-
-      {/* SIDE (read-only details) */}
-      <aside className="page-side" id="projects-rail">
-        <div className="muted">Select a project to view details.</div>
-      </aside>
-    </div>
+    </>
   );
 }

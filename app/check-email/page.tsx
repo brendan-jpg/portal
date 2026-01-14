@@ -122,7 +122,7 @@ export default function CheckEmailPage({
           text-align: center;
           padding: 14px 20px;
           background: rgba(0, 0, 0, 0.4);
-          border: 1px solid rgba(255, 255, 255, 0.15);
+          border: 1px solid var(--border);
           border-radius: 10px;
           margin-bottom: 28px;
         }

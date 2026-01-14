@@ -245,8 +245,8 @@ export default function LeadsListClient({ leads, ownerOptions, onEmailLead }: Pr
                 : "";
 
             return (
-              <div key={l.id} className="lead-card-wrap">
                 <div
+                key={l.id} 
                   className="card lead-card"
                   ref={isOpen ? openCardRef : null}
                   onClick={(e) => e.stopPropagation()}
@@ -457,7 +457,6 @@ export default function LeadsListClient({ leads, ownerOptions, onEmailLead }: Pr
                       </div>
                     </div>
                   ) : null}
-                </div>
               </div>
             );
           })

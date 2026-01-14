@@ -131,7 +131,7 @@
   gap: var(--pad-m);
 
   background: var(--panel-bg);
-  box-shadow: var(--shadow-out), var(--inset-highlight);
+  box-shadow: var(--shadow), var(--inset-highlight);
   backdrop-filter: var(--glass-blur);
 
   transition: transform var(--transition-fast), border-color var(--transition),
@@ -141,7 +141,7 @@
 .deal-card:hover {
   transform: translateY(-1px);
   border-color: color-mix(in srgb, var(--accent) 25%, var(--border));
-  box-shadow: var(--shadow-lg), var(--inset-highlight), var(--focus-ring);
+  box-shadow: var(--shadow), var(--inset-highlight), var(--focus-ring);
 }
 
 /* Stage tint overlays */
@@ -387,7 +387,7 @@
   background: var(--panel-bg);
   border: 1px solid color-mix(in srgb, var(--success) 45%, var(--border));
   border-radius: var(--radius);
-  box-shadow: var(--shadow-out), var(--inset-highlight);
+  box-shadow: var(--shadow), var(--inset-highlight);
   backdrop-filter: var(--glass-blur);
   overflow: hidden;
 }

@@ -65,9 +65,7 @@ export default async function CompanyPage({ params }: Props) {
               {projects.length ? (
                 <div className="card-grid">
                   {projects.map((p) => (
-                    <div key={p.id} className="card-wrap">
-                      <ProjectCard project={p} />
-                    </div>
+                      <ProjectCard key={p.id} project={p} />
                   ))}
                 </div>
               ) : (

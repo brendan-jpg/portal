@@ -158,7 +158,7 @@ export default function LoginForm({ next }: { next: string }) {
           padding: 12px 14px;
           border-radius: 10px;
           background: rgba(0, 0, 0, 0.4);
-          border: 1px solid rgba(255, 255, 255, 0.15);
+          border: 1px solid var(--border);
           color: #fff;
           outline: none;
           font-size: 0.95rem;

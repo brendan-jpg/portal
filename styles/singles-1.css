@@ -6,7 +6,6 @@
   font-size: var(--fs-h3);
   line-height: var(--lh-heading);
   font-weight: var(--fw-bold);
-  margin-bottom: var(--gap-l);
 
   display: inline-flex;
   align-items: baseline;

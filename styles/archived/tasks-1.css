@@ -43,7 +43,7 @@
 
 .task-card:hover {
   border-color: color-mix(in srgb, var(--accent) 35%, var(--border));
-  box-shadow: var(--shadow-out), var(--inset-highlight), var(--focus-ring);
+  box-shadow: var(--shadow), var(--inset-highlight), var(--focus-ring);
 }
 
 /* Header bar */
@@ -66,6 +66,10 @@
 .task-card__bar-right {
   display: flex;
   align-items: center;
+}
+
+.task-card__bar:focus {
+  border: none;
 }
 
 .task-card__bar-left {
@@ -260,7 +264,7 @@ input.completed[type="checkbox"]:disabled {
 /* Selected state */
 .task-row.is-selected .task-card {
   outline: 2px solid color-mix(in srgb, var(--accent) 35%, transparent);
-  box-shadow: var(--shadow-out), var(--inset-highlight), var(--focus-ring);
+  box-shadow: var(--shadow), var(--inset-highlight), var(--focus-ring);
 }
 
 /* =========================================================

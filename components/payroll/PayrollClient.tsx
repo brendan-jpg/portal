@@ -372,13 +372,12 @@ export default function PayrollClient({ members, tasks }: Props) {
 
             if (role === "contractor") {
               return (
-                <div key={m.id} className="card-wrap">
                   <ContractorPayrollCard
+                  key={m.id}
                     member={m}
                     tasks={memberTasks}
                     rangeLabel={memberRangeLabel}
                   />
-                </div>
               );
             }
 
@@ -387,15 +386,14 @@ export default function PayrollClient({ members, tasks }: Props) {
             const revSharePay = 0; // ignore for now per your note
 
             return (
-              <div key={m.id} className="card-wrap">
                 <EmployeePayrollCard
+                key={m.id}
                   member={m}
                   rangeLabel={memberRangeLabel}
                   annualSalary={annualSalary}
                   periodSalaryPay={periodSalaryPay}
                   revSharePay={revSharePay}
                 />
-              </div>
             );
           })}
         </div>

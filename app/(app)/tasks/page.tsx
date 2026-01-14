@@ -1,32 +1,22 @@
-import TasksClient from "@/components/tasks/TasksClient";
+// Update your /app/tasks/page.tsx to use getTaskSections():
 
-import {
-  getTasks,
-  getTaskSections,
-  getProjectOptions,
-  getOwnerOptions,
-  getTaskTypeOptions,
-} from "@/lib/tasks/queries";
-import { getCurrentRoleSlug } from "@/lib/auth/getCurrentRoleSlug";
+import { getTasks, getTaskSections, getProjectOptions, getOwnerOptions, getTaskTypeOptions } from "@/lib/tasks/queries";
+import TasksClient from "@/components/tasks/TasksClient";
+import { getViewerContext } from "@/lib/auth/getViewerContext";
+import { redirect } from "next/navigation";
 
 export const dynamic = "force-dynamic";
 
 export default async function TasksPage() {
-  const [
-    tasks,
-    sections,
-    projectOptions,
-    ownerOptions,
-    taskTypeOptions,
-    roleSlug,
-  ] = await Promise.all([
+  const viewer = await getViewerContext();
+  if (!viewer) redirect("/login");
+
+  const [tasks, sections, projectOptions, ownerOptions, taskTypeOptions] = await Promise.all([
     getTasks(),
-    getTaskSections(), // ✅ global sections for /tasks
-    // OR: getTaskSections({ projectId: null, includeGlobal: true })
+    getTaskSections(), // ✅ Use getTaskSections() for /tasks page
     getProjectOptions(),
     getOwnerOptions(),
     getTaskTypeOptions(),
-    getCurrentRoleSlug(),
   ]);
 
   return (
@@ -36,7 +26,7 @@ export default async function TasksPage() {
       projectOptions={projectOptions}
       ownerOptions={ownerOptions}
       taskTypeOptions={taskTypeOptions}
-      roleSlug={roleSlug}
+      roleSlug={viewer.roleSlug}
     />
   );
 }

@@ -15,13 +15,12 @@ export default function ProjectsList({ projects, onPatchProject }: Props) {
   return (
     <div className="card-grid">
       {projects.map((p) => (
-        <div key={p.id} className="card-wrap">
-          <ProjectCard
-            project={p}
-            onPatchProject={onPatchProject}
-            titleHref={`/projects/${p.id}`}
-          />
-        </div>
+        <ProjectCard
+          key={p.id}
+          project={p}
+          onPatchProject={onPatchProject}
+          titleHref={`/projects/${p.id}`}
+        />
       ))}
     </div>
   );

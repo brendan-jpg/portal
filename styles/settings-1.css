@@ -38,7 +38,7 @@
     color-mix(in srgb, var(--surface-1) 70%, transparent)
   );
 
-  box-shadow: var(--shadow-lg), var(--inset-highlight);
+  box-shadow: var(--shadow), var(--inset-highlight);
   backdrop-filter: blur(12px);
 
   pointer-events: auto;

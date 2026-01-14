@@ -23,6 +23,7 @@ type IconName =
   | "more"
   | "duplicate"
   | "save"
+  | "delete"
   | "caret";
 
 type Props = {
@@ -51,6 +52,7 @@ const ICON_PATHS: Record<IconName, string> = {
   edit: "/edit.svg",
   duplicate: "/duplicate.svg",
   save: "/save.svg",
+  delete: "/delete.svg",
   logout: "/logout.svg",
 };
 

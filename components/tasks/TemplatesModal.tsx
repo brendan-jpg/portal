@@ -96,29 +96,23 @@ export default function TemplatesModal({ isOpen, onClose, onTemplateLoaded }: Pr
                   <div className="template-actions">
                     <button
                       type="button"
-                      className="btn btn--primary"
+                      className="template-btn"
                       onClick={() => handleLoad(template.id)}
                     >
-                      Load
+                      + load
                     </button>
                     <button
                       type="button"
-                      className="btn btn--outline"
+                      className="danger-btn"
                       onClick={() => handleDelete(template.id)}
                     >
-                      Delete
+                      - delete
                     </button>
                   </div>
                 </div>
               ))}
             </div>
           )}
-        </div>
-
-        <div className="modal-footer">
-          <button type="button" className="btn btn--outline" onClick={onClose}>
-            Close
-          </button>
         </div>
       </div>
     </div>

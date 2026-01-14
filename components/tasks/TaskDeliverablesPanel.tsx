@@ -28,6 +28,7 @@ export default function TaskDeliverablesPanel({ taskId }: { taskId: string }) {
 
   React.useEffect(() => {
     let mounted = true;
+
     (async () => {
       try {
         const rows = await listTaskDeliverables(taskId);
@@ -36,12 +37,15 @@ export default function TaskDeliverablesPanel({ taskId }: { taskId: string }) {
         if (mounted) setErr(e?.message ?? "Failed to load deliverables.");
       }
     })();
+
     return () => {
       mounted = false;
     };
   }, [taskId]);
 
   async function onAdd() {
+    if (busy) return;
+
     setErr("");
     const u = clean(url);
     if (!u) {
@@ -56,7 +60,6 @@ export default function TaskDeliverablesPanel({ taskId }: { taskId: string }) {
         url: u,
       })) as Deliverable;
 
-      // optimistic add to top
       setItems((prev) => [created, ...prev]);
       setUrl("");
     } catch (e: any) {
@@ -68,13 +71,17 @@ export default function TaskDeliverablesPanel({ taskId }: { taskId: string }) {
 
   async function onDelete(id: string) {
     setErr("");
-    const prev = items;
-    setItems((p) => p.filter((x) => x.id !== id));
+
+    let snapshot: Deliverable[] = [];
+    setItems((prev) => {
+      snapshot = prev;
+      return prev.filter((x) => x.id !== id);
+    });
 
     try {
       await deleteTaskDeliverable(id);
     } catch (e: any) {
-      setItems(prev); // revert
+      setItems(snapshot);
       setErr(e?.message ?? "Failed to delete link.");
     }
   }
@@ -89,8 +96,12 @@ export default function TaskDeliverablesPanel({ taskId }: { taskId: string }) {
           className="input"
           value={url}
           onChange={(e) => setUrl(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") onAdd();
+          }}
           placeholder="https://…"
           style={{ flex: "2 1 320px" }}
+          disabled={busy}
         />
         <button
           type="button"
@@ -108,10 +119,10 @@ export default function TaskDeliverablesPanel({ taskId }: { taskId: string }) {
         </div>
       ) : null}
 
-      {/* List */}
-      <div style={{ marginTop: 10, display: "grid", gap: 8 }}>
-        {items.length ? (
-          items.map((d) => (
+      {/* List (render nothing if empty) */}
+      {items.length > 0 && (
+        <div style={{ marginTop: 10, display: "grid", gap: 8 }}>
+          {items.map((d) => (
             <div
               key={d.id}
               style={{
@@ -119,12 +130,18 @@ export default function TaskDeliverablesPanel({ taskId }: { taskId: string }) {
                 gap: 10,
                 alignItems: "center",
                 justifyContent: "space-between",
+                flexWrap: "wrap",
               }}
             >
-              <div style={{ minWidth: 0 }}>
-                <div style={{ fontWeight: 700, lineHeight: 1.2 }}>
-                </div>
-                <div className="muted" style={{ overflow: "hidden", textOverflow: "ellipsis" }}>
+              <div style={{ minWidth: 0, flex: "1 1 320px" }}>
+                <div
+                  className="muted"
+                  style={{
+                    overflow: "hidden",
+                    textOverflow: "ellipsis",
+                    whiteSpace: "nowrap",
+                  }}
+                >
                   <a href={d.url} target="_blank" rel="noreferrer">
                     {d.url}
                   </a>
@@ -139,11 +156,9 @@ export default function TaskDeliverablesPanel({ taskId }: { taskId: string }) {
                 Delete
               </button>
             </div>
-          ))
-        ) : (
-          <div className="muted">No links yet.</div>
-        )}
-      </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

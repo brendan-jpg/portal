@@ -108,10 +108,6 @@ export default function InlineProjectCard({
       data-mode={mode}
       aria-readonly={isView ? true : undefined}
     >
-      <div className="section-label">
-        <span className="section-label__text">Project Info</span>
-        <span className="divider" />
-      </div>
 
       <div className="card__row__1">
         {/* Company */}
