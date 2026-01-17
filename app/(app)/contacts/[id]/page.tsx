@@ -10,8 +10,6 @@ import {
 import { getCompaniesByContactId } from "@/lib/companies/queries";
 import CompaniesList from "@/components/companies/CompaniesList";
 
-import ContactMessagesModule from "@/components/contacts/messages/ContactMessagesModule";
-
 type Props = { params: Promise<{ id?: string }> };
 
 export default async function ContactPage({ params }: Props) {
@@ -56,7 +54,7 @@ export default async function ContactPage({ params }: Props) {
         </div>
 
         {/* RIGHT (1/3): rail slot */}
-        <aside className="page-side" id="contact-rail"><ContactMessagesModule contactId={id} contact={contact} /></aside>
+        <aside className="page-side" id="contact-rail"></aside>
       </div>
     </>
   );

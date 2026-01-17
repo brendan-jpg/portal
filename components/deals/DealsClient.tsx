@@ -52,7 +52,7 @@ export default function DealsClient({
 }) {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const convertLeadId = searchParams.get("convert_lead");
+
 
   const [deals, setDeals] = useState<Deal[]>(initialDeals);
   const [actionsByDealId, setActionsByDealId] = useState<
@@ -87,24 +87,9 @@ export default function DealsClient({
     setIndustryKey("all");
   }
 
-  function clearConvertLeadParamIfPresent() {
-    if (!convertLeadId) return;
-
-    const next = new URLSearchParams(searchParams.toString());
-    next.delete("convert_lead");
-
-    router.replace(`/deals${next.toString() ? `?${next.toString()}` : ""}`);
-  }
-
-  /* =========================
-     "CONVERT" AUTO-OPEN
-  ========================= */
 
   const [createOpen, setCreateOpen] = React.useState(false);
 
-  React.useEffect(() => {
-    if (convertLeadId) setCreateOpen(true);
-  }, [convertLeadId]);
 
   /* =========================
      FILTER OPTIONS
@@ -222,7 +207,6 @@ export default function DealsClient({
     setActionsByDealId((prev) => ({ ...prev, [created.id]: [] }));
     setSelectedId(created.id);
 
-    clearConvertLeadParamIfPresent();
     return created;
   }
 
@@ -235,7 +219,7 @@ export default function DealsClient({
           open={createOpen}
           onOpenChange={(next) => {
             setCreateOpen(next);
-            if (!next) clearConvertLeadParamIfPresent();
+           
           }}
           left={
             <DealFilters
@@ -269,7 +253,7 @@ export default function DealsClient({
                 onClose={() => {
                   close();
                   setCreateOpen(false);
-                  clearConvertLeadParamIfPresent();
+                 
                 }}
               />
             ),

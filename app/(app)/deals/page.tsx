@@ -4,7 +4,7 @@ import { getDeals, getDealServiceOptions } from "@/lib/deals/queries";
 import { createDeal, patchDeal } from "@/lib/deals/actions";
 import { DEAL_STAGES } from "@/lib/deals/stages";
 import { getDealActionsByDealIds } from "@/lib/deals/deal-actions/queries";
-import { getLeadById } from "@/lib/leads/queries";
+
 
 export const dynamic = "force-dynamic";
 
@@ -17,13 +17,10 @@ export default async function DealsPage({
 }) {
   const sp = await searchParams;
 
-  const raw = sp.convert_lead;
-  const convertLeadId = typeof raw === "string" ? raw : null;
 
-  const [deals, serviceOptions, lead] = await Promise.all([
+  const [deals, serviceOptions,] = await Promise.all([
     getDeals(),
     getDealServiceOptions(),
-    convertLeadId ? getLeadById(convertLeadId) : Promise.resolve(null),
   ]);
 
   const actionsByDealId = await getDealActionsByDealIds(deals.map((d) => d.id));
@@ -31,19 +28,6 @@ export default async function DealsPage({
   const stageOptions = DEAL_STAGES.map((s) => ({ value: s.key, label: s.label }));
 
 
-  const initialDealFromLead = lead
-    ? {
-        company_name: lead.company_name ?? "",
-        first_name: lead.first_name ?? "",
-        last_name: lead.last_name ?? "",
-        email: lead.email ?? "",
-        phone: lead.phone ?? "",
-        website: lead.website ?? "",
-        service_category_id: null,
-        budget: null,
-        source_entity_id: lead.id, 
-      }
-    : undefined;
 
   return (
     <DealsClient
@@ -53,7 +37,6 @@ export default async function DealsPage({
       serviceOptions={serviceOptions}
       onCreateDeal={createDeal}
       onPatchDeal={patchDeal}
-      initialDeal={initialDealFromLead}
     />
   );
 }

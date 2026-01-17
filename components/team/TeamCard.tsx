@@ -19,14 +19,6 @@ function defaultIcon() {
   return <Icon name="team" />;
 }
 
-function formatMoney(n: number | null | undefined) {
-  if (n == null || Number.isNaN(Number(n))) return "";
-  return Number(n).toLocaleString("en-US", {
-    style: "currency",
-    currency: "USD",
-  });
-}
-
 export default function TeamCard({ member, titleHref, icon }: Props) {
   const href = titleHref ?? member.href ?? `/team/${member.id}`;
   const displayName = member.display_name?.trim() || member.id;
@@ -55,13 +47,6 @@ export default function TeamCard({ member, titleHref, icon }: Props) {
       <div className="field">
         <div className="label">Department</div>
         <div className="input">{member.department_name ?? ""}</div>
-      </div>
-
-      <div className="field">
-        <div className="label">Rev share</div>
-        <div className="input">
-          {member.rev_share == null ? "" : `${member.rev_share}%`}
-        </div>
       </div>
     </Link>
   );

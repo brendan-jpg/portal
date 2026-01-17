@@ -3,17 +3,12 @@
 import * as React from "react";
 
 type Props = {
-  value: boolean; // true = right/second option (ex: Closed)
+  value: boolean; // true = Due (right), false = Done (left)
   onChange: (next: boolean) => void;
-
-  leftLabel: string;  // ex: "Open"
-  rightLabel: string; // ex: "Closed"
 
   ariaLabel?: string;
   className?: string;
 
-  leftLabelClassName?: string;
-  rightLabelClassName?: string;
   toggleClassName?: string;
   knobClassName?: string;
 };
@@ -21,39 +16,34 @@ type Props = {
 export default function Switch({
   value,
   onChange,
-  leftLabel,
-  rightLabel,
-  ariaLabel = "Toggle",
+  ariaLabel = "Toggle due / done",
   className = "",
-  leftLabelClassName = "switch-label",
-  rightLabelClassName = "switch-label",
   toggleClassName = "switch-toggle",
   knobClassName = "switch-knob",
 }: Props) {
-  const isRight = value;
+  const isDone = value;
 
   return (
     <div
-      className={`${isRight ? "task-status-switch is-closed" : "task-status-switch"} ${className}`.trim()}
+      className={`task-status-switch ${isDone ? "is-closed" : ""} ${className}`.trim()}
       role="group"
       aria-label={ariaLabel}
     >
-      <span className={`${leftLabelClassName} ${!isRight ? "is-checked" : ""}`.trim()}>
-        {leftLabel}
-      </span>
-
       <button
         type="button"
         className={toggleClassName}
-        aria-pressed={isRight}
-        onClick={() => onChange(!isRight)}
+        role="switch"
+        aria-checked={isDone}
+        onClick={() => onChange(!isDone)}
       >
-        <span className={knobClassName} />
-      </button>
+        {/* Labels inside track */}
+        <span className="switch-labels" aria-hidden="true">
+          <span className="switch-label">Done</span>
+          <span className="switch-label">Due</span>
+        </span>
 
-      <span className={`${rightLabelClassName} ${isRight ? "is-checked" : ""}`.trim()}>
-        {rightLabel}
-      </span>
+        <span className={knobClassName} aria-hidden="true" />
+      </button>
     </div>
   );
 }

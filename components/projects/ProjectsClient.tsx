@@ -52,14 +52,12 @@ type Props = {
   projects: Project[];
   companyOptions: Option[];
   serviceOptions: Option[];
-  teamMemberOptions: Option[];
 };
 
 export default function ProjectsClient({
   projects: initialProjects,
   companyOptions,
   serviceOptions,
-  teamMemberOptions,
 }: Props) {
   const [projects, setProjects] = React.useState<Project[]>(initialProjects);
 
@@ -69,7 +67,6 @@ export default function ProjectsClient({
   const [budgetVal, setBudgetVal] = React.useState("all");
   const [serviceId, setServiceId] = React.useState("all");
   const [startKey, setStartKey] = React.useState<StartKey>("all");
-  const [teamMemberId, setTeamMemberId] = React.useState("all");
 
   const budgetOptions = React.useMemo(() => {
     const set = new Set<string>();
@@ -85,7 +82,6 @@ export default function ProjectsClient({
     setBudgetVal("all");
     setServiceId("all");
     setStartKey("all");
-    setTeamMemberId("all");
   }
 
   const filtered = React.useMemo(() => {
@@ -105,14 +101,8 @@ export default function ProjectsClient({
       list = list.filter((p) => inStartRange(p.start_date ?? null, startKey));
     }
 
-    if (teamMemberId !== "all") {
-      list = list.filter((p) =>
-        (p.team_user_ids ?? []).some((uid) => String(uid) === String(teamMemberId))
-      );
-    }
-
     return list;
-  }, [projects, budgetVal, serviceId, startKey, teamMemberId]);
+  }, [projects, budgetVal, serviceId, startKey]);
 
   // State for the create panel
   const [createPanelOpen, setCreatePanelOpen] = React.useState(false);
@@ -130,9 +120,6 @@ export default function ProjectsClient({
           serviceOptions={serviceOptions}
           startKey={startKey}
           onStartChange={setStartKey}
-          teamMemberId={teamMemberId}
-          onTeamMemberChange={setTeamMemberId}
-          teamMemberOptions={teamMemberOptions}
           onClear={clearFilters}
         />
         <button
@@ -151,8 +138,6 @@ export default function ProjectsClient({
       serviceId,
       serviceOptions,
       startKey,
-      teamMemberId,
-      teamMemberOptions,
     ]
   );
 
@@ -177,7 +162,6 @@ export default function ProjectsClient({
       <div className="page-grid" data-entity="project">
         {/* MAIN */}
         <div className="page-main">
-
           {/* READ-ONLY archive: no onPatchProject */}
           <ProjectsList projects={filtered} />
         </div>

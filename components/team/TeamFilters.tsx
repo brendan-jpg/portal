@@ -16,10 +16,6 @@ export default function TeamFilters({
   onRoleChange,
   roleOptions,
 
-  projectId,
-  onProjectChange,
-  projectOptions,
-
   onClear,
 }: {
   departmentId: string;
@@ -29,10 +25,6 @@ export default function TeamFilters({
   roleId: string;
   onRoleChange: (next: string) => void;
   roleOptions: Option[];
-
-  projectId: string;
-  onProjectChange: (next: string) => void;
-  projectOptions: Option[];
 
   onClear: () => void;
 }) {
@@ -50,14 +42,6 @@ export default function TeamFilters({
       ...roleOptions.map((o) => ({ value: o.id, label: o.label })),
     ],
     [roleOptions]
-  );
-
-  const projectFilterOptions: PmFilterOption<string>[] = React.useMemo(
-    () => [
-      { value: "all", label: "All" },
-      ...projectOptions.map((o) => ({ value: o.id, label: o.label })),
-    ],
-    [projectOptions]
   );
 
   return (
@@ -80,16 +64,6 @@ export default function TeamFilters({
         defaultValue="all"
         options={roleFilterOptions}
         onChange={onRoleChange}
-      />
-
-      <PmFilter
-        filterKey="project"
-        title="Project"
-        iconName="project"
-        value={projectId}
-        defaultValue="all"
-        options={projectFilterOptions}
-        onChange={onProjectChange}
       />
 
       <PmFiltersReset onReset={onClear} />

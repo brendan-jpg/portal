@@ -19,9 +19,6 @@ export type CreateTeamMemberInput = {
   department_id?: string | null;
   role_id?: string | null;
   
-  wage?: number | null;
-  salary?: number | null;
-  rev_share?: number | null;
 };
 
 const TEAM_SELECT = `
@@ -37,9 +34,6 @@ const TEAM_SELECT = `
   team_members (
     department_id,
     departments:department_id ( id, name ),
-    wage,
-    salary,
-    rev_share
   )
 `;
 
@@ -61,9 +55,6 @@ function mapRowToTeamMember(row: any): TeamMember {
     role_name: row.roles?.name ?? null,
     role_slug: row.roles?.slug ?? null,
 
-    wage: tm.wage ?? null,
-    salary: tm.salary ?? null,
-    rev_share: tm.rev_share ?? null,
 
     created_at: row.created_at,
     updated_at: row.updated_at,
@@ -133,9 +124,6 @@ export async function createTeamMember(input: CreateTeamMemberInput): Promise<Te
     const teamPayload = {
       profile_id: profileId,
       department_id: input.department_id ?? null,
-      wage: input.wage ?? null,
-      salary: input.salary ?? null,
-      rev_share: input.rev_share ?? null,
     };
 
     const { error: teamError } = await admin
@@ -179,9 +167,6 @@ export async function patchTeamMember(
 
   const teamAllowed: (keyof TeamMember)[] = [
     "department_id",
-    "wage",
-    "salary",
-    "rev_share",
   ];
 
   const profilePatch: any = {};

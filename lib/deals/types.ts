@@ -21,8 +21,7 @@ export type Deal = {
   created_at?: string;
   updated_at?: string;
 
-  signed_proposal_path?: string | null;
-signed_proposal_at?: string | null; 
+signed_proposal_path?: string | null;
 
   is_locked?: boolean | null;
   locked_at?: string | null;
@@ -34,10 +33,10 @@ signed_proposal_at?: string | null;
 };
 
 export type CreateDealInput = {
-  source_lead_id: null;
+
   company_name: string;
   stage?: DealStage | null;
-  source_entity_id?: string | null;
+
 
   service_category_id?: string | null;
   budget?: number | null;

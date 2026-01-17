@@ -1,7 +1,4 @@
-// ========================================
-// FILE PATH: components/profile/InlineProfileCardClient.tsx
-// ========================================
-
+// components/profile/InlineProfileCardClient.tsx
 "use client";
 
 import * as React from "react";
@@ -17,7 +14,6 @@ type Props = {
   roleOptions: Option[];
   canEdit: boolean;
   canEditRole: boolean;
-  canEditCompensation: boolean;
 };
 
 export default function InlineProfileCardClient({
@@ -26,7 +22,6 @@ export default function InlineProfileCardClient({
   roleOptions,
   canEdit,
   canEditRole,
-  canEditCompensation,
 }: Props) {
   const [profile, setProfile] = React.useState(initialProfile);
   const [isPending, startTransition] = React.useTransition();
@@ -58,7 +53,6 @@ export default function InlineProfileCardClient({
         roleOptions={roleOptions}
         canEdit={canEdit}
         canEditRole={canEditRole}
-        canEditCompensation={canEditCompensation}
         onPatchProfile={onPatchProfile}
         isSaving={isPending}
       />

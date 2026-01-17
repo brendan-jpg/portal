@@ -18,7 +18,7 @@ const ENTITY_CONFIG: Record<
   projects: { table: "projects", field: "display_name" },
   tasks: { table: "tasks", field: "name" },
   contacts: { table: "contacts", field: "display_name" },
-  leads: { table: "leads", field: "display_name" },
+
   
   // Special case: user_profiles uses profile_id as the lookup column
   team: { 
@@ -38,8 +38,6 @@ function sectionToEntity(section: string) {
       return "task";
     case "contacts":
       return "contact";
-    case "leads":
-      return "lead";
     case "team":
       return "team";
     default:

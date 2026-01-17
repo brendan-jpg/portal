@@ -5,36 +5,16 @@ import PmFilterBar from "@/components/filters/PmFilterBar";
 import PmFilter, { type PmFilterOption } from "@/components/filters/PmFilter";
 import PmFiltersReset from "@/components/filters/PmFiltersReset";
 
-export type StartKey =
-  | "all"
-  | "this_year"
-  | "this_month"
-  | "last_month"
-  | "start_asc"
-  | "start_desc";
-
-const START_OPTIONS: PmFilterOption<StartKey>[] = [
-  { value: "all", label: "All" },
-
-  // Range filters
-  { value: "this_month", label: "This month" },
-  { value: "last_month", label: "Last month" },
-  { value: "this_year", label: "This year" },
-
-  // Sorting options (started date)
-  { value: "start_asc", label: "Soonest" },
-  { value: "start_desc", label: "Latest" },
-];
+export type StartKey = "all" | "this_month" | "last_month" | "this_year";
 
 type Option = { id: string; label: string };
 
-function fmtBudgetLabel(v: string) {
-  if (!v || v === "all") return "All";
-  const cleaned = String(v).trim();
-  const n = Number(cleaned.replace(/[^0-9.-]/g, ""));
-  if (!Number.isFinite(n)) return cleaned;
-  return n.toLocaleString("en-US", { style: "currency", currency: "USD" });
-}
+const START_OPTIONS: PmFilterOption<StartKey>[] = [
+  { value: "all", label: "All time" },
+  { value: "this_month", label: "This month" },
+  { value: "last_month", label: "Last month" },
+  { value: "this_year", label: "This year" },
+];
 
 export default function ProjectFilters({
   budgetVal,
@@ -47,10 +27,6 @@ export default function ProjectFilters({
 
   startKey,
   onStartChange,
-
-  teamMemberId,
-  onTeamMemberChange,
-  teamMemberOptions,
 
   onClear,
 }: {
@@ -65,12 +41,22 @@ export default function ProjectFilters({
   startKey: StartKey;
   onStartChange: (next: StartKey) => void;
 
-  teamMemberId: string;
-  onTeamMemberChange: (next: string) => void;
-  teamMemberOptions: Option[];
-
   onClear: () => void;
 }) {
+  const budgetFilterOptions: PmFilterOption<string>[] = React.useMemo(
+    () => [
+      { value: "all", label: "All" },
+      ...budgetOptions.map((val) => {
+        const n = Number(val);
+        const label = Number.isFinite(n)
+          ? n.toLocaleString("en-US", { style: "currency", currency: "USD" })
+          : val;
+        return { value: val, label };
+      }),
+    ],
+    [budgetOptions]
+  );
+
   const serviceFilterOptions: PmFilterOption<string>[] = React.useMemo(
     () => [
       { value: "all", label: "All" },
@@ -79,33 +65,12 @@ export default function ProjectFilters({
     [serviceOptions]
   );
 
-  // Budget options now represent numeric budgets (often serialized as strings).
-  // Keep values as strings for URL/query stability, but display as currency.
-  const budgetFilterOptions: PmFilterOption<string>[] = React.useMemo(
-    () => [
-      { value: "all", label: "All" },
-      ...budgetOptions.map((b) => ({
-        value: b,
-        label: fmtBudgetLabel(b),
-      })),
-    ],
-    [budgetOptions]
-  );
-
-  const teamFilterOptions: PmFilterOption<string>[] = React.useMemo(
-    () => [
-      { value: "all", label: "All" },
-      ...teamMemberOptions.map((o) => ({ value: o.id, label: o.label })),
-    ],
-    [teamMemberOptions]
-  );
-
   return (
     <PmFilterBar>
       <PmFilter
         filterKey="budget"
         title="Budget"
-        iconName="budget"
+        iconName="status"
         value={budgetVal}
         defaultValue="all"
         options={budgetFilterOptions}
@@ -115,7 +80,7 @@ export default function ProjectFilters({
       <PmFilter
         filterKey="service"
         title="Service"
-        iconName="department"
+        iconName="status"
         value={serviceId}
         defaultValue="all"
         options={serviceFilterOptions}
@@ -124,22 +89,12 @@ export default function ProjectFilters({
 
       <PmFilter
         filterKey="start"
-        title="Started"
+        title="Start"
         iconName="date"
         value={startKey}
         defaultValue="all"
         options={START_OPTIONS}
         onChange={onStartChange}
-      />
-
-      <PmFilter
-        filterKey="team"
-        title="Team"
-        iconName="team"
-        value={teamMemberId}
-        defaultValue="all"
-        options={teamFilterOptions}
-        onChange={onTeamMemberChange}
       />
 
       <PmFiltersReset onReset={onClear} />

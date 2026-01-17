@@ -11,9 +11,6 @@ import { supabaseServer } from "@/lib/supabase/server";
 
 type TeamMemberPatch = {
   department_id?: string | null;
-  wage?: number | null;
-  salary?: number | null;
-  rev_share?: number | null;
 };
 
 async function patchTeamMemberByProfileId(profileId: string, patch: TeamMemberPatch) {
@@ -33,18 +30,12 @@ async function patchTeamMemberByProfileId(profileId: string, patch: TeamMemberPa
     // Create if we have anything meaningful to store
     const shouldCreate =
       patch.department_id !== undefined ||
-      patch.wage !== undefined ||
-      patch.salary !== undefined ||
-      patch.rev_share !== undefined;
 
     if (!shouldCreate) return { success: true as const };
 
     const { error: insErr } = await supabase.from("team_members").insert({
       profile_id: profileId,
       department_id: patch.department_id ?? null,
-      wage: patch.wage ?? null,
-      salary: patch.salary ?? null,
-      rev_share: patch.rev_share ?? null,
     });
 
     if (insErr) return { success: false as const, error: insErr.message };
@@ -124,22 +115,6 @@ export async function PATCH(
       tmPatch.department_id = body.department_id;
     }
 
-    // comp (founder only) -> TEAM MEMBERS NOW
-    if (
-      body.wage !== undefined ||
-      body.salary !== undefined ||
-      body.rev_share !== undefined
-    ) {
-      if (!isFounder) {
-        return NextResponse.json(
-          { error: "Only founders can update compensation" },
-          { status: 403 }
-        );
-      }
-      if (body.wage !== undefined) tmPatch.wage = body.wage;
-      if (body.salary !== undefined) tmPatch.salary = body.salary;
-      if (body.rev_share !== undefined) tmPatch.rev_share = body.rev_share;
-    }
 
     // 1) Update user_profiles if needed
     const hasProfileUpdates = Object.keys(updates).length > 0;
@@ -203,12 +178,6 @@ export async function GET(
     const isOwnProfile = viewer.authUserId === profile.auth_user_id;
     const isFounder = viewer.roleSlug?.toLowerCase() === "founder";
 
-    // Hide comp unless own or founder (only if these props exist on the returned object)
-    if (!isOwnProfile && !isFounder) {
-      (profile as any).wage = null;
-      (profile as any).salary = null;
-      (profile as any).rev_share = null;
-    }
 
     return NextResponse.json({ success: true, profile });
   } catch (error) {

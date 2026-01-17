@@ -95,31 +95,6 @@ export default function InlineTeamCard({
     },
   });
 
-  const wageDraft = useInlineDraft<string>({
-    value: member.wage == null ? "" : String(member.wage),
-    onCommit: async (next) => {
-      if (isCreate) return;
-      patch({ wage: normOptionalNumber(next) } as any);
-    },
-  });
-
-  const salaryDraft = useInlineDraft<string>({
-    value: member.salary == null ? "" : String(member.salary),
-    onCommit: async (next) => {
-      if (isCreate) return;
-      patch({ salary: normOptionalNumber(next) } as any);
-    },
-  });
-
-  const revShareDraft = useInlineDraft<string>({
-    value: member.rev_share == null ? "" : String(member.rev_share),
-    onCommit: async (next) => {
-      if (isCreate) return;
-      const n = normOptionalNumber(next);
-      patch({ rev_share: n } as any);
-    },
-  });
-
   return (
     <div className="card inline-team-card " data-post={member.id} data-mode={mode}>
       <div className="section-label">
@@ -208,58 +183,6 @@ export default function InlineTeamCard({
             options={roleOptions.map((o) => ({ value: o.id, label: o.label }))}
             placeholder="—"
             onChange={(next) => patch({ role_id: next })}
-          />
-        </div>
-
-        <div className="field">
-          <div className="label">Wage</div>
-          <input
-            className="input"
-            type="number"
-            value={isCreate ? (member.wage ?? "") : wageDraft.draft}
-            onChange={(e) => {
-              const v = e.target.value;
-              if (isCreate) patch({ wage: v === "" ? null : Number(v) } as any);
-              else wageDraft.setDraft(v);
-            }}
-            onFocus={isCreate ? undefined : wageDraft.bind.onFocus}
-            onBlur={isCreate ? undefined : wageDraft.bind.onBlur}
-            onKeyDown={isCreate ? undefined : wageDraft.bind.onKeyDown}
-          />
-        </div>
-
-        <div className="field">
-          <div className="label">Salary</div>
-          <input
-            className="input"
-            type="number"
-            value={isCreate ? (member.salary ?? "") : salaryDraft.draft}
-            onChange={(e) => {
-              const v = e.target.value;
-              if (isCreate) patch({ salary: v === "" ? null : Number(v) } as any);
-              else salaryDraft.setDraft(v);
-            }}
-            onFocus={isCreate ? undefined : salaryDraft.bind.onFocus}
-            onBlur={isCreate ? undefined : salaryDraft.bind.onBlur}
-            onKeyDown={isCreate ? undefined : salaryDraft.bind.onKeyDown}
-          />
-        </div>
-
-        <div className="field">
-          <div className="label">Rev share</div>
-          <input
-            className="input"
-            type="number"
-            step="0.01"
-            value={isCreate ? (member.rev_share ?? "") : revShareDraft.draft}
-            onChange={(e) => {
-              const v = e.target.value;
-              if (isCreate) patch({ rev_share: v === "" ? null : Number(v) } as any);
-              else revShareDraft.setDraft(v);
-            }}
-            onFocus={isCreate ? undefined : revShareDraft.bind.onFocus}
-            onBlur={isCreate ? undefined : revShareDraft.bind.onBlur}
-            onKeyDown={isCreate ? undefined : revShareDraft.bind.onKeyDown}
           />
         </div>
       </div>

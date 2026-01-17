@@ -1,18 +1,20 @@
 "use client";
 
 import * as React from "react";
-import { useInlineDraft } from "@/components/shared/useInlineDraft";
+import { useMemo, useState, useTransition } from "react";
 import Link from "next/link";
+
+import { useInlineDraft } from "@/components/shared/useInlineDraft";
 import Select from "@/components/ui/Select";
+
 import type { Deal } from "@/lib/deals/types";
 import type { DealStage } from "@/lib/deals/stages";
-import { getLatestSignedProposalDownload } from "@/lib/deals/deal-proposals/read-actions";
-import { DealAction } from "@/lib/deals/deal-actions/types";
+import type { DealAction } from "@/lib/deals/deal-actions/types";
 
+// ✅ NEW: file-based signed proposal download (company_files + storage signed URL)
+import { getLatestDealFileDownload } from "@/lib/files/read-actions";
 
 export type DealServiceOption = { id: string; label: string };
-
-
 
 export type DealActionDraft = {
   text: string;
@@ -209,7 +211,8 @@ function LockedDealSummary({
   const [pdf, setPdf] = React.useState<{
     signed_url: string | null;
     created_at: string | null;
-  }>({ signed_url: null, created_at: null });
+    filename: string | null;
+  }>({ signed_url: null, created_at: null, filename: null });
 
   const [loading, setLoading] = React.useState(false);
   const [err, setErr] = React.useState<string | null>(null);
@@ -224,9 +227,14 @@ function LockedDealSummary({
       setLoading(true);
       setErr(null);
       try {
-        const res = await getLatestSignedProposalDownload(deal.id);
+        // ✅ NEW: uses company_files + storage signed URL
+        const res = await getLatestDealFileDownload(deal.id, "proposal_signed");
         if (!alive) return;
-        setPdf({ signed_url: res.signed_url, created_at: res.created_at });
+        setPdf({
+          signed_url: res.signed_url,
+          created_at: res.created_at,
+          filename: res.filename ?? null,
+        });
       } catch (e: any) {
         if (!alive) return;
         setErr(e?.message ?? "Failed to load signed proposal.");
@@ -264,8 +272,7 @@ function LockedDealSummary({
       <div className="card__row__2">
         <div className="card__col__1">
           <div className="grid-2">
-            <div className="field">
-            </div>
+            <div className="field" />
           </div>
 
           <div className="grid-2" style={{ marginTop: 12 }}>
@@ -278,7 +285,10 @@ function LockedDealSummary({
 
             <div className="field">
               <span className="label">Signed proposal</span>
-              <div className="signed-proposal" style={{ display: "flex", alignItems: "center", gap: 10 }}>
+              <div
+                className="signed-proposal"
+                style={{ display: "flex", alignItems: "center", gap: 10 }}
+              >
                 {loading ? (
                   <span className="muted">Loading…</span>
                 ) : err ? (
@@ -325,18 +335,8 @@ export default function DealCard({
     return <LockedDealSummary deal={deal} serviceOptions={serviceOptions} />;
   }
 
-  /**
-   * ✅ IMPORTANT:
-   * In create mode we must initialize the draft from the provided `deal` prop,
-   * so CreateDealInline can prefill fields (e.g., from a Lead conversion).
-   */
   const [draft, setDraft] = React.useState<Deal>(() => deal);
 
-  /**
-   * Keep draft synced:
-   * - edit mode: selected deal changes
-   * - create mode: upstream `deal` prop changes (e.g., convert_lead changes)
-   */
   React.useEffect(() => {
     setDraft(deal);
   }, [deal]);
@@ -710,16 +710,6 @@ export default function DealCard({
               >
                 Next
               </button>
-            </div>
-
-            <div className="field proposal">
-              {!isCreate ? (
-                <Link className="link" href={`/deals/${deal.id}`}>
-                  Build Proposal
-                </Link>
-              ) : (
-                <span>Build Proposal</span>
-              )}
             </div>
           </div>
 

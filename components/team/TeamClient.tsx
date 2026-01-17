@@ -16,12 +16,10 @@ export default function TeamClient({
   team: initialTeam,
   departmentOptions,
   roleOptions,
-  projectOptions,
 }: {
   team: TeamMember[];
   departmentOptions: Option[];
   roleOptions: Option[];
-  projectOptions: Option[];
 }) {
   const [team, setTeam] = React.useState<TeamMember[]>(initialTeam);
   const [isPending, startTransition] = React.useTransition();
@@ -31,7 +29,6 @@ export default function TeamClient({
   // filters
   const [departmentId, setDepartmentId] = React.useState("all");
   const [roleId, setRoleId] = React.useState("all");
-  const [projectId, setProjectId] = React.useState("all");
 
   // selection
   const [selectedId, setSelectedId] = React.useState<string | null>(
@@ -54,14 +51,8 @@ export default function TeamClient({
       list = list.filter((t) => String(t.role_id ?? "") === String(roleId));
     }
 
-    if (projectId !== "all") {
-      list = list.filter((t) =>
-        (t.project_ids ?? []).map(String).includes(String(projectId))
-      );
-    }
-
     return list;
-  }, [team, departmentId, roleId, projectId]);
+  }, [team, departmentId, roleId]);
 
   // keep selection valid under filters/list changes
   React.useEffect(() => {
@@ -81,7 +72,6 @@ export default function TeamClient({
   function clearFilters() {
     setDepartmentId("all");
     setRoleId("all");
-    setProjectId("all");
   }
 
   function onMemberSelect(member: TeamMember) {
@@ -114,9 +104,6 @@ export default function TeamClient({
           roleId={roleId}
           onRoleChange={setRoleId}
           roleOptions={roleOptions}
-          projectId={projectId}
-          onProjectChange={setProjectId}
-          projectOptions={projectOptions}
           onClear={clearFilters}
         />
         <button
@@ -134,8 +121,6 @@ export default function TeamClient({
       departmentOptions,
       roleId,
       roleOptions,
-      projectId,
-      projectOptions,
     ]
   );
 

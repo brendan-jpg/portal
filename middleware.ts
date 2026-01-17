@@ -88,7 +88,6 @@ export const config = {
     "/post-sign-in",
     "/check-email",
     "/",
-    "/leads/:path*",
     "/deals/:path*",
     "/projects/:path*",
     "/tasks/:path*",
@@ -97,9 +96,6 @@ export const config = {
     "/team/:path*",
     "/profile", // ✅ Own profile page
     "/profile/:path*", // ✅ View other team member profiles
-    "/payroll/:path*",
-    "/revenue/:path*",
-    "/proposals/:path*",
     "/analytics/:path*",
   ],
 };

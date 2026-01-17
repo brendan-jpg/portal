@@ -28,12 +28,7 @@ function getRouteDropdown(pathname: string): DropdownKey {
   // Dashboard at root
   if (p === "/") return null;
 
-  // Accounting
-  if (p === "/payroll" || p.startsWith("/payroll/")) return "accounting";
-  if (p === "/revenue" || p.startsWith("/revenue/")) return "accounting";
-
   // Sales
-  if (p === "/leads" || p.startsWith("/leads/")) return "sales";
   if (p === "/deals" || p.startsWith("/deals/")) return "sales";
 
   return null;
@@ -137,21 +132,7 @@ export function LeftSidebarClient({ roleSlug }: Props) {
               <span className="sidebar-link-txt">Reports</span>
             </SidebarDropdownLink>
           </SidebarDropdown>
-          <SidebarDropdown
-            id="accounting"
-            label="Accounting"
-            open={openKey === "accounting"}
-            onToggle={handleToggle}
-            entity="base"
-          >
-            <SidebarDropdownLink href="/payroll">
-              <span className="sidebar-link-txt">Payroll</span>
-            </SidebarDropdownLink>
 
-            <SidebarDropdownLink href="/revenue">
-              <span className="sidebar-link-txt">Revenue</span>
-            </SidebarDropdownLink>
-          </SidebarDropdown>
 
           <SidebarDropdown
             id="sales"
@@ -160,13 +141,6 @@ export function LeftSidebarClient({ roleSlug }: Props) {
             onToggle={handleToggle}
             entity="base"
           >
-            <SidebarDropdownLink href="/leads">
-              <span className="sidebar-link-txt">Leads</span>
-            </SidebarDropdownLink>
-
-            <SidebarDropdownLink href="/leads/import">
-              <span className="sidebar-link-txt">Import</span>
-            </SidebarDropdownLink>
 
             <SidebarDropdownLink href="/deals">
               <span className="sidebar-link-txt">Deals</span>

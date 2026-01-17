@@ -11,25 +11,26 @@ type Props = {
   project: Project;
   companyOptions: Option[];
   serviceCategoryOptions: Option[];
+
+  // ✅ NEW
+  onOpenDeliverables?: () => void;
 };
 
 export default function InlineProjectCardClient({
-  project: initialProject,
+  project,
   companyOptions,
   serviceCategoryOptions,
+  onOpenDeliverables,
 }: Props) {
-  const [project, setProject] = React.useState(initialProject);
   const [isPending, startTransition] = React.useTransition();
 
   function onPatchProject(projectId: string, patch: Partial<Project>) {
-    // optimistic update
-    setProject((prev) => ({ ...prev, ...patch }));
-
     startTransition(async () => {
-      const updated = await patchProject(projectId, patch);
-
-      // merge so we keep label fields already present from the server query
-      setProject((prev) => ({ ...prev, ...updated }));
+      try {
+        await patchProject(projectId, patch);
+      } catch (e) {
+        console.error(e);
+      }
     });
   }
 
@@ -40,6 +41,7 @@ export default function InlineProjectCardClient({
         companyOptions={companyOptions}
         serviceCategoryOptions={serviceCategoryOptions}
         onPatchProject={onPatchProject}
+        onOpenDeliverables={onOpenDeliverables}
       />
     </div>
   );

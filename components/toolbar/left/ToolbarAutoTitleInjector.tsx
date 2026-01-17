@@ -33,8 +33,6 @@ function sectionToEntity(section: string): Entity {
       return "task";
     case "team":
       return "team";
-    case "leads":
-      return "lead";
     default:
       return "base";
   }
@@ -53,7 +51,6 @@ function defaultForPath(pathname: string): Resolved {
     projects: "Projects",
     tasks: "Tasks",
     team: "Team",
-    leads: "Leads",
     notifications: "Notifications",
     settings: "Settings",
   };

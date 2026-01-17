@@ -14,14 +14,8 @@ export type TeamMember = {
   department_id?: string | null;
   department_name?: string | null;
 
-  wage?: number | null;
-  salary?: number | null;
-  rev_share?: number | null;
-
   created_at?: string;
   updated_at?: string;
-
-  project_ids?: string[];
 
   // UI-only helpers
   href?: string | null;

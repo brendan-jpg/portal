@@ -1,9 +1,6 @@
 import { notFound } from "next/navigation";
 
-import InlineProjectCardClient from "../../../../components/projects/InlineProjectCardClient";
-import ReportPdfUpload from "@/components/reports/ReportPdfUpload";
-import ReportVideoUpload from "@/components/reports/ReportVideoUpload";
-import GenerateReportPdfButton from "@/components/reports/GenerateReportPdfButton";
+import ProjectTasksPageClient from "@/components/projects/ProjectTasksPageClient";
 
 import {
   getProjectById,
@@ -17,63 +14,65 @@ import {
   getOwnerOptions,
   getTaskTypeOptions,
   getSectionsByProjectId,
+  getTaskGroupOptions,
 } from "@/lib/tasks/queries";
 
-import ProjectTasksPageClient from "../../../../components/projects/ProjectTasksPageClient";
-import { supabaseServer } from "@/lib/supabase/server";
+import {
+  getDeliverablesByProjectId,
+  getDeliverableGroupsByProjectId,
+} from "@/lib/deliverables/queries";
+
+import { getLatestCycleForProject, getReportVideoUrlForCycle } from "@/lib/cycles/queries";
+
 import { getViewerContext } from "@/lib/auth/getViewerContext";
 
-type Props = { params: Promise<{ id?: string }> };
-
-export default async function ProjectPage({ params }: Props) {
-  const { id } = await params;
-  if (!id || id === "undefined") notFound();
+export default async function ProjectIdPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id: projectId } = await params;
 
   const viewer = await getViewerContext();
 
-  const [
-    project,
-    companyOptions,
-    serviceCategoryOptions,
-    tasks,
-    sections,
-    projectOptions,
-    ownerOptions,
-    taskTypeOptions,
-  ] = await Promise.all([
-    getProjectById(id),
-    getCompanyOptions(),
-    getServiceCategoryOptions(),
-    getTasksByProjectId(id),
-    getSectionsByProjectId(id),
-    getProjectOptions(),
-    getOwnerOptions(),
-    getTaskTypeOptions(),
-  ]);
+  const project = await getProjectById(projectId);
+  if (!project) return notFound();
 
-  // ✅ Fetch the latest cycle AND its current video URL
-  const supabase = await supabaseServer();
-  const { data: latestCycle } = await supabase
-    .from("project_cycles")
-    .select(`
-      id,
-      company_id,
-      project_id,
-      cycle_index,
-      report:reports!cycle_id (
-        video_url
-      )
-    `)
-    .eq("project_id", id)
-    .order("cycle_index", { ascending: false })
-    .limit(1)
-    .single();
+  const companyOptions = await getCompanyOptions();
+  const serviceCategoryOptions = await getServiceCategoryOptions();
 
-  // Extract current video URL from the joined report data
-  const currentVideoUrl = (latestCycle as any)?.report?.video_url ?? null;
+  // tasks (existing)
+  const tasksRes: any = await getTasksByProjectId(projectId);
 
-  const openTasks = tasks.filter((t) => !t.completed);
-  const closedTasks = tasks.filter((t) => Boolean(t.completed));
+  const allTasks =
+    Array.isArray(tasksRes)
+      ? tasksRes
+      : Array.isArray(tasksRes?.tasks)
+      ? tasksRes.tasks
+      : Array.isArray(tasksRes?.openTasks) || Array.isArray(tasksRes?.closedTasks)
+      ? [...(tasksRes.openTasks ?? []), ...(tasksRes.closedTasks ?? [])]
+      : [];
+
+  const openTasks = allTasks.filter((t: any) => !Boolean(t?.completed));
+  const closedTasks = allTasks.filter((t: any) => Boolean(t?.completed));
+
+  const sections = await getSectionsByProjectId(projectId);
+  const projectOptions = await getProjectOptions();
+  const ownerOptions = await getOwnerOptions();
+
+  // ✅ options (existing global taxonomy)
+  const taskTypeOptions = await getTaskTypeOptions(); // label must already be task_types.name
+  const taskGroupOptions = await getTaskGroupOptions(); // ✅ ALL groups, used for picker labels
+
+  // deliverables (items)
+  const deliverables = await getDeliverablesByProjectId(projectId);
+
+  // ✅ deliverables builder groups (persisted)
+  const deliverableGroups = await getDeliverableGroupsByProjectId(projectId);
+
+  // cycle
+  const latestCycle = await getLatestCycleForProject(projectId);
+  const currentVideoUrl = latestCycle ? await getReportVideoUrlForCycle(latestCycle.id) : null;
 
   return (
     <ProjectTasksPageClient
@@ -86,8 +85,11 @@ export default async function ProjectPage({ params }: Props) {
       projectOptions={projectOptions}
       ownerOptions={ownerOptions}
       taskTypeOptions={taskTypeOptions}
+      taskGroupOptions={taskGroupOptions}
+      deliverables={deliverables ?? []}
+      deliverableGroups={deliverableGroups ?? []}
       roleSlug={viewer?.roleSlug ?? null}
-      latestCycle={latestCycle}
+      latestCycle={latestCycle ?? null}
       currentVideoUrl={currentVideoUrl}
     />
   );

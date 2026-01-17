@@ -171,6 +171,40 @@ export async function getTaskTypeOptions(): Promise<Option[]> {
   }));
 }
 
+export async function getTaskGroupOptionsByIds(ids: string[]) {
+  const supabase = await supabaseServer();
+
+  const uniq = Array.from(new Set(ids.filter(Boolean)));
+  if (!uniq.length) return [];
+
+  const { data, error } = await supabase
+    .from("task_groups")
+    .select("id, name")
+    .in("id", uniq)
+    .order("name", { ascending: true });
+
+  if (error) throw new Error(error.message);
+
+  return (data ?? []).map((g) => ({ id: g.id, label: g.name }));
+}
+
+export async function getTaskGroupOptions() {
+  const supabase = await supabaseServer();
+
+  const { data, error } = await supabase
+    .from("task_groups")
+    .select("id, name")
+    .order("name", { ascending: true });
+
+  if (error) throw new Error(error.message);
+
+  return (data ?? []).map((g) => ({ id: g.id, label: g.name }));
+}
+
+
+
+
+
 /**
  * Owner options (assignees) – using your user_profiles table.
  * (auth_user_id must exist for assignment to work)

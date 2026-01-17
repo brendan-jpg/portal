@@ -16,6 +16,9 @@ type Props = {
   // edit mode
   onPatchProject?: (projectId: string, patch: Partial<Project>) => void;
 
+  // ✅ NEW: open deliverables rail/module
+  onOpenDeliverables?: () => void;
+
   // create mode
   mode?: Mode;
   onDraftChange?: (patch: Partial<Project>) => void;
@@ -71,18 +74,16 @@ export default function InlineProjectCard({
   companyOptions,
   serviceCategoryOptions,
   onPatchProject,
+  onOpenDeliverables,
   mode = "edit",
   onDraftChange,
   onCreate,
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  onCancel,
 }: Props) {
   const isCreate = mode === "create";
   const isView = mode === "view";
-  const canEdit = !isView && (isCreate || typeof onPatchProject === "function");
+  const canEdit = !isView;
 
   function patch(p: Partial<Project>) {
-    if (!canEdit) return;
     if (isCreate) return onDraftChange?.(p);
     return onPatchProject?.(project.id, p);
   }
@@ -92,7 +93,7 @@ export default function InlineProjectCard({
    * In create mode we keep using patch() directly (draft wiring).
    */
   const budgetDraft = useInlineDraft<string>({
-    value: String(project.budget ?? ""),
+    value: String((project as any).budget ?? ""),
     onCommit: async (next) => {
       if (!canEdit) return;
       if (isCreate) return;
@@ -108,7 +109,6 @@ export default function InlineProjectCard({
       data-mode={mode}
       aria-readonly={isView ? true : undefined}
     >
-
       <div className="card__row__1">
         {/* Company */}
         <div className="field">
@@ -116,17 +116,16 @@ export default function InlineProjectCard({
 
           {isView ? (
             <div className="input input--static">
-              {labelFor(companyOptions, project.company_id ?? null)}
+              {labelFor(companyOptions, (project as any).company_id)}
             </div>
           ) : (
             <Select
-              value={project.company_id ?? null}
-              options={companyOptions.map((o) => ({
+              value={String((project as any).company_id ?? "")}
+              options={(companyOptions ?? []).map((o) => ({
                 value: o.id,
                 label: o.label,
               }))}
-              placeholder="—"
-              onChange={(next) => patch({ company_id: next })}
+              onChange={(next) => patch({ company_id: next || null } as any)}
             />
           )}
         </div>
@@ -137,20 +136,16 @@ export default function InlineProjectCard({
 
           {isView ? (
             <div className="input input--static">
-              {labelFor(
-                serviceCategoryOptions,
-                project.service_category_id ?? null
-              )}
+              {labelFor(serviceCategoryOptions, (project as any).service_category_id)}
             </div>
           ) : (
             <Select
-              value={project.service_category_id ?? null}
-              options={serviceCategoryOptions.map((o) => ({
+              value={String((project as any).service_category_id ?? "")}
+              options={(serviceCategoryOptions ?? []).map((o) => ({
                 value: o.id,
                 label: o.label,
               }))}
-              placeholder="—"
-              onChange={(next) => patch({ service_category_id: next })}
+              onChange={(next) => patch({ service_category_id: next || null } as any)}
             />
           )}
         </div>
@@ -160,14 +155,14 @@ export default function InlineProjectCard({
           <div className="label">Budget</div>
 
           {isView ? (
-            <div className="input input--static">{fmtMoney(project.budget)}</div>
+            <div className="input input--static">{fmtMoney((project as any).budget)}</div>
           ) : (
             <input
               className="input"
               type="text"
               inputMode="decimal"
               placeholder="e.g. 2500"
-              value={isCreate ? String(project.budget ?? "") : budgetDraft.draft}
+              value={isCreate ? String((project as any).budget ?? "") : budgetDraft.draft}
               onChange={(e) => {
                 const v = e.target.value;
                 if (isCreate) {
@@ -189,20 +184,19 @@ export default function InlineProjectCard({
           <div className="label">Date started</div>
 
           {isView ? (
-            <div className="input input--static">
-              {fmtDateLabel(project.start_date)}
-            </div>
+            <div className="input input--static">{fmtDateLabel((project as any).start_date)}</div>
           ) : (
             <input
-              className="input input--static"
+              className="input"
               type="date"
-              value={toDateInputValue(project.start_date)}
-              onChange={(e) => patch({ start_date: e.target.value || null })}
+              value={toDateInputValue((project as any).start_date)}
+              onChange={(e) => patch({ start_date: e.target.value || null } as any)}
             />
           )}
         </div>
       </div>
 
+      {/* ✅ footer */}
       {isCreate ? (
         <div className="__footer">
           <div className="__footer__right">
@@ -211,7 +205,22 @@ export default function InlineProjectCard({
             </button>
           </div>
         </div>
-      ) : null}
+      ) : (
+        <div className="__footer">
+          <div className="__footer__left">
+            {onOpenDeliverables ? (
+              <button
+                type="button"
+                className="link"
+                onClick={onOpenDeliverables}
+                style={{ padding: 0, background: "none", border: "none", cursor: "pointer" }}
+              >
+                View / edit deliverables
+              </button>
+            ) : null}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

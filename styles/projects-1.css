@@ -48,3 +48,135 @@ width: 100%;
 .project-card .card__title_kicker {
   color: var(--accent);
 }
+
+.del-group-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pad-l)
+}
+
+.del-group-title {
+  display: flex;
+  flex-direction: row;
+    justify-content: space-between;
+  align-items: center;
+}
+
+.del-group-title__btns {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--gap-l);
+}
+
+
+.del-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-l);
+  padding-left: 8px;
+}
+
+.del-group-head {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 3px;
+  border-bottom: 1px solid var(--text-muted);
+}
+
+.del-group-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+  padding-left: 12px;
+}
+
+.del-group-body__list {
+  display: flex;
+  flex-direction: column;
+  justify-content: start;
+  gap: var(--gap-l);
+}
+
+.del-group-body__list__item {
+  display: flex;
+  flex-direction: row;
+  justify-content: start;
+  gap: var(--gap-l);
+}
+
+.row-item {
+  border: none;
+  font: inherit;
+  font-family: inherit;
+  background-color: transparent;
+  color: var(--text);
+  font-size: var(--fs-body);
+  width: fit-content;
+  padding-left: 0px;
+  border-bottom: 1px dashed var(--text-muted);
+}
+
+.del-group-body__btn {
+  width: fit-content;
+}
+
+
+.module-tile {
+    display: flex;
+  flex-direction: column;
+  padding: var(--pad-m);
+  border: 1px solid var(--text-muted);
+  border-radius: var(--radius-s);
+  background-color: var(--surface-2);
+}
+
+
+.icon-btn {
+  display: flex;
+  align-items: center;
+  padding: 4px;
+  border-radius: var(--radius-s);
+  background: none;
+  border: 1px solid var(--accent);
+  cursor: pointer;
+  height: fit-content;
+}
+
+.icon-btn svg {
+  display: flex;
+  height: 12px;
+  width: 12px;
+  color: var(--text);
+}
+
+.icon-btn.danger {
+  display: flex;
+  align-items: center;
+  padding: 4px;
+  border-radius: var(--radius-s);
+  background: none;
+  border: 1px solid var(--danger);
+  cursor: pointer;
+}
+
+.icon-btn.danger svg {
+  display: flex;
+  height: 12px;
+  width: 12px;
+  color: var(--text);
+}
+
+.icon-btn:hover {
+  background: var(--surface-2);
+}
+
+.icon-btn:hover svg {
+  color: var(--accent);
+}
+
+.icon-btn.danger:hover svg {
+  color: var(--danger);
+}

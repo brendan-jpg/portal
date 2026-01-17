@@ -3,7 +3,7 @@
 import * as React from "react";
 import Icon from "@/components/ui/icons";
 
-export type Entity = "company" | "contact" | "project" | "task" | "team" | "lead" | "base";
+export type Entity = "company" | "contact" | "project" | "task" | "team" | "base";
 
 const ENTITY_ICON: Record<Entity, React.ComponentProps<typeof Icon>["name"]> = {
   company: "company",
@@ -11,7 +11,6 @@ const ENTITY_ICON: Record<Entity, React.ComponentProps<typeof Icon>["name"]> = {
   project: "project",
   task: "task",
   team: "team",
-  lead: "contact",
   base: "status",
 };
 

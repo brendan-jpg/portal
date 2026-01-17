@@ -334,7 +334,9 @@ input.completed[type="checkbox"]:disabled {
 }
 
 .module-task-card__row__3 {
-
+  display: grid;
+  grid-template-columns: 1fr 6fr 1fr;
+  gap: var(--gap);
 }
 
 

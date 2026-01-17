@@ -23,7 +23,6 @@ const EMPTY_DRAFT: Project = {
   service_category_name: null,
   start_date: null,
   budget: null,
-  team_user_ids: [],
 };
 
 function emptyToNull(v: unknown) {

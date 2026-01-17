@@ -13,6 +13,16 @@
   text-decoration: underline;
 }
 
+.field-horz {
+  display: flex;
+  flex-direction: row;
+  gap: var(--gap);
+  position: relative;
+  align-items: center;
+  justify-content: center;
+  padding-top: 14px;
+}
+
 .label {
   display: flex;
   font-size: var(--fs-body-sm);
@@ -223,38 +233,23 @@ input[type="date"]::-webkit-calendar-picker-indicator {
   pointer-events: none;
 }
 
-/* =========================================================
-   Switch
-========================================================= */
+
 .task-status-switch {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
   cursor: pointer;
   user-select: none;
-  padding-inline: 0.5rem;
   border: none;
   background: transparent;
 }
 
-.task-status-switch .switch-label {
-  font-size: var(--fs-body);
-  font-weight: 600;
-  opacity: 0.55;
-  color: rgba(255, 255, 255, 0.55);
-  transition: opacity 0.15s ease, color 0.15s ease;
-}
-
-.task-status-switch .switch-label.is-checked {
-  opacity: 1;
-  color: var(--accent);
-}
-
+/* Track / button */
 .task-status-switch .switch-toggle {
   position: relative;
-  width: 46px;
-  height: 26px;
-  padding: 0;
+
+  width: 80px;
+  height: 28px;
+  padding: 10px;
 
   border-radius: 999px;
   border: 1px solid rgba(255, 255, 255, 0.18);
@@ -273,27 +268,60 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 .task-status-switch.is-closed .switch-toggle {
   background: color-mix(in srgb, var(--accent) 16%, rgba(0, 0, 0, 0.3));
   border-color: color-mix(in srgb, var(--accent) 45%, rgba(255, 255, 255, 0.2));
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 18%, transparent);
 }
+
+/* Labels container INSIDE the track */
+.task-status-switch .switch-labels {
+  position: absolute;
+  inset: 0;
+
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  text-align: center;
+
+  pointer-events: none;
+
+
+  z-index: 3;
+}
+
+/* Label base */
+.task-status-switch .switch-label {
+  font-size: var(--fs-body-sm);
+  font-weight: 600;
+
+  color: var(--text);
+  transition: opacity 0.15s ease, color 0.15s ease;
+  padding-left: 6px;
+  padding-right: 6px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+
 
 .task-status-switch .switch-knob {
   position: absolute;
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
+  width: calc(50% - 8px);
+  height: calc(100% - 8px);
+  border-radius: 999px;
   left: 4px;
+  top: 4px;
 
-  background: rgba(255, 255, 255, 0.08);
+  background: var(--surface-3);
   box-shadow: 0 10px 18px rgba(0, 0, 0, 0.35);
 
   transition: left 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+  z-index: 5; /* below labels */
 }
 
 .task-status-switch.is-closed .switch-knob {
-  left: calc(100% - 4px - 18px);
-  background: var(--accent);
-  box-shadow: 0 10px 18px rgb(from var(--accent) r g b / 35%);
+  left: calc(50% + 4px);
 }
+
+
 
 /* =========================================================
    @mention dropdown overlay (keep behavior, match theme)

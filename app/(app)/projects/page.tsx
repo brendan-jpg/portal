@@ -22,7 +22,7 @@ export default async function ProjectsPage() {
   }
 
   // ✅ Internal/founder route (your existing page, unchanged)
-  const { projects, companyOptions, serviceOptions, teamMemberOptions } =
+  const { projects, companyOptions, serviceOptions } =
     await getProjectsPageData();
 
   return (
@@ -30,7 +30,6 @@ export default async function ProjectsPage() {
       projects={projects}
       companyOptions={companyOptions}
       serviceOptions={serviceOptions}
-      teamMemberOptions={teamMemberOptions}
     />
   );
 }

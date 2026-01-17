@@ -1,7 +1,6 @@
 // app/(app)/page.tsx
 import * as React from "react";
 import { redirect } from "next/navigation";
-import FounderDashboard from "@/components/dashboard/layouts/FounderDashboard";
 import ClientDashboard from "@/components/dashboard/layouts/ClientDashboard";
 import { getViewerContext } from "@/lib/auth/getViewerContext";
 
@@ -21,6 +20,4 @@ export default async function DashboardPage() {
 
     return <ClientDashboard companyIds={viewer.companyIds} />;
   }
-
-  return <FounderDashboard />;
 }

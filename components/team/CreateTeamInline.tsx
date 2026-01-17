@@ -20,9 +20,6 @@ const EMPTY_DRAFT: TeamMember = {
   display_name: null,
   department_id: null,
   role_id: null,
-  wage: null,
-  salary: null,
-  rev_share: null,
 };
 
 export default function CreateTeamInline({
@@ -60,9 +57,6 @@ export default function CreateTeamInline({
       display_name: (draft.display_name ?? "").trim() || null,
       department_id: draft.department_id ?? null,
       role_id: draft.role_id ?? null,
-      wage: draft.wage ?? null,
-      salary: draft.salary ?? null,
-      rev_share: draft.rev_share ?? null,
       email_confirm: true
     };
 

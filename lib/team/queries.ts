@@ -16,10 +16,7 @@ const TEAM_SELECT = `
   updated_at,
   team_members!inner (
     department_id,
-    departments:department_id ( id, name ),
-    wage,
-    salary,
-    rev_share
+    departments:department_id ( id, name )
   )
 `;
 
@@ -41,14 +38,8 @@ function mapRowToTeamMember(row: any): TeamMember {
     department_id: tm.department_id ?? null,
     department_name: tm.departments?.name ?? null,
     
-    wage: tm.wage ?? null,
-    salary: tm.salary ?? null,
-    rev_share: tm.rev_share ?? null,
-    
     created_at: row.created_at,
     updated_at: row.updated_at,
-    
-    project_ids: Array.isArray((row as any).project_ids) ? (row as any).project_ids : undefined,
   } as TeamMember;
 }
 
@@ -69,7 +60,7 @@ export async function getTeamMembers(): Promise<TeamMember[]> {
 export async function getTeamPageData() {
   const supabase = await supabaseServer();
 
-  const [teamRes, deptRes, roleRes, projectRes, linkRes] = await Promise.all([
+  const [teamRes, deptRes, roleRes] = await Promise.all([
     supabase
       .from("user_profiles")
       .select(TEAM_SELECT)
@@ -83,36 +74,13 @@ export async function getTeamPageData() {
       .select(`id, name`)
       .neq("name", CLIENT_ROLE_NAME)
       .order("name"),
-
-    supabase.from("projects").select(`id, display_name`).order("created_at"),
-    supabase.from("project_employees").select(`project_id, user_id`),
   ]);
 
   if (teamRes.error) throw new Error(teamRes.error.message);
   if (deptRes.error) throw new Error(deptRes.error.message);
   if (roleRes.error) throw new Error(roleRes.error.message);
-  if (projectRes.error) throw new Error(projectRes.error.message);
-  if (linkRes.error) throw new Error(linkRes.error.message);
 
-  // map user → project ids
-  const projectsByUser = new Map<string, string[]>();
-  for (const row of linkRes.data ?? []) {
-    if (!row.user_id || !row.project_id) continue;
-    const uid = String(row.user_id);
-    const arr = projectsByUser.get(uid) ?? [];
-    arr.push(String(row.project_id));
-    projectsByUser.set(uid, arr);
-  }
-
-  const team = (teamRes.data ?? []).map((row: any) => {
-    const member = mapRowToTeamMember(row);
-    return {
-      ...member,
-      project_ids: row.auth_user_id
-        ? projectsByUser.get(String(row.auth_user_id)) ?? []
-        : [],
-    };
-  });
+  const team = (teamRes.data ?? []).map(mapRowToTeamMember);
 
   return {
     team,
@@ -123,10 +91,6 @@ export async function getTeamPageData() {
     roleOptions: (roleRes.data ?? []).map((r: any) => ({
       id: r.id,
       label: r.name,
-    })),
-    projectOptions: (projectRes.data ?? []).map((p: any) => ({
-      id: p.id,
-      label: p.display_name ?? p.id,
     })),
   };
 }
