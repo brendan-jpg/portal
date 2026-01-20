@@ -28,8 +28,7 @@ async function patchTeamMemberByProfileId(profileId: string, patch: TeamMemberPa
 
   if (!existing) {
     // Create if we have anything meaningful to store
-    const shouldCreate =
-      patch.department_id !== undefined ||
+    const shouldCreate = patch.department_id !== undefined;
 
     if (!shouldCreate) return { success: true as const };
 
@@ -42,10 +41,16 @@ async function patchTeamMemberByProfileId(profileId: string, patch: TeamMemberPa
     return { success: true as const };
   }
 
+  // Nothing to update
+  if (Object.keys(patch).length === 0) {
+    return { success: true as const };
+  }
+
   const { error: updErr } = await supabase
     .from("team_members")
     .update(patch)
     .eq("profile_id", profileId);
+
 
   if (updErr) return { success: false as const, error: updErr.message };
   return { success: true as const };
