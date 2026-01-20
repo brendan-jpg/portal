@@ -95,8 +95,6 @@ export default async function CurrentUserProfilePage() {
         <div className="section-grid">
           <InlineProfileCardClient
             profile={profile}
-            // InlineProfileCardClient currently expects options arrays.
-            // Provide them from the canonical lists.
             departmentOptions={departments.map((d) => ({
               id: d.id,
               label: d.name,
@@ -104,8 +102,6 @@ export default async function CurrentUserProfilePage() {
             roleOptions={roles.map((r) => ({ id: r.id, label: r.name }))}
             canEdit={canEdit}
             canEditRole={canEditRole}
-            // department/comp edit is now team_members; keep false here unless your component supports it
-            canEditCompensation={isFounder}
           />
         </div>
       </div>

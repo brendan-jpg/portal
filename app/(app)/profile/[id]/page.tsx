@@ -56,8 +56,6 @@ export default async function ProfilePageRoute({ params }: PageProps) {
   const canEdit = isOwnProfile || isFounder;
   const canEditRole = isFounder;
 
-  // Compensation + department are now team_members; founders can edit, others cannot
-  const canEditCompensation = isFounder;
 
   return (
     <div className="page-grid" data-entity="profile" data-id={id}>
@@ -70,7 +68,6 @@ export default async function ProfilePageRoute({ params }: PageProps) {
             roleOptions={roles.map((r) => ({ id: r.id, label: r.name }))}
             canEdit={canEdit}
             canEditRole={canEditRole}
-            canEditCompensation={canEditCompensation}
           />
         </div>
       </div>
