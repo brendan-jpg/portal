@@ -11,6 +11,10 @@ type Props = {
   value: boolean;
   onChange: (next: boolean) => void;
 
+  // ✅ Accept these so callers can pass them (even if this switch ignores them)
+  leftLabel?: string;
+  rightLabel?: string;
+
   ariaLabel?: string;
   className?: string;
 
@@ -21,6 +25,11 @@ type Props = {
 export default function Switch({
   value,
   onChange,
+
+  // ✅ Destructure to avoid "unused prop" warnings at the call site; we just ignore them here.
+  leftLabel: _leftLabel,
+  rightLabel: _rightLabel,
+
   ariaLabel = "Toggle due / done",
   className = "",
   toggleClassName = "switch-toggle",
