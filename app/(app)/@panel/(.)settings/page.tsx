@@ -91,14 +91,6 @@ export default function SettingsPanel() {
               <div className="panel-setting-label">Theme</div>
               <div className="muted">Light / Dark mode</div>
             </div>
-
-            <Switch
-              value={darkMode}
-              onChange={(val) => setTheme(val ? "dark" : "light")}
-              leftLabel="Light"
-              rightLabel="Dark"
-              ariaLabel="Theme toggle"
-            />
           </div>
 
           {/* Background pattern */}
