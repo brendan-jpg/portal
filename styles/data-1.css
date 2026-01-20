@@ -30,14 +30,6 @@
 }
 
 /* ---------------------------------------------------------
-   Tasteful hover behavior
---------------------------------------------------------- */
-[data-entity] a:hover,
-[data-entity] button:hover {
-  color: var(--accent);
-}
-
-/* ---------------------------------------------------------
    Sidebar active state overrides (explicit, no indirection)
 --------------------------------------------------------- */
 .sidebar-link[aria-current="page"],

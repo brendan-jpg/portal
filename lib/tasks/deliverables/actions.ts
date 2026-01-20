@@ -8,50 +8,152 @@ function clean(v: string | null | undefined) {
   return s.length ? s : null;
 }
 
-export async function createTaskDeliverable(input: {
-  taskId: string;
-  label?: string | null;
-  url: string;
-}) {
+/**
+ * Extract http(s) URLs from freeform text.
+ * - Preserves first-seen order
+ * - Dedupe
+ * - Strips common trailing punctuation from markdown/parentheses
+ */
+function extractUrls(raw: string): string[] {
+  const out: string[] = [];
+  const seen = new Set<string>();
+
+  const re = /(https?:\/\/[^\s"'<>]+)/g;
+  const matches = raw.match(re) ?? [];
+
+  for (let u of matches) {
+    u = u.trim().replace(/[\]\)\}\>\.,;:!]+$/g, "");
+    if (!u) continue;
+    if (seen.has(u)) continue;
+    seen.add(u);
+    out.push(u);
+  }
+
+  return out;
+}
+
+async function getTaskLinks(taskId: string): Promise<{ links: string[]; raw: string | null }> {
   const supabase = await supabaseServer();
 
-  const task_id = input.taskId;
-  const label = clean(input.label);
+  const { data, error } = await supabase
+    .from("tasks")
+    .select("work_completed_links, work_completed_raw")
+    .eq("id", taskId)
+    .single();
+
+  if (error) throw new Error(error.message);
+
+  return {
+    links: (data?.work_completed_links as string[] | null) ?? [],
+    raw: (data?.work_completed_raw as string | null) ?? null,
+  };
+}
+
+/**
+ * Append a single link to tasks.work_completed_links (deduped).
+ * Also appends to work_completed_raw (best-effort) to keep a human-readable trail.
+ */
+export async function addWorkCompletedLink(input: { taskId: string; url: string }) {
+  const taskId = input.taskId;
   const url = clean(input.url);
 
   if (!url) throw new Error("URL is required.");
 
+  const supabase = await supabaseServer();
+
+  const { links, raw } = await getTaskLinks(taskId);
+
+  const nextLinks = Array.from(new Set([...links, url]));
+
+  const nextRaw = (() => {
+    // Keep raw mostly as a textarea-friendly list
+    const current = (raw ?? "").trim();
+    if (!current) return url;
+    // Avoid duplicating in raw if already present
+    return current.includes(url) ? current : `${current}\n${url}`;
+  })();
+
   const { data, error } = await supabase
-    .from("task_deliverables")
-    .insert({ task_id, label, url })
-    .select("id, task_id, label, url, created_at")
+    .from("tasks")
+    .update({
+      work_completed_links: nextLinks,
+      work_completed_raw: nextRaw,
+    })
+    .eq("id", taskId)
+    .select("id, work_completed_links, work_completed_raw, updated_at")
     .single();
 
   if (error) throw new Error(error.message);
   return data;
 }
 
-export async function deleteTaskDeliverable(deliverableId: string) {
+/**
+ * Replace tasks.work_completed_links from a big paste.
+ * - parses URLs from rawText
+ * - stores rawText as work_completed_raw (exact)
+ * - stores extracted URLs as work_completed_links (deduped, ordered)
+ */
+export async function setWorkCompletedLinksFromPaste(input: { taskId: string; rawText: string }) {
+  const taskId = input.taskId;
+  const rawText = input.rawText ?? "";
+
   const supabase = await supabaseServer();
 
-  const { error } = await supabase
-    .from("task_deliverables")
-    .delete()
-    .eq("id", deliverableId);
-
-  if (error) throw new Error(error.message);
-  return { ok: true };
-}
-
-export async function listTaskDeliverables(taskId: string) {
-  const supabase = await supabaseServer();
+  const links = extractUrls(rawText);
 
   const { data, error } = await supabase
-    .from("task_deliverables")
-    .select("id, task_id, label, url, created_at")
-    .eq("task_id", taskId)
-    .order("created_at", { ascending: false });
+    .from("tasks")
+    .update({
+      work_completed_raw: rawText,
+      work_completed_links: links,
+    })
+    .eq("id", taskId)
+    .select("id, work_completed_links, work_completed_raw, updated_at")
+    .single();
 
   if (error) throw new Error(error.message);
-  return data ?? [];
+
+  return {
+    ...data,
+    extracted_count: links.length,
+  };
+}
+
+/**
+ * Remove a single link from tasks.work_completed_links.
+ * (Does not attempt to surgically edit raw; keeps raw as the historical paste.)
+ */
+export async function removeWorkCompletedLink(input: { taskId: string; url: string }) {
+  const taskId = input.taskId;
+  const url = clean(input.url);
+
+  if (!url) throw new Error("URL is required.");
+
+  const supabase = await supabaseServer();
+
+  const { links, raw } = await getTaskLinks(taskId);
+
+  const nextLinks = links.filter((u) => u !== url);
+
+  const { data, error } = await supabase
+    .from("tasks")
+    .update({
+      work_completed_links: nextLinks,
+      // keep raw unchanged on purpose (it was a paste)
+      work_completed_raw: raw,
+    })
+    .eq("id", taskId)
+    .select("id, work_completed_links, work_completed_raw, updated_at")
+    .single();
+
+  if (error) throw new Error(error.message);
+  return data;
+}
+
+/**
+ * List links (string[])
+ */
+export async function listWorkCompletedLinks(taskId: string) {
+  const { links } = await getTaskLinks(taskId);
+  return links;
 }

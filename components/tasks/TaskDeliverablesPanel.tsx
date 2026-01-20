@@ -2,18 +2,13 @@
 "use client";
 
 import * as React from "react";
+import PmIcon from "../ui/icons";
 import {
-  createTaskDeliverable,
-  deleteTaskDeliverable,
-  listTaskDeliverables,
+  addWorkCompletedLink,
+  removeWorkCompletedLink,
+  listWorkCompletedLinks,
+  setWorkCompletedLinksFromPaste,
 } from "@/lib/tasks/deliverables/actions";
-
-type Deliverable = {
-  id: string;
-  task_id: string;
-  url: string;
-  created_at: string;
-};
 
 function clean(v: string | null | undefined) {
   const s = (v ?? "").trim();
@@ -21,20 +16,22 @@ function clean(v: string | null | undefined) {
 }
 
 export default function TaskDeliverablesPanel({ taskId }: { taskId: string }) {
-  const [items, setItems] = React.useState<Deliverable[]>([]);
+  const [links, setLinks] = React.useState<string[]>([]);
   const [url, setUrl] = React.useState("");
+  const [bulk, setBulk] = React.useState("");
   const [err, setErr] = React.useState<string>("");
   const [busy, setBusy] = React.useState(false);
+  const [bulkBusy, setBulkBusy] = React.useState(false);
 
   React.useEffect(() => {
     let mounted = true;
 
     (async () => {
       try {
-        const rows = await listTaskDeliverables(taskId);
-        if (mounted) setItems(rows as Deliverable[]);
+        const rows = await listWorkCompletedLinks(taskId);
+        if (mounted) setLinks(rows as string[]);
       } catch (e: any) {
-        if (mounted) setErr(e?.message ?? "Failed to load deliverables.");
+        if (mounted) setErr(e?.message ?? "Failed to load links.");
       }
     })();
 
@@ -44,7 +41,7 @@ export default function TaskDeliverablesPanel({ taskId }: { taskId: string }) {
   }, [taskId]);
 
   async function onAdd() {
-    if (busy) return;
+    if (busy || bulkBusy) return;
 
     setErr("");
     const u = clean(url);
@@ -55,12 +52,8 @@ export default function TaskDeliverablesPanel({ taskId }: { taskId: string }) {
 
     setBusy(true);
     try {
-      const created = (await createTaskDeliverable({
-        taskId,
-        url: u,
-      })) as Deliverable;
-
-      setItems((prev) => [created, ...prev]);
+      await addWorkCompletedLink({ taskId, url: u });
+      setLinks((prev) => (prev.includes(u) ? prev : [u, ...prev]));
       setUrl("");
     } catch (e: any) {
       setErr(e?.message ?? "Failed to add link.");
@@ -69,48 +62,77 @@ export default function TaskDeliverablesPanel({ taskId }: { taskId: string }) {
     }
   }
 
-  async function onDelete(id: string) {
-    setErr("");
+  async function onDelete(u: string) {
+    if (!u || busy || bulkBusy) return;
 
-    let snapshot: Deliverable[] = [];
-    setItems((prev) => {
-      snapshot = prev;
-      return prev.filter((x) => x.id !== id);
-    });
+    setErr("");
+    const snapshot = links;
+
+    setLinks((prev) => prev.filter((x) => x !== u));
 
     try {
-      await deleteTaskDeliverable(id);
+      await removeWorkCompletedLink({ taskId, url: u });
     } catch (e: any) {
-      setItems(snapshot);
+      setLinks(snapshot);
       setErr(e?.message ?? "Failed to delete link.");
     }
   }
 
-  return (
-    <div className="field" style={{ marginTop: 12 }}>
-      <div className="label">Work completed links</div>
+  async function onBulkReplace() {
+    if (bulkBusy || busy) return;
 
-      {/* Add row */}
-      <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-        <input
+    setErr("");
+    const text = clean(bulk);
+    if (!text) {
+      setErr("Paste links first.");
+      return;
+    }
+
+    setBulkBusy(true);
+    try {
+      const res = await setWorkCompletedLinksFromPaste({ taskId, rawText: text });
+      const next = (res as any)?.work_completed_links ?? [];
+      setLinks(Array.isArray(next) ? next : []);
+      setBulk("");
+    } catch (e: any) {
+      setErr(e?.message ?? "Failed to save pasted links.");
+    } finally {
+      setBulkBusy(false);
+    }
+  }
+
+  return (
+    <div className="field">
+
+      {/* Bulk paste + replace */}
+      <div style={{ marginTop: 10, display: "grid", gap: 8 }}>
+        <textarea
           className="input"
-          value={url}
-          onChange={(e) => setUrl(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter") onAdd();
-          }}
-          placeholder="https://…"
-          style={{ flex: "2 1 320px" }}
-          disabled={busy}
+          value={bulk}
+          onChange={(e) => setBulk(e.target.value)}
+          placeholder="Paste a bunch of links here (any format) and Save…"
+          style={{ minHeight: 92, resize: "vertical" }}
+          disabled={busy || bulkBusy}
         />
-        <button
-          type="button"
-          className="upload-btn"
-          disabled={busy}
-          onClick={onAdd}
-        >
-          Add
-        </button>
+
+        <div style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}>
+          <button
+            type="button"
+            className="danger-btn"
+            disabled={busy || bulkBusy}
+            onClick={() => setBulk("")}
+          >
+            - Clear
+          </button>
+          <button
+            type="button"
+            className="upload-btn"
+            disabled={busy || bulkBusy}
+            onClick={onBulkReplace}
+          >
+            + Save
+          </button>
+        </div>
       </div>
 
       {err ? (
@@ -119,45 +141,33 @@ export default function TaskDeliverablesPanel({ taskId }: { taskId: string }) {
         </div>
       ) : null}
 
-      {/* List (render nothing if empty) */}
-      {items.length > 0 && (
-        <div style={{ marginTop: 10, display: "grid", gap: 8 }}>
-          {items.map((d) => (
-            <div
-              key={d.id}
-              style={{
-                display: "flex",
-                gap: 10,
-                alignItems: "center",
-                justifyContent: "space-between",
-                flexWrap: "wrap",
-              }}
-            >
-              <div style={{ minWidth: 0, flex: "1 1 320px" }}>
-                <div
-                  className="muted"
-                  style={{
-                    overflow: "hidden",
-                    textOverflow: "ellipsis",
-                    whiteSpace: "nowrap",
-                  }}
-                >
-                  <a href={d.url} target="_blank" rel="noreferrer">
-                    {d.url}
-                  </a>
-                </div>
-              </div>
+      {/* Links dropdown */}
+      {links.length > 0 && (
+        <details className="work-links-details" style={{ marginTop: 10 }}>
+          <summary className="work-links-summary">
+            Saved links <span className="muted">({links.length})</span>
+          </summary>
 
-              <button
-                type="button"
-                className="btn btn--outline"
-                onClick={() => onDelete(d.id)}
-              >
-                Delete
-              </button>
-            </div>
-          ))}
-        </div>
+          <div className="work-links-wrap" style={{ marginTop: 10 }}>
+            {links.map((u) => (
+              <div key={u} className="work-link-row">
+                <a className="work-link" href={u} target="_blank" rel="noreferrer">
+                  {u}
+                </a>
+
+                <button
+                  type="button"
+                  className="icon-btn danger"
+                  onClick={() => onDelete(u)}
+                  disabled={busy || bulkBusy}
+                  aria-label="Delete link"
+                >
+                  <PmIcon name="delete" />
+                </button>
+              </div>
+            ))}
+          </div>
+        </details>
       )}
     </div>
   );

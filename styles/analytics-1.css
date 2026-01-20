@@ -35,11 +35,11 @@
 }
 
 .ga4-panel .ga4-date-value {
-  font-size: var(--fs-body-lg);
+  font-size: var(--fs-body);
   font-weight: var(--fw-bold);
   color: var(--text-muted);
   align-self: center;
-  border-bottom: 1px solid var(--divider);
+  border-bottom: 1px solid var(--text);
   padding-bottom: 4px;
 }
 
@@ -47,7 +47,7 @@
   display: flex;
   flex-direction: row;
   justify-content: center;
-  gap: var(--pad-m);
+  gap: var(--pad-xl);
 }
 
 /* =========================================================
@@ -62,14 +62,9 @@
 }
 
 .ga4-panel .ga4-summary > * {
-  background: color-mix(in srgb, var(--accent) 14%, rgba(0, 0, 0, 0.55));
-  border: 1px solid color-mix(in srgb, var(--accent) 38%, var(--border));
-  border-radius: var(--radius-m);
-  padding: var(--pad-s);
-  min-width: 80px;
+
   justify-self: flex-end;
   box-shadow: var(--shadow-soft), var(--inset-highlight);
-  backdrop-filter: var(--glass-blur);
 }
 
 .ga4-panel .ga4-label {
@@ -82,7 +77,7 @@
 .ga4-panel .ga4-value {
   font-weight: var(--fw-bold);
   color: var(--accent);
-  font-size: var(--fs-h4);
+  font-size: var(--fs-body-lg);
 }
 
 /* =========================================================
@@ -94,9 +89,7 @@
   overflow: hidden;
   padding: var(--pad-s);
   background: var(--panel-bg);
-  border: 1px solid var(--border);
-  box-shadow: var(--shadow), var(--inset-highlight);
-  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--shadow-elevation-1), var(--inset-highlight);
 }
 
 /* =========================================================
@@ -109,9 +102,7 @@
   overflow: hidden;
 
   background: var(--panel-bg);
-  border: 1px solid var(--border);
-  box-shadow: var(--shadow), var(--inset-highlight);
-  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--shadow-elevation-1), var(--inset-highlight);
 }
 
 .ga4-panel .ga4-table thead th {
@@ -121,10 +112,7 @@
   font-weight: var(--fw-bold);
 
   padding: 10px 12px;
-
-  /* solid dark header so it's never "see-through" */
-  background: var(--dropdown-bg, rgba(8, 12, 18, 0.96));
-  border-bottom: 1px solid var(--divider);
+  border-bottom: 1px solid var(--text);
 }
 
 .ga4-panel .ga4-table tbody td {
@@ -164,7 +152,6 @@
   line-height: 1;
 
   box-shadow: var(--shadow-soft), var(--inset-highlight);
-  backdrop-filter: var(--glass-blur);
 
   transition: transform var(--transition-fast), box-shadow var(--transition),
     border-color var(--transition), color var(--transition), background var(--transition);
@@ -173,7 +160,7 @@
 .data-cycle:hover:not(:disabled) {
   transform: translateY(-1px);
   border-color: color-mix(in srgb, var(--accent) 35%, var(--border));
-  box-shadow: var(--shadow), var(--focus-ring);
+  box-shadow: var(--shadow-elevation-1), var(--focus-ring);
   color: var(--text);
   background: rgba(0, 0, 0, 0.55);
 }

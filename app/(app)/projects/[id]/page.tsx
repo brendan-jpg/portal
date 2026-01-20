@@ -23,8 +23,11 @@ import {
 } from "@/lib/deliverables/queries";
 
 import { getLatestCycleForProject, getReportVideoUrlForCycle } from "@/lib/cycles/queries";
-
 import { getViewerContext } from "@/lib/auth/getViewerContext";
+
+// ✅ NEW: cycle work-completed link candidates + assignments
+import { getCompletedTaskLinksForCycle } from "@/lib/tasks/work-completed/queries";
+import { getCycleAssignedTaskLinks } from "@/lib/tasks/deliverables/cycle-links/queries";
 
 export default async function ProjectIdPage({
   params,
@@ -74,6 +77,15 @@ export default async function ProjectIdPage({
   const latestCycle = await getLatestCycleForProject(projectId);
   const currentVideoUrl = latestCycle ? await getReportVideoUrlForCycle(latestCycle.id) : null;
 
+  // ✅ NEW: completed task link groups + existing assignments for this cycle
+  const completedTaskLinks = latestCycle?.id
+    ? await getCompletedTaskLinksForCycle({ projectId, cycleId: latestCycle.id })
+    : [];
+
+  const assignedTaskLinks = latestCycle?.id
+    ? await getCycleAssignedTaskLinks({ cycleId: latestCycle.id })
+    : [];
+
   return (
     <ProjectTasksPageClient
       project={project}
@@ -91,6 +103,10 @@ export default async function ProjectIdPage({
       roleSlug={viewer?.roleSlug ?? null}
       latestCycle={latestCycle ?? null}
       currentVideoUrl={currentVideoUrl}
+
+      // ✅ NEW PROPS
+      completedTaskLinks={completedTaskLinks}
+      assignedTaskLinks={assignedTaskLinks}
     />
   );
 }

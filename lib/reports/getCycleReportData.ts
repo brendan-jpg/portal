@@ -25,7 +25,6 @@ export async function getCycleReportData(cycleId: string) {
   if (cycleErr) throw new Error(cycleErr.message);
   if (!cycle?.project) throw new Error("Project data not found for cycle");
 
-  // Type assertion since Supabase types can be tricky with nested relations
   const project = Array.isArray(cycle.project) ? cycle.project[0] : cycle.project;
   if (!project) throw new Error("Project data not found");
 
@@ -35,7 +34,7 @@ export async function getCycleReportData(cycleId: string) {
   const company = Array.isArray(project.company) ? project.company[0] : project.company;
   const service = Array.isArray(project.service) ? project.service[0] : project.service;
 
-  // 2. Get deliverables (scope of work) - these define what SHOULD be done
+  // 2. Get deliverables (scope of work)
   const { data: deliverables, error: delErr } = await supabase
     .from("project_deliverables")
     .select(`
@@ -52,18 +51,50 @@ export async function getCycleReportData(cycleId: string) {
 
   if (delErr) throw new Error(delErr.message);
 
-  // 3. Get uploaded artifacts during cycle (work completed)
-  const { data: artifacts } = await supabase
-    .from("task_deliverables")
+  // 3. Get task assignments from report builder
+  const { data: taskLinks, error: linksErr } = await supabase
+    .from("project_cycle_deliverable_task_links")
     .select(`
-      label,
-      kind,
-      url,
-      storage_path
+      deliverable_id,
+      task_id,
+      sort_index,
+      tasks!inner (
+        id,
+        work_completed_links
+      )
     `)
-    .gte("created_at", cycle.period_start)
-    .lte("created_at", cycle.period_end)
-    .eq("status", "final");
+    .eq("cycle_id", cycleId)
+    .order("deliverable_id", { ascending: true })
+    .order("sort_index", { ascending: true });
+
+  if (linksErr) throw new Error(linksErr.message);
+
+  // 4. Build deliverables with their assigned links
+  const deliverablesWithLinks = (deliverables ?? []).map((d: any) => {
+    const taskTypeName = d.task_type?.name ?? d.task_type_custom ?? "";
+    
+    // Find all tasks assigned to this deliverable
+    const assignedTasks = (taskLinks ?? []).filter(
+      (link: any) => link.deliverable_id === d.id
+    );
+    
+    // Collect all links from assigned tasks
+    const links: string[] = [];
+    for (const taskLink of assignedTasks) {
+      const task = Array.isArray(taskLink.tasks) ? taskLink.tasks[0] : taskLink.tasks;
+      if (task?.work_completed_links && Array.isArray(task.work_completed_links)) {
+        links.push(...task.work_completed_links);
+      }
+    }
+
+    return {
+      id: d.id,
+      quantity: d.quantity,
+      frequency: d.frequency,
+      task_type_label: taskTypeName,
+      links: links, // ✅ Links nested under the deliverable they were dragged to
+    };
+  });
 
   return {
     company: {
@@ -82,16 +113,6 @@ export async function getCycleReportData(cycleId: string) {
       period_start: cycle.period_start,
       period_end: cycle.period_end,
     },
-    deliverables: (deliverables ?? []).map((d: any) => ({
-      id: d.id,
-      quantity: d.quantity,
-      frequency: d.frequency,
-      task_type_label: d.task_type?.name ?? d.task_type_custom ?? "",
-    })),
-    artifacts: (artifacts ?? []).map((a: any) => ({
-      type: a.kind,
-      label: a.label,
-      url: a.url ?? a.storage_path,
-    })),
+    deliverables: deliverablesWithLinks,
   };
 }

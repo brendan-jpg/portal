@@ -8,18 +8,18 @@ import TaskDetailsModule from "@/components/tasks/TaskDetailsModule";
 import TemplatesModal from "@/components/tasks/TemplatesModal";
 import DeleteSectionModal from "@/components/tasks/DeleteSectionModal";
 
-import ReportPdfUpload from "@/components/reports/ReportPdfUpload";
-import ReportVideoUpload from "@/components/reports/ReportVideoUpload";
-import GenerateReportPdfButton from "@/components/reports/GenerateReportPdfButton";
+import CycleReportingModule from "@/components/projects/CycleReportingModule";
 
 import Switch from "@/components/ui/Switch";
 import { useOutsideClick } from "@/components/shared/useOutsideClick";
 
-import DeliverablesRailModule from "@/components/projects/DeliverablesRailModule";
-
 import type { Task, TaskSection } from "@/lib/tasks/types";
 import type { Project } from "@/lib/projects/types";
 import type { ProjectDeliverable } from "@/lib/deliverables/types";
+
+// ✅ NEW: types for cycle work completed groups + assignment rows
+import type { CompletedTaskLinksGroup } from "@/lib/tasks/work-completed/queries";
+import type { CycleAssignedTaskLinkRow } from "@/lib/tasks/deliverables/cycle-links/queries";
 
 // ✅ type for deliverableGroups rows
 type ProjectDeliverableGroup = {
@@ -44,6 +44,7 @@ import {
   deleteDeliverable,
   createDeliverableGroup,
   deleteDeliverableGroup,
+  reorderDeliverableGroups,
 } from "@/lib/deliverables/actions";
 
 type Option = { id: string; label: string };
@@ -57,7 +58,14 @@ type LatestCycle = {
   period_start: string | null;
   period_end: string | null;
 
-  report?: { video_url?: string | null } | null;
+  report?: {
+    video_url?: string | null;
+    pdf_file?: {
+      id: string;
+      bucket: string;
+      path: string;
+    } | null;
+  } | null;
 };
 
 type Props = {
@@ -81,16 +89,20 @@ type Props = {
   roleSlug?: string | null;
 
   latestCycle: LatestCycle | null;
-  currentVideoUrl: string | null;
 
   // Deliverables
   deliverables: ProjectDeliverable[];
 
   // ✅ Deliverables Builder Groups (persisted)
   deliverableGroups: ProjectDeliverableGroup[];
+    currentVideoUrl?: string | null;
+
+  // ✅ NEW: completed task link groups + existing assignments for latestCycle
+  completedTaskLinks: CompletedTaskLinksGroup[];
+  assignedTaskLinks: CycleAssignedTaskLinkRow[];
 };
 
-type RailMode = "report" | "task" | "deliverables";
+type RailMode = "report" | "task";
 
 function makeDraftTask(projectId: string, sectionId?: string | null): Task {
   return {
@@ -109,7 +121,7 @@ function makeDraftTask(projectId: string, sectionId?: string | null): Task {
 
     time_hour: "0",
     time_minute: "0",
-
+    
     owner_user_id: null,
     completed_by_user_id: null,
 
@@ -146,12 +158,16 @@ export default function ProjectTasksPageClient({
   taskTypeOptions,
   taskGroupOptions,
   roleSlug,
+  currentVideoUrl,
 
   latestCycle,
-  currentVideoUrl,
 
   deliverables: initialDeliverables,
   deliverableGroups: initialDeliverableGroups,
+
+  // ✅ NEW
+  completedTaskLinks,
+  assignedTaskLinks,
 }: Props) {
   // Tasks state
   const [openTasks, setOpenTasks] = React.useState<Task[]>(initialOpenTasks ?? []);
@@ -163,7 +179,9 @@ export default function ProjectTasksPageClient({
   React.useEffect(() => setSections(initialSections ?? []), [initialSections]);
 
   // Deliverables state
-  const [deliverables, setDeliverables] = React.useState<ProjectDeliverable[]>(initialDeliverables ?? []);
+  const [deliverables, setDeliverables] = React.useState<ProjectDeliverable[]>(
+    initialDeliverables ?? []
+  );
   React.useEffect(() => setDeliverables(initialDeliverables ?? []), [initialDeliverables]);
 
   // ✅ Deliverables Builder Groups state
@@ -183,8 +201,12 @@ export default function ProjectTasksPageClient({
   // Toggle: tasks vs sections mode
   const [creatingSection, setCreatingSection] = React.useState(false);
 
-  // Toggle: open vs closed tasks
-  const [showClosedTasks, setShowClosedTasks] = React.useState(false);
+  /**
+   * ✅ Toggle: Due vs Done tasks (semantics)
+   * - false = Due (open tasks)
+   * - true  = Done (closed tasks)
+   */
+  const [showDoneTasks, setShowDoneTasks] = React.useState(false);
 
   // Inline task creation
   const [draftTaskName, setDraftTaskName] = React.useState("");
@@ -246,87 +268,97 @@ export default function ProjectTasksPageClient({
     setDraftTask(makeDraftTask(project.id, sectionId ?? null));
   }
 
-  async function handleSaveInlineTask() {
-    if (!draftTaskName.trim()) {
-      setCreating(false);
-      return;
-    }
+  async function handleSaveInlineTask(name: string, dueDate: Date | null) {
+    const created = await createTask({
+      name,
+      project_id: project.id,
+      due_date: dueDate ? toYmdFromDate(dueDate) : null,
+    });
 
-    const updatedDraft = {
-      ...draftTask,
-      name: draftTaskName.trim(),
-      due_date: draftTaskDueDate ? toYmdFromDate(draftTaskDueDate) : null,
-    };
-
-    await handleCreateTask(updatedDraft);
-    setDraftTaskName("");
-    setDraftTaskDueDate(null);
+    setOpenTasks((prev) => [created, ...prev]);
   }
 
   function handleCancelInlineTask() {
-    setCreating(false);
     setDraftTaskName("");
     setDraftTaskDueDate(null);
-    setRailMode("report");
   }
 
-  async function handleCreateTask(task: Task) {
-    try {
-      const created = await createTask({
-        project_id: project.id,
-        section_id: task.section_id ?? null,
-        quantity: task.quantity ?? null,
-        due_date: task.due_date ?? null,
-        frequency: task.frequency ?? "none",
-        task_type_id: task.task_type_id ?? null,
-        task_type_custom: task.task_type_custom ?? null,
-        name: task.name ?? null,
-        description: task.description ?? null,
-        owner_user_id: task.owner_user_id ?? null,
-      });
+  async function handleCreateTask(draft: Task) {
+    const created = await createTask({
+      name: draft.name,
+      project_id: draft.project_id,
+      section_id: draft.section_id,
+      quantity: draft.quantity,
+      due_date: draft.due_date,
+      frequency: draft.frequency,
+      description: draft.description,
+      owner_user_id: draft.owner_user_id,
+      task_type_id: draft.task_type_id,
+      task_type_custom: draft.task_type_custom,
+    });
 
-      setOpenTasks((prev) => [created, ...prev]);
-      setCreating(false);
-      setSelectedTaskId(created.id);
-      setRailMode("task");
-    } catch (e) {
-      console.error(e);
-    }
+    setOpenTasks((prev) => [created, ...prev]);
+    setCreating(false);
+    setSelectedTaskId(created.id);
+    setRailMode("task");
   }
 
   async function onPatchTask(taskId: string, patch: Partial<Task>) {
-    setOpenTasks((prev) => prev.map((t) => (t.id === taskId ? { ...t, ...patch } : t)));
-    setClosedTasks((prev) => prev.map((t) => (t.id === taskId ? { ...t, ...patch } : t)));
+    const existing =
+      openTasks.find((t) => t.id === taskId) ?? closedTasks.find((t) => t.id === taskId);
+    if (!existing) return;
 
-    try {
-      const saved = await patchTask(taskId, patch);
-      setOpenTasks((prev) => prev.map((t) => (t.id === taskId ? saved : t)));
+    const next = { ...existing, ...patch };
+    const isCompleted = next.completed ?? false;
+    const wasCompleted = existing.completed ?? false;
+
+    if (isCompleted && !wasCompleted) {
+      setOpenTasks((prev) => prev.filter((t) => t.id !== taskId));
+      setClosedTasks((prev) => [next, ...prev]);
+      setSelectedTaskId(null);
+      setRailMode("report");
+    } else if (!isCompleted && wasCompleted) {
+      setClosedTasks((prev) => prev.filter((t) => t.id !== taskId));
+      setOpenTasks((prev) => [next, ...prev]);
+    } else if (isCompleted) {
+      setClosedTasks((prev) => prev.map((t) => (t.id === taskId ? next : t)));
+    } else {
+      setOpenTasks((prev) => prev.map((t) => (t.id === taskId ? next : t)));
+    }
+
+    const saved = await patchTask(taskId, patch);
+
+    if (saved.completed) {
       setClosedTasks((prev) => prev.map((t) => (t.id === taskId ? saved : t)));
-    } catch (e) {
-      console.error(e);
+    } else {
+      setOpenTasks((prev) => prev.map((t) => (t.id === taskId ? saved : t)));
     }
   }
 
-  // Deliverables rail
-  function openDeliverables() {
-    setSelectedTaskId(null);
-    setCreating(false);
+  async function handleCreateSection() {
+    const created = await createTaskSection({
+      scope: "project",
+      project_id: project.id,
+      name: "Untitled section",
+    });
+
+    setSections((prev) => [...prev, created]);
     setCreatingSection(false);
-    setRailMode("deliverables");
   }
 
-  // Deliverables CRUD
+  // Deliverable handlers
   async function handleCreateDeliverable(input: { project_id: string; task_group_id?: string | null }) {
     const created = await createDeliverable(input);
-    setDeliverables((prev) => [created, ...prev]);
+    setDeliverables((prev) => [...prev, created]);
     return created;
   }
 
-  async function handlePatchDeliverable(deliverableId: string, patch: Partial<ProjectDeliverable>) {
+  async function handlePatchDeliverable(
+    deliverableId: string,
+    patch: Partial<ProjectDeliverable>
+  ) {
     setDeliverables((prev) => prev.map((d) => (d.id === deliverableId ? { ...d, ...patch } : d)));
-
     const saved = await patchDeliverable(deliverableId, patch);
-
     setDeliverables((prev) => prev.map((d) => (d.id === deliverableId ? saved : d)));
     return saved;
   }
@@ -336,7 +368,6 @@ export default function ProjectTasksPageClient({
     setDeliverables((prev) => prev.filter((d) => d.id !== deliverableId));
   }
 
-  // ✅ Deliverable Groups CRUD (include/exclude existing task_groups)
   async function handleCreateDeliverableGroup(input: { project_id: string; task_group_id: string }) {
     const created = await createDeliverableGroup(input);
     setDeliverableGroups((prev) => [...prev, created]);
@@ -349,34 +380,18 @@ export default function ProjectTasksPageClient({
     deleteItems?: boolean;
   }) {
     await deleteDeliverableGroup(input);
-
-    // update local group list
     setDeliverableGroups((prev) => prev.filter((g) => g.task_group_id !== input.task_group_id));
 
-    // keep local deliverables consistent with server behavior
     if (input.deleteItems) {
-      setDeliverables((prev) =>
-        prev.filter((d) => d.task_group_id !== input.task_group_id)
-      );
-    } else {
-      setDeliverables((prev) =>
-        prev.map((d) =>
-          d.task_group_id === input.task_group_id ? { ...d, task_group_id: null } : d
-        )
-      );
+      setDeliverables((prev) => prev.filter((d) => d.task_group_id !== input.task_group_id));
     }
   }
 
-  // Section CRUD
-  async function handleCreateSection() {
-    const created = await createTaskSection({
-      scope: "project",
-      project_id: project.id,
-      name: "New section",
-    });
-
-    setSections((prev) => [...prev, created]);
-    setCreatingSection(false);
+  async function handleReorderDeliverableGroups(input: {
+    project_id: string;
+    ordered_group_ids: string[];
+  }) {
+    await reorderDeliverableGroups(input);
   }
 
   async function handlePatchSection(sectionId: string, patch: Partial<TaskSection>) {
@@ -417,6 +432,13 @@ export default function ProjectTasksPageClient({
     setDeleteSectionModalOpen(true);
   }
 
+  // Extract current report URLs from latestCycle
+  const currentPdfUrl = React.useMemo(() => {
+    if (!latestCycle?.report?.pdf_file) return null;
+    return null;
+  }, [latestCycle]);
+
+
   return (
     <div className="page-grid" data-entity="project">
       {/* MAIN */}
@@ -425,14 +447,12 @@ export default function ProjectTasksPageClient({
           project={project}
           companyOptions={companyOptions}
           serviceCategoryOptions={serviceCategoryOptions}
-          onOpenDeliverables={openDeliverables}
         />
 
         <div className="divider-2" role="separator" />
 
         <div data-entity="task" className="section-label">
-          <span className="related-section-label__text">Tasks</span>
-          <span className="divider"></span>
+          <span className="related-section-label__text">Project tasks</span>
 
           <div className="tasks-createBar">
             <div className="new-task-section-wrap">
@@ -445,12 +465,7 @@ export default function ProjectTasksPageClient({
                   + section
                 </button>
               )}
-
-              <button type="button" className="new-task-btn" onClick={() => startCreatingTask(null)}>
-                + task
-              </button>
-            </div>
-
+              
             <button
               data-entity="base"
               type="button"
@@ -460,84 +475,62 @@ export default function ProjectTasksPageClient({
               + template
             </button>
 
-            <Switch
-              value={showClosedTasks}
-              onChange={setShowClosedTasks}
-              leftLabel="Done"
-              rightLabel="Due"
-              ariaLabel="Toggle open/closed tasks"
-            />
+            </div>
+              <button type="button" className="new-task-btn" onClick={() => startCreatingTask(null)}>
+                + task
+              </button>
+
+            <Switch value={showDoneTasks} onChange={setShowDoneTasks} ariaLabel="Toggle due/done tasks" />
           </div>
         </div>
 
-        <TasksList
-          tasks={showClosedTasks ? closedTasks : openTasks}
-          projectOptions={projectOptions}
-          ownerOptions={ownerOptions}
-          taskTypeOptions={taskTypeOptions}
-          roleSlug={roleSlug}
-          sections={sections}
-          selectedTaskId={selectedTaskId}
-          onSelectTask={(id) => {
-            setSelectedTaskId(id);
-            setCreating(false);
-            setCreatingSection(false);
-            setRailMode("task");
-          }}
-          onPatchTask={onPatchTask}
-          creatingTask={creating}
-          draftTaskName={draftTaskName}
-          draftTaskDueDate={draftTaskDueDate}
-          onDraftTaskNameChange={setDraftTaskName}
-          onDraftTaskDueDateChange={setDraftTaskDueDate}
-          onSaveInlineTask={handleSaveInlineTask}
-          onCancelInlineTask={handleCancelInlineTask}
-          creatingSection={creatingSection}
-          onCreateSection={async (name) => {
-            const created = await createTaskSection({
-              scope: "project",
-              project_id: project.id,
-              name,
-            });
-            setSections((prev) => [...prev, created]);
-            setCreatingSection(false);
-          }}
-          onCancelCreateSection={() => setCreatingSection(false)}
-          railRef={railRef}
-          onAddTaskToSection={(sectionId) => startCreatingTask(sectionId)}
-          onDeleteSection={(sectionId) => {
-            const section = sections.find((s) => s.id === sectionId);
-            if (section) openDeleteSectionModal(section);
-          }}
-        />
+        <div className="task-section-grid">
+          <TasksList
+            tasks={showDoneTasks ? closedTasks : openTasks}
+            projectOptions={projectOptions}
+            ownerOptions={ownerOptions}
+            taskTypeOptions={taskTypeOptions}
+            roleSlug={roleSlug}
+            sections={sections}
+            selectedTaskId={selectedTaskId}
+            onSelectTask={(id) => {
+              setSelectedTaskId(id);
+              setCreating(false);
+              setCreatingSection(false);
+              setRailMode("task");
+            }}
+            onPatchTask={onPatchTask}
+            creatingTask={creating}
+            draftTaskName={draftTaskName}
+            draftTaskDueDate={draftTaskDueDate}
+            onDraftTaskNameChange={setDraftTaskName}
+            onDraftTaskDueDateChange={setDraftTaskDueDate}
+            onSaveInlineTask={() => handleSaveInlineTask(draftTaskName, draftTaskDueDate)}
+            onCancelInlineTask={handleCancelInlineTask}
+            creatingSection={creatingSection}
+            onCreateSection={async (name) => {
+              const created = await createTaskSection({
+                scope: "project",
+                project_id: project.id,
+                name,
+              });
+              setSections((prev) => [...prev, created]);
+              setCreatingSection(false);
+            }}
+            onCancelCreateSection={() => setCreatingSection(false)}
+            railRef={railRef}
+            onAddTaskToSection={(sectionId) => startCreatingTask(sectionId)}
+            onDeleteSection={(sectionId) => {
+              const section = sections.find((s) => s.id === sectionId);
+              if (section) openDeleteSectionModal(section);
+            }}
+          />
+        </div>
       </div>
 
       {/* SIDE */}
       <aside className="page-side" id="tasks-rail" ref={railRef}>
-        {railMode === "deliverables" ? (
-          <DeliverablesRailModule
-            projectId={project.id}
-            deliverables={deliverables}
-            deliverableGroups={deliverableGroups}
-            taskGroupOptions={taskGroupOptions}
-            taskTypeOptions={taskTypeOptions}
-            cycle={
-              latestCycle
-                ? {
-                    cycle_index: latestCycle.cycle_index,
-                    period_start: latestCycle.period_start,
-                    period_end: latestCycle.period_end,
-                  }
-                : null
-            }
-            onCreateDeliverable={handleCreateDeliverable}
-            onPatchDeliverable={handlePatchDeliverable}
-            onDeleteDeliverable={handleDeleteDeliverable}
-            onCreateDeliverableGroup={handleCreateDeliverableGroup}
-            onDeleteDeliverableGroup={handleDeleteDeliverableGroup}
-            onClose={() => setRailMode("report")}
-          />
-        ) : creating ? (
+        {creating ? (
           <div data-entity="task">
             <TaskDetailsModule
               key="draft"
@@ -571,29 +564,31 @@ export default function ProjectTasksPageClient({
             mode="edit"
           />
         ) : latestCycle ? (
-          <div className="module-card" data-entity="base">
-            <div className="module-card__top">
-              <div className="module-card__title">Month {latestCycle.cycle_index}</div>
-              <div className="module-card__kicker">Report Assets</div>
-            </div>
-
-            <div className="divider-1" role="separator" />
-
-            <ReportPdfUpload cycleId={latestCycle.id} companyId={latestCycle.company_id} projectId={project.id} />
-
-            <div className="divider-1" role="separator" />
-
-            <ReportVideoUpload
-              cycleId={latestCycle.id}
-              projectId={project.id}
-              companyId={latestCycle.company_id}
-              currentVideoUrl={currentVideoUrl}
-            />
-
-            <div className="divider-1" role="separator" />
-
-            <GenerateReportPdfButton cycleId={latestCycle.id} />
-          </div>
+          <CycleReportingModule
+            key={latestCycle?.id || "no-cycle"}
+            projectId={project.id}
+            companyId={latestCycle.company_id}
+            deliverables={deliverables}
+            deliverableGroups={deliverableGroups}
+            taskGroupOptions={taskGroupOptions}
+            taskTypeOptions={taskTypeOptions}
+            cycle={{
+              id: latestCycle.id, // ✅ IMPORTANT
+              cycle_index: latestCycle.cycle_index,
+              period_start: latestCycle.period_start,
+              period_end: latestCycle.period_end,
+            }}
+            completedTaskLinks={completedTaskLinks} // ✅ NEW
+            assignedTaskLinks={assignedTaskLinks}   // ✅ NEW
+            onCreateDeliverable={handleCreateDeliverable}
+            onPatchDeliverable={handlePatchDeliverable}
+            onDeleteDeliverable={handleDeleteDeliverable}
+            onCreateDeliverableGroup={handleCreateDeliverableGroup}
+            onDeleteDeliverableGroup={handleDeleteDeliverableGroup}
+            onReorderDeliverableGroups={handleReorderDeliverableGroups}
+            currentPdfUrl={currentPdfUrl}
+            currentVideoUrl={currentVideoUrl}
+          />
         ) : (
           <div className="muted">No cycle found.</div>
         )}

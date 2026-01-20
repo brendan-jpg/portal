@@ -71,9 +71,12 @@ export default function CompaniesClient({
         />
         <button
           type="button"
+          data-entity="company"
           className="new-toggle-btn"
-          onClick={() => setCreatePanelOpen(true)}
+            onClick={() => setCreatePanelOpen((prev) => !prev)} // ✅ Toggle instead of always true
           aria-label="New company"
+            aria-expanded={createPanelOpen}
+
         >
           <Icon name="plus" />
         </button>
@@ -86,6 +89,7 @@ export default function CompaniesClient({
       ownerOptions,
       tagId,
       tagOptions,
+      createPanelOpen,
     ]
   );
 
@@ -94,7 +98,10 @@ export default function CompaniesClient({
       {/* Inject filters + new button into the toolbar */}
       <ToolbarLeftInline>{toolbarContent}</ToolbarLeftInline>
 
-      {/* Create panel modal/overlay */}
+      <div className="page-grid" data-entity="company">
+        {/* MAIN */}
+        <div className="page-main">
+                {/* Create panel modal/overlay */}
       {createPanelOpen && (
         <CreateCompanyInline
           primaryContactOptions={primaryContactOptions}
@@ -105,10 +112,6 @@ export default function CompaniesClient({
           onClose={() => setCreatePanelOpen(false)}
         />
       )}
-
-      <div className="page-grid" data-entity="company">
-        {/* MAIN */}
-        <div className="page-main">
           <CompaniesList
             companies={companies}
             // READ-ONLY archive: no onPatchCompany

@@ -159,6 +159,35 @@ export default function TasksClient({
     [roleSlug]
   );
 
+  // ✅ Reorder sections (drag & drop)
+const handleReorderSections = React.useCallback(
+  async (next: TaskSection[]) => {
+    // optimistic
+    setSections(next);
+
+    // persist only changes
+    try {
+      const prevById = new Map(sections.map((s) => [s.id, s]));
+
+      await Promise.all(
+        next.map((s, idx) => {
+          const prev = prevById.get(s.id);
+          if (!prev) return Promise.resolve();
+          if ((prev.sort_order ?? 0) === idx) return Promise.resolve();
+          return patchTaskSection(s.id, { sort_order: idx });
+        })
+      );
+
+      // keep local state consistent with persisted indices
+      setSections((prev) => prev.map((s, idx) => ({ ...s, sort_order: idx })));
+    } catch (e) {
+      console.error("Failed to reorder sections", e);
+    }
+  },
+  [sections]
+);
+
+
   const handleCreateTask = React.useCallback(
     async (draft: Task) => {
       const typeLabelFromId =
@@ -426,15 +455,6 @@ export default function TasksClient({
               + section
             </button>
 
-            <button
-              type="button"
-              className="new-task-btn"
-              onClick={startCreatingTask}
-            >
-              + task
-            </button>
-          </div>
-
           <button
           data-entity="base"
             type="button"
@@ -443,9 +463,18 @@ export default function TasksClient({
           >
             + template
           </button>
+
+          </div>
+            <button
+              type="button"
+              className="new-task-btn"
+              onClick={startCreatingTask}
+            >
+              + task
+            </button>
         </div>
 
-        <div className="task-card-grid">
+        <div className="task-section-grid">
 
           <TasksList
             tasks={filteredTasks}
@@ -464,6 +493,7 @@ export default function TasksClient({
             onAddTaskToSection={handleAddTaskToSection}
             onDuplicateSection={handleDuplicateSection}
             onRenameSection={handleRenameSection}
+            onReorderSections={handleReorderSections}
             onSaveAsTemplate={handleSaveAsTemplate}
             onDeleteSection={handleDeleteSection}
             creatingSection={creatingSection}

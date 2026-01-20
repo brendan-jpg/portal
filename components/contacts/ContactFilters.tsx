@@ -76,7 +76,7 @@ export default function ContactFilters({
   );
 
   return (
-    <PmFilterBar>
+    <PmFilterBar entity="contact">
       <PmFilter
         filterKey="sort"
         title="Sort"

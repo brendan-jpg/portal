@@ -17,7 +17,7 @@ function mustEnv(name: string) {
 // Server-side Supabase client (no session persistence)
 const supabase = createClient(
   mustEnv("NEXT_PUBLIC_SUPABASE_URL"),
-  mustEnv("SUPABASE_SECRET_KEY"), // or whatever your new secret key env is
+  mustEnv("SUPABASE_SERVICE_ROLE_KEY"), // or whatever your new secret key env is
   { auth: { persistSession: false } }
 );
 

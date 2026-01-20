@@ -2,20 +2,19 @@
 
 import * as React from "react";
 import { useMemo, useState, useTransition } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
 
 import DealsBoard from "@/components/deals/DealsBoard";
 import DealCard, { type DealServiceOption } from "@/components/deals/DealsCard";
 import CreateDealInline from "@/components/deals/CreateDealInline";
-import PageIntro from "@/components/page/PageIntro";
 import DealFilters, { type IndustryKey } from "@/components/deals/DealFilters";
+import { ToolbarLeftInline } from "@/components/toolbar/left/ToolbarLeftInline";
+import Icon from "@/components/ui/icons";
 
 import { DEAL_STAGE_KEYS } from "@/lib/deals/stages";
 import type { DealStage } from "@/lib/deals/stages";
 import type { Deal, CreateDealInput } from "@/lib/deals/types";
 import type { DealAction } from "@/lib/deals/deal-actions/types";
 import { createDealAction } from "@/lib/deals/deal-actions/actions";
-import Icon from "@/components/ui/icons";
 
 type DealsByStage = Record<DealStage, Deal[]>;
 
@@ -50,10 +49,6 @@ export default function DealsClient({
   onPatchDeal: (dealId: string, patch: Partial<Deal>) => Promise<Deal>;
   initialDeal?: Partial<Omit<Deal, "id">>;
 }) {
-  const router = useRouter();
-  const searchParams = useSearchParams();
-
-
   const [deals, setDeals] = useState<Deal[]>(initialDeals);
   const [actionsByDealId, setActionsByDealId] = useState<
     Record<string, DealAction[]>
@@ -79,7 +74,7 @@ export default function DealsClient({
     "all"
   );
   const [serviceId, setServiceId] = React.useState("all");
-  const [industryKey, setIndustryKey] = React.useState<IndustryKey>("all"); // placeholder
+  const [industryKey, setIndustryKey] = React.useState<IndustryKey>("all");
 
   function clearFilters() {
     setBudgetVal("all");
@@ -87,9 +82,8 @@ export default function DealsClient({
     setIndustryKey("all");
   }
 
-
+  // Create panel state
   const [createOpen, setCreateOpen] = React.useState(false);
-
 
   /* =========================
      FILTER OPTIONS
@@ -111,10 +105,6 @@ export default function DealsClient({
     if (serviceId !== "all") {
       list = list.filter((d) => getDealServiceId(d) === String(serviceId));
     }
-
-    // Industry placeholder — no filtering until the field exists.
-    // When you add it:
-    // if (industryKey !== "all") list = list.filter(d => String((d as any).industry_id) === industryKey);
 
     // Budget filter is now a simple sort
     if (budgetVal === "highest") {
@@ -163,6 +153,8 @@ export default function DealsClient({
 
   function handleDealClick(d: Deal) {
     setSelectedId(d.id);
+    // Close create panel when selecting a deal
+    setCreateOpen(false);
   }
 
   async function onCreateAction(
@@ -206,78 +198,84 @@ export default function DealsClient({
     setDeals((prev) => [created, ...prev]);
     setActionsByDealId((prev) => ({ ...prev, [created.id]: [] }));
     setSelectedId(created.id);
+    setCreateOpen(false); // Close panel after creation
 
     return created;
   }
 
-  return (
-    <div className={`page-grid${pending ? " is-saving" : ""}`} data-entity="deal">
-      {/* MAIN */}
-      <div className="page-main">
-        <PageIntro
-          entity="base"
-          open={createOpen}
-          onOpenChange={(next) => {
-            setCreateOpen(next);
-           
-          }}
-          left={
-            <DealFilters
-              budgetVal={budgetVal}
-              onBudgetChange={setBudgetVal}
-              serviceId={serviceId}
-              onServiceChange={setServiceId}
-              serviceOptions={serviceFilterOptions}
-              industryKey={industryKey}
-              onIndustryChange={setIndustryKey}
-              onClear={clearFilters}
-            />
-          }
-          create={{
-            icon: <Icon name="plus" />,
-            ariaLabel: "New deal",
-            panel: ({ close }) => (
-              <CreateDealInline
-                stageOptions={stageOptions as any}
-                serviceOptions={serviceOptions}
-                initialDeal={initialDeal}
-                onCreate={async (input) => {
-                  const created = await handleCreateDeal(input);
-                  close();
-                  setCreateOpen(false);
-                  return created;
-                }}
-                onCreated={() => {
-                  // handleCreateDeal already updates state
-                }}
-                onClose={() => {
-                  close();
-                  setCreateOpen(false);
-                 
-                }}
-              />
-            ),
-          }}
+  // Memoize the toolbar content (filters + new button)
+  const toolbarContent = React.useMemo(
+    () => (
+      <>
+        <DealFilters
+          budgetVal={budgetVal}
+          onBudgetChange={setBudgetVal}
+          serviceId={serviceId}
+          onServiceChange={setServiceId}
+          serviceOptions={serviceFilterOptions}
+          industryKey={industryKey}
+          onIndustryChange={setIndustryKey}
+          onClear={clearFilters}
         />
+        <button
+          type="button"
+          data-entity="deal"
+          className="new-toggle-btn"
+          onClick={() => setCreateOpen((prev) => !prev)}
+          aria-label="New deal"
+          aria-expanded={createOpen}
+        >
+          <Icon name="plus" />
+        </button>
+      </>
+    ),
+    [
+      budgetVal,
+      serviceId,
+      serviceFilterOptions,
+      industryKey,
+      createOpen,
+    ]
+  );
 
-        <DealsBoard dealsByStage={dealsByStage} onDealClick={handleDealClick} />
+  return (
+    <>
+      {/* Inject filters + new button into the toolbar */}
+      <ToolbarLeftInline>{toolbarContent}</ToolbarLeftInline>
+
+      <div className={`page-grid${pending ? " is-saving" : ""}`} data-entity="deal">
+        {/* MAIN */}
+        <div className="page-main">
+          <DealsBoard dealsByStage={dealsByStage} onDealClick={handleDealClick} />
+        </div>
+
+        {/* SIDE */}
+        <aside className="page-side" id="deals-rail">
+          {createOpen ? (
+            <CreateDealInline
+              stageOptions={stageOptions as any}
+              serviceOptions={serviceOptions}
+              initialDeal={initialDeal}
+              onCreate={handleCreateDeal}
+              onCreated={() => {
+                // handleCreateDeal already updates state and closes panel
+              }}
+              onClose={() => setCreateOpen(false)}
+            />
+          ) : selectedDeal ? (
+            <DealCard
+              deal={selectedDeal}
+              stageOptions={stageOptions as any}
+              serviceOptions={serviceOptions}
+              onPatchDeal={handlePatchDeal}
+              onCreateAction={onCreateAction}
+              actions={actionsByDealId[selectedDeal.id] ?? []}
+            />
+          ) : (
+            <div className="muted">Select a deal to view details.</div>
+          )}
+        </aside>
       </div>
-
-      {/* SIDE */}
-      <aside className="page-side" id="deals-rail">
-        {selectedDeal ? (
-          <DealCard
-            deal={selectedDeal}
-            stageOptions={stageOptions as any}
-            serviceOptions={serviceOptions}
-            onPatchDeal={handlePatchDeal}
-            onCreateAction={onCreateAction}
-            actions={actionsByDealId[selectedDeal.id] ?? []}
-          />
-        ) : (
-          <div className="muted"> Select a deal to view details.</div>
-        )}
-      </aside>
-    </div>
+    </>
   );
 }

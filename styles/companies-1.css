@@ -23,7 +23,7 @@
 .inline-company-card {
   display: flex;
   flex-direction: column;
-  gap: var(--gap-l);
+  gap: 0px;
 }
 
 .inline-company-card .card__row__1 {

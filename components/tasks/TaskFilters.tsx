@@ -72,7 +72,7 @@ export default function TaskFilters({
   );
 
   return (
-    <PmFilterBar>
+    <PmFilterBar entity="task">
       <PmFilter
         filterKey="date"
         title="Date"

@@ -3,7 +3,12 @@
 import * as React from "react";
 
 type Props = {
-  value: boolean; // true = Due (right), false = Done (left)
+  /**
+   * Semantics for THIS UI:
+   * false = Due (knob left)
+   * true  = Done (knob right)
+   */
+  value: boolean;
   onChange: (next: boolean) => void;
 
   ariaLabel?: string;
@@ -21,7 +26,7 @@ export default function Switch({
   toggleClassName = "switch-toggle",
   knobClassName = "switch-knob",
 }: Props) {
-  const isDone = value;
+  const isDone = value; // true => knob RIGHT => Done exposed
 
   return (
     <div
@@ -36,9 +41,11 @@ export default function Switch({
         aria-checked={isDone}
         onClick={() => onChange(!isDone)}
       >
-        {/* Labels inside track */}
+        {/* Labels are fixed in place; knob "exposes" the active one */}
         <span className="switch-labels" aria-hidden="true">
+          {/* LEFT = Due (knob-left exposes Due) */}
           <span className="switch-label">Done</span>
+          {/* RIGHT = Done (knob-right exposes Done) */}
           <span className="switch-label">Due</span>
         </span>
 

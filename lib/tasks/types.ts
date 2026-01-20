@@ -17,6 +17,9 @@ export type Task = {
   // ✅ section linkage (nullable)
   section_id?: string | null;
 
+  sort_index?: number | null;
+
+
   quantity?: number | null;
   due_date?: string | null; // YYYY-MM-DD
   date_completed?: string | null; // YYYY-MM-DD or timestamp string (depending on your DB)
@@ -26,6 +29,14 @@ export type Task = {
   task_type_custom?: string | null;
 
   description?: string | null;
+
+  /**
+   * ✅ Work completed deliverables stored directly on the task
+   * - work_completed_raw: original paste (may include extra text)
+   * - work_completed_links: parsed/clean list of URLs (supports 100+)
+   */
+  work_completed_raw?: string | null;
+  work_completed_links?: string[] | null;
 
   completed?: boolean | null;
 

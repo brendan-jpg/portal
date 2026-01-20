@@ -13,7 +13,7 @@
   width: 140px;
   border-radius: var(--radius-s);
 
-  background: color-mix(in srgb, var(--btn-bg) 70%, rgba(0, 0, 0, 0.18));
+  background: var(--surface-2);
   border: 1px solid var(--border);
 
   box-shadow: var(--shadow-soft), var(--inset-highlight);
@@ -23,12 +23,12 @@
 
 .filter:hover {
   border-color: color-mix(in srgb, var(--accent) 35%, var(--border));
-  box-shadow: var(--shadow), var(--inset-highlight), var(--focus-ring);
+  box-shadow: var(--shadow-elevation-1), var(--inset-highlight), var(--focus-ring);
 }
 
 .filter.is-open {
   border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
-  box-shadow: var(--shadow), var(--inset-highlight), var(--focus-ring);
+  box-shadow: var(--shadow-elevation-1), var(--inset-highlight), var(--focus-ring);
 }
 
 .filter i {
@@ -43,7 +43,7 @@
   border-top-left-radius: calc(var(--radius) - 2px);
   border-bottom-left-radius: calc(var(--radius) - 2px);
 
-  background: var(--well);
+  background: var(--surface-1);
 }
 
 .filter i svg {
@@ -51,7 +51,7 @@
   height: 14px;
   display: block;
   opacity: 0.9;
-  color: var(--text);
+  color: var(--accent);
 }
 
 .filter-toggle {
@@ -66,7 +66,7 @@
   width: 100%;
   min-width: 0;
 
-  padding: 5px 10px;
+  padding: 5px 5px;
 
   cursor: pointer;
   user-select: none;
@@ -103,6 +103,7 @@
   width: 16px;
   height: 16px;
   display: block;
+  color: var(--accent);
   transition: transform 0.15s ease;
 }
 
@@ -127,7 +128,7 @@
 
   box-shadow: var(--dropdown-shadow), var(--inset-highlight);
 
- background: var(--menu-bg);
+ background: var(--app-bg);
   color: var(--text);
   height: fit-content;
 
@@ -201,7 +202,6 @@ background: color-mix(in srgb, var(--accent) 14%, rgba(0, 0, 0, 0.38));
   border-radius: calc(var(--radius) - 4px);
 
   box-shadow: var(--shadow-soft), var(--inset-highlight);
-  backdrop-filter: var(--glass-blur);
 
   cursor: pointer;
   user-select: none;
@@ -219,7 +219,7 @@ background: color-mix(in srgb, var(--accent) 14%, rgba(0, 0, 0, 0.38));
 .filters-reset:hover {
   color: var(--accent);
   border-color: color-mix(in srgb, var(--accent) 35%, var(--border));
-  box-shadow: var(--shadow), var(--inset-highlight), var(--focus-ring);
+  box-shadow: var(--shadow-elevation-1), var(--inset-highlight), var(--focus-ring);
 }
 
 .filters-reset:hover i {
@@ -234,5 +234,5 @@ background: color-mix(in srgb, var(--accent) 14%, rgba(0, 0, 0, 0.38));
 .filters-reset.is-active {
   color: var(--accent);
   border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
-  box-shadow: var(--shadow), var(--inset-highlight), var(--focus-ring);
+  box-shadow: var(--shadow-elevation-1), var(--inset-highlight), var(--focus-ring);
 }

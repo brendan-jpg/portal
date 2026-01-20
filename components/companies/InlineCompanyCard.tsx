@@ -403,7 +403,7 @@ export default function InlineCompanyCard({
       </div>
 
       <div className="section-label">
-        <span className="section-label__text">Website</span>
+        <span className="section-label__text">Website info</span>
         <span className="divider"></span>
       </div>
 

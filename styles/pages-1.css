@@ -13,8 +13,7 @@
 
   background: var(--panel-bg);
   border: 1px solid var(--border);
-  box-shadow: var(--shadow), var(--inset-highlight);
-  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--shadow-elevation-1), var(--inset-highlight);
 
   /* keeps it from "sticking" under translucent content weirdly */
   isolation: isolate;
@@ -69,14 +68,4 @@
   margin-top: var(--gap-l);
 }
 
-/* If your plus button rotates on open */
-.page-introWrap .new-toggle-btn[aria-expanded="true"] svg {
-  transform: rotate(45deg);
-  filter: drop-shadow(0 10px 24px color-mix(in srgb, var(--accent) 70%, transparent));
-}
 
-/* Optional: if that toggle button is focusable, make it pop in this theme */
-.page-introWrap .new-toggle-btn:focus-visible {
-  box-shadow: var(--focus-ring);
-  border-color: color-mix(in srgb, var(--accent) 45%, rgba(255, 255, 255, 0.18));
-}

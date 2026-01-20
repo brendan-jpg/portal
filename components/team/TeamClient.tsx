@@ -109,8 +109,9 @@ export default function TeamClient({
         <button
           type="button"
           className="new-toggle-btn"
-          onClick={() => setCreatePanelOpen(true)}
+          onClick={() => setCreatePanelOpen((prev) => !prev)}
           aria-label="New team member"
+          aria-expanded={createPanelOpen}
         >
           <Icon name="plus" />
         </button>
@@ -121,6 +122,7 @@ export default function TeamClient({
       departmentOptions,
       roleId,
       roleOptions,
+      createPanelOpen,
     ]
   );
 
@@ -129,7 +131,13 @@ export default function TeamClient({
       {/* Inject filters + new button into the toolbar */}
       <ToolbarLeftInline>{toolbarContent}</ToolbarLeftInline>
 
-      {/* Create panel modal/overlay */}
+      <div
+        className={`page-grid${isPending ? " is-saving" : ""}`}
+        data-entity="base"
+      >
+        {/* MAIN */}
+        <div className="page-main">
+                {/* Create panel modal/overlay */}
       {createPanelOpen && (
         <CreateTeamInline
           departmentOptions={departmentOptions as any}
@@ -142,13 +150,6 @@ export default function TeamClient({
           onClose={() => setCreatePanelOpen(false)}
         />
       )}
-
-      <div
-        className={`page-grid${isPending ? " is-saving" : ""}`}
-        data-entity="base"
-      >
-        {/* MAIN */}
-        <div className="page-main">
           <TeamList team={filtered} />
         </div>
 

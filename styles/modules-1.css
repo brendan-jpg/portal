@@ -22,17 +22,12 @@
 .module-card {
   position: relative;
 
-  background: var(--surface-1);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: var(--pad-l);
-
   display: flex;
   flex-direction: column;
   gap: var(--pad-m);
 
 
-  overflow: visible;
+  overflow: hidden;
 }
 
 
@@ -57,7 +52,6 @@
   border: 1px solid var(--border);
 
   box-shadow: var(--shadow-soft), var(--inset-highlight);
-  backdrop-filter: var(--glass-blur);
 }
 
 .module-card__title,
@@ -95,7 +89,6 @@
   border: 1px solid color-mix(in srgb, var(--border) 85%, transparent);
 
   box-shadow: var(--inset-highlight);
-  backdrop-filter: var(--glass-blur);
 }
 
 /* =========================================================

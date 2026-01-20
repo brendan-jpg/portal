@@ -57,12 +57,12 @@ export default function ReportPdfUpload({
   }
 
   return (
-    <div className="field-gap">
-      <div className="label">Upload Report PDF</div>
+    <div className="field">
       
       <input
         type="file"
         accept="application/pdf"
+        style={{ maxWidth: 160 }}
         onChange={(e) => {
           const selected = e.target.files?.[0];
           if (selected && selected.type === "application/pdf") {
@@ -76,12 +76,6 @@ export default function ReportPdfUpload({
         disabled={uploading}
       />
 
-      {file && (
-        <div style={{ marginTop: 8 }}>
-          <strong>{file.name}</strong> ({(file.size / 1024).toFixed(1)} KB)
-        </div>
-      )}
-
       {error && (
         <div className="muted" style={{ marginTop: 6, color: "var(--danger)" }}>
           {error}
@@ -91,7 +85,6 @@ export default function ReportPdfUpload({
       <button
         type="button"
         className="upload-btn"
-        style={{ marginTop: 10 }}
         onClick={handleUpload}
         disabled={!file || uploading}
       >

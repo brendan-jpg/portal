@@ -20,8 +20,8 @@
   --sec-pad-s: 1.5rem;
   --sec-pad: 2rem;
 
-  --fs-h1: clamp(1.45rem, 2.2vw, 1.65rem);
-  --fs-h2: clamp(1.35rem, 1.9vw, 1.5rem);
+  --fs-h1: clamp(1.45rem, 2.2vw, 1.5rem);
+  --fs-h2: clamp(1.35rem, 1.9vw, 1.4rem);
   --fs-h3: 1.125rem;
   --fs-h4: 1rem;
 
@@ -52,24 +52,19 @@
   --warning-tran-70: color-mix(in srgb, var(--warning) 18%, transparent);
   --danger-tran-70: color-mix(in srgb, var(--danger) 18%, transparent);
 
-  --app-bg: #191D21;
+  --app-bg: #12161B;
 
-  --text: #f8f9fa;
-  --text-muted: #e9ecef;
+  --text: #DEE3E8;
+  --text-muted: #aeb5bd;
 
-  --surface-1: #101315;
-  --surface-2: #14181C;
-  --surface-3: #6c757d;
+  --surface-1: #1A1F25;
+  --surface-2: #232932;
+  --surface-3: #2D3440;
 
-  --menu-bg: #101315;
+  --border: rgba(255, 255, 255, 0.04);
 
-  --border: rgba(255, 255, 255, 0.14);
-
-  --shadow:  0 4px 10px var(--surface-1);
-
-  /* Accent glows - FIXED: Using color-mix for better browser support */
-  --shadow-accent:    0 12px 28px color-mix(in srgb, var(--accent) 40%, transparent);
-  --shadow-accent-in: 0 10px 22px color-mix(in srgb, var(--accent) 22%, transparent);
+    --shadow-elevation-1: 0 2px 8px rgba(0, 0, 0, 0.35),
+                        0 8px 24px rgba(0, 0, 0, 0.45);
 
   --focus-ring: 0 0 0 2px color-mix(in srgb, var(--accent) 28%, transparent);
 
@@ -85,7 +80,7 @@
   );
 
   --dropdown-border: var(--border);
-  --dropdown-shadow: var(--shadow);
+  --dropdown-shadow: var(--shadow-elevation-1);
 
   /* buttons */
   --btn-bg: rgba(255, 255, 255, 0.06);
@@ -129,7 +124,7 @@ html[data-theme="light"] {
   );
 
   --dropdown-border: var(--border);
-  --dropdown-shadow: var(--shadow);
+  --dropdown-shadow: var(--shadow-elevation-1);
 
   --bg-pattern-strength: 90%;
 }

@@ -38,8 +38,8 @@ export default function GenerateReportPdfButton({
   }
 
   return (
-    <div className="field-gap">
-      <div className="label">Generate Report PDF</div>
+    <div className="field">
+    <div className="h5">Build & Download</div>
 
       {error ? (
         <div className="muted" style={{ marginTop: 6, color: "var(--danger)" }}>
@@ -50,7 +50,6 @@ export default function GenerateReportPdfButton({
       <button
         type="button"
         className="upload-btn"
-        style={{ marginTop: 10 }}
         onClick={handleGenerate}
         disabled={loading}
       >

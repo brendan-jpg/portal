@@ -5,13 +5,17 @@ import * as React from "react";
 export default function PmFilterBar({
   children,
   className = "",
+  entity,
 }: {
   children: React.ReactNode;
   className?: string;
+  entity?: string;
 }) {
-  // Uses your WP classes: filter-wrap + revenue-filter-wrap
   return (
-    <div className={`filter-wrap revenue-filter-wrap ${className}`.trim()}>
+    <div
+      className={`filter-wrap revenue-filter-wrap ${className}`.trim()}
+      data-entity={entity}
+    >
       {children}
     </div>
   );

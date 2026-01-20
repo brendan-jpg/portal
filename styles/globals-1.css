@@ -153,8 +153,6 @@ a {
   border: 1px solid var(--border);
   border-radius: var(--radius);
   padding: var(--pad-l);
-  box-shadow: var(--shadow);
-  backdrop-filter: blur(10px);
 }
 
 .section-label {
@@ -238,7 +236,6 @@ a {
   border-radius: calc(var(--radius) - 4px);
 
   box-shadow: var(--dropdown-shadow), var(--inset-highlight);
-  backdrop-filter: var(--glass-blur);
 
   color: var(--text);
 }

@@ -116,10 +116,6 @@ export default function InlineContactCard({
       data-post={contact.id}
       data-mode={mode}
     >
-      <div className="section-label">
-        <span className="section-label__text">Basic Info</span>
-        <span className="divider" />
-      </div>
 
       <div className="card__row__1">
         <div className="field">

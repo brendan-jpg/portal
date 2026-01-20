@@ -152,48 +152,58 @@ export default function ContactsClient({
   }, [filteredContacts, selectedId]);
 
   // Memoize the toolbar content (filters + new button)
-  const toolbarContent = React.useMemo(
-    () => (
-      <>
-        <ContactFilters
-          sortKey={sortKey}
-          onSortChange={setSortKey}
-          status={status}
-          onStatusChange={setStatus}
-          companyId={companyId}
-          onCompanyChange={setCompanyId}
-          companyOptions={companyOptions}
-          ownerId={ownerId}
-          onOwnerChange={setOwnerId}
-          ownerOptions={ownerOptions}
-          onClear={clearFilters}
-        />
-        <button
-          type="button"
-          className="new-toggle-btn"
-          onClick={() => setCreatePanelOpen(true)}
-          aria-label="New contact"
-        >
-          <Icon name="plus" />
-        </button>
-      </>
-    ),
-    [
-      sortKey,
-      status,
-      companyId,
-      companyOptions,
-      ownerId,
-      ownerOptions,
-    ]
-  );
+const toolbarContent = React.useMemo(
+  () => (
+    <>
+      <ContactFilters
+        sortKey={sortKey}
+        onSortChange={setSortKey}
+        status={status}
+        onStatusChange={setStatus}
+        companyId={companyId}
+        onCompanyChange={setCompanyId}
+        companyOptions={companyOptions}
+        ownerId={ownerId}
+        onOwnerChange={setOwnerId}
+        ownerOptions={ownerOptions}
+        onClear={clearFilters}
+      />
+<button
+  type="button"
+  data-entity="contact"
+  className="new-toggle-btn"
+  onClick={() => setCreatePanelOpen((prev) => !prev)} // ✅ Toggle instead of always true
+  aria-label="New contact"
+  aria-expanded={createPanelOpen}
+>
+  <Icon name="plus" />
+</button>
+    </>
+  ),
+  [
+    sortKey,
+    status,
+    companyId,
+    companyOptions,
+    ownerId,
+    ownerOptions,
+    createPanelOpen, // ✅ Add this to dependencies
+  ]
+);
 
   return (
     <>
       {/* Inject filters + new button into the toolbar */}
       <ToolbarLeftInline>{toolbarContent}</ToolbarLeftInline>
 
-      {/* Create panel modal/overlay */}
+      <div
+        className={`page-grid${pending ? " is-saving" : ""}`}
+        data-entity="contact"
+      >
+        {/* MAIN */}
+        <div className="page-main">
+
+                {/* Create panel modal/overlay */}
       {createPanelOpen && (
         <CreateContactInline
           companyOptions={companyOptions}
@@ -206,12 +216,6 @@ export default function ContactsClient({
         />
       )}
 
-      <div
-        className={`page-grid${pending ? " is-saving" : ""}`}
-        data-entity="contact"
-      >
-        {/* MAIN */}
-        <div className="page-main">
           <ContactsList
             contacts={filteredContacts}
             onPatchContact={onPatchContact}

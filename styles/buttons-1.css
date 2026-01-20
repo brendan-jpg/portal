@@ -242,13 +242,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--accent) 85%, white),
-    var(--accent)
-  );
-
+  background:  var(--accent);
   transition: transform 0.05s ease, box-shadow 0.15s ease;
 }
 
@@ -262,16 +256,18 @@
 .new-toggle-btn:hover,
 .new-toggle-btn:focus-visible {
   transform: scale(1.06);
-  box-shadow:
-    0 14px 30px rgb(from var(--accent) r g b / 40%),
-    inset 0 1px 0 rgb(255 255 255 / 45%);
 }
 
 .new-toggle-btn[aria-expanded="true"],
 .new-toggle-btn.is-active {
   background: var(--danger);
-  transform: rotate(1deg) scale(1.06);
+  transform: rotate(1deg) scale(1.03);
 }
+
+.new-toggle-btn[aria-expanded="true"] svg {
+  transform: rotate(45deg);
+}
+
 
 
 

@@ -124,9 +124,12 @@ export default function ProjectsClient({
         />
         <button
           type="button"
+          data-entity="project"
           className="new-toggle-btn"
-          onClick={() => setCreatePanelOpen(true)}
+  onClick={() => setCreatePanelOpen((prev) => !prev)}
           aria-label="New project"
+            aria-expanded={createPanelOpen}
+
         >
           <Icon name="plus" />
         </button>
@@ -138,6 +141,7 @@ export default function ProjectsClient({
       serviceId,
       serviceOptions,
       startKey,
+      createPanelOpen,
     ]
   );
 
@@ -146,7 +150,10 @@ export default function ProjectsClient({
       {/* Inject filters + new button into the toolbar */}
       <ToolbarLeftInline>{toolbarContent}</ToolbarLeftInline>
 
-      {/* Create panel modal/overlay */}
+      <div className="page-grid" data-entity="project">
+        {/* MAIN */}
+        <div className="page-main">
+                {/* Create panel modal/overlay */}
       {createPanelOpen && (
         <CreateProjectInline
           companyOptions={companyOptions}
@@ -159,9 +166,6 @@ export default function ProjectsClient({
         />
       )}
 
-      <div className="page-grid" data-entity="project">
-        {/* MAIN */}
-        <div className="page-main">
           {/* READ-ONLY archive: no onPatchProject */}
           <ProjectsList projects={filtered} />
         </div>

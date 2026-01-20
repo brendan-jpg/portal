@@ -159,3 +159,30 @@ export async function deleteDeliverableGroup(input: {
   if (error) throw new Error(error.message);
   return { ok: true };
 }
+
+/**
+ * Reorder deliverable groups by updating their sort_index values.
+ * Updates sequentially to avoid race conditions.
+ */
+export async function reorderDeliverableGroups(input: {
+  project_id: string;
+  ordered_group_ids: string[];
+}) {
+  const supabase = await supabaseServer();
+
+  // Update each group sequentially (not in parallel)
+  // This avoids race conditions and ensures consistent state
+  for (let i = 0; i < input.ordered_group_ids.length; i++) {
+    const { error } = await supabase
+      .from("project_deliverable_groups")
+      .update({ sort_index: i })
+      .eq("id", input.ordered_group_ids[i])
+      .eq("project_id", input.project_id);
+
+    if (error) {
+      throw new Error(`Failed to reorder group ${input.ordered_group_ids[i]}: ${error.message}`);
+    }
+  }
+
+  return { ok: true };
+}

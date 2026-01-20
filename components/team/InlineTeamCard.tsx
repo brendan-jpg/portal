@@ -97,10 +97,6 @@ export default function InlineTeamCard({
 
   return (
     <div className="card inline-team-card " data-post={member.id} data-mode={mode}>
-      <div className="section-label">
-        <span className="section-label__text">Profile</span>
-        <span className="divider" />
-      </div>
 
       <div className="card__row__1">
         {/* ✅ create-only auth fields */}

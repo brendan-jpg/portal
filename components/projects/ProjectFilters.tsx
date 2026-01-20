@@ -66,7 +66,7 @@ export default function ProjectFilters({
   );
 
   return (
-    <PmFilterBar>
+    <PmFilterBar entity="project">
       <PmFilter
         filterKey="budget"
         title="Budget"

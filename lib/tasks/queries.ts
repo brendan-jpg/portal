@@ -8,6 +8,7 @@ const TASK_SELECT = `
   name,
   project_id,
   section_id,
+  sort_index,
   quantity,
   due_date,
   date_completed,
@@ -15,6 +16,8 @@ const TASK_SELECT = `
   task_type_id,
   task_type_custom,
   description,
+  work_completed_raw,
+  work_completed_links,
   completed,
   time_hour,
   time_minute,
@@ -37,6 +40,9 @@ function mapTaskRow(row: TaskRow): Task {
     project_id: row.project_id ?? null,
     section_id: row.section_id ?? null,
 
+    sort_index: Number.isFinite(row.sort_index) ? row.sort_index : null,
+
+
     quantity: row.quantity ?? null,
     due_date: row.due_date ?? null,
     date_completed: row.date_completed ?? null,
@@ -47,6 +53,9 @@ function mapTaskRow(row: TaskRow): Task {
     task_type_custom: row.task_type_custom ?? null,
 
     description: row.description ?? null,
+
+    work_completed_raw: row.work_completed_raw ?? null,
+    work_completed_links: row.work_completed_links ?? null,
 
     completed: row.completed ?? null,
 

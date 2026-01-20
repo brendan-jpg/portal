@@ -115,8 +115,7 @@ export default function ReportVideoUpload({
   }
 
   return (
-    <div className="field-gap">
-      <div className="label">Loom Video</div>
+    <div className="field">
       <input
         type="url"
         className="input"

@@ -13,7 +13,7 @@
   background-color: var(--surface-1);
   border: 1px solid var(--border);
 
-  box-shadow: var(--shadow), var(--inset-highlight);
+  box-shadow: var(--shadow-elevation-1), var(--inset-highlight);
 
   z-index: 0;
 }
@@ -154,7 +154,6 @@
   border-radius: calc(var(--radius) - 2px);
 
   box-shadow: var(--inset-highlight);
-  backdrop-filter: var(--glass-blur);
 }
 
 .sidebar-dropdown-wrap.is-open .sidebar-dropdown-panel {
@@ -211,7 +210,7 @@
   border-radius: calc(var(--radius) - 2px);
     font-size: var(--fs-body-lg) !important;
   font-weight: var(--fw-bold) !important;
-  background: color-mix(in srgb, var(--well) 70%, transparent);
+  background: var(--surface-2);
   border: 1px solid var(--border);
 
   color: color-mix(in srgb, var(--text) 88%, transparent);
@@ -220,7 +219,6 @@
   -webkit-appearance: none;
 
   box-shadow: var(--inset-highlight);
-  backdrop-filter: var(--glass-blur);
 
   transition: transform 0.05s ease, color 0.15s ease, border-color 0.15s ease,
     box-shadow 0.15s ease, background 0.15s ease;

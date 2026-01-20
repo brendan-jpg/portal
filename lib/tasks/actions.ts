@@ -1,10 +1,17 @@
 "use server";
 
 // lib/tasks/actions.ts - COMPLETE REPLACEMENT WITH SCOPE SUPPORT
+// ✅ Updated for "deliverables live on tasks" (work_completed_raw, work_completed_links)
 
 import { supabaseServer } from "@/lib/supabase/server";
 import { revalidatePath } from "next/cache";
-import type { CreateTaskInput, CreateTaskSectionInput, Task, TaskSection, TaskSectionScope } from "@/lib/tasks/types";
+import type {
+  CreateTaskInput,
+  CreateTaskSectionInput,
+  Task,
+  TaskSection,
+  TaskSectionScope,
+} from "@/lib/tasks/types";
 
 const TASK_SELECT = `
   id,
@@ -25,10 +32,18 @@ const TASK_SELECT = `
   completed_by_user_id,
   created_at,
   updated_at,
+  work_completed_raw,
+  work_completed_links,
   projects:project_id ( display_name ),
   task_types:task_type_id ( name ),
   task_sections:section_id ( name )
 `;
+
+
+function toISODateString(d: Date = new Date()): string {
+  // tasks.date_completed is a DATE, so store YYYY-MM-DD
+  return d.toISOString().slice(0, 10);
+}
 
 function mapRowToTask(row: any): Task {
   return {
@@ -56,6 +71,10 @@ function mapRowToTask(row: any): Task {
 
     owner_user_id: row.owner_user_id ?? null,
     completed_by_user_id: row.completed_by_user_id ?? null,
+
+    // ✅ deliverables (columns live on tasks now)
+    work_completed_raw: row.work_completed_raw ?? null,
+    work_completed_links: row.work_completed_links ?? null,
 
     created_at: row.created_at ?? undefined,
     updated_at: row.updated_at ?? undefined,
@@ -111,6 +130,10 @@ export async function createTask(input: CreateTaskInput): Promise<Task> {
       input.time_minute != null && String(input.time_minute).trim() !== ""
         ? String(input.time_minute)
         : "0",
+
+    // ✅ deliverables columns (optional on create)
+    work_completed_raw: (input as any)?.work_completed_raw ?? null,
+    work_completed_links: (input as any)?.work_completed_links ?? null,
   };
 
   const { data, error } = await supabase
@@ -160,6 +183,10 @@ export async function patchTask(
 
     "owner_user_id",
     "completed_by_user_id",
+
+    // ✅ deliverables now live on tasks
+    "work_completed_raw",
+    "work_completed_links",
   ]);
 
   const safePatch: Record<string, any> = {};
@@ -214,7 +241,15 @@ export async function patchTask(
         }
       }
 
-      if (!("date_completed" in safePatch)) safePatch.date_completed = new Date().toISOString();
+      // ✅ Ensure DATE string (YYYY-MM-DD) for date_completed column
+      if (!("date_completed" in safePatch) || !safePatch.date_completed) {
+        safePatch.date_completed = toISODateString();
+      } else {
+        // If caller passed an ISO timestamp, normalize to YYYY-MM-DD
+        if (typeof safePatch.date_completed === "string" && safePatch.date_completed.includes("T")) {
+          safePatch.date_completed = safePatch.date_completed.slice(0, 10);
+        }
+      }
     } else {
       if (!("date_completed" in safePatch)) safePatch.date_completed = null;
     }
@@ -236,7 +271,7 @@ export async function patchTask(
 /**
  * Create Task Section
  * ✅ UPDATED: Now handles 'scope' field to satisfy constraint
- * 
+ *
  * Constraint rule: task_sections_scope_project_req
  * - If scope='project': project_id MUST be provided
  * - If scope='global': project_id MUST be null
@@ -255,8 +290,8 @@ export async function createTaskSection(input: CreateTaskSectionInput): Promise<
 
   const payload = {
     name: String(input.name ?? "").trim() || null,
-    scope: scope,  // ✅ Set scope
-    project_id: scope === "project" ? String(input.project_id).trim() : null,  // ✅ Enforce null for global
+    scope: scope, // ✅ Set scope
+    project_id: scope === "project" ? String(input.project_id).trim() : null, // ✅ Enforce null for global
     sort_order: Number.isFinite(input.sort_order as any) ? (input.sort_order as number) : 0,
   };
 
@@ -269,7 +304,7 @@ export async function createTaskSection(input: CreateTaskSectionInput): Promise<
   const { data, error } = await supabase
     .from("task_sections")
     .insert(payload)
-    .select("id, name, scope, project_id, sort_order, created_at, updated_at")  // ✅ Select scope
+    .select("id, name, scope, project_id, sort_order, created_at, updated_at") // ✅ Select scope
     .single();
 
   if (error) {
@@ -322,7 +357,7 @@ export async function patchTaskSection(
     .from("task_sections")
     .update(safePatch)
     .eq("id", sectionId)
-    .select("id, name, scope, project_id, sort_order, created_at, updated_at")  // ✅ Select scope
+    .select("id, name, scope, project_id, sort_order, created_at, updated_at") // ✅ Select scope
     .single();
 
   if (error) throw new Error(error.message);

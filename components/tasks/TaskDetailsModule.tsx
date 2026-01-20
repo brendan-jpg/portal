@@ -256,18 +256,6 @@ export default function TaskDetailsModule({
     <div ref={rootRef} onKeyDownCapture={onKeyDownCapture} onBlurCapture={onBlurCapture}>
       <div data-entity="task" className="module-card">
       <div className="module-task-card__body">
-        <div className="field">
-          <div className="label">Section</div>
-          <Select
-            value={task.section_id ?? null}
-            options={(sections ?? []).map((s) => ({
-              value: s.id,
-              label: s.name ?? "Untitled section",
-            }))}
-            placeholder="Unsectioned"
-            onChange={(next) => patch({ section_id: next })}
-          />
-        </div>
 
         <div className="module-task-card__row__1">
           <div className="field">
@@ -356,8 +344,7 @@ export default function TaskDetailsModule({
           </div>
         </div>
 
-        <div className="module-task-card__row__3">
-          <div className="field">
+                  <div className="field">
             <div className="label">Description</div>
             <textarea
               className="input"
@@ -369,6 +356,15 @@ export default function TaskDetailsModule({
             />
           </div>
 
+                  {/* ✅ hide comments in create mode */}
+        {!isCreate ? (
+          <div className="module-task-card__row__5">
+            <TaskCommentsPanel taskId={task.id} />
+          </div>
+        ) : null}
+
+        <div className="module-task-card__row__4">
+
           {/* ✅ hide deliverables in create mode */}
           {!isCreate ? (
             <div className="field">
@@ -377,28 +373,6 @@ export default function TaskDetailsModule({
           ) : null}
         </div>
 
-        {/* ✅ hide comments in create mode */}
-        {!isCreate ? (
-          <div className="module-task-card__row__4">
-            <TaskCommentsPanel taskId={task.id} />
-          </div>
-        ) : null}
-
-        {/* Optional: cancel create */}
-        {isCreate && onCancelCreate ? (
-          <div style={{ padding: 12 }}>
-            <button
-              type="button"
-              className="new-toggle-btn"
-              onClick={() => onCancelCreate()}
-              onKeyDown={(e) => {
-                if (e.key === "Escape") onCancelCreate();
-              }}
-            >
-              Cancel
-            </button>
-          </div>
-        ) : null}
       </div>
     </div>
     </div>

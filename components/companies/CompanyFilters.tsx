@@ -77,7 +77,7 @@ export default function CompanyFilters({
   );
 
   return (
-    <PmFilterBar >
+    <PmFilterBar entity="company">
       <PmFilter
         filterKey="sort"
         title="Sort"

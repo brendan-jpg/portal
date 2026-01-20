@@ -41,7 +41,6 @@
   background: color-mix(in srgb, var(--well) 75%, transparent);
   border: 1px solid color-mix(in srgb, var(--border) 85%, transparent);
   box-shadow: var(--shadow-soft), var(--inset-highlight);
-  backdrop-filter: var(--glass-blur);
 }
 
 .deals-col__title {
@@ -92,7 +91,7 @@
   padding: 8px 10px;
   border-radius: calc(var(--radius) - 6px);
 
-  background: var(--well);
+  background: var(--surface-2);
   border: 1px solid color-mix(in srgb, var(--border) 85%, transparent);
 
   cursor: pointer;
@@ -103,7 +102,6 @@
 .deal-tag:hover {
   filter: brightness(1.05);
   transform: translateY(-1px);
-  box-shadow: var(--shadow-soft);
 }
 
 .deal-tag__name {
@@ -131,8 +129,7 @@
   gap: var(--pad-m);
 
   background: var(--panel-bg);
-  box-shadow: var(--shadow), var(--inset-highlight);
-  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--shadow-elevation-1), var(--inset-highlight);
 
   transition: transform var(--transition-fast), border-color var(--transition),
     box-shadow var(--transition);
@@ -141,7 +138,7 @@
 .deal-card:hover {
   transform: translateY(-1px);
   border-color: color-mix(in srgb, var(--accent) 25%, var(--border));
-  box-shadow: var(--shadow), var(--inset-highlight), var(--focus-ring);
+  box-shadow: var(--shadow-elevation-1), var(--inset-highlight), var(--focus-ring);
 }
 
 /* Stage tint overlays */
@@ -222,7 +219,6 @@
   color: var(--text-muted);
 
   box-shadow: var(--inset-highlight);
-  backdrop-filter: var(--glass-blur);
 }
 
 .deal-card .link:hover {
@@ -241,7 +237,6 @@
   width: 34px;
   align-self: center;
   box-shadow: var(--inset-highlight);
-  backdrop-filter: var(--glass-blur);
 }
 
 /* Shared utility */
@@ -298,7 +293,6 @@
   border: 1px solid color-mix(in srgb, var(--border) 85%, transparent);
   background: color-mix(in srgb, var(--well) 75%, transparent);
   box-shadow: var(--shadow-soft), var(--inset-highlight);
-  backdrop-filter: var(--glass-blur);
 }
 
 .deal-action__title {
@@ -366,7 +360,6 @@
   line-height: 1;
 
   box-shadow: var(--inset-highlight);
-  backdrop-filter: var(--glass-blur);
 
   transition: transform var(--transition-fast), border-color var(--transition),
     box-shadow var(--transition), color var(--transition);
@@ -387,8 +380,7 @@
   background: var(--panel-bg);
   border: 1px solid color-mix(in srgb, var(--success) 45%, var(--border));
   border-radius: var(--radius);
-  box-shadow: var(--shadow), var(--inset-highlight);
-  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--shadow-elevation-1), var(--inset-highlight);
   overflow: hidden;
 }
 
