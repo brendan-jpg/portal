@@ -224,6 +224,9 @@ export default function ProjectTasksPageClient({
   // Rail ref
   const railRef = React.useRef<HTMLElement | null>(null);
 
+  // ✅ FIX: Prevent double-firing of task creation
+  const isSavingRef = React.useRef(false);
+
   // Draft task
   const [draftTask, setDraftTask] = React.useState<Task>(() => makeDraftTask(project.id, null));
 
@@ -268,39 +271,63 @@ export default function ProjectTasksPageClient({
     setDraftTask(makeDraftTask(project.id, sectionId ?? null));
   }
 
+  // ✅ FIX: Delegate to handleCreateTask instead of creating separately
   async function handleSaveInlineTask(name: string, dueDate: Date | null) {
-    const created = await createTask({
-      name,
-      project_id: project.id,
-      due_date: dueDate ? toYmdFromDate(dueDate) : null,
-    });
+    if (isSavingRef.current) return;
 
-    setOpenTasks((prev) => [created, ...prev]);
+    const trimmedName = (name ?? "").trim();
+    if (!trimmedName && !draftTask.task_type_id && !draftTask.task_type_custom) {
+      handleCancelInlineTask();
+      return;
+    }
+
+    // Merge inline values into draftTask and use single creation path
+    const merged: Task = {
+      ...draftTask,
+      name: trimmedName || draftTask.name,
+      task_type_custom: draftTask.task_type_custom || trimmedName || null,
+      due_date: dueDate ? toYmdFromDate(dueDate) : draftTask.due_date,
+    };
+
+    await handleCreateTask(merged);
   }
 
+  // ✅ FIX: Also reset creating state
   function handleCancelInlineTask() {
     setDraftTaskName("");
     setDraftTaskDueDate(null);
+    setCreating(false);
+    setRailMode("report");
   }
 
+  // ✅ FIX: Guard against double-firing and reset all inline state
   async function handleCreateTask(draft: Task) {
-    const created = await createTask({
-      name: draft.name,
-      project_id: draft.project_id,
-      section_id: draft.section_id,
-      quantity: draft.quantity,
-      due_date: draft.due_date,
-      frequency: draft.frequency,
-      description: draft.description,
-      owner_user_id: draft.owner_user_id,
-      task_type_id: draft.task_type_id,
-      task_type_custom: draft.task_type_custom,
-    });
+    if (isSavingRef.current) return;
+    isSavingRef.current = true;
 
-    setOpenTasks((prev) => [created, ...prev]);
-    setCreating(false);
-    setSelectedTaskId(created.id);
-    setRailMode("task");
+    try {
+      const created = await createTask({
+        name: draft.name,
+        project_id: draft.project_id,
+        section_id: draft.section_id,
+        quantity: draft.quantity,
+        due_date: draft.due_date,
+        frequency: draft.frequency,
+        description: draft.description,
+        owner_user_id: draft.owner_user_id,
+        task_type_id: draft.task_type_id,
+        task_type_custom: draft.task_type_custom,
+      });
+
+      setOpenTasks((prev) => [created, ...prev]);
+      setCreating(false);
+      setDraftTaskName("");
+      setDraftTaskDueDate(null);
+      setSelectedTaskId(created.id);
+      setRailMode("task");
+    } finally {
+      isSavingRef.current = false;
+    }
   }
 
   async function onPatchTask(taskId: string, patch: Partial<Task>) {

@@ -42,6 +42,9 @@ function startOfDay(d: Date) {
   return new Date(d.getFullYear(), d.getMonth(), d.getDate());
 }
 
+// ✅ Completion animation delay (ms)
+const COMPLETION_DELAY = 700;
+
 export default function InlineTaskCard({
   task,
   projectOptions,
@@ -53,6 +56,9 @@ export default function InlineTaskCard({
   dndSectionId = "__none__",
 }: Props) {
   const isContractor = roleSlug === "contractor";
+
+  // ✅ Track "completing" state for animation
+  const [isCompleting, setIsCompleting] = React.useState(false);
 
   const canonicalTaskTypeLabel =
     (task as any).task_type_name ??
@@ -134,7 +140,16 @@ export default function InlineTaskCard({
       return;
     }
 
-    onPatchTask(task.id, { completed: checked });
+    // ✅ If marking complete, show animation first, then patch after delay
+    if (checked) {
+      setIsCompleting(true);
+      setTimeout(() => {
+        onPatchTask(task.id, { completed: true });
+      }, COMPLETION_DELAY);
+    } else {
+      // Uncompleting happens immediately
+      onPatchTask(task.id, { completed: false });
+    }
   }
 
   function handleBarClick(e: React.MouseEvent) {
@@ -165,8 +180,15 @@ export default function InlineTaskCard({
     opacity: draggable.isDragging ? 0.65 : 1,
   };
 
+  // ✅ Visual state: show as completed if actually completed OR in completing animation
+  const showAsCompleted = task.completed || isCompleting;
+
   return (
-    <div className={`task-card ${isActive ? "task-card--active" : ""}`} style={dragStyle}>
+    <div
+      className={`task-card ${isActive ? "task-card--active" : ""} ${isCompleting ? "task-card--completing" : ""}`}
+      style={dragStyle}
+      data-completing={isCompleting ? "true" : undefined}
+    >
       {/* ✅ Drag handle sibling to bar (no nested buttons) */}
       <span
         className="task-card__drag"
@@ -287,9 +309,10 @@ export default function InlineTaskCard({
             <input
               className="completed"
               type="checkbox"
-              checked={Boolean(task.completed)}
+              checked={showAsCompleted}
               onChange={(e) => handleToggleComplete(e.target.checked)}
               aria-label="Mark complete"
+              disabled={isCompleting}
             />
           </span>
         </span>
