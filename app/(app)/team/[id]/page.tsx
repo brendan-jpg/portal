@@ -1,6 +1,9 @@
+// app/(app)/team/[id]/page.tsx
 import { notFound } from "next/navigation";
 
-import InlineTeamMemberCardClient from "../../../../components/team/InlineTeamCardClient";
+import InlineTeamMemberCardClient from "@/components/team/InlineTeamCardClient";
+import EntityPageTabs from "@/components/ui/EntityPageTabs";
+
 import { getTeamMemberById } from "@/lib/team/queries";
 import { supabaseServer } from "@/lib/supabase/server";
 
@@ -33,19 +36,22 @@ export default async function TeamMemberPage({ params }: Props) {
   }));
 
   return (
-    <>
-
-      <div className="page-grid" data-entity="team" data-id={id}>
-        <div className="page-main">
-          <InlineTeamMemberCardClient
-            member={member}
-            departmentOptions={departmentOptions}
-            roleOptions={roleOptions}
-          />
-        </div>
-
-        <aside className="page-side" id="team-rail"></aside>
-      </div>
-    </>
+    <EntityPageTabs
+      entityType="team"
+      entityId={id}
+      tabs={[
+        {
+          id: "overview",
+          label: "Overview",
+          content: (
+            <InlineTeamMemberCardClient
+              member={member}
+              departmentOptions={departmentOptions}
+              roleOptions={roleOptions}
+            />
+          ),
+        },
+      ]}
+    />
   );
 }

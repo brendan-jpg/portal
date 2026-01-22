@@ -1,13 +1,14 @@
-import InlineCompanyCardClient from "../../../../components/companies/InlineCompanyCardClient";
+import { notFound } from "next/navigation";
+
+import InlineCompanyCardClient from "@/components/companies/InlineCompanyCardClient";
+import ContactCard from "@/components/contacts/ContactCard";
+import ProjectCard from "@/components/projects/ProjectCard";
+import CompanyAnalyticsSectionClient from "@/components/analytics/CompanyAnalyticsSectionClient";
+import EntityPageTabs, { TabSection, EmptyState } from "@/components/ui/EntityPageTabs";
+
 import { getCompanyById } from "@/lib/companies/queries";
 import { getContactOptions, getContactByIdSafe } from "@/lib/contacts/queries";
 import { getProjectsByCompanyId } from "@/lib/projects/queries";
-import { notFound } from "next/navigation";
-
-import ContactCard from "@/components/contacts/ContactCard";
-import ProjectCard from "@/components/projects/ProjectCard";
-
-import CompanyAnalyticsSectionClient from "@/components/analytics/CompanyAnalyticsSectionClient";
 
 type Props = { params: Promise<{ id?: string }> };
 
@@ -27,60 +28,65 @@ export default async function CompanyPage({ params }: Props) {
     : null;
 
   return (
-    <>
-      <div className="page-grid" data-entity="company" data-id={id}>
-        {/* LEFT (2/3): everything your company page currently shows */}
-        <div className="page-main"> 
-          <div className="section-grid"> 
+    <EntityPageTabs
+      entityType="company"
+      entityId={id}
+      tabs={[
+        {
+          id: "overview",
+          label: "Overview",
+          content: (
             <InlineCompanyCardClient
               company={company}
               primaryContactOptions={primaryContactOptions}
             />
-
-            {/* PRIMARY CONTACT */}
-            <section data-entity="contact">
-              <div className="section-label">
-                <span className="related-section-label__text">
-                  Primary contact
-                </span>
-                <span className="divider" />
-              </div>
-
+          ),
+        },
+        {
+          id: "contact",
+          label: "Primary Contact",
+          badge: primaryContact ? 1 : undefined,
+          content: (
+            <TabSection label="Primary contact" entityType="contact">
               {primaryContact ? (
                 <div className="card-grid">
                   <ContactCard contact={primaryContact} />
                 </div>
               ) : (
-                <div className="muted">No primary contact set.</div>
+                <EmptyState message="No primary contact set." />
               )}
-            </section>
-
-            {/* PROJECTS */}
-            <section data-entity="project">
-              <div className="section-label">
-                <span className="related-section-label__text">Projects</span>
-                <span className="divider" />
-              </div>
-
+            </TabSection>
+          ),
+        },
+        {
+          id: "projects",
+          label: "Projects",
+          badge: projects.length || undefined,
+          content: (
+            <TabSection label="Projects" entityType="project">
               {projects.length ? (
                 <div className="card-grid">
                   {projects.map((p) => (
-                      <ProjectCard key={p.id} project={p} />
+                    <ProjectCard key={p.id} project={p} />
                   ))}
                 </div>
               ) : (
-                <div className="muted">No projects yet.</div>
+                <EmptyState message="No projects yet." />
               )}
-            </section>
-
-            {/* ANALYTICS */}
-            <CompanyAnalyticsSectionClient companyId={id} />
-            </div>
-        </div>
-
-        {/* RIGHT (1/3): module slot — you decide later */}
-        <aside className="page-side" id="company-rail"></aside>
-      </div>
-    </>
+            </TabSection>
+          ),
+        },
+                {
+          id: "seo-data",
+          label: "SEO Data",
+          content: <CompanyAnalyticsSectionClient companyId={id} />
+        },
+        {
+          id: "ads-data",
+          label: "Ads Data",
+          content: <div>TODO</div>,
+        },
+      ]}
+    />
   );
 }

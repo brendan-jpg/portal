@@ -1,12 +1,16 @@
+// app/(app)/projects/[id]/page.tsx
 import { notFound } from "next/navigation";
 
-import ProjectTasksPageClient from "@/components/projects/ProjectTasksPageClient";
+import EntityPageTabs, { TabSection, EmptyState } from "@/components/ui/EntityPageTabs";
+import ProjectPageClient from "@/components/projects/ProjectPageClient";
 
 import {
   getProjectById,
   getCompanyOptions,
   getServiceCategoryOptions,
 } from "@/lib/projects/queries";
+
+import { getCompanyById } from "@/lib/companies/queries";
 
 import {
   getTasksByProjectId,
@@ -25,7 +29,6 @@ import {
 import { getLatestCycleForProject, getReportVideoUrlForCycle } from "@/lib/cycles/queries";
 import { getViewerContext } from "@/lib/auth/getViewerContext";
 
-// ✅ NEW: cycle work-completed link candidates + assignments
 import { getCompletedTaskLinksForCycle } from "@/lib/tasks/work-completed/queries";
 import { getCycleAssignedTaskLinks } from "@/lib/tasks/deliverables/cycle-links/queries";
 
@@ -44,7 +47,12 @@ export default async function ProjectIdPage({
   const companyOptions = await getCompanyOptions();
   const serviceCategoryOptions = await getServiceCategoryOptions();
 
-  // tasks (existing)
+  // Company
+  const company = project.company_id
+    ? await getCompanyById(project.company_id)
+    : null;
+
+  // Tasks
   const tasksRes: any = await getTasksByProjectId(projectId);
 
   const allTasks =
@@ -63,21 +71,20 @@ export default async function ProjectIdPage({
   const projectOptions = await getProjectOptions();
   const ownerOptions = await getOwnerOptions();
 
-  // ✅ options (existing global taxonomy)
-  const taskTypeOptions = await getTaskTypeOptions(); // label must already be task_types.name
-  const taskGroupOptions = await getTaskGroupOptions(); // ✅ ALL groups, used for picker labels
+  const taskTypeOptions = await getTaskTypeOptions();
+  const taskGroupOptions = await getTaskGroupOptions();
 
-  // deliverables (items)
+  // Deliverables
   const deliverables = await getDeliverablesByProjectId(projectId);
-
-  // ✅ deliverables builder groups (persisted)
   const deliverableGroups = await getDeliverableGroupsByProjectId(projectId);
 
-  // cycle
+  // Cycle
   const latestCycle = await getLatestCycleForProject(projectId);
-  const currentVideoUrl = latestCycle ? await getReportVideoUrlForCycle(latestCycle.id) : null;
+  const currentVideoUrl = latestCycle
+    ? await getReportVideoUrlForCycle(latestCycle.id)
+    : null;
 
-  // ✅ NEW: completed task link groups + existing assignments for this cycle
+  // Completed task links + assignments
   const completedTaskLinks = latestCycle?.id
     ? await getCompletedTaskLinksForCycle({ projectId, cycleId: latestCycle.id })
     : [];
@@ -87,8 +94,9 @@ export default async function ProjectIdPage({
     : [];
 
   return (
-    <ProjectTasksPageClient
+    <ProjectPageClient
       project={project}
+      company={company}
       companyOptions={companyOptions}
       serviceCategoryOptions={serviceCategoryOptions}
       openTasks={openTasks}
@@ -100,13 +108,11 @@ export default async function ProjectIdPage({
       taskGroupOptions={taskGroupOptions}
       deliverables={deliverables ?? []}
       deliverableGroups={deliverableGroups ?? []}
-      roleSlug={viewer?.roleSlug ?? null}
       latestCycle={latestCycle ?? null}
       currentVideoUrl={currentVideoUrl}
-
-      // ✅ NEW PROPS
       completedTaskLinks={completedTaskLinks}
       assignedTaskLinks={assignedTaskLinks}
+      roleSlug={viewer?.roleSlug ?? null}
     />
   );
 }

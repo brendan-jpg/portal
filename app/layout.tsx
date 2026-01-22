@@ -20,7 +20,7 @@ import "../styles/contacts-1.css";
 import "../styles/projects-1.css";
 import "../styles/tasks-2.css";
 import "../styles/team-1.css";
-
+import "../styles/ui.css";
 import "../styles/toolbar-1.css";
 import "../styles/settings-1.css";
 import "../styles/profile-1.css";
