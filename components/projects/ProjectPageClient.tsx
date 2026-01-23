@@ -112,6 +112,22 @@ function makeDraftTask(projectId: string, sectionId?: string | null): Task {
   } as Task;
 }
 
+function toYmdFromDate(d: Date) {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
+
+function parseYmdToDate(ymd: unknown): Date | null {
+  if (!ymd) return null;
+  const s = String(ymd).slice(0, 10);
+  const [y, m, d] = s.split("-").map((x) => Number(x));
+  if (!y || !m || !d) return null;
+  const dt = new Date(y, m - 1, d);
+  return Number.isNaN(dt.getTime()) ? null : dt;
+}
+
 export default function ProjectPageClient({
   project,
   company,
@@ -164,6 +180,27 @@ export default function ProjectPageClient({
   const [draftTask, setDraftTask] = React.useState<Task>(() => makeDraftTask(project.id, null));
 
   const railRef = React.useRef<HTMLElement | null>(null);
+  const tabListRef = React.useRef<HTMLDivElement>(null);
+  const tabRefs = React.useRef<Map<string, HTMLButtonElement>>(new Map());
+  const [indicatorStyle, setIndicatorStyle] = React.useState<React.CSSProperties>({});
+
+  // Update indicator position when active tab changes
+  React.useEffect(() => {
+    const activeButton = tabRefs.current.get(activeTab);
+    const tabList = tabListRef.current;
+
+    if (activeButton && tabList) {
+      const listRect = tabList.getBoundingClientRect();
+      const buttonRect = activeButton.getBoundingClientRect();
+
+      setIndicatorStyle({
+        left: buttonRect.left - listRect.left,
+        width: buttonRect.width,
+        height: 2,
+        bottom: 0,
+      });
+    }
+  }, [activeTab]);
 
   // Selected task lookup
   const selectedTask = React.useMemo(() => {
@@ -226,8 +263,18 @@ export default function ProjectPageClient({
   }
 
   async function handleCreateTask(draft: Task) {
+    const typeLabelFromId = draft.task_type_id
+      ? taskTypeOptions.find((o) => String(o.id) === String(draft.task_type_id))?.label ?? null
+      : null;
+
+    const derivedName =
+      (draft.name ?? "").trim() ||
+      (draft.task_type_custom ?? "").trim() ||
+      (typeLabelFromId ?? "").trim() ||
+      null;
+
     const created = await createTask({
-      name: draft.name,
+      name: derivedName,
       project_id: draft.project_id,
       section_id: draft.section_id,
       quantity: draft.quantity,
@@ -240,18 +287,31 @@ export default function ProjectPageClient({
     });
 
     setOpenTasks((prev) => [created, ...prev]);
-    setIsCreatingTask(false);
     setSelectedTaskId(created.id);
+    setIsCreatingTask(false);
+    return created;
   }
 
   function handleCancelCreateTask() {
     setIsCreatingTask(false);
+    setDraftTask(makeDraftTask(project.id, null));
   }
 
   function handleStartCreatingTask(sectionId: string | null) {
     setDraftTask(makeDraftTask(project.id, sectionId));
     setIsCreatingTask(true);
     setSelectedTaskId(null);
+  }
+
+  // Inline task save handler
+  async function handleSaveInlineTask() {
+    await handleCreateTask(draftTask);
+  }
+
+  // Inline task cancel handler  
+  function handleCancelInlineTask() {
+    setIsCreatingTask(false);
+    setDraftTask(makeDraftTask(project.id, null));
   }
 
   // Deliverable handlers
@@ -320,11 +380,11 @@ export default function ProjectPageClient({
   }, [latestCycle]);
 
   // Tab definitions
-  const tabs: { id: TabId; label: string; badge?: number }[] = [
-    { id: "overview", label: "Overview" },
-    { id: "tasks", label: "Tasks", badge: openTasks.length || undefined },
-    { id: "company", label: "Company", badge: company ? 1 : undefined },
-    { id: "reports", label: "Reports" },
+  const tabs: { id: TabId; label: string; badge?: number; entity: string }[] = [
+    { id: "overview", label: "Overview", entity: "project" },
+    { id: "tasks", label: "Tasks", badge: openTasks.length || undefined, entity: "task" },
+    { id: "company", label: "Company", badge: company ? 1 : undefined, entity: "company" },
+    { id: "reports", label: "Reports", entity: "report" },
   ];
 
   // Render main content based on active tab
@@ -354,6 +414,19 @@ export default function ProjectPageClient({
             onSelectTask={handleSelectTask}
             onCreatingChange={setIsCreatingTask}
             onStartCreatingTask={handleStartCreatingTask}
+            draftTaskName={draftTask.task_type_custom ?? ""}
+            draftTaskDueDate={parseYmdToDate(draftTask.due_date)}
+            onDraftTaskNameChange={(name) => {
+              setDraftTask((prev) => ({ ...prev, task_type_custom: name }));
+            }}
+            onDraftTaskDueDateChange={(date) => {
+              setDraftTask((prev) => ({
+                ...prev,
+                due_date: date ? toYmdFromDate(date) : null,
+              }));
+            }}
+            onSaveInlineTask={handleSaveInlineTask}
+            onCancelInlineTask={handleCancelInlineTask}
             railRef={railRef}
           />
         );
@@ -409,7 +482,10 @@ export default function ProjectPageClient({
             roleSlug={roleSlug}
             onPatchTask={(_taskId, patch) => setDraftTask((prev) => ({ ...prev, ...patch }))}
             mode="create"
-            onCreate={() => handleCreateTask(draftTask)}
+            onCreate={() => {
+  void handleCreateTask(draftTask);
+}}
+
             onCancelCreate={handleCancelCreateTask}
           />
         </div>
@@ -476,16 +552,19 @@ export default function ProjectPageClient({
       <div className="page-main">
         <div className="ept-container" data-position="top" data-variant="underline" data-size="md">
           {/* Tab List */}
-          <div role="tablist" aria-orientation="horizontal" className="ept-tablist">
+          <div ref={tabListRef} role="tablist" aria-orientation="horizontal" className="ept-tablist">
             {tabs.map((tab) => (
               <button
                 key={tab.id}
+                ref={(el) => {
+                  if (el) tabRefs.current.set(tab.id, el);
+                }}
                 role="tab"
                 id={`tab-${tab.id}`}
                 aria-selected={activeTab === tab.id}
                 className="ept-tab"
                 data-active={activeTab === tab.id || undefined}
-                data-entity={activeTab === tab.id ? "project" : undefined}
+                data-entity={tab.entity}
                 data-tab-id={tab.id}
                 onClick={() => {
                   setActiveTab(tab.id);
@@ -502,7 +581,12 @@ export default function ProjectPageClient({
                 )}
               </button>
             ))}
-            <span className="ept-indicator" aria-hidden="true" />
+            <span 
+              className="ept-indicator" 
+              style={indicatorStyle} 
+              data-entity={tabs.find(t => t.id === activeTab)?.entity}
+              aria-hidden="true" 
+            />
           </div>
 
           {/* Tab Panel */}

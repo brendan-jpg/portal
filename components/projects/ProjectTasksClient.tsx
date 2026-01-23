@@ -11,7 +11,6 @@ import Switch from "@/components/ui/Switch";
 import type { Task, TaskSection } from "@/lib/tasks/types";
 
 import {
-  createTask,
   patchTask,
   createTaskSection,
   deleteTaskSection,
@@ -35,41 +34,22 @@ type Props = {
   onSelectTask?: (taskId: string | null) => void;
   onCreatingChange?: (creating: boolean) => void;
   onStartCreatingTask?: (sectionId: string | null) => void;
+  
+  // Draft sync - these update the parent's draftTask
+  draftTaskName?: string;
+  draftTaskDueDate?: Date | null;
+  onDraftTaskNameChange?: (name: string) => void;
+  onDraftTaskDueDateChange?: (date: Date | null) => void;
+  
+  // Inline task actions
+  onSaveInlineTask?: () => void | Promise<void>;
+  onCancelInlineTask?: () => void;
+  
+  // Task created callback (to update local list)
+  onTaskCreated?: (task: Task) => void;
+  
   railRef?: React.RefObject<HTMLElement | null>;
 };
-
-function makeDraftTask(projectId: string, sectionId?: string | null): Task {
-  return {
-    id: "draft",
-    name: null,
-    project_id: projectId,
-    section_id: sectionId ?? null,
-    quantity: null,
-    due_date: null,
-    date_completed: null,
-    frequency: "none",
-    description: null,
-    completed: false,
-    time_hour: "0",
-    time_minute: "0",
-    owner_user_id: null,
-    completed_by_user_id: null,
-    task_type_id: null,
-    task_type_custom: null,
-    task_group_id: null,
-    recurring_from_task_id: null,
-    sort_index: 0,
-    created_at: new Date().toISOString(),
-    updated_at: new Date().toISOString(),
-  } as Task;
-}
-
-function toYmdFromDate(d: Date) {
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, "0");
-  const day = String(d.getDate()).padStart(2, "0");
-  return `${y}-${m}-${day}`;
-}
 
 export default function ProjectTasksClient({
   projectId,
@@ -84,6 +64,13 @@ export default function ProjectTasksClient({
   onSelectTask,
   onCreatingChange,
   onStartCreatingTask,
+  draftTaskName,
+  draftTaskDueDate,
+  onDraftTaskNameChange,
+  onDraftTaskDueDateChange,
+  onSaveInlineTask,
+  onCancelInlineTask,
+  onTaskCreated,
   railRef,
 }: Props) {
   // Tasks state
@@ -97,13 +84,9 @@ export default function ProjectTasksClient({
 
   // Local UI state
   const [creating, setCreating] = React.useState(false);
+  const [creatingSectionId, setCreatingSectionId] = React.useState<string | null>(null);
   const [creatingSection, setCreatingSection] = React.useState(false);
   const [showDoneTasks, setShowDoneTasks] = React.useState(false);
-
-  // Inline task creation
-  const [draftTaskName, setDraftTaskName] = React.useState("");
-  const [draftTaskDueDate, setDraftTaskDueDate] = React.useState<Date | null>(null);
-  const [draftTask, setDraftTask] = React.useState<Task>(() => makeDraftTask(projectId, null));
 
   // Modals
   const [templatesModalOpen, setTemplatesModalOpen] = React.useState(false);
@@ -113,9 +96,6 @@ export default function ProjectTasksClient({
     name: string;
     taskCount: number;
   } | null>(null);
-
-  // Prevent double-firing
-  const isSavingRef = React.useRef(false);
 
   // Notify parent of creating state changes
   React.useEffect(() => {
@@ -130,65 +110,22 @@ export default function ProjectTasksClient({
 
   function startCreatingTask(sectionId?: string | null) {
     setCreating(true);
+    setCreatingSectionId(sectionId ?? null);
     setCreatingSection(false);
     onSelectTask?.(null);
-    setDraftTaskName("");
-    setDraftTaskDueDate(null);
-    setDraftTask(makeDraftTask(projectId, sectionId ?? null));
     onStartCreatingTask?.(sectionId ?? null);
   }
 
-  async function handleSaveInlineTask(name: string, dueDate: Date | null) {
-    if (isSavingRef.current) return;
-
-    const trimmedName = (name ?? "").trim();
-    if (!trimmedName && !draftTask.task_type_id && !draftTask.task_type_custom) {
-      handleCancelInlineTask();
-      return;
-    }
-
-    const merged: Task = {
-      ...draftTask,
-      name: trimmedName || draftTask.name,
-      task_type_custom: draftTask.task_type_custom || trimmedName || null,
-      due_date: dueDate ? toYmdFromDate(dueDate) : draftTask.due_date,
-    };
-
-    await handleCreateTask(merged);
-  }
-
   function handleCancelInlineTask() {
-    setDraftTaskName("");
-    setDraftTaskDueDate(null);
     setCreating(false);
+    setCreatingSectionId(null);
+    onCancelInlineTask?.();
   }
 
-  async function handleCreateTask(draft: Task) {
-    if (isSavingRef.current) return;
-    isSavingRef.current = true;
-
-    try {
-      const created = await createTask({
-        name: draft.name,
-        project_id: draft.project_id,
-        section_id: draft.section_id,
-        quantity: draft.quantity,
-        due_date: draft.due_date,
-        frequency: draft.frequency,
-        description: draft.description,
-        owner_user_id: draft.owner_user_id,
-        task_type_id: draft.task_type_id,
-        task_type_custom: draft.task_type_custom,
-      });
-
-      setOpenTasks((prev) => [created, ...prev]);
-      setCreating(false);
-      setDraftTaskName("");
-      setDraftTaskDueDate(null);
-      onSelectTask?.(created.id);
-    } finally {
-      isSavingRef.current = false;
-    }
+  async function handleSaveInlineTask() {
+    await onSaveInlineTask?.();
+    setCreating(false);
+    setCreatingSectionId(null);
   }
 
   async function onPatchTask(taskId: string, patch: Partial<Task>) {
@@ -285,6 +222,8 @@ export default function ProjectTasksClient({
   return (
     <>
       <div data-entity="task" className="section-label">
+        <span className="related-section-label__text">Project tasks</span>
+
         <div className="tasks-createBar">
           <div className="new-task-section-wrap">
             {creatingSection ? (
@@ -330,12 +269,12 @@ export default function ProjectTasksClient({
             setCreatingSection(false);
           }}
           onPatchTask={onPatchTask}
-          creatingTask={creating}
-          draftTaskName={draftTaskName}
-          draftTaskDueDate={draftTaskDueDate}
-          onDraftTaskNameChange={setDraftTaskName}
-          onDraftTaskDueDateChange={setDraftTaskDueDate}
-          onSaveInlineTask={() => handleSaveInlineTask(draftTaskName, draftTaskDueDate)}
+          creatingTask={creating && creatingSectionId === null}
+          draftTaskName={draftTaskName ?? ""}
+          draftTaskDueDate={draftTaskDueDate ?? null}
+          onDraftTaskNameChange={(name) => onDraftTaskNameChange?.(name)}
+          onDraftTaskDueDateChange={(date) => onDraftTaskDueDateChange?.(date)}
+          onSaveInlineTask={handleSaveInlineTask}
           onCancelInlineTask={handleCancelInlineTask}
           creatingSection={creatingSection}
           onCreateSection={async (name) => {

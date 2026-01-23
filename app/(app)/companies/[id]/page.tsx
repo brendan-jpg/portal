@@ -35,6 +35,7 @@ export default async function CompanyPage({ params }: Props) {
         {
           id: "overview",
           label: "Overview",
+          entity: "company",
           content: (
             <InlineCompanyCardClient
               company={company}
@@ -45,6 +46,7 @@ export default async function CompanyPage({ params }: Props) {
         {
           id: "contact",
           label: "Primary Contact",
+          entity: "contact",
           badge: primaryContact ? 1 : undefined,
           content: (
             <TabSection label="Primary contact" entityType="contact">
@@ -61,6 +63,8 @@ export default async function CompanyPage({ params }: Props) {
         {
           id: "projects",
           label: "Projects",
+          entity: "project",
+
           badge: projects.length || undefined,
           content: (
             <TabSection label="Projects" entityType="project">
@@ -79,11 +83,13 @@ export default async function CompanyPage({ params }: Props) {
                 {
           id: "seo-data",
           label: "SEO Data",
+          entity: "base",
           content: <CompanyAnalyticsSectionClient companyId={id} />
         },
         {
           id: "ads-data",
           label: "Ads Data",
+          entity: "base",
           content: <div>TODO</div>,
         },
       ]}

@@ -200,11 +200,6 @@ export default function TaskCommentsPanel({ taskId }: { taskId: string }) {
 
   return (
     <div className="task-comments" onClick={(e) => e.stopPropagation()}>
-      {loadingComments && (
-        <div className="muted" style={{ marginBottom: 10 }}>
-          Loading…
-        </div>
-      )}
 
       {!loadingComments && comments.length > 0 && (
         <div className="task-comments__list">
@@ -259,7 +254,6 @@ export default function TaskCommentsPanel({ taskId }: { taskId: string }) {
             <SearchableSelect
               value={null}
               options={mentionOptions}
-              placeholder={loadingUsers ? "Loading…" : "Pick a user…"}
               onChange={applyMention}
               allowNull={true}
               ariaLabel="Mention user"

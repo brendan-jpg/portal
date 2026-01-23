@@ -56,7 +56,7 @@
 }
 
 .ept-tab:hover:not([data-disabled]) {
-  color: var(--text);
+  color: var(--accent);
 }
 
 .ept-tab:focus-visible {
@@ -73,6 +73,10 @@
   color: var(--text-muted);
   opacity: 0.5;
   cursor: not-allowed;
+}
+
+.ept-tab-label {
+  font-weight: 600;
 }
 
 /* ─────────────────────────────────────────────────────────────────────────────

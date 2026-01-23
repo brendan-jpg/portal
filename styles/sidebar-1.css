@@ -73,7 +73,7 @@
 
 .sidebar-link:hover,
 .sidebar-link:focus-visible {
-  color: #fff;
+  color: var(--accent);
   background: var(--btn-bg);
   box-shadow: var(--inset-highlight);
 }

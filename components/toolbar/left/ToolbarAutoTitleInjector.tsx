@@ -107,11 +107,7 @@ export default function ToolbarAutoTitleInjector() {
     };
   }, [pathname]);
 
-  /**
-   * ✅ Stable injected node
-   * ✅ Explicit column structure
-   * ❌ No wrapper row div
-   */
+
   const injectedLeft = React.useMemo(() => {
     return (
       <>

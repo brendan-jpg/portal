@@ -366,7 +366,10 @@ input.completed[type="checkbox"]:disabled {
 .module-task-card__body {
   display: flex;
   flex-direction: column;
+  padding: var(--pad-m);
   gap: var(--gap-l);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
 }
 
 .module-task-card__row__1 {

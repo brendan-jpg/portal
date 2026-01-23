@@ -13,16 +13,18 @@ type Options = {
   ignoreRefs?: AnyRef[];
 };
 
+type OutsideHandler = () => void | Promise<void> | Promise<unknown> | unknown;
+
 export function useOutsideClick<T extends HTMLElement>(
   ref: React.RefObject<T | null>,
-  onOutside: () => void,
+  onOutside: OutsideHandler,
   opts?: Options
 ) {
   const enabled = opts?.enabled ?? true;
   const ignoreRefs = opts?.ignoreRefs ?? [];
 
   // keep latest callback without re-binding the document listener
-  const onOutsideRef = React.useRef(onOutside);
+  const onOutsideRef = React.useRef<OutsideHandler>(onOutside);
   React.useEffect(() => {
     onOutsideRef.current = onOutside;
   }, [onOutside]);
@@ -48,7 +50,8 @@ export function useOutsideClick<T extends HTMLElement>(
 
       // if click is outside the element (and outside ignored refs), fire
       if (!isInsideAny(el, target)) {
-        onOutsideRef.current();
+        // we intentionally ignore any return value (sync or async)
+        void onOutsideRef.current();
       }
     }
 

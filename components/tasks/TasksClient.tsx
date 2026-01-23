@@ -540,9 +540,10 @@ const handleReorderSections = React.useCallback(
               setDraftTask((prev) => ({ ...prev, ...patch } as Task));
             }}
             mode="create"
-            onCreate={async () => {
-              await handleCreateTask(draftTask);
-            }}
+onCreate={() => {
+  void handleCreateTask(draftTask);
+}}
+
             onCancelCreate={() => {
               setCreating(false);
               setCreatingTask(false);

@@ -3,6 +3,7 @@
 
 import React, { useState, useRef, useEffect, useCallback, ReactNode } from "react";
 
+
 // ─────────────────────────────────────────────────────────────────────────────
 // TYPES
 // ─────────────────────────────────────────────────────────────────────────────
@@ -20,6 +21,8 @@ export interface TabItem {
   content: ReactNode;
   /** Whether this tab is disabled */
   disabled?: boolean;
+  /** Entity type for this tab (for styling) - defaults to parent entityType */
+  entity?: string;
 }
 
 export interface EntityPageTabsProps {
@@ -206,6 +209,7 @@ export default function EntityPageTabs({
 
   const renderTabButton = (tab: TabItem, index: number) => {
     const isActive = tab.id === activeTabId;
+    const tabEntity = tab.entity ?? entityType;
 
     return (
       <button
@@ -226,7 +230,7 @@ export default function EntityPageTabs({
         data-active={isActive || undefined}
         data-disabled={tab.disabled || undefined}
         data-tab-id={tab.id}
-        data-entity={isActive ? entityType : undefined}
+        data-entity={tabEntity}
       >
         {tab.icon && <span className="ept-tab-icon">{tab.icon}</span>}
         <span className="ept-tab-label">{tab.label}</span>
@@ -290,6 +294,7 @@ export default function EntityPageTabs({
               <span
                 className="ept-indicator"
                 style={indicatorStyle}
+                data-entity={tabs.find((t) => t.id === activeTabId)?.entity ?? entityType}
                 aria-hidden="true"
               />
             )}
@@ -327,10 +332,6 @@ export function TabSection({
 }: TabSectionProps) {
   return (
     <section data-entity={entityType} className={className}>
-      <div className="section-label">
-        <span className="related-section-label__text">{label}</span>
-        <span className="divider" />
-      </div>
       {children}
     </section>
   );

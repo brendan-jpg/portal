@@ -114,6 +114,26 @@ export default function TaskDetailsModule({
     onPatchTask(taskId, p);
   }
 
+  function useAutosizeTextarea(value: string) {
+  const ref = React.useRef<HTMLTextAreaElement | null>(null);
+
+  React.useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+
+    const resize = () => {
+      el.style.height = "0px";
+      el.style.height = `${el.scrollHeight}px`;
+    };
+
+    resize();
+    // one extra frame helps when the task panel is animating open
+    requestAnimationFrame(resize);
+  }, [value]);
+
+  return ref;
+}
+
   // --- create commit guards (avoid double-firing: blur + outside click, etc.)
   const lastCommitRef = React.useRef<number>(0);
 
@@ -252,6 +272,8 @@ export default function TaskDetailsModule({
     commitCreate();
   }
 
+  const taRef = useAutosizeTextarea(descDraft.draft);
+
   return (
     <div ref={rootRef} onKeyDownCapture={onKeyDownCapture} onBlurCapture={onBlurCapture}>
       <div data-entity="task" className="module-card">
@@ -344,17 +366,17 @@ export default function TaskDetailsModule({
           </div>
         </div>
 
-                  <div className="field">
+<div className="field">
             <div className="label">Description</div>
-            <textarea
-              className="input"
-              rows={5}
-              value={descDraft.draft}
-              onChange={(e) => descDraft.setDraft(e.target.value)}
-              onBlur={descDraft.bind.onBlur}
+<textarea
+  ref={taRef}
+  className="input"
+  value={descDraft.draft}
+  onChange={(e) => descDraft.setDraft(e.target.value)}
+  onBlur={descDraft.bind.onBlur}
+/>
 
-            />
-          </div>
+</div>
 
                   {/* ✅ hide comments in create mode */}
         {!isCreate ? (

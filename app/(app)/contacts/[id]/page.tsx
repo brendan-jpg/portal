@@ -44,6 +44,7 @@ export default async function ContactPage({ params }: Props) {
         {
           id: "companies",
           label: "Companies",
+          entity: "company",
           badge: companies?.length || undefined,
           content: (
             <TabSection label="Companies" entityType="company">
